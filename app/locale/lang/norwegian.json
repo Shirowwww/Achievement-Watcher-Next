@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Fiks alle oppdagede spill",
         "button": "Fiks alle spill",
-        "description": "Kjør den passende reparasjonen for Steam/GBE Fork eller Ubisoft/Uplay R1/R2 på hvert kompatible spill som er funnet og har en kjent installasjonsmappe.",
+        "description": "Kjør den passende reparasjonen for Steam/GBE Fork eller Ubisoft/Uplay R1/R2 på hvert kompatible spill som er funnet og har en kjent installasjonsmappe. Den spør først før den erstatter cracken i et spill du aldri har startet, og lar cracken stå i et spill du har spilt.",
         "confirm": "Vil du bruke emulatorfiksen på alle oppdagede spill med kjent installasjonsmappe? Eksisterende filer sikkerhetskopieres før de overskrives.",
         "running": "Fikser spill…",
         "progress": "Fikser %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "Ingen spill trenger reparasjon.",
     "repair-all-result": "Fikset: {fixed}. Må fortsatt sjekkes enkeltvis: {left}.",
     "fix-all-games": "Fiks alle spill",
+    "fix-all-cracks-intro": "Du har ikke startet spillene nedenfor ennå. Kryss av for dem der AW Next skal erstatte cracken med sin egen emulator. Cracken sikkerhetskopieres først.",
+    "fix-all-cracks-unknown-saves": "AW Next vet ikke hvor dette spillet lagrer",
+    "fix-all-cracks-started": "Crackede spill som ble stående urørt fordi du allerede har spilt dem: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Vil du bruke emulatorfiksen på {count} oppdaget(e) spill? Eksisterende filer sikkerhetskopieres før de overskrives.",
     "fixing": "Fikser",
     "done-x-game-s-fixed-x-skipped-x-failed": "Ferdig - {fixed} spill fikset, {skipped} hoppet over, {failed} mislyktes.",

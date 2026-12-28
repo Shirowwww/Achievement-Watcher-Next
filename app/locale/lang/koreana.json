@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "감지된 모든 게임 복구",
         "button": "모든 게임 복구",
-        "description": "설치 폴더를 알 수 있는 호환 게임 전부에 알맞은 Steam/GBE Fork 또는 Ubisoft/Uplay R1/R2 복구를 실행합니다.",
+        "description": "설치 폴더를 알 수 있는 호환 게임 전부에 알맞은 Steam/GBE Fork 또는 Ubisoft/Uplay R1/R2 복구를 실행합니다. 한 번도 실행하지 않은 게임의 크랙은 교체하기 전에 먼저 묻고, 플레이한 게임의 크랙은 그대로 둡니다.",
         "confirm": "설치 폴더를 알 수 있는 감지된 게임 전부에 에뮬레이터 복구를 적용할까요? 기존 파일은 덮어쓰기 전에 백업됩니다.",
         "running": "게임을 복구하는 중…",
         "progress": "복구 중 %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "복구가 필요한 게임이 없습니다.",
     "repair-all-result": "복구됨: {fixed}. 하나씩 확인해야 할 게임: {left}.",
     "fix-all-games": "모든 게임 복구",
+    "fix-all-cracks-intro": "아래 게임은 아직 실행한 적이 없습니다. AW Next가 크랙을 자체 에뮬레이터로 교체할 게임을 선택하세요. 크랙은 먼저 백업됩니다.",
+    "fix-all-cracks-unknown-saves": "AW Next는 이 게임의 저장 위치를 알 수 없습니다",
+    "fix-all-cracks-started": "이미 플레이해서 그대로 둔 크랙 게임: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "감지된 게임 {count}개에 에뮬레이터 복구를 적용할까요? 기존 파일은 덮어쓰기 전에 백업됩니다.",
     "fixing": "복구 중",
     "done-x-game-s-fixed-x-skipped-x-failed": "완료 - {fixed}개 복구, {skipped}개 건너뜀, {failed}개 실패.",

@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Algılanan tüm oyunları düzelt",
         "button": "Tüm oyunları düzelt",
-        "description": "Kurulum klasörü bilinen her uyumlu algılanmış oyunda uygun Steam/GBE Fork veya Ubisoft/Uplay R1/R2 onarımını çalıştırır.",
+        "description": "Kurulum klasörü bilinen her uyumlu algılanmış oyunda uygun Steam/GBE Fork veya Ubisoft/Uplay R1/R2 onarımını çalıştırır. Hiç başlatmadığın bir oyunun crackini değiştirmeden önce sorar, oynadığın bir oyunun crackine dokunmaz.",
         "confirm": "Kurulum klasörü bilinen, algılanan her oyuna emülatör düzeltmesi uygulansın mı? Mevcut dosyalar üzerine yazılmadan önce yedeklenir.",
         "running": "Oyunlar düzeltiliyor…",
         "progress": "Düzeltiliyor %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "Onarılması gereken oyun yok.",
     "repair-all-result": "Düzeltilen: {fixed}. Tek tek kontrol edilecek: {left}.",
     "fix-all-games": "Tüm oyunları düzelt",
+    "fix-all-cracks-intro": "Aşağıdaki oyunları henüz hiç başlatmadın. AW Next'in crack yerine kendi emülatörünü koymasını istediklerini işaretle. Crack önce yedeklenir.",
+    "fix-all-cracks-unknown-saves": "AW Next bu oyunun nereye kayıt yaptığını bilmiyor",
+    "fix-all-cracks-started": "Zaten oynadığın için olduğu gibi bırakılan crackli oyunlar: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Emülatör fixi {count} algılanan oyuna uygulansın mı? Mevcut dosyalar üzerine yazılmadan önce yedeklenir.",
     "fixing": "Düzeltiliyor",
     "done-x-game-s-fixed-x-skipped-x-failed": "Tamam - {fixed} oyun düzeltildi, {skipped} atlandı, {failed} başarısız.",

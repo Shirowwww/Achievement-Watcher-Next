@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Korjaa kaikki löydetyt pelit",
         "button": "Korjaa kaikki pelit",
-        "description": "Suorita sopiva Steam/GBE Fork- tai Ubisoft/Uplay R1/R2 -korjaus jokaiselle yhteensopivalle löydetylle pelille, jonka asennuskansio tiedetään.",
+        "description": "Suorita sopiva Steam/GBE Fork- tai Ubisoft/Uplay R1/R2 -korjaus jokaiselle yhteensopivalle löydetylle pelille, jonka asennuskansio tiedetään. Se kysyy ensin, ennen kuin korvaa crackin pelissä, jota et ole koskaan käynnistänyt, ja jättää pelatun pelin crackin paikalleen.",
         "confirm": "Otetaanko emulaattorikorjaus käyttöön jokaisessa löydetyssä pelissä, jonka asennuskansio tiedetään? Aiemmat tiedostot varmuuskopioidaan ennen korvaamista.",
         "running": "Korjataan pelejä…",
         "progress": "Korjataan %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "Mikään peli ei tarvitse korjausta.",
     "repair-all-result": "Korjattu: {fixed}. Vielä yksitellen tarkistettavia: {left}.",
     "fix-all-games": "Korjaa kaikki pelit",
+    "fix-all-cracks-intro": "Et ole vielä käynnistänyt alla olevia pelejä. Valitse ne, joiden crackin AW Next korvaa omalla emulaattorillaan. Crack varmuuskopioidaan ensin.",
+    "fix-all-cracks-unknown-saves": "AW Next ei tiedä, minne tämä peli tallentaa",
+    "fix-all-cracks-started": "Crackatut pelit, jotka jätettiin ennalleen, koska olet jo pelannut niitä: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Otetaanko emulaattorikorjaus käyttöön {count} löydetyssä pelissä? Aiemmat tiedostot varmuuskopioidaan ennen korvaamista.",
     "fixing": "Korjataan",
     "done-x-game-s-fixed-x-skipped-x-failed": "Valmis - {fixed} peliä korjattu, {skipped} ohitettu, {failed} epäonnistui.",

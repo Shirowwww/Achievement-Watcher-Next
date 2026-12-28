@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "修复所有检测到的游戏",
         "button": "修复所有游戏",
-        "description": "对每个已知安装文件夹的兼容游戏，运行匹配的 Steam/GBE Fork 或 Ubisoft/Uplay R1/R2 修复。",
+        "description": "对每个已知安装文件夹的兼容游戏，运行匹配的 Steam/GBE Fork 或 Ubisoft/Uplay R1/R2 修复。替换从未启动过的游戏的破解前会先询问，玩过的游戏则保留其破解。",
         "confirm": "对每个已知安装文件夹的检测到的游戏应用模拟器修复？现有文件会在覆盖前被备份。",
         "running": "正在修复游戏…",
         "progress": "正在修复 %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "没有需要修复的游戏。",
     "repair-all-result": "已修复：{fixed}。仍需逐个检查：{left}。",
     "fix-all-games": "修复所有游戏",
+    "fix-all-cracks-intro": "你还没有启动过下面的游戏。请勾选要让 AW Next 用自带模拟器替换破解的游戏。破解会先备份。",
+    "fix-all-cracks-unknown-saves": "AW Next 不知道此游戏的存档位置",
+    "fix-all-cracks-started": "因为你已经玩过而保持原样的破解游戏：{count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "要对检测到的 {count} 个游戏应用模拟器修复吗？现有文件在覆盖前会进行备份。",
     "fixing": "正在修复",
     "done-x-game-s-fixed-x-skipped-x-failed": "完成 - 修复 {fixed} 个游戏，跳过 {skipped} 个，失败 {failed} 个。",

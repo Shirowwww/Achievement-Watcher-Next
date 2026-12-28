@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Fix all detected games",
         "button": "Fix all games",
-        "description": "Run the matching Steam/GBE Fork or Ubisoft/Uplay R1/R2 repair on every compatible detected game with a known install folder.",
+        "description": "Run the matching Steam/GBE Fork or Ubisoft/Uplay R1/R2 repair on every compatible detected game with a known install folder. It asks first before replacing the crack of a game you never started, and leaves the crack of a game you played.",
         "confirm": "Apply the emulator fix to every detected game with a known install folder? Existing files are backed up before being overwritten.",
         "running": "Fixing games…",
         "progress": "Fixing %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "No game needs a repair.",
     "repair-all-result": "Fixed: {fixed}. Still to check one by one: {left}.",
     "fix-all-games": "Fix all games",
+    "fix-all-cracks-intro": "You have not started the games below yet. Tick the ones whose crack AW Next should replace with its own emulator. The crack is backed up first.",
+    "fix-all-cracks-unknown-saves": "AW Next does not know where this game saves",
+    "fix-all-cracks-started": "Cracked games left alone because you already played them: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Apply the emulator fix to {count} detected game(s)? Existing files are backed up before being overwritten.",
     "fixing": "Fixing",
     "done-x-game-s-fixed-x-skipped-x-failed": "Done - {fixed} game(s) fixed, {skipped} skipped, {failed} failed.",

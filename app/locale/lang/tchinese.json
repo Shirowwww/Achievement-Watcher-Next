@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "修復所有偵測到的遊戲",
         "button": "修復所有遊戲",
-        "description": "對每一款相容且有已知安裝資料夾的遊戲，執行對應的 Steam/GBE Fork 或 Ubisoft/Uplay R1/R2 修復。",
+        "description": "對每一款相容且有已知安裝資料夾的遊戲，執行對應的 Steam/GBE Fork 或 Ubisoft/Uplay R1/R2 修復。取代從未啟動過的遊戲的破解前會先詢問，玩過的遊戲則保留其破解。",
         "confirm": "要對每一款有已知安裝資料夾的遊戲套用模擬器修復嗎？既有檔案會在覆寫前先備份。",
         "running": "正在修復遊戲…",
         "progress": "修復中 %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "沒有需要修復的遊戲。",
     "repair-all-result": "已修復：{fixed}。仍需逐一檢查：{left}。",
     "fix-all-games": "修復所有遊戲",
+    "fix-all-cracks-intro": "你還沒啟動過下面的遊戲。請勾選要讓 AW Next 用自家模擬器取代破解的遊戲。破解會先備份。",
+    "fix-all-cracks-unknown-saves": "AW Next 不知道這款遊戲的存檔位置",
+    "fix-all-cracks-started": "因為你已經玩過而維持原樣的破解遊戲：{count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "要對偵測到的 {count} 款遊戲套用模擬器修復嗎？既有檔案會在覆寫前先備份。",
     "fixing": "修復中",
     "done-x-game-s-fixed-x-skipped-x-failed": "完成 - 已修復 {fixed} 款，略過 {skipped} 款，失敗 {failed} 款。",

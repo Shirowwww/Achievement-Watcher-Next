@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Opravit všechny zjištěné hry",
         "button": "Opravit všechny hry",
-        "description": "Spustí odpovídající opravu Steam/GBE Fork nebo Ubisoft/Uplay R1/R2 pro každou kompatibilní zjištěnou hru se známou instalační složkou.",
+        "description": "Spustí odpovídající opravu Steam/GBE Fork nebo Ubisoft/Uplay R1/R2 pro každou kompatibilní zjištěnou hru se známou instalační složkou. Před nahrazením cracku u nikdy nespuštěné hry se nejdřív zeptá a u už hrané hry crack ponechá.",
         "confirm": "Použít opravu emulátoru na každou zjištěnou hru se známou instalační složkou? Existující soubory se před přepsáním zálohují.",
         "running": "Opravování her…",
         "progress": "Opravování %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "Žádná hra nepotřebuje opravu.",
     "repair-all-result": "Opraveno: {fixed}. Zbývá zkontrolovat jednotlivě: {left}.",
     "fix-all-games": "Opravit všechny hry",
+    "fix-all-cracks-intro": "Níže uvedené hry máš ještě nespuštěné. Zaškrtni ty, u kterých má AW Next nahradit crack vlastním emulátorem. Crack se nejdřív zazálohuje.",
+    "fix-all-cracks-unknown-saves": "AW Next neví, kam tato hra ukládá postup",
+    "fix-all-cracks-started": "Hry s crackem ponechané beze změny, protože už byly hrané: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Použít fix emulátoru na {count} zjištěnou hru/her? Existující soubory se před přepsáním zazálohují.",
     "fixing": "Oprava",
     "done-x-game-s-fixed-x-skipped-x-failed": "Hotovo - {fixed} hra/her opraveno, {skipped} přeskočeno, {failed} selhalo.",

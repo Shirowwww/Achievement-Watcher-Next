@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Sửa mọi trò chơi đã phát hiện",
         "button": "Sửa mọi trò chơi",
-        "description": "Chạy bản sửa Steam/GBE Fork hoặc Ubisoft/Uplay R1/R2 tương ứng cho mọi trò chơi tương thích đã phát hiện có thư mục cài đặt đã biết.",
+        "description": "Chạy bản sửa Steam/GBE Fork hoặc Ubisoft/Uplay R1/R2 tương ứng cho mọi trò chơi tương thích đã phát hiện có thư mục cài đặt đã biết. Ứng dụng sẽ hỏi trước khi thay crack của trò chơi bạn chưa từng khởi chạy, và giữ nguyên crack của trò chơi bạn đã chơi.",
         "confirm": "Áp dụng bản sửa giả lập cho mọi trò chơi đã phát hiện có thư mục cài đặt đã biết? Các tệp hiện có đều được sao lưu trước khi bị ghi đè.",
         "running": "Đang sửa các trò chơi…",
         "progress": "Đang sửa %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "Không có trò chơi nào cần sửa.",
     "repair-all-result": "Đã sửa: {fixed}. Còn phải kiểm tra từng trò chơi: {left}.",
     "fix-all-games": "Sửa mọi trò chơi",
+    "fix-all-cracks-intro": "Bạn chưa từng khởi chạy các trò chơi bên dưới. Đánh dấu những trò mà AW Next nên thay crack bằng giả lập riêng của nó. Crack được sao lưu trước.",
+    "fix-all-cracks-unknown-saves": "AW Next không biết trò chơi này lưu tiến trình ở đâu",
+    "fix-all-cracks-started": "Trò chơi dùng crack được giữ nguyên vì bạn đã chơi: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Áp dụng bản sửa giả lập cho {count} trò chơi đã phát hiện? Các tệp hiện có đều được sao lưu trước khi bị ghi đè.",
     "fixing": "Đang sửa",
     "done-x-game-s-fixed-x-skipped-x-failed": "Xong - {fixed} trò chơi đã sửa, {skipped} bỏ qua, {failed} thất bại.",

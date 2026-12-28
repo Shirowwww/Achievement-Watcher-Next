@@ -87,8 +87,8 @@ function isReplaceableCrack(existingFix) {
 }
 
 /*
-  `replaceCrack`: only the single-game "replace the crack" menu action passes it. Bulk and automatic
-  callers never do, so a working scene crack stays untouched there.
+  `replaceCrack`: passed by the game menu's "replace the crack" and by Fix all games for the cracks the
+  user ticked. The automatic fix never does, so a working scene crack stays untouched there.
 */
 function inspect({ gameDir, gameName = '', source = '', system = '', isUbisoft = false, manual = false, allowManual = false, noAchievements = false, replaceCrack = false } = {}) {
   const normalizedSource = String(source || '').trim();

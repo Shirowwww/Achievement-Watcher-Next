@@ -38,6 +38,10 @@ renamed in 3.9.0 and the history is kept under one file.
   replaces a crack or emulator DLL. It also turns off an emulator's offline mode that keeps unlocks from
   being recorded. Games not checked yet are checked first, each one can be undone from its Game Health, and
   the Needs attention view links to it, with a cross to hide that line for good.
+- **Fix all games replaces the crack of games you never started (#316).** Settings > Advanced > Fix all games
+  now lists the cracked games with no save, unlock or playtime, and you tick the ones to switch to AW Next's
+  emulator. A game whose save place is unknown starts unticked. The crack goes into a backup you can restore,
+  and a cracked game you already played is left as it is.
 - **Live popups for Epic Games Store games.** With your Epic account connected in Settings > Accounts, an
   achievement earned in an Epic game now gets its popup within about 30 seconds, and shows in the
   library at once.
@@ -110,6 +114,13 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **PlayStation trophies for more games.** A game whose name writes its number another way than PlayStation
+  does (Season Two, Season 2, Part II) now finds its trophies and its platinum.
+- **The locked platinum stays on top** when a game's achievements are sorted by percentage.
+- **Pause and enlarge keeps the popup's place.** The enlarged card of a popup set away from the screen's edge
+  moved to that edge.
+- **Preset preview no longer see-through.** Buttons showed behind the preview while scrolling the Notification
+  presets settings.
 - **Platinum requires: DLC included now waits for every achievement.** A game with an achievement for its
   original list, such as Rocket League, showed its platinum as soon as that one was earned, DLC left or
   not. It now counts as an ordinary achievement until the whole list is done, and the platinum popup comes

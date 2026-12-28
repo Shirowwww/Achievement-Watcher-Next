@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "検出されたすべてのゲームを修正",
         "button": "すべてのゲームを修正",
-        "description": "インストールフォルダーが判明している検出済みの対応ゲームごとに、Steam/GBE Fork または Ubisoft/Uplay R1/R2 の適切な修復を実行します。",
+        "description": "インストールフォルダーが判明している検出済みの対応ゲームごとに、Steam/GBE Fork または Ubisoft/Uplay R1/R2 の適切な修復を実行します。一度も起動していないゲームのクラックは置き換える前に確認し、プレイ済みのゲームのクラックはそのまま残します。",
         "confirm": "インストールフォルダーが判明している検出済みの各ゲームにエミュレーター修正を適用しますか？ 既存のファイルは上書き前にバックアップされます。",
         "running": "ゲームを修正中…",
         "progress": "修正中 %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "修復が必要なゲームはありません。",
     "repair-all-result": "修正済み：{fixed}。個別に確認が必要：{left}。",
     "fix-all-games": "すべてのゲームを修正",
+    "fix-all-cracks-intro": "以下のゲームはまだ起動されていません。AW Next の独自エミュレーターでクラックを置き換えるゲームにチェックを入れてください。クラックは先にバックアップされます。",
+    "fix-all-cracks-unknown-saves": "AW Next はこのゲームのセーブ先を把握していません",
+    "fix-all-cracks-started": "プレイ済みのためそのままにしたクラック版ゲーム: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "検出された {count} 個のゲームにエミュレータ修正を適用しますか？既存のファイルは上書き前にバックアップされます。",
     "fixing": "修正中",
     "done-x-game-s-fixed-x-skipped-x-failed": "完了 - 修正 {fixed} 件、スキップ {skipped} 件、失敗 {failed} 件。",

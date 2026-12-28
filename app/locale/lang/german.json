@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Alle erkannten Spiele reparieren",
         "button": "Alle Spiele reparieren",
-        "description": "Führt die passende Steam/GBE-Fork- oder Ubisoft/Uplay-R1/R2-Reparatur für jedes kompatible erkannte Spiel mit bekanntem Installationsordner aus.",
+        "description": "Führt die passende Steam/GBE-Fork- oder Ubisoft/Uplay-R1/R2-Reparatur für jedes kompatible erkannte Spiel mit bekanntem Installationsordner aus. Bevor der Crack eines nie gestarteten Spiels ersetzt wird, wird nachgefragt; der Crack eines bereits gespielten Spiels bleibt erhalten.",
         "confirm": "Den Emulator-Fix auf jedes erkannte Spiel mit bekanntem Installationsordner anwenden? Vorhandene Dateien werden vor dem Überschreiben gesichert.",
         "running": "Spiele werden repariert…",
         "progress": "Repariere %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "Kein Spiel muss repariert werden.",
     "repair-all-result": "Repariert: {fixed}. Noch einzeln zu prüfen: {left}.",
     "fix-all-games": "Alle Spiele reparieren",
+    "fix-all-cracks-intro": "Du hast die folgenden Spiele noch nicht gestartet. Hake die Spiele an, bei denen AW Next den Crack durch seinen eigenen Emulator ersetzen soll. Der Crack wird vorher gesichert.",
+    "fix-all-cracks-unknown-saves": "AW Next weiß nicht, wo dieses Spiel seine Spielstände speichert",
+    "fix-all-cracks-started": "Gecrackte Spiele, die unverändert blieben, weil du sie schon gespielt hast: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Emulator-Fix auf {count} erkanntes Spiel/erkannte Spiele anwenden? Vorhandene Dateien werden vor dem Überschreiben gesichert.",
     "fixing": "Reparieren",
     "done-x-game-s-fixed-x-skipped-x-failed": "Fertig - {fixed} Spiel(e) repariert, {skipped} übersprungen, {failed} fehlgeschlagen.",

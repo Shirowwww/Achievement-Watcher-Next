@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Réparer tous les jeux détectés",
         "button": "Réparer tous les jeux",
-        "description": "Lance la réparation Steam/GBE Fork ou Ubisoft/Uplay R1/R2 adaptée sur chaque jeu compatible détecté dont le dossier d’installation est connu.",
+        "description": "Lance la réparation Steam/GBE Fork ou Ubisoft/Uplay R1/R2 adaptée sur chaque jeu compatible détecté dont le dossier d’installation est connu. Il demande avant de remplacer le crack d’un jeu jamais lancé, et laisse le crack d’un jeu déjà joué.",
         "confirm": "Appliquer le fix émulateur à chaque jeu détecté dont le dossier d’installation est connu ? Les fichiers existants sont sauvegardés avant d’être écrasés.",
         "running": "Réparation des jeux…",
         "progress": "Réparation %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "Aucun jeu à réparer.",
     "repair-all-result": "Réparés : {fixed}. Encore à vérifier un par un : {left}.",
     "fix-all-games": "Réparer tous les jeux",
+    "fix-all-cracks-intro": "Tu n’as pas encore lancé les jeux ci-dessous. Coche ceux dont AW Next doit remplacer le crack par son propre émulateur. Le crack est sauvegardé avant.",
+    "fix-all-cracks-unknown-saves": "AW Next ne sait pas où ce jeu enregistre ses parties",
+    "fix-all-cracks-started": "Jeux avec un crack laissés tels quels car tu y as déjà joué : {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Appliquer le fix émulateur à {count} jeu(x) détecté(s) ? Les fichiers existants sont sauvegardés avant d’être écrasés.",
     "fixing": "Réparation",
     "done-x-game-s-fixed-x-skipped-x-failed": "Terminé : {fixed} jeu(x) réparé(s), {skipped} ignoré(s), {failed} en échec.",

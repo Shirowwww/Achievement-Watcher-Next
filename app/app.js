@@ -117,6 +117,7 @@ const winHosts = require(path.join(appPath, 'util/winHosts.js'));
 const awManagedConfig = require(path.join(appPath, 'util/awManagedConfig.js'));
 const gbeBackup = require(path.join(appPath, 'util/gbeBackup.js'));
 const crackReplace = require(path.join(appPath, 'util/crackReplace.js'));
+const neverStarted = require(path.join(appPath, 'util/neverStarted.js'));
 const gameSaveKeep = require(path.join(appPath, 'util/gameSaveKeep.js'));
 const repairJournal = require(path.join(appPath, 'util/repairJournal.js'));
 // oxlint-disable-next-line no-unused-vars -- read by ui/gameHealthPanel.js through the renderer's shared global scope; removing it breaks the Game Health panel.
@@ -5392,6 +5393,109 @@ function gameSavesNote({ steamId }, { copy, cloudFiles }) {
   if (copy.missed) lines.push(t('replace-saves-uncopied', 'AW Next found the saves but could not copy them. Make your own copy before you play.', 'AW Next a trouvé les parties mais n’a pas pu les copier. Fais ta propre copie avant de jouer.'));
   if (lines.length === 0) lines.push(t('replace-saves-missed', 'AW Next did not find this game’s saves. If the game starts over, restore the backup.', 'AW Next n’a pas trouvé les parties de ce jeu. Si le jeu recommence à zéro, restaure la sauvegarde.'));
   return lines.join('\n\n');
+}
+
+/*
+  For "Fix all games": the crack this game runs on when it is one the emulator fix may replace, and
+  whether the game was ever started. Null when no such crack serves it.
+*/
+async function bulkCrackOf(game, { manifest, documentsFolders, appHosts }) {
+  const { eligible, reason, crack } = emulatorFixEligibility.inspect({
+    gameDir: game.gameDir,
+    gameName: game.name,
+    source: game.source,
+    system: game.system || platformChoiceFor(game),
+    isUbisoft: emulatorSourceOverride.get(game.appid) !== 'steam' && uplayR2.isUbisoftGame(game, game.appid),
+    // A game added by hand keeps its crack too, unless it is ticked.
+    allowManual: true,
+    replaceCrack: true,
+  });
+  if (!eligible || reason !== 'replace-crack') return null;
+  const hosts = winHosts.hostsFor(game.gameDir, appHosts());
+  const emu = goldberg.detectEmulator(game.gameDir);
+  const { playtime, lastplayed } = PlaytimeTracking.readSync(game.appid);
+  const started = await neverStarted.startedState({
+    appid: game.appid,
+    manifest,
+    unlocked: game.achievement.unlocked,
+    playtime,
+    lastPlayed: lastplayed,
+    emulatorPaths: (Array.isArray(game.dataPaths) ? game.dataPaths : []).map((entry) => entry && entry.path),
+    crackDirs: [game.gameDir, crack.path, ...emu.dll.map((dll) => path.dirname(dll))],
+    hosts,
+    documents: documentsFolders(hosts),
+    gameDir: game.gameDir,
+  });
+  return { game, name: crack.name, started };
+}
+
+// The cracked games among `games`: Map of appid to { game, name, started }.
+async function bulkCracksOf(games, onProgress) {
+  const { appHosts, documentsFolders } = require(path.join(appPath, 'util/appHosts.js'));
+  const manifest = await require(path.join(appPath, 'util/gameSaveLocations.js')).loadManifest({ cacheDir: getUserDataPath(), log: (line) => debug.log(`[fix-all] ${line}`) });
+  const cracks = new Map();
+  for (const [index, game] of games.entries()) {
+    onProgress(index + 1, games.length);
+    // Each game's folder is walked on this thread: the window gets a turn between two.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const found = await bulkCrackOf(game, { manifest, documentsFolders, appHosts }).catch((err) => {
+      debug.log(`[fix-all] ${game.appid} (${game.name}) crack check failed => ${formatErr(err)}`);
+      // Not known to be safe to replace: treated as played.
+      return { game, name: '', started: neverStarted.STARTED.YES };
+    });
+    if (found) cracks.set(String(game.appid), found);
+  }
+  return cracks;
+}
+
+/*
+  Asked once for the whole pass. `ordinary` games get the fix as before; `cracks` are the games a
+  crack serves. Resolves with the appids whose crack is replaced, or null when the user cancels.
+*/
+async function confirmFixAll(ordinary, cracks) {
+  const open = cracks.filter((entry) => entry.started !== neverStarted.STARTED.YES);
+  const played = cracks.length - open.length;
+  const title = t('fix-all-games', 'Fix all games', 'Réparer tous les jeux');
+  const fixText = t(
+    'apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b',
+    'Apply the emulator fix to {count} detected game(s)? Existing files are backed up before being overwritten.',
+    'Appliquer le fix émulateur à {count} jeu(x) détecté(s) ? Les fichiers existants sont sauvegardés avant d’être écrasés.',
+    { count: ordinary }
+  );
+  const playedText = played > 0 ? t('fix-all-cracks-started', 'Cracked games left alone because you already played them: {count}', 'Jeux avec un crack laissés tels quels car tu y as déjà joué : {count}', { count: played }) : '';
+  if (open.length === 0) {
+    const answer = await remote.dialog.showMessageBox(remote.getCurrentWindow(), {
+      type: 'question',
+      buttons: [t('fix-all', 'Fix all', 'Réparer tous'), t('cancel', 'Cancel', 'Annuler')],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true,
+      title,
+      message: fixText,
+      detail: playedText,
+    });
+    return answer.response === 0 ? [] : null;
+  }
+  return require(path.join(appPath, 'ui/pickList.js')).pickFromList({
+    title,
+    icon: 'fa-magic',
+    intro: [
+      ...(ordinary > 0 ? [fixText] : []),
+      t(
+        'fix-all-cracks-intro',
+        'You have not started the games below yet. Tick the ones whose crack AW Next should replace with its own emulator. The crack is backed up first.',
+        'Tu n’as pas encore lancé les jeux ci-dessous. Coche ceux dont AW Next doit remplacer le crack par son propre émulateur. Le crack est sauvegardé avant.'
+      ),
+    ],
+    rows: open.map(({ game, name, started }) => {
+      const unknown = started === neverStarted.STARTED.UNKNOWN;
+      const doubt = t('fix-all-cracks-unknown-saves', 'AW Next does not know where this game saves', 'AW Next ne sait pas où ce jeu enregistre ses parties');
+      return { id: String(game.appid), name: game.name, detail: unknown ? `${name} · ${doubt}` : name, checked: !unknown };
+    }),
+    note: playedText ? { icon: 'fa-shield-alt', text: playedText } : null,
+    okText: t('fix-all', 'Fix all', 'Réparer tous'),
+    allowNone: ordinary > 0,
+  });
 }
 
 /*
@@ -12455,7 +12559,7 @@ var app = {
         const result = $('#fix-all-result');
         // Only games with a live install dir, a usable appid/schema and an emulator signal -
         // never touch plain legit Steam installs.
-        const targets = gameList.filter((g) => {
+        const detected = gameList.filter((g) => {
           if (!g || !g.gameDir || !fs.existsSync(g.gameDir)) return false;
           // As in the Uplay batch: an online-fix game is only ever fixed on its own, after a warning.
           if (crackLoaderDetect.servesOnlinePlay(g.gameDir)) return false;
@@ -12468,29 +12572,36 @@ var app = {
             (g.hasSteamApiDll === true || !!g.steamSettings || g.source === 'GBE Fork' || g.source === 'Goldberg');
           return isUplay || isSteamEmulator;
         });
-        if (targets.length === 0) {
+        if (detected.length === 0) {
           result.text(t('no-detected-game-with-a-known-install-folder-to-fix', 'No detected game with a known install folder to fix.', 'Aucun jeu détecté avec un dossier d’installation connu à réparer.'));
           return;
         }
-        const confirm = await remote.dialog.showMessageBox(remote.getCurrentWindow(), {
-          type: 'question',
-          buttons: [t('fix-all', 'Fix all', 'Réparer tous'), t('cancel', 'Cancel', 'Annuler')],
-          defaultId: 0,
-          cancelId: 1,
-          noLink: true,
-          title: t('fix-all-games', 'Fix all games', 'Réparer tous les jeux'),
-          message: t(
-            'apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b',
-            'Apply the emulator fix to {count} detected game(s)? Existing files are backed up before being overwritten.',
-            'Appliquer le fix émulateur à {count} jeu(x) détecté(s) ? Les fichiers existants sont sauvegardés avant d’être écrasés.',
-            { count: targets.length }
-          ),
-        });
-        if (confirm.response !== 0) return;
-
+        // Games a crack serves are asked about one by one: a pass never replaces a crack on its own.
+        const button = $(this);
+        const finish = () => {
+          button.css('pointer-events', 'initial');
+          $('#repair-data').prop('disabled', false);
+          fixAllRunning = false;
+        };
         fixAllRunning = true;
-        $(this).css('pointer-events', 'none');
+        button.css('pointer-events', 'none');
         $('#repair-data').prop('disabled', true);
+        let cracks = new Map();
+        let picked = null;
+        try {
+          const steamGames = detected.filter((g) => !uplayR2.isUplayR2Game(g, g.appid));
+          cracks = await bulkCracksOf(steamGames, (done, total) => result.text(`${t('gh-loading', 'Checking…', 'Vérification…')} ${done} / ${total}`));
+          picked = await confirmFixAll(detected.length - cracks.size, [...cracks.values()]);
+        } catch (err) {
+          debug.log(`[fix-all] could not start => ${formatErr(err)}`);
+        }
+        result.text('');
+        if (!picked) {
+          finish();
+          return;
+        }
+        const replacing = new Set(picked);
+        const targets = detected.filter((g) => !cracks.has(String(g.appid)) || replacing.has(String(g.appid)));
         let fixed = 0;
         let failed = 0;
         for (let i = 0; i < targets.length; i++) {
@@ -12514,14 +12625,23 @@ var app = {
               fixed++;
               continue;
             }
+            const crack = cracks.get(String(game.appid)) || null;
+            if (crack) {
+              const readiness = await manualFixInterfacesReady({ gameDir: game.gameDir, game, writableAppid: game.appid });
+              if (!readiness.ready) {
+                debug.log(`[fix-all] ${game.appid} (${game.name}) skipped - no steam_interfaces.txt can be made (${readiness.reason})`);
+                continue;
+              }
+            }
             const detectedEmu = goldberg.detectEmulator(game.gameDir);
             const detectedExe = exeDetect.detect(game.gameDir, game.name || '', { dllPaths: detectedEmu.dll });
             bulkRecord = startRepairRecord(game.appid, 'fix-all', () => emulatorFixRoots({ gameDir: game.gameDir, game, writableAppid: game.appid, exePath: detectedExe && detectedExe.full }));
-            createAutomaticGbeBackup({
+            const backup = createAutomaticGbeBackup({
               appid: game.appid,
               gameDir: game.gameDir,
               steamSettings: game.steamSettings || detectedEmu.steamSettings,
             });
+            if (crack && !(backup && backup.backupDir)) throw new Error('no restore point could be made before replacing the crack');
             const schema = {
               name: game.name,
               achievement: {
@@ -12555,6 +12675,19 @@ var app = {
               continue;
             }
             const repairDirs = new Set(setup.steamSettingsDirs || []);
+            if (crack) {
+              const runtimeDirs = [...repairDirs].map((dir) => path.dirname(dir));
+              await replaceCrackLeftovers({
+                game,
+                gameDir: game.gameDir,
+                dirs: [game.gameDir, ...runtimeDirs, ...detectedEmu.dll.map((dll) => path.dirname(dll))],
+                settingsDirs: [...repairDirs],
+                backup,
+                writableAppid: game.appid,
+                emuCfg: app.config.emulator || {},
+              });
+              debug.log(`[fix-all] ${game.appid} (${game.name}) replaced ${crack.name}`);
+            }
             if (game.steamSettings) repairDirs.add(game.steamSettings);
             if (detectedEmu.steamSettings) repairDirs.add(detectedEmu.steamSettings);
             const downloadIcon =
@@ -12620,9 +12753,7 @@ var app = {
         result.text(
           t('done-x-game-s-fixed-x-skipped-x-failed', 'Done - {fixed} game(s) fixed, {skipped} skipped, {failed} failed.', 'Terminé - {fixed} jeu(x) réparé(s), {skipped} ignoré(s), {failed} en échec.', { fixed, skipped, failed })
         );
-        $(this).css('pointer-events', 'initial');
-        $('#repair-data').prop('disabled', false);
-        fixAllRunning = false;
+        finish();
       });
 
       remote.app.on('second-instance', () => {});

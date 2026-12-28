@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Arreglar todos los juegos detectados",
         "button": "Arreglar todos los juegos",
-        "description": "Ejecuta la reparación Steam/GBE Fork o Ubisoft/Uplay R1/R2 adecuada en cada juego compatible detectado con una carpeta de instalación conocida.",
+        "description": "Ejecuta la reparación Steam/GBE Fork o Ubisoft/Uplay R1/R2 adecuada en cada juego compatible detectado con una carpeta de instalación conocida. Pregunta antes de sustituir el crack de un juego que nunca has iniciado y deja el crack de un juego que ya has jugado.",
         "confirm": "¿Aplicar el arreglo de emulador a cada juego detectado con una carpeta de instalación conocida? Los archivos existentes se respaldan antes de sobrescribirse.",
         "running": "Arreglando juegos…",
         "progress": "Arreglando %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "Ningún juego necesita reparación.",
     "repair-all-result": "Reparados: {fixed}. Por revisar uno a uno: {left}.",
     "fix-all-games": "Reparar todos los juegos",
+    "fix-all-cracks-intro": "Todavía no has iniciado los juegos de abajo. Marca aquellos cuyo crack AW Next debe sustituir por su propio emulador. Antes se hace una copia de seguridad del crack.",
+    "fix-all-cracks-unknown-saves": "AW Next no sabe dónde guarda las partidas este juego",
+    "fix-all-cracks-started": "Juegos con crack que se han dejado igual porque ya los has jugado: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "¿Aplicar el fix de emulador a {count} juego(s) detectado(s)? Los archivos existentes se respaldan antes de sobrescribirse.",
     "fixing": "Reparando",
     "done-x-game-s-fixed-x-skipped-x-failed": "Listo - {fixed} juego(s) reparado(s), {skipped} omitido(s), {failed} con error.",

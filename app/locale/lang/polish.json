@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Napraw wszystkie wykryte gry",
         "button": "Napraw wszystkie gry",
-        "description": "Uruchamia odpowiednią naprawę Steam/GBE Fork lub Ubisoft/Uplay R1/R2 dla każdej zgodnej wykrytej gry ze znanym folderem instalacyjnym.",
+        "description": "Uruchamia odpowiednią naprawę Steam/GBE Fork lub Ubisoft/Uplay R1/R2 dla każdej zgodnej wykrytej gry ze znanym folderem instalacyjnym. Przed zastąpieniem cracka w nigdy nieuruchomionej grze najpierw pyta, a w grze już granej zostawia crack.",
         "confirm": "Zastosować poprawkę emulatora do każdej wykrytej gry ze znanym folderem instalacyjnym? Istniejące pliki są kopiowane przed nadpisaniem.",
         "running": "Naprawianie gier…",
         "progress": "Naprawianie %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "Żadna gra nie wymaga naprawy.",
     "repair-all-result": "Naprawione: {fixed}. Do sprawdzenia pojedynczo: {left}.",
     "fix-all-games": "Napraw wszystkie gry",
+    "fix-all-cracks-intro": "Poniższe gry nie były jeszcze uruchamiane. Zaznacz te, w których AW Next ma zastąpić crack własnym emulatorem. Najpierw powstaje kopia zapasowa cracka.",
+    "fix-all-cracks-unknown-saves": "AW Next nie wie, gdzie ta gra zapisuje postępy",
+    "fix-all-cracks-started": "Gry z crackiem pozostawione bez zmian, bo były już przez ciebie grane: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Zastosować fix emulatora do {count} wykrytej gry/gier? Istniejące pliki zostaną utworzone w kopii zapasowej przed nadpisaniem.",
     "fixing": "Naprawianie",
     "done-x-game-s-fixed-x-skipped-x-failed": "Gotowe - naprawiono {fixed} gier, pominięto {skipped}, nie udało się {failed}.",

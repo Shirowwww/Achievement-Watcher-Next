@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Az összes észlelt játék javítása",
         "button": "Összes játék javítása",
-        "description": "Lefuttatja a megfelelő Steam/GBE Fork vagy Ubisoft/Uplay R1/R2 javítást minden kompatibilis észlelt játékon, amelynek ismert a telepítési mappája.",
+        "description": "Lefuttatja a megfelelő Steam/GBE Fork vagy Ubisoft/Uplay R1/R2 javítást minden kompatibilis észlelt játékon, amelynek ismert a telepítési mappája. Előbb rákérdez, mielőtt egy soha el nem indított játék crackjét lecserélné, a már játszott játék crackjét pedig meghagyja.",
         "confirm": "Alkalmazod az emulátorjavítást minden észlelt játékra, amelynek ismert a telepítési mappája? A meglévő fájlokról biztonsági mentés készül a felülírás előtt.",
         "running": "Játékok javítása…",
         "progress": "Javítás %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "Egyik játékot sem kell javítani.",
     "repair-all-result": "Kijavítva: {fixed}. Egyenként ellenőrizendő: {left}.",
     "fix-all-games": "Az összes játék javítása",
+    "fix-all-cracks-intro": "Az alábbi játékokat még nem indítottad el. Jelöld be azokat, amelyeknél az AW Next cserélje le a cracket a saját emulátorára. A crackről előbb biztonsági mentés készül.",
+    "fix-all-cracks-unknown-saves": "Az AW Next nem tudja, hová ment ez a játék",
+    "fix-all-cracks-started": "Változatlanul hagyott crackelt játékok, mert már játszottál velük: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Alkalmazzuk az emulátor-fixet {count} észlelt játékra? A meglévő fájlok felülírás előtt biztonsági másolatot kapnak.",
     "fixing": "Javítás",
     "done-x-game-s-fixed-x-skipped-x-failed": "Kész - {fixed} játék javítva, {skipped} kihagyva, {failed} sikertelen.",

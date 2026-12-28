@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Perbaiki semua game yang terdeteksi",
         "button": "Perbaiki semua game",
-        "description": "Jalankan perbaikan Steam/GBE Fork atau Ubisoft/Uplay R1/R2 yang sesuai pada setiap game terdeteksi yang kompatibel dan folder pemasangannya diketahui.",
+        "description": "Jalankan perbaikan Steam/GBE Fork atau Ubisoft/Uplay R1/R2 yang sesuai pada setiap game terdeteksi yang kompatibel dan folder pemasangannya diketahui. Aplikasi akan bertanya dulu sebelum mengganti crack game yang belum pernah dijalankan, dan membiarkan crack game yang sudah dimainkan.",
         "confirm": "Terapkan perbaikan emulator ke setiap game terdeteksi yang folder pemasangannya diketahui? File yang ada dicadangkan sebelum ditimpa.",
         "running": "Memperbaiki game…",
         "progress": "Memperbaiki %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "Tidak ada game yang perlu diperbaiki.",
     "repair-all-result": "Diperbaiki: {fixed}. Masih perlu diperiksa satu per satu: {left}.",
     "fix-all-games": "Perbaiki semua game",
+    "fix-all-cracks-intro": "Anda belum pernah menjalankan game di bawah ini. Centang game yang crack-nya ingin diganti AW Next dengan emulatornya sendiri. Crack dicadangkan terlebih dahulu.",
+    "fix-all-cracks-unknown-saves": "AW Next tidak tahu di mana game ini menyimpan datanya",
+    "fix-all-cracks-started": "Game dengan crack yang dibiarkan karena sudah Anda mainkan: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Terapkan perbaikan emulator ke {count} game yang terdeteksi? File yang ada dicadangkan sebelum ditimpa.",
     "fixing": "Memperbaiki",
     "done-x-game-s-fixed-x-skipped-x-failed": "Selesai - {fixed} game diperbaiki, {skipped} dilewati, {failed} gagal.",

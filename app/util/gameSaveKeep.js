@@ -197,6 +197,8 @@ async function secureSaves({ appid, hosts, crackDirs, locations }, { backupDir, 
 }
 
 module.exports = {
+  filesUnder,
+  crackCloud,
   findSaves,
   secureSaves,
   steamIdOfSaves,

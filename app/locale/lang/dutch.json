@@ -2078,7 +2078,7 @@
       "fixAll": {
         "name": "Alle gedetecteerde games repareren",
         "button": "Alle games repareren",
-        "description": "Voert de bijbehorende Steam/GBE Fork- of Ubisoft/Uplay R1/R2-reparatie uit voor elke compatibele gedetecteerde game met een bekende installatiemap.",
+        "description": "Voert de bijbehorende Steam/GBE Fork- of Ubisoft/Uplay R1/R2-reparatie uit voor elke compatibele gedetecteerde game met een bekende installatiemap. Er wordt eerst gevraagd voordat de crack van een nooit gestarte game wordt vervangen, en de crack van een al gespeelde game blijft staan.",
         "confirm": "De emulatorfix toepassen op elke gedetecteerde game met een bekende installatiemap? Van bestaande bestanden wordt eerst een back-up gemaakt.",
         "running": "Games repareren…",
         "progress": "Repareren %cur% / %total% - %name%",
@@ -2953,6 +2953,9 @@
     "repair-all-none": "Geen enkele game hoeft gerepareerd te worden.",
     "repair-all-result": "Gerepareerd: {fixed}. Nog één voor één te controleren: {left}.",
     "fix-all-games": "Alle games repareren",
+    "fix-all-cracks-intro": "Je hebt de onderstaande games nog niet gestart. Vink de games aan waarvan AW Next de crack moet vervangen door zijn eigen emulator. Van de crack wordt eerst een back-up gemaakt.",
+    "fix-all-cracks-unknown-saves": "AW Next weet niet waar deze game de voortgang opslaat",
+    "fix-all-cracks-started": "Gecrackte games die ongemoeid zijn gelaten omdat je ze al hebt gespeeld: {count}",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "De emulatorfix toepassen op {count} gedetecteerde game(s)? Van bestaande bestanden wordt eerst een back-up gemaakt.",
     "fixing": "Repareren",
     "done-x-game-s-fixed-x-skipped-x-failed": "Klaar - {fixed} game(s) gerepareerd, {skipped} overgeslagen, {failed} mislukt.",
