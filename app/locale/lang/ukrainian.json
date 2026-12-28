@@ -2824,6 +2824,7 @@
     "select-install-folder-uplay-r2-loader-diagnose": "Виберіть папку встановлення гри (де розташовано .dll лоадера Uplay R1/R2)",
     "could-not-diagnose-the-uplay-r2-setup": "Не вдалося діагностувати налаштування Uplay R1/R2.",
     "refresh-game-data": "Оновити дані гри",
+    "refresh-game-data-failed": "Steam не відповів. Нічого не змінено, спробуйте ще раз трохи пізніше.",
     "copy-steam-appid": "Скопіювати ID застосунку Steam",
     "copy-ubisoft-product-id": "Скопіювати ID продукту Ubisoft",
     "open-uplay-r2-configuration-folder": "Відкрити папку конфігурації Uplay R1/R2",

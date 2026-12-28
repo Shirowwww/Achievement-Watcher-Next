@@ -102,7 +102,7 @@ Son loader Uplay ne fait que transmettre chaque appel à l'émulateur Ubisoft du
 
 Une carte titrée avec un nombre est un AppID Steam dont le nom n'a pas encore été trouvé ; une analyse suivante corrige cela. Les descriptions cachées restent cachées quand aucune source ne les a.
 
-Si une mise à jour du jeu a ajouté des succès, utilisez **Paramètres > Avancé > Revérifier les listes de succès** : sinon les listes ne se revérifient que tous les 3 jours.
+Si une mise à jour du jeu a ajouté des succès ou si des descriptions sont dans une autre langue, faites un clic droit sur le jeu > **Actualiser les données du jeu**. Pour toute la bibliothèque, utilisez **Paramètres > Avancé > Revérifier les listes de succès** : sinon les listes ne se revérifient que tous les 3 jours.
 
 ## Les notifications n'apparaissent pas {#notifications-do-not-appear}
 

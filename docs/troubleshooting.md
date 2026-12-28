@@ -128,8 +128,9 @@ from Game Health instead: see [the achievement proxy](uplay-r2.md#the-achievemen
 A card titled with a number is a Steam AppID whose name was not found yet; a later scan fixes it.
 Hidden descriptions stay hidden when no source has them.
 
-If a game update added achievements, use **Settings > Advanced > Recheck achievement lists**: lists
-otherwise check themselves only every 3 days.
+If a game update added achievements, or some descriptions are in another language, right-click the game >
+**Refresh game data**. For the whole library, use **Settings > Advanced > Recheck achievement lists**:
+lists otherwise check themselves only every 3 days.
 
 ## Notifications do not appear
 

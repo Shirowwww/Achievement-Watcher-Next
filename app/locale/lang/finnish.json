@@ -2824,6 +2824,7 @@
     "select-install-folder-uplay-r2-loader-diagnose": "Valitse pelin asennuskansio (jossa Uplay R1/R2 -lataimen .dll sijaitsee)",
     "could-not-diagnose-the-uplay-r2-setup": "Uplay R1/R2 -asennuksen vianmääritystä ei voitu tehdä.",
     "refresh-game-data": "Päivitä pelin tiedot",
+    "refresh-game-data-failed": "Steam ei vastannut. Mitään ei muutettu, yritä hetken kuluttua uudelleen.",
     "copy-steam-appid": "Kopioi Steam AppID",
     "copy-ubisoft-product-id": "Kopioi Ubisoftin tuotetunnus",
     "open-uplay-r2-configuration-folder": "Avaa Uplay R1/R2 -asetuskansio",

@@ -102,7 +102,7 @@ Su cargador Uplay solo pasa cada llamada al emulador de Ubisoft del propio crack
 
 Una tarjeta titulada con un número es un AppID de Steam cuyo nombre aún no se encontró; un análisis posterior lo corrige. Las descripciones ocultas siguen ocultas cuando ninguna fuente las tiene.
 
-Si una actualización del juego añadió logros, usa **Ajustes > Avanzado > Revisar de nuevo las listas de logros**: si no, las listas solo se comprueban cada 3 días.
+Si una actualización del juego añadió logros o hay descripciones en otro idioma, haz clic derecho en el juego > **Actualizar datos del juego**. Para toda la biblioteca, usa **Ajustes > Avanzado > Revisar de nuevo las listas de logros**: si no, las listas solo se comprueban cada 3 días.
 
 ## Las notificaciones no aparecen {#notifications-do-not-appear}
 

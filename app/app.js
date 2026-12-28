@@ -8051,6 +8051,16 @@ var app = {
 
             return { report, repaired, repairError };
           };
+          // A console game's list comes from its own files, never from Steam.
+          const steamListId = !isConsoleSystem && /^[0-9]+$/.test(catalogAppid) ? catalogAppid : null;
+          if (steamListId || isUbisoftSource) {
+            manageItems.push(
+              new MenuItem({
+                label: t('refresh-game-data', 'Refresh game data', 'Actualiser les données du jeu'),
+                click: () => app.refreshGameDataAction(self, appid, steamListId),
+              })
+            );
+          }
           manageItems.push(
             new MenuItem({
               icon: menuIcon('cross.png'),
@@ -9455,15 +9465,7 @@ var app = {
               // needs nothing Steam-specific - it was simply unreachable from this branch.
               appendCrackFixItem();
 
-              emulatorMenu.append(new MenuItem({ type: 'separator' }));
-              emulatorMenu.append(
-                new MenuItem({
-                  label: t('refresh-game-data', 'Refresh game data', 'Actualiser les données du jeu'),
-                  click() {
-                    app.onStart();
-                  },
-                })
-              );
+              if (ubisoftTools.steamAppid || ubisoftTools.uplayId) emulatorMenu.append(new MenuItem({ type: 'separator' }));
               if (ubisoftTools.steamAppid) {
                 emulatorMenu.append(
                   new MenuItem({
@@ -11209,6 +11211,36 @@ var app = {
     Reset achievements does), playtime, caches, per-game settings and the configuration it wrote into
     the game folder. The next scan then meets the game as new. Removing a game only ever hid it.
   */
+  // Asks Steam again for one game's achievement list and texts, then rescans to show them.
+  refreshGameDataAction: async function ($box, appid, steamAppid) {
+    let answered = !steamAppid;
+    if (steamAppid) {
+      setGameBoxBusy($box, t('force-recheck-started', 'Checking for new achievements…', 'Recherche de nouveaux succès…'));
+      try {
+        await steamParser.getGameData({
+          appID: steamAppid,
+          lang: schemaLanguage.get(appid) || app.config.achievement.lang,
+          showHidden: app.config.achievement.showHidden === true,
+          forceRecheck: true,
+          onRecheck: (succeeded) => (answered = succeeded),
+        });
+      } finally {
+        clearGameBoxBusy($box);
+      }
+    }
+    debug.log(`[refresh] ${appid}: ${answered ? 'achievement list asked again' : 'Steam did not answer'}`);
+    if (!answered) {
+      remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+        type: 'warning',
+        title: t('refresh-game-data', 'Refresh game data', 'Actualiser les données du jeu'),
+        message: t('refresh-game-data-failed', 'Steam did not answer. Nothing was changed, try again in a moment.', 'Steam n’a pas répondu. Rien n’a été modifié, réessaie dans un instant.'),
+        noLink: true,
+      });
+      return false;
+    }
+    await app.onStart();
+    return true;
+  },
   forgetGameAction: async function (appid) {
     const game = gameList.find((g) => g && String(g.appid) === String(appid));
     if (!game) return false;

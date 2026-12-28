@@ -2824,6 +2824,7 @@
     "select-install-folder-uplay-r2-loader-diagnose": "Επιλέξτε τον φάκελο εγκατάστασης του παιχνιδιού (εκεί όπου βρίσκεται το .dll του loader Uplay R1/R2)",
     "could-not-diagnose-the-uplay-r2-setup": "Δεν ήταν δυνατή η διάγνωση της διαμόρφωσης Uplay R1/R2.",
     "refresh-game-data": "Ανανέωση δεδομένων παιχνιδιού",
+    "refresh-game-data-failed": "Το Steam δεν απάντησε. Δεν άλλαξε τίποτα, δοκιμάστε ξανά σε λίγο.",
     "copy-steam-appid": "Αντιγραφή Steam AppID",
     "copy-ubisoft-product-id": "Αντιγραφή του product ID της Ubisoft",
     "open-uplay-r2-configuration-folder": "Άνοιγμα φακέλου ρυθμίσεων Uplay R1/R2",

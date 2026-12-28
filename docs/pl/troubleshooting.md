@@ -102,7 +102,7 @@ Jej loader Uplay tylko przekazuje każde wywołanie do emulatora Ubisoft samego 
 
 Karta zatytułowana liczbą to AppID Steam, którego nazwy jeszcze nie znaleziono; kolejne skanowanie to naprawi. Ukryte opisy pozostają ukryte, gdy żadne źródło ich nie ma.
 
-Jeśli aktualizacja gry dodała osiągnięcia, użyj **Ustawienia > Zaawansowane > Ponownie sprawdź listy osiągnięć**: inaczej listy sprawdzają się tylko co 3 dni.
+Jeśli aktualizacja gry dodała osiągnięcia albo część opisów jest w innym języku, kliknij grę prawym przyciskiem > **Odśwież dane gry**. Dla całej biblioteki użyj **Ustawienia > Zaawansowane > Ponownie sprawdź listy osiągnięć**: inaczej listy sprawdzają się tylko co 3 dni.
 
 ## Powiadomienia się nie pojawiają {#notifications-do-not-appear}
 

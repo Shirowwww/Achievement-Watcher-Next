@@ -2824,6 +2824,7 @@
     "select-install-folder-uplay-r2-loader-diagnose": "Chọn thư mục cài đặt của trò chơi (nơi có tệp .dll của Uplay R1/R2 loader)",
     "could-not-diagnose-the-uplay-r2-setup": "Không thể chẩn đoán thiết lập Uplay R1/R2.",
     "refresh-game-data": "Làm mới dữ liệu trò chơi",
+    "refresh-game-data-failed": "Steam không phản hồi. Không có gì bị thay đổi, hãy thử lại sau giây lát.",
     "copy-steam-appid": "Chép Steam AppID",
     "copy-ubisoft-product-id": "Chép mã sản phẩm Ubisoft",
     "open-uplay-r2-configuration-folder": "Mở thư mục cấu hình Uplay R1/R2",

@@ -888,7 +888,7 @@ module.exports.getGameData = async (cfg) => {
     }
 
     // Self-repair: patch blank fields and pick up achievements a game update added (Steam gives no
-    // change notification). Runs every 3 days, or immediately if forced from Settings > Advanced.
+    // change notification). Runs every 3 days, or immediately if forced (Settings > Advanced, or one game's menu).
     // A user who hand-curates steam_cache can turn this off entirely; forceRecheck is still honored
     // since that is an explicit, one-off action rather than the automatic background pass.
     const triedRecently = !cfg.forceRecheck && (cfg.disableAutoRefresh || (result && result.descBackfilledAt && Date.now() - result.descBackfilledAt < DESC_RECHECK_MS));
@@ -915,6 +915,7 @@ module.exports.getGameData = async (cfg) => {
         result.descBackfilledAt = Date.now();
         needSaving = true;
       }
+      if (typeof cfg.onRecheck === 'function') cfg.onRecheck(recheckSucceeded);
       if (recheckSucceeded) {
         result.descBackfilledAt = Date.now();
         /*

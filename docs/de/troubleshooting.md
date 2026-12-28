@@ -102,7 +102,7 @@ Sein Uplay-Loader reicht jeden Aufruf nur an den eigenen Ubisoft-Emulator des Cr
 
 Eine Karte mit einer Zahl als Titel ist eine Steam-AppID, deren Name noch nicht gefunden wurde; ein späterer Scan behebt das. Versteckte Beschreibungen bleiben versteckt, wenn keine Quelle sie hat.
 
-Hat ein Spiel-Update Erfolge hinzugefügt, nutze **Einstellungen > Erweitert > Erfolgslisten erneut prüfen**: Sonst prüfen sich die Listen nur alle 3 Tage neu.
+Hat ein Spiel-Update Erfolge hinzugefügt oder sind Beschreibungen in einer anderen Sprache, klicke mit der rechten Maustaste auf das Spiel > **Spieldaten aktualisieren**. Für die ganze Bibliothek nutze **Einstellungen > Erweitert > Erfolgslisten erneut prüfen**: Sonst prüfen sich die Listen nur alle 3 Tage neu.
 
 ## Benachrichtigungen erscheinen nicht {#notifications-do-not-appear}
 

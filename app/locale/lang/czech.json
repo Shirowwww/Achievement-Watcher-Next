@@ -2824,6 +2824,7 @@
     "select-install-folder-uplay-r2-loader-diagnose": "Vyberte složku instalace hry (kde je .dll loaderu Uplay R1/R2)",
     "could-not-diagnose-the-uplay-r2-setup": "Nastavení Uplay R1/R2 se nepodařilo diagnostikovat.",
     "refresh-game-data": "Obnovit data hry",
+    "refresh-game-data-failed": "Steam neodpověděl. Nic se nezměnilo, zkuste to za chvíli znovu.",
     "copy-steam-appid": "Kopírovat ID aplikace Steam",
     "copy-ubisoft-product-id": "Kopírovat ID produktu Ubisoft",
     "open-uplay-r2-configuration-folder": "Otevřít složku konfigurace Uplay R1/R2",

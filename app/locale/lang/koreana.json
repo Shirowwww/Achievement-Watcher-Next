@@ -2824,6 +2824,7 @@
     "select-install-folder-uplay-r2-loader-diagnose": "게임 설치 폴더를 고르세요(Uplay R1/R2 로더 .dll이 있는 곳)",
     "could-not-diagnose-the-uplay-r2-setup": "Uplay R1/R2 설정을 진단하지 못했습니다.",
     "refresh-game-data": "게임 데이터 새로 고침",
+    "refresh-game-data-failed": "Steam이 응답하지 않았습니다. 변경된 내용은 없습니다. 잠시 후 다시 시도하세요.",
     "copy-steam-appid": "Steam AppID 복사",
     "copy-ubisoft-product-id": "Ubisoft 제품 ID 복사",
     "open-uplay-r2-configuration-folder": "Uplay R1/R2 설정 폴더 열기",

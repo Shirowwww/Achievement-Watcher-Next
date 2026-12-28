@@ -102,7 +102,7 @@ Il suo loader Uplay passa ogni chiamata all'emulatore Ubisoft del crack, quindi 
 
 Una scheda con un numero come titolo è un AppID Steam il cui nome non è ancora stato trovato; una scansione successiva lo corregge. Le descrizioni nascoste restano nascoste quando nessuna fonte le ha.
 
-Se un aggiornamento del gioco ha aggiunto obiettivi, usa **Impostazioni > Avanzate > Riverifica elenchi obiettivi**: altrimenti gli elenchi si ricontrollano solo ogni 3 giorni.
+Se un aggiornamento del gioco ha aggiunto obiettivi o se alcune descrizioni sono in un'altra lingua, fai clic destro sul gioco > **Aggiorna dati del gioco**. Per tutta la libreria usa **Impostazioni > Avanzate > Riverifica elenchi obiettivi**: altrimenti gli elenchi si ricontrollano solo ogni 3 giorni.
 
 ## Le notifiche non compaiono {#notifications-do-not-appear}
 

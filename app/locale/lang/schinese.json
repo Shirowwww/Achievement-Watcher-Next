@@ -2824,6 +2824,7 @@
     "select-install-folder-uplay-r2-loader-diagnose": "选择游戏的安装文件夹（Uplay R1/R2 加载器 .dll 所在位置）",
     "could-not-diagnose-the-uplay-r2-setup": "无法诊断 Uplay R1/R2 设置。",
     "refresh-game-data": "刷新游戏数据",
+    "refresh-game-data-failed": "Steam 没有响应。未做任何更改，请稍后重试。",
     "copy-steam-appid": "复制 Steam 应用 ID",
     "copy-ubisoft-product-id": "复制 Ubisoft 产品 ID",
     "open-uplay-r2-configuration-folder": "打开 Uplay R1/R2 配置文件夹",

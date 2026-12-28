@@ -51,6 +51,8 @@ renamed in 3.9.0 and the history is kept under one file.
   emulator. A game whose save place is unknown starts unticked. The crack goes into a backup you can restore,
   and a cracked game you already played is left as it is. So is one whose crack the fix cannot replace, such as
   ColdClient.
+- **Refresh one game's data.** Right-click a game > Refresh game data asks Steam again for its achievement
+  list and texts, such as hidden descriptions left in English, without waiting for the check every 3 days.
 - **Live popups for Epic Games Store games.** With your Epic account connected in Settings > Accounts, an
   achievement earned in an Epic game now gets its popup within about 30 seconds, and shows in the
   library at once.

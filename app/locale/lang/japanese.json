@@ -2824,6 +2824,7 @@
     "select-install-folder-uplay-r2-loader-diagnose": "ゲームのインストールフォルダを選択（Uplay R1/R2 ローダーの .dll がある場所）",
     "could-not-diagnose-the-uplay-r2-setup": "Uplay R1/R2 のセットアップを診断できませんでした。",
     "refresh-game-data": "ゲームデータを更新",
+    "refresh-game-data-failed": "Steam から応答がありませんでした。変更はありません。しばらくしてからもう一度お試しください。",
     "copy-steam-appid": "Steam アプリ ID をコピー",
     "copy-ubisoft-product-id": "Ubisoft 製品 ID をコピー",
     "open-uplay-r2-configuration-folder": "Uplay R1/R2 設定フォルダを開く",

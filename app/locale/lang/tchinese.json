@@ -2824,6 +2824,7 @@
     "select-install-folder-uplay-r2-loader-diagnose": "選擇遊戲的安裝資料夾（Uplay R1/R2 載入器 .dll 所在的位置）",
     "could-not-diagnose-the-uplay-r2-setup": "無法診斷 Uplay R1/R2 設定。",
     "refresh-game-data": "重新整理遊戲資料",
+    "refresh-game-data-failed": "Steam 沒有回應。未做任何變更，請稍後再試。",
     "copy-steam-appid": "複製 Steam AppID",
     "copy-ubisoft-product-id": "複製 Ubisoft 產品 ID",
     "open-uplay-r2-configuration-folder": "開啟 Uplay R1/R2 設定資料夾",

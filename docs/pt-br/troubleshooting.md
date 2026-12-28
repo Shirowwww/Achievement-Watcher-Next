@@ -102,7 +102,7 @@ O loader Uplay dele só repassa cada chamada para o emulador Ubisoft do próprio
 
 Um cartão com um número como título é um AppID Steam cujo nome ainda não foi encontrado; uma verificação seguinte corrige. Descrições ocultas continuam ocultas quando nenhuma fonte as tem.
 
-Se uma atualização do jogo acrescentou conquistas, use **Configurações > Avançado > Reverificar listas de conquistas**: fora isso, as listas só se verificam a cada 3 dias.
+Se uma atualização do jogo acrescentou conquistas ou se há descrições em outro idioma, clique com o botão direito no jogo > **Atualizar dados do jogo**. Para a biblioteca inteira, use **Configurações > Avançado > Reverificar listas de conquistas**: fora isso, as listas só se verificam a cada 3 dias.
 
 ## As notificações não aparecem {#notifications-do-not-appear}
 

@@ -2824,6 +2824,7 @@
     "select-install-folder-uplay-r2-loader-diagnose": "Válaszd ki a játék telepítési mappáját (ahol az Uplay R1/R2 loader .dll-je van)",
     "could-not-diagnose-the-uplay-r2-setup": "Az Uplay R1/R2 beállítás diagnosztizálása nem sikerült.",
     "refresh-game-data": "Játékadatok frissítése",
+    "refresh-game-data-failed": "A Steam nem válaszolt. Semmi sem változott, próbáld újra kicsit később.",
     "copy-steam-appid": "Steam alkalmazásazonosító másolása",
     "copy-ubisoft-product-id": "Ubisoft termékazonosító másolása",
     "open-uplay-r2-configuration-folder": "Uplay R1/R2 konfigurációs mappa megnyitása",

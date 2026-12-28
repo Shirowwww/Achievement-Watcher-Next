@@ -2824,6 +2824,7 @@
     "select-install-folder-uplay-r2-loader-diagnose": "Oyunun kurulum klasörünü seç (Uplay R1/R2 loader .dll’sinin bulunduğu yer)",
     "could-not-diagnose-the-uplay-r2-setup": "Uplay R1/R2 kurulumu teşhis edilemedi.",
     "refresh-game-data": "Oyun verilerini yenile",
+    "refresh-game-data-failed": "Steam yanıt vermedi. Hiçbir şey değiştirilmedi, birazdan tekrar deneyin.",
     "copy-steam-appid": "Steam uygulama kimliğini kopyala",
     "copy-ubisoft-product-id": "Ubisoft ürün kimliğini kopyala",
     "open-uplay-r2-configuration-folder": "Uplay R1/R2 yapılandırma klasörünü aç",
