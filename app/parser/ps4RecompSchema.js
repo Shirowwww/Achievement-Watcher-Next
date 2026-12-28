@@ -87,7 +87,11 @@ function recoveredNpcommid(file, key, files = null) {
   } catch {
     return '';
   }
-  if (!recoveredIds.has(stamp)) recoveredIds.set(stamp, formats.findNpcommid(files || readTrpFile(file), key));
+  if (!recoveredIds.has(stamp)) {
+    const entries = files || readTrpFile(file);
+    if (!entries) return '';
+    recoveredIds.set(stamp, formats.findNpcommid(entries, key));
+  }
   return recoveredIds.get(stamp);
 }
 
@@ -105,7 +109,9 @@ function setTitle(root, set, npcommid) {
   if (!setTitles.has(stamp)) {
     const exported = set.exports.length > 0 ? containerOf(formats.readExportFolder(set.exports[0]), { npcommid }, '') : null;
     const key = trophyKey(root);
-    const container = exported || (set.trp ? containerOf(readTrpFile(set.trp), { npcommid: npcommid || recoveredNpcommid(set.trp, key) }, key) : null);
+    const packed = !exported && set.trp ? readTrpFile(set.trp) : null;
+    if (!exported && !packed) return '';
+    const container = exported || containerOf(packed, { npcommid: npcommid || recoveredNpcommid(set.trp, key, packed) }, key);
     const document = container && (container.documents.get('') || container.documents.values().next().value);
     setTitles.set(stamp, document ? String(document.title || '') : '');
   }

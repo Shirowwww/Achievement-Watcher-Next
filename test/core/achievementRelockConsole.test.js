@@ -313,3 +313,24 @@ test('MadnessPatch profiles found by its reader are relocked and their baseline 
   assert.deepEqual(JSON.parse(fs.readFileSync(baseline, 'utf8')).unlocked, ['MADNESSPATCH_2']);
   restoreAndCompare(madnesspatch.APPID, result, [[stateFile, Buffer.from('UnlockFlag = 6\n')]]);
 });
+
+// shadPS4 numbers its trophies, and the row on screen hands its number over as text.
+test('the confirmation names a shadPS4 trophy by its title, not its number', async () => {
+  const appJs = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'app.js'), 'utf8');
+  const start = appJs.indexOf('  relockAchievementAction: async function (appid, name) {');
+  const action = appJs.slice(start, appJs.indexOf('\n  },\n', start) + 4);
+  const asked = [];
+  const scope = {
+    gameList: [{ appid: 'CUSA00001', name: 'Game', achievement: { list: [{ name: 0, displayName: 'First Blood' }] } }],
+    achievementRelock: { plan: () => ({ appid: 'CUSA00001' }) },
+    isAnyGameRunning: async () => false,
+    relockConfirmDetail: () => '',
+    remote: { getCurrentWindow: () => null, dialog: { showMessageBoxSync: (win, box) => (asked.push(box.message), 0) } },
+    t: (key, english, french, values) => english.replace(/\{(\w+)\}/g, (all, name) => (values && name in values ? values[name] : all)),
+  };
+  const page = new Function(...Object.keys(scope), `return {${action}};`)(...Object.values(scope));
+
+  await page.relockAchievementAction('CUSA00001', '0');
+
+  assert.match(asked[0], /^First Blood goes back to locked in Game/);
+});

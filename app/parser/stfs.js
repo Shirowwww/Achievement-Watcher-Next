@@ -96,6 +96,7 @@ function blockChain(buf, h, start, count, consecutive) {
 }
 
 function readBlocks(buf, h, blocks, size) {
+  if (size > buf.length) return null;
   const out = Buffer.alloc(size);
   let written = 0;
   for (const block of blocks) {

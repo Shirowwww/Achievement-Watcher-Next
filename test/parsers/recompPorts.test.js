@@ -9,6 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { makeTempDir } = require('../helpers/tempDir.js');
+const { whileLocked } = require('../helpers/failingFile.js');
 
 const ENV_KEYS = ['APPDATA', 'LOCALAPPDATA', 'XDG_DATA_HOME'];
 
@@ -748,4 +749,18 @@ test('An installed Nebula is found by its file alone, and another program called
   const entry = ports.knownEntries().find((game) => game.data.port === 'nebula');
   assert.equal(entry.data.saveFile, file);
   assert.deepEqual(ports.earnedIdsFor(entry.data), ['first_star']);
+});
+
+test('a dates file locked for a moment keeps the dates it holds', (t) => {
+  const { ports, roaming } = profile(t);
+  const dataRoot = makeTempDir('aw-recomp-locked-');
+  ports.setDataRoot(dataRoot);
+  ports.recordObservedTimes('smb1r', ['SMB1_CLEAR'], 1700000000);
+  const [name] = fs.readdirSync(path.join(dataRoot, 'cfg'));
+
+  whileLocked(path.join(dataRoot, 'cfg', name), () => ports.recordObservedTimes('other', ['X'], 1800000000));
+
+  const file = path.join(roaming, 'SMB1R', 'achievements.sav');
+  write(file, '1');
+  assert.equal(ports.getAchievements({ port: 'smb1r', saveFile: file })[0].earned_time, 1700000000);
 });

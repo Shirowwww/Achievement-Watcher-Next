@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 const { listHosts, hostPath, hostsFor } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
+const { readJsonStoreSync, writeFileAtomicSync } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
 const formats = require(path.join(__dirname, 'recompPortFormats.js'));
 const art = require(path.join(__dirname, 'recompPortArt.js'));
 const quiver = require(path.join(__dirname, 'quiver.js'));
@@ -296,19 +297,22 @@ function observedTimes() {
 
 // Writes down the moment ids were seen, once: a date already kept is never moved.
 function recordObservedTimes(portId, ids, now = Math.floor(Date.now() / 1000)) {
-  const times = observedTimes();
+  const file = timesFile();
+  let times;
+  try {
+    times = readJsonStoreSync(file);
+  } catch (err) {
+    debug.warn(`[recompPorts] could not keep the unlock dates: ${err}`);
+    return;
+  }
+  if (!times || typeof times !== 'object' || Array.isArray(times)) times = {};
   const seen = times[portId] && typeof times[portId] === 'object' ? { ...times[portId] } : {};
   const added = ids.filter((id) => !(Number(seen[id]) > 0));
   if (added.length === 0) return;
   for (const id of added) seen[id] = now;
-  const file = timesFile();
-  const temporary = `${file}.${process.pid}.tmp`;
   try {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(temporary, JSON.stringify({ ...times, [portId]: seen }), 'utf8');
-    fs.renameSync(temporary, file);
+    writeFileAtomicSync(file, JSON.stringify({ ...times, [portId]: seen }));
   } catch (err) {
-    fs.rmSync(temporary, { force: true });
     debug.warn(`[recompPorts] could not keep the unlock dates: ${err}`);
   }
 }

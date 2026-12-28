@@ -79,6 +79,19 @@ function readFileRetrySync(file, encoding) {
   return retryRecoverable(() => fs.readFileSync(file, encoding));
 }
 
+/*
+  The JSON a read-then-write store starts from: null when there is no file, or no JSON in it. Any other
+  failure is thrown: a file locked for a moment must not be saved over by an almost empty one.
+*/
+function readJsonStoreSync(file) {
+  try {
+    return JSON.parse(readFileRetrySync(file, 'utf8'));
+  } catch (err) {
+    if (err instanceof SyntaxError || err.code === 'ENOENT') return null;
+    throw err;
+  }
+}
+
 function unlinkForce(file) {
   try {
     clearReadOnly(file);
@@ -252,4 +265,4 @@ function quarantineCorruptFile(file) {
   }
 }
 
-module.exports = { replaceFileSync, writeFileAtomicSync, readFileRetrySync, clearReadOnly, unlinkForce, removeTreeForce, sweepSidecars, renameRetry, quarantineCorruptFile };
+module.exports = { replaceFileSync, writeFileAtomicSync, readFileRetrySync, readJsonStoreSync, clearReadOnly, unlinkForce, removeTreeForce, sweepSidecars, renameRetry, quarantineCorruptFile };

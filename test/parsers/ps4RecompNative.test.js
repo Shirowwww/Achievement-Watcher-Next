@@ -21,6 +21,7 @@ process.env.LOCALAPPDATA = localAppData;
 
 const ps4Recomp = require(path.join(__dirname, '..', '..', 'app', 'parser', 'ps4Recomp.js'));
 const fixture = require(path.join(__dirname, '..', 'helpers', 'ps4Recomp.js'));
+const { whileLocked } = require('../helpers/failingFile.js');
 
 ps4Recomp.setDataRoot(path.join(temp, 'userData'));
 const { identifyPort } = ps4Recomp._internal;
@@ -196,6 +197,15 @@ function ufcGame(id, npcommid) {
   fixture.write(path.join(localAppData, `${id}Native`, 'sacredfire.ini'), `\uFEFFfullscreen=1\r\ngame=${dump}\r\n`);
   return dump;
 }
+
+test('a PORTHEON source held for a moment does not lose its games for good', () => {
+  const pkg = dir('portheon-held', 'PORTHEON-3.4.3');
+  const source = fixture.write(path.join(pkg, 'src', 'portheon.c'), PORTHEON_SOURCE);
+  fs.mkdirSync(path.join(pkg, 'games', 'UFC3'), { recursive: true });
+  const { findPackage } = require('../../app/parser/ps4RecompPackages.js');
+  assert.deepEqual(whileLocked(source, () => findPackage(pkg)), []);
+  assert.ok(findPackage(pkg).length > 0);
+});
 
 test('a PORTHEON package gives each UFC port it declares, the moved one included', () => {
   const pkg = dir('portheon', 'PORTHEON-3.4.3');

@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const { retryAfterToMs } = require('../util/networkCircuit.js');
+const { readJsonStoreSync, writeFileAtomicSync } = require('../util/replaceFile.js');
 
 const SOURCE = 'RetroAchievements';
 const DATA_TYPE = 'retroAchievements';
@@ -116,26 +117,11 @@ function readJson(file) {
 }
 
 /*
-  Temp sibling then rename: the Watchdog writes state.json while the library reads it, and a torn
-  file reads as "nothing unlocked", which announces every unlock again. A rename refused by Windows
-  (a read-only or locked target) falls back to writing in place rather than losing the update.
+  Whole or not at all: the Watchdog writes state.json while the library reads it, and a torn file
+  reads as "nothing unlocked", which announces every unlock again.
 */
 function writeJson(file, value) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const contents = JSON.stringify(value, null, 2);
-  const temporary = `${file}.${process.pid}.tmp`;
-  try {
-    fs.writeFileSync(temporary, contents, 'utf8');
-    fs.renameSync(temporary, file);
-  } catch {
-    fs.writeFileSync(file, contents, 'utf8');
-  } finally {
-    try {
-      if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
-    } catch {
-      /* the rename already consumed it */
-    }
-  }
+  writeFileAtomicSync(file, JSON.stringify(value, null, 2));
 }
 
 function saveAuth(auth) {
@@ -576,13 +562,18 @@ async function fetchRecentUnlocks(auth, minutes, options = {}) {
   return unlocks.sort((a, b) => a.time - b.time);
 }
 
-// Record live unlocks in the cached state, so the library shows them before the next import.
+// Record live unlocks in the cached state, so the library shows them before the next import. A state
+// that cannot be read or saved is left as it is: that import fetches the game again.
 function recordUnlocks(gameId, unlocks) {
   const schema = readSchema(gameId);
   if (!schema) return;
   const fresh = {};
   for (const unlock of unlocks) fresh[unlock.achievementId] = { earned: true, earned_time: unlock.time, hardcore: unlock.hardcore };
-  writeJson(stateFile(gameId), mergeState(readState(gameId), fresh, schema.achievement.list));
+  try {
+    writeJson(stateFile(gameId), mergeState(readJsonStoreSync(stateFile(gameId)), fresh, schema.achievement.list));
+  } catch {
+    /* the next import has them */
+  }
 }
 
 function listCachedTitles() {

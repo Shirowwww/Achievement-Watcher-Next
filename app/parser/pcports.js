@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 const { hostPath, hostsFor, firstExisting } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
+const { readJsonStoreSync, writeFileAtomicSync } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
 
 const SOURCE = 'PC Port';
 const TYPE = 'pcports';
@@ -249,16 +250,20 @@ function observedTimes() {
 
 // Writes down the moment ids were seen, once: a date already kept is never moved.
 function recordObservedTimes(ids, now = Math.floor(Date.now() / 1000)) {
-  const times = observedTimes();
+  const file = timesFile();
+  let times;
+  try {
+    times = readJsonStoreSync(file);
+  } catch (err) {
+    debug.warn(`[pcports] could not keep the unlock dates: ${err}`);
+    return;
+  }
+  if (!times || typeof times !== 'object' || Array.isArray(times)) times = {};
   const added = ids.filter((id) => !(Number(times[id]) > 0));
   if (added.length === 0) return;
   for (const id of added) times[id] = now;
-  const file = timesFile();
-  const temporary = `${file}.${process.pid}.tmp`;
   try {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(temporary, JSON.stringify(times), 'utf8');
-    fs.renameSync(temporary, file);
+    writeFileAtomicSync(file, JSON.stringify(times));
   } catch (err) {
     debug.warn(`[pcports] could not keep the unlock dates: ${err}`);
   }

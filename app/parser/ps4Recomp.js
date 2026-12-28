@@ -12,7 +12,7 @@ const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 const { isRegularFile, isRealDirectory } = fsProbe;
 const { hostPath, hostsFor, allowedFromConfig, pathKey } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
-const { writeFileAtomicSync } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
+const { readJsonStoreSync, writeFileAtomicSync } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
 const { relocated } = require(path.join(__dirname, '..', 'util', 'movedPath.js'));
 const { readSettledJson } = require(path.join(__dirname, '..', 'util', 'settledJson.js'));
 const formats = require(path.join(__dirname, 'ps4RecompTrophies.js'));
@@ -795,17 +795,18 @@ function logNames(info) {
 function rememberUnlocks(appid, unlocked) {
   const file = journalFile(appid);
   let stored = {};
+  let readable = true;
   try {
-    const parsed = JSON.parse(readText(file, formats.MAX_SMALL_BYTES) || '{}');
+    const parsed = readJsonStoreSync(file);
     if (parsed && parsed.unlocked && typeof parsed.unlocked === 'object') stored = parsed.unlocked;
   } catch (err) {
-    debug.warn(`[ps4recomp] unreadable unlock journal '${file}', starting it again: ${err}`);
-    stored = {};
+    debug.warn(`[ps4recomp] unlock journal '${file}' could not be read, left as it is: ${err}`);
+    readable = false;
   }
   const merged = new Map(Object.entries(stored).filter(([id, time]) => /^\d{1,4}$/.test(id) && Number.isFinite(time)));
   const grew = [...unlocked.keys()].some((id) => !merged.has(id));
   for (const [id, time] of unlocked) if (!merged.has(id) || (time > 0 && !(merged.get(id) > 0))) merged.set(id, time);
-  if (grew) {
+  if (grew && readable) {
     try {
       writeFileAtomicSync(file, JSON.stringify({ unlocked: Object.fromEntries(merged) }));
     } catch (err) {

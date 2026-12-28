@@ -10966,7 +10966,7 @@ var app = {
       remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), { type: 'info', title: t('relock-ach-title', 'Re-lock achievement', 'Reverrouiller le succès'), message, detail });
       return false;
     }
-    const listed = (game.achievement && Array.isArray(game.achievement.list) ? game.achievement.list : []).find((entry) => entry && entry.name === name);
+    const listed = (game.achievement && Array.isArray(game.achievement.list) ? game.achievement.list : []).find((entry) => entry && String(entry.name) === String(name));
     const confirmed = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
       type: 'warning',
       title: t('relock-ach-confirm-title', 'Re-lock this achievement?', 'Reverrouiller ce succès ?'),

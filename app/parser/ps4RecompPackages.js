@@ -71,8 +71,10 @@ function declarationOf(file) {
     return null;
   }
   if (!declarations.has(stamp)) {
+    // Not kept when it could not be read: a file held for a moment is not one without a declaration.
     const body = formats.readBounded(file, MAX_SOURCE_BYTES);
-    declarations.set(stamp, body ? declaration(body.toString('utf8')) : null);
+    if (!body) return null;
+    declarations.set(stamp, declaration(body.toString('utf8')));
   }
   return declarations.get(stamp);
 }

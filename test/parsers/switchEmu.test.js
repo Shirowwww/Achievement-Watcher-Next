@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { makeTempDir } = require('../helpers/tempDir');
+const { whileLocked } = require('../helpers/failingFile.js');
 
 // The data folder, the profile folders and the home folder all point into temporary folders.
 process.env.AW_USER_DATA = makeTempDir('aw-switchemu-data-');
@@ -401,4 +402,11 @@ test('a crafted memory address in a downloaded list cannot stall the check', () 
   const started = Date.now();
   assert.equal(parseMemAddress(`main${' ]'.repeat(40)}!`), null);
   assert.ok(Date.now() - started < 1000);
+});
+
+test('a lists copy held for a moment is read again, not remembered as empty', async () => {
+  freshPc();
+  await withLists();
+  assert.deepEqual(whileLocked(lists.cacheFile(), () => lists.allLists()), {});
+  assert.deepEqual(Object.keys(lists.allLists()), [HOLLOW]);
 });

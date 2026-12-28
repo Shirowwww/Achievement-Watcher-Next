@@ -19,6 +19,7 @@ process.env.APPDATA = appData;
 const ps4Recomp = require(path.join(__dirname, '..', '..', 'app', 'parser', 'ps4Recomp.js'));
 const logs = require(path.join(__dirname, '..', '..', 'app', 'parser', 'ps4RecompLogs.js'));
 const fixture = require(path.join(__dirname, '..', 'helpers', 'ps4Recomp.js'));
+const { whileLocked } = require('../helpers/failingFile.js');
 
 ps4Recomp.setDataRoot(path.join(temp, 'userData'));
 const { identifyPort, scriptDefault, parseExtraEnv } = ps4Recomp._internal;
@@ -551,4 +552,23 @@ test('a log over the read limit keeps its last lines, without the one cut in hal
   assert.deepEqual(logs.readLog(file, 20).lines, ['3 1700000002']);
   fs.appendFileSync(file, '4 1700000003\n');
   assert.deepEqual(logs.readLog(file, 20).lines, ['3 1700000002', '4 1700000003']);
+});
+
+test('an unlock journal locked for a moment keeps the unlocks its log no longer shows', (t) => {
+  const root = fixture.makePort(dir('locked-journal', 'Bloodborne'), 'bloodborne');
+  fixture.makeGameDump(path.join(root, 'CUSA00900'), { title: 'Bloodborne' });
+  const [record] = ps4Recomp.scan(root);
+  const journal = ps4Recomp._internal.journalFile(record.appid);
+  fs.rmSync(journal, { force: true });
+  t.after(() => fs.rmSync(journal, { force: true }));
+  const log = path.join(record.data.userDir, 'last_run.log');
+  const ids = () => ps4Recomp.getAchievements(record.data).map((u) => u.id).sort();
+  fixture.write(log, 'Runtime: trophy 12 unlocked\n');
+  assert.deepEqual(ids(), ['12']);
+
+  // The next session starts the log again.
+  fixture.write(log, 'Runtime: trophy 5 unlocked\n');
+  whileLocked(journal, ids);
+
+  assert.deepEqual(ids(), ['12', '5']);
 });

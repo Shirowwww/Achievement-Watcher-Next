@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const ra = require('../../app/parser/retroAchievements.js');
 const { makeTempDir } = require('../helpers/tempDir');
+const { whileDiskFull, whileLocked } = require('../helpers/failingFile.js');
 
 const KEY = 'AbCdEf0123456789AbCdEf0123456789';
 
@@ -407,4 +408,28 @@ test('a cache whose state is missing or unreadable asks for a repair import', ()
   assert.equal(ra.needsRepair(), false);
   fs.writeFileSync(path.join(userData, 'steam_cache', 'retroachievements', '1', 'state.json'), '');
   assert.equal(ra.needsRepair(), true);
+});
+
+test('a live unlock recorded while the state file is locked keeps the earlier unlocks', () => {
+  const dir = tempUserData();
+  ra.writeGame('1', SONIC);
+  const file = path.join(dir, 'steam_cache', 'retroachievements', '1', 'state.json');
+  const before = fs.readFileSync(file, 'utf8');
+  assert.ok(Object.keys(JSON.parse(before)).length > 0);
+
+  whileLocked(file, () => ra.recordUnlocks('1', [{ achievementId: '11', time: 1700000000, hardcore: true }]));
+
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+});
+
+test('a full disk leaves the unlocks already saved as they were', () => {
+  const dir = tempUserData();
+  ra.writeGame('1', SONIC);
+  const file = path.join(dir, 'steam_cache', 'retroachievements', '1', 'state.json');
+  const before = fs.readFileSync(file, 'utf8');
+
+  whileDiskFull(() => ra.recordUnlocks('1', [{ achievementId: '11', time: 1700000000, hardcore: true }]));
+
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+  assert.deepEqual(fs.readdirSync(path.dirname(file)).sort(), ['schema.json', 'state.json']);
 });

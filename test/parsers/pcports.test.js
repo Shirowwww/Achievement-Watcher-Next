@@ -13,6 +13,7 @@ const test = require('node:test');
 
 const pcports = require(path.join(__dirname, '..', '..', 'app', 'parser', 'pcports.js'));
 const { COUNT, PNG, writeFile, languageText, makeInstall, writeUnlocks, unlockText } = require(path.join(__dirname, '..', 'helpers', 'pcports.js'));
+const { whileLocked } = require('../helpers/failingFile.js');
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-pcports-'));
 pcports.setDataRoot(path.join(temp, 'userData'));
@@ -146,4 +147,20 @@ test('the moment an unlock was seen is kept, and never moved', () => {
   const byId = Object.fromEntries(pcports.getAchievements(found.data).map((entry) => [entry.id, entry.earned_time]));
   assert.equal(byId.achievement2, 1700000000, 'the first sighting stays');
   assert.equal(byId.achievement3, 1700009999);
+});
+
+test('a dates file locked for a moment keeps the dates it holds', () => {
+  const dataRoot = path.join(temp, 'lockedData');
+  pcports.setDataRoot(dataRoot);
+  try {
+    pcports.recordObservedTimes(['achievement2'], 1700000000);
+    const [name] = fs.readdirSync(path.join(dataRoot, 'cfg'));
+    const file = path.join(dataRoot, 'cfg', name);
+
+    whileLocked(file, () => pcports.recordObservedTimes(['achievement3'], 1800000000));
+
+    assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).achievement2, 1700000000);
+  } finally {
+    pcports.setDataRoot(path.join(temp, 'userData'));
+  }
 });

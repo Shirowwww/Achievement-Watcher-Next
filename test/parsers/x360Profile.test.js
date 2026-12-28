@@ -82,6 +82,16 @@ test('anything that is not an STFS package is refused', () => {
   assert.equal(stfs.openPackage(svod), null);
 });
 
+test('a file said to be larger than the whole package is refused before any memory is taken for it', (t) => {
+  const buf = simpleProfile();
+  const at = buf.indexOf('4D5307E6.gpd', 0, 'latin1');
+  buf.writeUInt32BE(0xfffffff0, at + 0x34);
+  const alloc = t.mock.method(Buffer, 'alloc');
+  const file = stfs.openPackage(buf).files.find((entry) => entry.path === '4D5307E6.gpd');
+  assert.equal(file.read(), null);
+  assert.ok(alloc.mock.calls.every((call) => call.arguments[0] <= buf.length));
+});
+
 test('a profile lists each game with achievements, its unlocks and their dates', () => {
   const root = makeTempDir('aw-x360-profile-');
   const file = write(root, PROFILE_ID, simpleProfile());

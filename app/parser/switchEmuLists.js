@@ -136,7 +136,9 @@ function readCacheFile() {
       for (const [titleId, def] of Object.entries(raw.lists)) if (checkDefinition(def, titleId).def) lists[titleId] = def;
       value = { rev: raw.rev ?? null, checkedAt: Number(raw.checkedAt) || 0, lists };
     }
-  } catch {
+  } catch (err) {
+    // Held by another program: nothing for now, and read again next time.
+    if (!(err instanceof SyntaxError)) return EMPTY;
     /* damaged copy: as if none, the next check downloads it again */
   }
   memo = { file, mtimeMs: stat.mtimeMs, size: stat.size, value };
