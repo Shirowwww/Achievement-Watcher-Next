@@ -28,7 +28,7 @@ async function findByReadingContentOfKnownConfigfilesIn(dirPath, exeDir) {
   const list = await glob(
     files.map((file) => '**/' + file),
     // No emulator config lives in a dependency tree, and one can hold tens of thousands of files.
-    { cwd: dirPath, onlyFiles: true, absolute: true, ignore: ['**/node_modules/**'] }
+    { cwd: dirPath, onlyFiles: true, absolute: true, suppressErrors: true, ignore: ['**/node_modules/**'] }
   );
 
   // Every marker found, not the first: a folder that holds several games (a Downloads folder) answers

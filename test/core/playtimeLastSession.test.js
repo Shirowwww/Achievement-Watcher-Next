@@ -176,3 +176,72 @@ test('a backup validates the last session like the other counters', () => {
   assert.throws(() => validatePlaytime([{ appid: '400', total: 1, last: 2, session: 'x' }]));
   assert.throws(() => validatePlaytime([null]), { code: 'corrupt' }, 'an empty row is a corrupt backup, not a crash');
 });
+
+test('a damaged playtime file is set aside and the next session is counted', (t) => {
+  const dir = store(t);
+  const file = path.join(dir, 'cfg', 'playtime.json');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, '{ "10": { "total": 36');
+
+  playtimeFile.addSession(file, '20', 60, 1700000000000);
+
+  assert.deepEqual(playtimeFile.read(file, '20'), { total: 60, last: 1700000000 });
+  const aside = fs.readdirSync(path.dirname(file)).find((name) => name.startsWith('playtime.json.corrupt-'));
+  assert.equal(fs.readFileSync(path.join(dir, 'cfg', aside), 'utf8'), '{ "10": { "total": 36');
+});
+
+// The app and the Watchdog are two processes writing one file.
+test('sessions and edits written by two processes at once are all kept', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-playtime-two-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'cfg', 'playtime.json');
+  const module = require.resolve('../../app/util/playtimeFile.js');
+  const rounds = 60;
+  const run = (appid) =>
+    new Promise((resolve, reject) => {
+      const code = `const p = require(process.argv[1]); for (let i = 0; i < ${rounds}; i++) p.addSession(process.argv[2], process.argv[3], 1);`;
+      const child = require('node:child_process').spawn(process.execPath, ['-e', code, module, file, appid], { stdio: 'inherit' });
+      child.on('error', reject);
+      child.on('exit', (status) => (status === 0 ? resolve() : reject(new Error(`exit ${status}`))));
+    });
+
+  await Promise.all([run('10'), run('20')]);
+
+  assert.equal(playtimeFile.read(file, '10').total, rounds);
+  assert.equal(playtimeFile.read(file, '20').total, rounds);
+  assert.deepEqual(fs.readdirSync(path.dirname(file)), ['playtime.json'], 'nothing is left beside it');
+});
+
+test('a session waits for another process that is slow to save, and both are kept', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-playtime-slow-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'playtime.json');
+  const slow = `
+    const fs = require('fs'); const [file] = process.argv.slice(1);
+    fs.writeFileSync(file + '.lock', '', { flag: 'wx' });
+    console.log('held');
+    setTimeout(() => { fs.writeFileSync(file, JSON.stringify({ 20: { total: 7, last: 1 } })); fs.rmSync(file + '.lock'); }, 1500);`;
+  const child = require('node:child_process').spawn(process.execPath, ['-e', slow, file], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const gone = new Promise((resolve) => child.on('exit', resolve));
+  await new Promise((resolve) => child.stdout.once('data', resolve));
+
+  playtimeFile.addSession(file, '10', 5);
+  await gone;
+
+  assert.deepEqual([playtimeFile.read(file, '10').total, playtimeFile.read(file, '20').total], [5, 7]);
+});
+
+test('a lock left by a process that died does not hold playtime back', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-playtime-lock-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'cfg', 'playtime.json');
+  fs.mkdirSync(path.dirname(file));
+  fs.writeFileSync(`${file}.lock`, '');
+  const old = new Date(Date.now() - 60 * 1000);
+  fs.utimesSync(`${file}.lock`, old, old);
+
+  playtimeFile.addSession(file, '10', 5);
+
+  assert.equal(playtimeFile.read(file, '10').total, 5);
+  assert.equal(fs.existsSync(`${file}.lock`), false);
+});

@@ -265,4 +265,4 @@ function quarantineCorruptFile(file) {
   }
 }
 
-module.exports = { replaceFileSync, writeFileAtomicSync, readFileRetrySync, readJsonStoreSync, clearReadOnly, unlinkForce, removeTreeForce, sweepSidecars, renameRetry, quarantineCorruptFile };
+module.exports = { sleepSync, replaceFileSync, writeFileAtomicSync, readFileRetrySync, readJsonStoreSync, clearReadOnly, unlinkForce, removeTreeForce, sweepSidecars, renameRetry, quarantineCorruptFile };

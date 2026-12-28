@@ -5,6 +5,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+// Before fast-glob loads, which keeps the readdir it finds: a folder Windows protects answers EPERM.
+const { readdir } = fs;
+fs.readdir = (dir, ...args) => {
+  if (!String(dir).endsWith('aw-protected')) return readdir(dir, ...args);
+  return process.nextTick(args.at(-1), Object.assign(new Error('EPERM: simulated'), { code: 'EPERM' }));
+};
+test.after(() => {
+  fs.readdir = readdir;
+});
 const { findByReadingContentOfKnownConfigfilesIn } = require('../playtime/steam_appid_find.js');
 const { nestedMarkerFitsExe } = require('../playtime/monitor.js');
 
@@ -37,6 +46,15 @@ test(
   withTmp(async (dir) => {
     put(path.join(dir, 'Binaries', 'Win64', 'steam_appid.txt'), '2202400');
     assert.deepEqual(await findByReadingContentOfKnownConfigfilesIn(dir), { appid: '2202400', nested: true });
+  })
+);
+
+test(
+  'a protected folder beside the marker does not hide it',
+  withTmp(async (dir) => {
+    fs.mkdirSync(path.join(dir, 'aw-protected'));
+    put(path.join(dir, 'steam_appid.txt'), '12345');
+    assert.deepEqual(await findByReadingContentOfKnownConfigfilesIn(dir), { appid: '12345', nested: false });
   })
 );
 
