@@ -1025,7 +1025,7 @@ async function goldbergScanRoots(scope = _activeScanScope) {
 async function splitDownloadsRoots(roots) {
   let guarded = [];
   try {
-    const auto = (await libraryDirs.getEntries()).filter((entry) => entry.enabled && entry.origin === 'auto');
+    const auto = (await libraryDirs.scanEntries()).filter((entry) => entry.enabled && entry.origin === 'auto');
     const folders = auto.length > 0 ? downloadsGames.downloadsFolders() : [];
     guarded = auto.filter((entry) => downloadsGames.isDownloadsFolder(entry.path, folders)).map((entry) => pathKey(entry.path));
   } catch (err) {

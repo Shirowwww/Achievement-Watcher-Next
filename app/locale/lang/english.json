@@ -234,11 +234,6 @@
         "keyRefused": "This key was refused.",
         "keyUnreachable": "The service did not answer, try again later."
       },
-      "extraLanguages": {
-        "name": "Extra achievement languages",
-        "description": "Steam language names separated by commas, for example: french, german. Achievement texts are also kept in these languages, beside English and the interface language.",
-        "invalid": "Not a Steam language name: {names}"
-      },
       "startup": {
         "name": "Launch at startup",
         "description": "Starts AW Next automatically with Windows, hidden in the tray."

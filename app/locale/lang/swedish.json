@@ -234,11 +234,6 @@
         "keyRefused": "Den här nyckeln avvisades.",
         "keyUnreachable": "Tjänsten svarade inte, försök igen senare."
       },
-      "extraLanguages": {
-        "name": "Extra språk för prestationer",
-        "description": "Steam-språknamn åtskilda med kommatecken, till exempel: french, german. Prestationstexter sparas även på dessa språk, utöver engelska och gränssnittets språk.",
-        "invalid": "Inte ett Steam-språknamn: {names}"
-      },
       "startup": {
         "name": "Starta vid systemstart",
         "description": "Startar AW Next automatiskt med Windows, dolt i aktivitetsfältet."

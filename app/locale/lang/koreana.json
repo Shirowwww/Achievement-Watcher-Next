@@ -234,11 +234,6 @@
         "keyRefused": "이 키는 거부되었습니다.",
         "keyUnreachable": "서비스가 응답하지 않습니다. 나중에 다시 시도하세요."
       },
-      "extraLanguages": {
-        "name": "도전 과제 추가 언어",
-        "description": "쉼표로 구분한 Steam 언어 이름입니다. 예: french, german. 영어와 인터페이스 언어 외에 이 언어로도 도전 과제 텍스트를 보관합니다.",
-        "invalid": "Steam 언어 이름이 아닙니다: {names}"
-      },
       "startup": {
         "name": "시작할 때 실행",
         "description": "Windows와 함께 AW Next를 자동으로 실행하고 트레이에 숨깁니다."

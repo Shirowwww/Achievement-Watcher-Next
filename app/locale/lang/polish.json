@@ -234,11 +234,6 @@
         "keyRefused": "Ten klucz został odrzucony.",
         "keyUnreachable": "Usługa nie odpowiedziała, spróbuj ponownie później."
       },
-      "extraLanguages": {
-        "name": "Dodatkowe języki osiągnięć",
-        "description": "Nazwy języków Steam oddzielone przecinkami, na przykład: french, german. Teksty osiągnięć są zachowywane także w tych językach, obok angielskiego i języka interfejsu.",
-        "invalid": "To nie jest nazwa języka Steam: {names}"
-      },
       "startup": {
         "name": "Uruchamiaj przy starcie",
         "description": "Uruchamia AW Next automatycznie z systemem Windows, ukryty w zasobniku."

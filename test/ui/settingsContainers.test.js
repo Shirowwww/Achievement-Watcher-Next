@@ -92,5 +92,5 @@ test('the General head list keeps the seven rows the loader binds by nth-child',
   const ids = rows.map((li) => (li.querySelector('select') || li.querySelector('#hotkey') || li.querySelector('.hotkey-value') || li.querySelector('input') || {}).getAttribute?.('id'));
   assert.deepEqual(ids.slice(0, 7), ['option_lang', 'option_libraryLayout', 'option_showHidden', 'option_mergeDuplicate', 'option_timeMergeRecentFirst', 'option_hideZero', 'hotkey']);
   // Rows after them are bound by the id of their control, so they must have one.
-  assert.deepEqual(ids.slice(7), ['option_localizedGameTitles', 'hotkey-interact', 'hotkey-keyboard', 'option_achievementLanguages']);
+  assert.deepEqual(ids.slice(7), ['option_localizedGameTitles', 'hotkey-interact', 'hotkey-keyboard']);
 });

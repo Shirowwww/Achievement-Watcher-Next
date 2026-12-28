@@ -234,11 +234,6 @@
         "keyRefused": "このキーは拒否されました。",
         "keyUnreachable": "サービスから応答がありません。後でもう一度お試しください。"
       },
-      "extraLanguages": {
-        "name": "実績の追加言語",
-        "description": "Steam の言語名をカンマ区切りで入力します（例: french, german）。英語とインターフェースの言語に加えて、これらの言語でも実績のテキストを保持します。",
-        "invalid": "Steam の言語名ではありません: {names}"
-      },
       "startup": {
         "name": "起動時に開始",
         "description": "AW Next を Windows と一緒に自動起動し、トレイに隠します。"

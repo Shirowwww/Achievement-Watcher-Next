@@ -18,6 +18,7 @@ const REAL_MODULES = {
   'APP/util/onboardingDetect.js': read('util', 'onboardingDetect.js'),
   'APP/util/steamUserOptions.js': read('util', 'steamUserOptions.js'),
   'APP/util/sourceLevels.js': read('util', 'sourceLevels.js'),
+  'APP/util/libraryRefresh.js': read('util', 'libraryRefresh.js'),
   'APP/locale/t.js': read('locale', 't.js'),
   deepmerge: fs.readFileSync(path.join(appDir, 'node_modules', 'deepmerge', 'dist', 'cjs.js'), 'utf8'),
 };
@@ -88,7 +89,10 @@ function installWorld(world) {
     findEntries: async () => world.foundSaveDirs,
     check: async () => true,
     scan: async (dir) => world.folderGames[dir] || [],
-    save: async (entries) => calls.push(['userDir.save', JSON.parse(JSON.stringify(entries))]),
+    save: async (entries) => {
+      window.userDir.saved = entries;
+      calls.push(['userDir.save', JSON.parse(JSON.stringify(entries))]);
+    },
   };
   window.libraryDirs = { getEntries: async () => [], findEntries: async () => [], save: async (entries) => calls.push(['libraryDirs.save', entries]) };
   // Smart Find asks the scan host, which answers with every found folder and its check.
@@ -100,6 +104,7 @@ function installWorld(world) {
     save: async (config) => calls.push(['settings.save', JSON.parse(JSON.stringify(config))]),
   };
   window.resetUI = () => calls.push(['resetUI']);
+  window.applyThemeValue = (value) => calls.push(['applyTheme', value]);
   window.applyInterfaceMode = () => calls.push(['applyInterfaceMode']);
   window.testAchievementWatcherNotification = (...args) => calls.push(['notificationTest', ...args.filter((arg) => typeof arg === 'string')]);
   window.__calls = calls;
@@ -236,6 +241,44 @@ test('Finish saves each choice where Settings reads it, then starts the first sc
     assert.ok(calls.some((call) => call[0] === 'applyInterfaceMode'));
     assert.equal(await page.$eval('#onboarding', (el) => getComputedStyle(el).display), 'none');
   });
+});
+
+test('folders found after Finish are still saved, and the library reads them', async (t) => {
+  await withGuide(t, async (page) => {
+    await page.evaluate(() => {
+      const { findSmartFolders } = window.scanHost;
+      window.scanHost.findSmartFolders = () => new Promise((resolve) => (window.__endSearch = () => resolve(findSmartFolders())));
+      window.app.onStart = () => window.__calls.push(['onStart']);
+    });
+    await answerBasics(page);
+    for (let step = 0; step < 6; step += 1) await page.click('#onboarding-next');
+    await page.waitForFunction(() => window.__calls.some((call) => call[0] === 'resetUI'), { timeout: 5000 });
+    await page.evaluate(() => {
+      window.__calls.length = 0;
+      window.__endSearch();
+    });
+    await settle(page);
+    const calls = await page.evaluate(() => window.__calls);
+    assert.deepEqual(calls.find((call) => call[0] === 'userDir.save')?.[1].map((entry) => entry.path), ['C:/Saves/A']);
+    assert.equal(calls.at(-1)[0], 'onStart', 'saved first, scanned next');
+  });
+});
+
+test('a theme picked in a reopened guide replaces a custom one at once, and the overlay hears of it', async (t) => {
+  const world = baseWorld();
+  world.config.general = { ...world.config.general, onboardingCompleted: true, interfaceMode: 'advanced', theme: 'custom' };
+  await withGuide(t, async (page) => {
+    await page.evaluate(() => {
+      $('#option_theme').append($('<option>').attr('value', 'custom').text('custom'));
+      window.ipcRenderer.send = (...args) => window.__calls.push(args);
+      window.openAchievementWatcherOnboarding(true);
+      $('#onboard-theme').val('steam-blue').trigger('change');
+      $('#onboarding-skip').trigger('click');
+    });
+    await page.waitForFunction(() => !$('#onboarding').is(':visible'), { timeout: 5000 });
+    const calls = await page.evaluate(() => window.__calls.filter((call) => ['applyTheme', 'theme-changed'].includes(call[0])));
+    assert.deepEqual(calls, [['applyTheme', 'steam-blue'], ['theme-changed', 'steam-blue']]);
+  }, world);
 });
 
 test('Skip works from any step of a first run and saves only what was answered', async (t) => {
@@ -425,4 +468,45 @@ test('every step fits the window or scrolls inside its own panel, never past the
       if (i < 5) await page.click('#onboarding-next');
     }
   });
+});
+
+// What a reopened guide's "Save and close" does after `change`: whether the library is searched again.
+async function reopenedRescans(page, change = () => {}) {
+  await page.evaluate(() => {
+    window.__calls.length = 0;
+    window.openAchievementWatcherOnboarding(true);
+  });
+  await settle(page);
+  await page.evaluate(change);
+  await settle(page, 300);
+  await page.evaluate(() => $('#onboarding-skip').trigger('click'));
+  await page.waitForFunction(() => !$('#onboarding').is(':visible'), { timeout: 5000 });
+  await settle(page);
+  return page.evaluate(() => window.__calls.some((call) => call[0] === 'resetUI'));
+}
+
+test('a reopened guide searches the library again only when something in it changed', async (t) => {
+  const world = baseWorld();
+  world.config.general = { ...world.config.general, onboardingCompleted: true, interfaceMode: 'advanced' };
+  // As settings.js hands it over: every source filled in.
+  const levels = { legitSteam: 0, xboxPc: 2, epicOfficial: 2, gogOfficial: 2, ubisoftOfficial: 3, ea: 2 };
+  const switches = 'rockstarOfficial steamEmu greenLuma lumaPlay runeUplay socialClub gog epic rpcs3 shadps4 kytyps5 ps5recomp ps4recomp ps3recomp x360recomp xenia trophynx switchEmu xlln markerpatch madnesspatch pcports retroAchievements psnLibrary importCache';
+  world.config.achievement_source = { ...levels, ...Object.fromEntries(switches.split(' ').map((key) => [key, true])) };
+  world.config.achievement = { lang: 'english', showHidden: false, mergeDuplicate: true };
+  await withGuide(
+    t,
+    async (page) => {
+      assert.equal(await reopenedRescans(page), false, 'nothing changed');
+      assert.equal(await reopenedRescans(page, () => $('#onboard-theme').val('steam-blue').trigger('change')), false, 'a theme is not the library');
+      assert.equal(await reopenedRescans(page, () => $('#onboard-src-rpcs3').val('false').trigger('change')), true, 'a source');
+      assert.equal(await reopenedRescans(page, () => $('#onboard-smart-find').trigger('click')), true, 'a new folder');
+      await page.evaluate(() => {
+        const invoke = window.ipcRenderer.invoke;
+        window.ipcRenderer.invoke = async (channel) => (channel === 'steam:login' ? { ok: true } : invoke(channel));
+      });
+      assert.equal(await reopenedRescans(page, () => $('#onboard-steam-connect').trigger('click')), true, 'an account');
+      assert.equal(await reopenedRescans(page), false, 'the next visit starts clean');
+    },
+    world
+  );
 });

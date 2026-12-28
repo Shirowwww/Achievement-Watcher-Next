@@ -21475,17 +21475,6 @@ html:not([data-platform='linux']) [data-linux-only] {
   font-variant-numeric: tabular-nums;
   color-scheme: inherit;
 }
-/* Settings > General > Extra achievement languages: a list of names, not a number. */
-#settings .arrow-list li .right.input-right #option_achievementLanguages {
-  font-variant-numeric: normal;
-}
-#settings .arrow-list li .right.input-right #option_achievementLanguages::placeholder {
-  font-weight: 400;
-  opacity: 0.55;
-}
-#settings .arrow-list li .right.input-right:has(#option_achievementLanguages[aria-invalid='true']) {
-  border-color: color-mix(in srgb, var(--warning) 70%, transparent);
-}
 /* What is wrong with a recorded shortcut, across the row. Empty, it stays in the page for screen
    readers but takes no grid row. */
 #settings .arrow-list li .shortcut-status {
@@ -21510,14 +21499,8 @@ html:not([data-platform='linux']) [data-linux-only] {
   color: var(--danger, #f87171);
 }
 
-#settings .arrow-list li .achievement-languages-invalid {
-  grid-row: 3;
-  margin-top: 4px;
-  color: var(--warning);
-}
 #settings #options-translation li[hidden],
-#settings #translation-note[hidden],
-#settings .achievement-languages-invalid[hidden] {
+#settings #translation-note[hidden] {
   display: none;
 }
 #settings .auto-backup-folder-path {

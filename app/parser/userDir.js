@@ -8,7 +8,7 @@ const { mapLimit } = require('../util/onboardingDetect.js');
 const { lazyRequire } = require('../util/lazyRequire.js');
 const glob = lazyRequire('fast-glob');
 const fs = require('fs');
-const { writeFileAtomicSync, readFileRetrySync, quarantineCorruptFile } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readFileRetrySync, readJsonStoreSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 const { canonicalSteamAppid } = require('../util/steamAppid.js');
 const saveRoots = require(path.join(appPath, 'parser/saveRoots.js'));
 const { appHosts, documentsFolders, documentsFor } = require(path.join(appPath, 'util/appHosts.js'));
@@ -18,12 +18,21 @@ const { isDirectory } = require(path.join(appPath, 'util/fsProbe.js'));
 const unrealLayout = require(path.join(appPath, 'util/unrealLayout.js'));
 const portFinder = require(path.join(appPath, 'parser/portFinder.js'));
 
-const { userDirFile, parseUserDirEntries } = require('./userDirEntries.js');
+const { userDirFile, parseUserDirEntries, withUnshownFolders } = require('./userDirEntries.js');
 
 let file;
+// Set by the screens that edit the list (getEntries), not by the scans (get): a list shown empty is not one to save.
+let lastReadFailed = false;
+// The stored folders that screen could not show: every save keeps them until the list is shown again.
+let unshown = null;
 
 module.exports.setUserDataPath = async (p) => {
-  file = userDirFile(p);
+  const next = userDirFile(p);
+  if (next !== file) {
+    lastReadFailed = false;
+    unshown = null;
+  }
+  file = next;
 };
 
 const steam_emu_cfg_file_supported = [
@@ -417,18 +426,25 @@ function isProbableAppIdFolderName(name) {
 
 
 module.exports.get = async () => {
-  return (await module.exports.getEntries()).filter((entry) => entry.enabled !== false);
+  return (await readEntries()).entries.filter((entry) => entry.enabled !== false);
 };
 
 module.exports.getEntries = async () => {
+  const { entries, failed } = await readEntries();
+  lastReadFailed = failed;
+  unshown = null;
+  return entries;
+};
+
+async function readEntries() {
   try {
     if (!fs.existsSync(file)) {
-      await this.save([]);
-      return [];
+      await module.exports.save([]);
+      return { entries: [], failed: false };
     }
     const raw = readFileRetrySync(file, 'utf8');
     try {
-      return parseUserDirEntries(JSON.parse(raw));
+      return { entries: parseUserDirEntries(JSON.parse(raw)), failed: false };
     } catch (parseErr) {
       // Genuine corruption (e.g. a write interrupted by a crash/power loss). A transient I/O lock
       // throws before JSON.parse and is handled by the outer catch - so we never quarantine a good
@@ -438,19 +454,21 @@ module.exports.getEntries = async () => {
       const backup = quarantineCorruptFile(file);
       console.warn(`[userDir] corrupt config ${file} (${parseErr.message}); ${backup ? `kept as ${backup}, resetting` : 'could not move it aside, left as it is'}`);
       if (backup) {
-        try { await this.save([]); } catch {}
+        try { await module.exports.save([]); } catch {}
       }
-      return [];
+      return { entries: [], failed: false };
     }
   } catch (err) {
     // I/O error (file locked, permission issue, …) - degrade to empty without destroying the file.
     console.warn(`[userDir] could not read ${file}: ${err.message}`);
-    return [];
+    return { entries: [], failed: true };
   }
-};
+}
 
 module.exports.save = async (data) => {
-  writeFileAtomicSync(file, JSON.stringify(data, null, 2));
+  if (lastReadFailed) unshown = parseUserDirEntries(readJsonStoreSync(file));
+  lastReadFailed = false;
+  writeFileAtomicSync(file, JSON.stringify(unshown ? withUnshownFolders(data, unshown, pathKey) : data, null, 2));
 };
 
 module.exports.find = async () => {

@@ -234,11 +234,6 @@
         "keyRefused": "Tento kľúč bol odmietnutý.",
         "keyUnreachable": "Služba neodpovedala, skús to neskôr."
       },
-      "extraLanguages": {
-        "name": "Ďalšie jazyky úspechov",
-        "description": "Názvy jazykov Steamu oddelené čiarkami, napríklad: french, german. Texty úspechov sa uchovávajú aj v týchto jazykoch, popri angličtine a jazyku rozhrania.",
-        "invalid": "Nie je to názov jazyka Steamu: {names}"
-      },
       "startup": {
         "name": "Spustiť pri štarte",
         "description": "Spustí AW Next automaticky s Windows, skrytý v oznamovacej oblasti."

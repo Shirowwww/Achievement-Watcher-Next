@@ -234,11 +234,6 @@
         "keyRefused": "Dieser Schlüssel wurde abgelehnt.",
         "keyUnreachable": "Der Dienst hat nicht geantwortet, versuche es später erneut."
       },
-      "extraLanguages": {
-        "name": "Zusätzliche Erfolgssprachen",
-        "description": "Steam-Sprachnamen, durch Kommas getrennt, zum Beispiel: french, german. Erfolgstexte werden auch in diesen Sprachen behalten, neben Englisch und der Sprache der Oberfläche.",
-        "invalid": "Kein Steam-Sprachname: {names}"
-      },
       "startup": {
         "name": "Beim Start ausführen",
         "description": "Startet AW Next automatisch mit Windows, versteckt im Infobereich."

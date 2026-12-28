@@ -268,3 +268,30 @@ test('an import refused because the steps file is locked does not blame the impo
   assert.equal(whileLocked(file, () => importStepsText(game, '{}')).message, 'unexpected-error-message');
   assert.equal(new Function('achievementSteps', 't', 'debug', `${body}; return importStepsText;`)(steps, (key) => key, { warn() {} })(game, 'nonsense').message, 'steps-import-refused');
 });
+
+// Settings opened during the lock lists no folder: OK must not make that the truth.
+for (const [module, name] of [
+  ['parser/libraryDirs.js', 'librarydirs.db'],
+  ['parser/userDir.js', 'userdir.db'],
+]) {
+  test(`${name}: folders that could not be shown are kept when Settings is saved`, async (t) => {
+    const store = app(module);
+    const kept = path.resolve('Kept');
+    const added = path.resolve('Added');
+    const { userData, file } = storeFile(name, [{ path: kept, origin: 'manual', enabled: true }]);
+    await store.setUserDataPath(userData);
+    t.mock.method(console, 'warn', () => {});
+
+    const shown = await whileLocked(file, () => store.getEntries());
+    assert.deepEqual(shown, []);
+    assert.equal((await store.get()).length, 1, 'a scan reads the list in the meantime');
+    await store.save([{ path: added, origin: 'manual', enabled: true }]);
+    await store.save([]);
+    assert.deepEqual((await store.get()).map((entry) => entry.path || entry), [kept], 'a second save of the same screen keeps them too');
+    await store.save([{ path: added, origin: 'manual', enabled: true }]);
+    assert.deepEqual((await store.getEntries()).map((entry) => entry.path).sort(), [added, kept]);
+
+    await store.save([{ path: added, origin: 'manual', enabled: true }]);
+    assert.deepEqual((await store.getEntries()).map((entry) => entry.path), [added], 'a folder removed after it was shown is gone');
+  });
+}

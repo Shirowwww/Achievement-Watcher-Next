@@ -234,11 +234,6 @@
         "keyRefused": "Deze sleutel is geweigerd.",
         "keyUnreachable": "De dienst heeft niet geantwoord, probeer het later opnieuw."
       },
-      "extraLanguages": {
-        "name": "Extra talen voor prestaties",
-        "description": "Steam-taalnamen gescheiden door komma's, bijvoorbeeld: french, german. Prestatieteksten worden ook in deze talen bewaard, naast Engels en de taal van de interface.",
-        "invalid": "Geen Steam-taalnaam: {names}"
-      },
       "startup": {
         "name": "Starten met Windows",
         "description": "Start AW Next automatisch met Windows, verborgen in het systeemvak."

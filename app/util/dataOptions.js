@@ -6,7 +6,6 @@
   takes the default given here, so a profile saved by an older build behaves as documented:
 
     [achievement_source] pocketpsn = true        PocketPSN after Exophase for PlayStation lists
-    [achievement] languages = <a,b>              extra achievement languages kept, English always
 
   The file is parsed once per change and stat'ed at most every two seconds.
 */
@@ -19,7 +18,6 @@ const { knownUserDataDir } = require('./userDataPath.js');
 const STAT_INTERVAL_MS = 2000;
 const DEFAULTS = Object.freeze({
   'achievement_source.pocketpsn': true,
-  'achievement.languages': '',
 });
 
 let fileOverride = null;

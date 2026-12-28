@@ -248,12 +248,6 @@ function translateUI(lang, locale, template) {
     localizedTitles.find("select option[value='true']").text(clear(template.settings.common.enable));
     localizedTitles.find("select option[value='false']").text(clear(template.settings.common.disable));
   }
-  const extraLanguages = template.settings.general.extraLanguages;
-  if (extraLanguages) {
-    $('#achievement-languages-label').text(clear(extraLanguages.name));
-    $('#achievement-languages-help').text(clear(extraLanguages.description));
-    $('#achievement-languages-invalid').attr('data-template', clear(extraLanguages.invalid));
-  }
   const translation = template.settings.general.translation;
   if (translation) {
     const card = $('#options-translation');

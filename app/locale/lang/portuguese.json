@@ -234,11 +234,6 @@
         "keyRefused": "Esta chave foi recusada.",
         "keyUnreachable": "O serviço não respondeu, tenta novamente mais tarde."
       },
-      "extraLanguages": {
-        "name": "Idiomas adicionais das proezas",
-        "description": "Nomes de idiomas do Steam separados por vírgulas, por exemplo: french, german. Os textos das proezas também são guardados nestes idiomas, além do inglês e do idioma da interface.",
-        "invalid": "Não é um nome de idioma do Steam: {names}"
-      },
       "startup": {
         "name": "Iniciar com o sistema",
         "description": "Inicia o AW Next automaticamente com o Windows, oculto na bandeja."

@@ -234,11 +234,6 @@
         "keyRefused": "Denne nøgle blev afvist.",
         "keyUnreachable": "Tjenesten svarede ikke, prøv igen senere."
       },
-      "extraLanguages": {
-        "name": "Ekstra sprog til præstationer",
-        "description": "Steam-sprognavne adskilt med kommaer, for eksempel: french, german. Præstationstekster gemmes også på disse sprog, ud over engelsk og grænsefladens sprog.",
-        "invalid": "Ikke et Steam-sprognavn: {names}"
-      },
       "startup": {
         "name": "Start ved opstart",
         "description": "Starter AW Next automatisk med Windows, skjult i systembakken."

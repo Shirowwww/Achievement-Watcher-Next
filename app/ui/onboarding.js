@@ -14,6 +14,7 @@ const onboardingInterpolate = require(path.join(appPath, 'locale/t.js')).interpo
 const onboardingLocale = require(path.join(appPath, 'locale/loader.js'));
 const onboardingPlatformText = require(path.join(appPath, 'locale/platformText.js')).withPlatformText;
 const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'));
+const onboardingLibrary = require(path.join(appPath, 'util/libraryRefresh.js'));
 
 (function ($, window, document) {
   const STEP_COUNT = 6;
@@ -29,6 +30,10 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
   let smartFindRunning = false;
   let persistRunning = false;
   let openedFromSettings = false;
+  // A reopened guide searches again only if the library it opened on moved: its snapshot then, and
+  // whether something outside the settings (an account, a Wine prefix) changed since.
+  let libraryOnOpen = null;
+  let libraryTouched = false;
   // Auto-config gate: at first run, proactively detect candidate save folders when the folders step is
   // first shown so the user reviews/trims real candidates instead of starting from an empty list.
   let isFirstRunSession = false;
@@ -570,6 +575,7 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     try {
       const result = (await ipcRenderer.invoke(account.login)) || {};
       if (result.ok) window.dispatchEvent(new Event('aw-accounts-changed'));
+      libraryTouched ||= Boolean(result.ok);
       if (result.ok && account.afterLogin) return await account.afterLogin(key, labels);
       if (result.ok) setAccountStatus(key, '');
       else if (result.error === account.cancelled) setAccountStatus(key, labels.cancelled, 'error');
@@ -610,6 +616,7 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
       $('#onboard-ra-key').val('');
       toggleRetroAchievementsForm(false);
       window.dispatchEvent(new Event('aw-accounts-changed'));
+      libraryTouched = true;
       setAccountStatus('ra', labels.importing);
       const imported = (await ipcRenderer.invoke('retroachievements:import')) || {};
       if (!imported.ok) return setAccountStatus('ra', messages.errorText(imported.error), 'error');
@@ -1092,6 +1099,11 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
       setFolderStatus(added > 0 ? fill(text().smartFound, { count: added }) : text().smartNone, added > 0 ? 'success' : '');
       // The games are only known after the first scan: app.js runs Find all for their executables then.
       window.awFindExecutablesAfterScan = true;
+      // The guide was finished during the search: nobody else saves what it found.
+      if (added > 0 && !$('#onboarding').is(':visible')) {
+        await saveFolders();
+        app.onStart();
+      }
     } catch (err) {
       setFolderStatus(`${err}`, 'error');
       debug.log(err);
@@ -1124,6 +1136,7 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
       }
       debug.log(`onboarding: Wine prefix ${result.path} ${result.added ? 'added' : 'already listed'}`);
       folderScanCache.clear();
+      libraryTouched ||= Boolean(result.added);
       await smartFindDirs();
       setFolderStatus(fill(text().prefixAdded, { path: result.path }), 'success');
     } catch (err) {
@@ -1227,6 +1240,30 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     return result;
   }
 
+  const readFolders = () =>
+    Promise.all([userDir.getEntries ? userDir.getEntries() : userDir.get(), libraryDirs.getEntries ? libraryDirs.getEntries() : libraryDirs.get()]);
+
+  // null when it cannot be read, which counts as changed. The config is copied before any edit.
+  function librarySnapshot() {
+    const config = JSON.parse(JSON.stringify(app.config));
+    return readFolders()
+      .then(([userDirs, dirs]) => onboardingLibrary.signature({ config, userDirs, libraryDirs: dirs }))
+      .catch((err) => {
+        debug.log(`onboarding: library snapshot failed (${err})`);
+        return null;
+      });
+  }
+
+  async function libraryChanged() {
+    const before = await libraryOnOpen;
+    return libraryTouched || before === null || onboardingLibrary.needsRescan(before, await librarySnapshot());
+  }
+
+  async function saveFolders() {
+    const [currentSaveDirs, currentLibraryDirs] = await readFolders();
+    await Promise.all([userDir.save(mergeSaveDirs(currentSaveDirs, addedSaveDirs)), libraryDirs.save(mergeLibraryDirs(currentLibraryDirs, addedLibraryDirs))]);
+  }
+
   /*
     strict: Finish. Needs a language and an interface mode, and says so otherwise.
     not strict: Skip. Saves whatever was chosen so far and leaves the rest as it was: an unanswered
@@ -1281,15 +1318,8 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
       app.config.achievement.mergeDuplicate = boolValue($('#onboard-merge').val());
 
       settings.setUserDataPath(ipcRenderer.sendSync('get-user-data-path-sync'));
-      const [currentSaveDirs, currentLibraryDirs] = await Promise.all([
-        userDir.getEntries ? userDir.getEntries() : userDir.get(),
-        libraryDirs.getEntries ? libraryDirs.getEntries() : libraryDirs.get(),
-      ]);
-      await Promise.all([
-        userDir.save(mergeSaveDirs(currentSaveDirs, addedSaveDirs)),
-        libraryDirs.save(mergeLibraryDirs(currentLibraryDirs, addedLibraryDirs)),
-        settings.save(app.config),
-      ]);
+      await Promise.all([saveFolders(), settings.save(app.config)]);
+      ipcRenderer.send('theme-changed', app.config.general.theme);
       $('#user-info .info .name').text(app.config.general.username);
       setStatus(t.saved, 'success');
       return true;
@@ -1314,9 +1344,10 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     const firstRun = isFirstRunSession;
     if (!(await persist(true, { strict: false }))) return;
     if (typeof window.applyInterfaceMode === 'function') window.applyInterfaceMode();
-    hide({ returnToSettings: true });
     // The first scan was held back for the guide, so leaving it by any door starts that scan.
-    if (firstRun) resetUI();
+    // Before hide(): resetUI() closes Settings, which hide() then brings back.
+    if (firstRun || (await libraryChanged())) resetUI();
+    hide({ returnToSettings: true });
   }
 
   function hide({ returnToSettings = false } = {}) {
@@ -1336,6 +1367,8 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     isFirstRunSession = !force; // auto-detect candidates only on the genuine first-run guide
     autoDetectedThisSession = false;
     languageChosenThisSession = false;
+    libraryTouched = false;
+    libraryOnOpen = isFirstRunSession ? null : librarySnapshot();
     detection = null;
     detectRunning = false;
     detectRun += 1;
@@ -1432,8 +1465,8 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
       );
     });
     $('#onboard-theme').on('change', function () {
-      const selected = $(this).val() || 'default';
-      document.documentElement.dataset.theme = selected === 'custom' || /^user:/i.test(selected) ? 'default' : selected;
+      // ui/settings.js: the attribute alone left a custom theme's own colours over the new one.
+      applyThemeValue($(this).val() || 'default');
     });
     $('#onboard-language').on('change', async function () {
       if (!app.config.achievement) app.config.achievement = {};

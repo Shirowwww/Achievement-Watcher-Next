@@ -234,11 +234,6 @@
         "keyRefused": "Tämä avain hylättiin.",
         "keyUnreachable": "Palvelu ei vastannut, yritä myöhemmin uudelleen."
       },
-      "extraLanguages": {
-        "name": "Saavutusten lisäkielet",
-        "description": "Steamin kielinimet pilkuilla erotettuina, esimerkiksi: french, german. Saavutusten tekstit säilytetään myös näillä kielillä englannin ja käyttöliittymän kielen lisäksi.",
-        "invalid": "Ei Steamin kielinimi: {names}"
-      },
       "startup": {
         "name": "Käynnistä Windowsin mukana",
         "description": "Käynnistää AW Nextin automaattisesti Windowsin mukana piilotettuna ilmaisinalueelle."

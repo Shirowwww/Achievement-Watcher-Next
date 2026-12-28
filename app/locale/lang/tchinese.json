@@ -234,11 +234,6 @@
         "keyRefused": "此金鑰遭到拒絕。",
         "keyUnreachable": "服務沒有回應，請稍後再試。"
       },
-      "extraLanguages": {
-        "name": "額外的成就語言",
-        "description": "以逗號分隔的 Steam 語言名稱，例如：french, german。除英文和介面語言外，成就文字也會以這些語言保存。",
-        "invalid": "不是 Steam 語言名稱：{names}"
-      },
       "startup": {
         "name": "開機時啟動",
         "description": "隨 Windows 自動啟動 AW Next，並隱藏在系統匣中。"

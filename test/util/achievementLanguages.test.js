@@ -1,33 +1,10 @@
 'use strict';
 
-// The achievement languages kept (English always), and translations a silent English answer
-// would have overwritten.
+// Translations a silent English answer would have overwritten.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 
-const { requestedLanguages, keepSavedTranslations } = require('../../app/util/achievementLanguages.js');
-const dataOptions = require('../../app/util/dataOptions.js');
-
-test('English comes first, then the interface language and the listed ones, unknown names dropped', () => {
-  assert.deepEqual(requestedLanguages('french', ''), ['english', 'french']);
-  assert.deepEqual(requestedLanguages('french', 'German, japanese;klingon french'), ['english', 'french', 'german', 'japanese']);
-  assert.deepEqual(requestedLanguages('', ''), ['english']);
-});
-
-test('the list is read from options.ini when not given', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-langs-'));
-  t.after(() => {
-    dataOptions.setOptionsFile(null);
-    fs.rmSync(dir, { recursive: true, force: true });
-  });
-  const file = path.join(dir, 'options.ini');
-  fs.writeFileSync(file, '[achievement]\nlanguages=german,polish\n');
-  dataOptions.setOptionsFile(file);
-  assert.deepEqual(requestedLanguages('english'), ['english', 'german', 'polish']);
-});
+const { keepSavedTranslations } = require('../../app/util/achievementLanguages.js');
 
 test('a text that came back in English keeps the saved translation; a real change is taken', () => {
   const english = [

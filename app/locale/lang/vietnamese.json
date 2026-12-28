@@ -234,11 +234,6 @@
         "keyRefused": "Khóa này đã bị từ chối.",
         "keyUnreachable": "Dịch vụ không phản hồi, hãy thử lại sau."
       },
-      "extraLanguages": {
-        "name": "Ngôn ngữ thành tựu bổ sung",
-        "description": "Tên ngôn ngữ Steam phân tách bằng dấu phẩy, ví dụ: french, german. Văn bản thành tựu cũng được giữ bằng các ngôn ngữ này, bên cạnh tiếng Anh và ngôn ngữ giao diện.",
-        "invalid": "Không phải tên ngôn ngữ Steam: {names}"
-      },
       "startup": {
         "name": "Khởi chạy cùng máy",
         "description": "Tự khởi động AW Next cùng Windows, ẩn dưới khay hệ thống."

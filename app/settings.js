@@ -399,10 +399,6 @@ function normalize(parsed) {
   if (typeof options.achievement.localizedGameTitles !== 'boolean') {
     options.achievement.localizedGameTitles = true;
   }
-  // Extra achievement languages, Steam api names (util/achievementLanguages.js filters them).
-  if (typeof options.achievement.languages !== 'string') {
-    options.achievement.languages = '';
-  }
   // Trophy showcase under the profile name (Settings > General). On by default.
   if (typeof options.achievement.showTrophies !== 'boolean') {
     options.achievement.showTrophies = true;

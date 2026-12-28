@@ -234,11 +234,6 @@
         "keyRefused": "Kunci ini ditolak.",
         "keyUnreachable": "Layanan tidak merespons, coba lagi nanti."
       },
-      "extraLanguages": {
-        "name": "Bahasa pencapaian tambahan",
-        "description": "Nama bahasa Steam dipisahkan koma, misalnya: french, german. Teks pencapaian juga disimpan dalam bahasa ini, selain bahasa Inggris dan bahasa antarmuka.",
-        "invalid": "Bukan nama bahasa Steam: {names}"
-      },
       "startup": {
         "name": "Jalankan saat startup",
         "description": "Menjalankan AW Next secara otomatis bersama Windows, tersembunyi di baki sistem."

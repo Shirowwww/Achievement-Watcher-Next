@@ -9,7 +9,6 @@ const settingsFs = require('fs');
 const appPath = remote.app.getAppPath();
 const { escapeHtml } = require(path.join(appPath, 'util/escapeHtml.js'));
 const settingsToolCaches = require(path.join(appPath, 'util/toolCaches.js'));
-const achievementLanguages = require(path.join(appPath, 'util/achievementLanguages.js'));
 // machineTranslation is app.js's: these scripts share one scope.
 const { createTranslationSettings } = require(path.join(appPath, 'ui/translationSettings.js'));
 const userThemes = require(path.join(appPath, 'util/userThemes.js'));
@@ -706,15 +705,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     refreshShortcutHelp = refreshHelpPreview;
 
-    function showUnknownAchievementLanguages() {
-      const line = $('#achievement-languages-invalid');
-      const { unknown } = achievementLanguages.parseLanguageList($('#option_achievementLanguages').val());
-      const template = line.attr('data-template') || 'Not a Steam language name: {names}';
-      line.text(unknown.length ? template.replace('{names}', unknown.join(', ')) : '').prop('hidden', unknown.length === 0);
-      $('#option_achievementLanguages').attr('aria-invalid', String(unknown.length > 0));
-    }
-    $('#option_achievementLanguages').on('input', showUnknownAchievementLanguages);
-
     const translationSettings = createTranslationSettings($, {
       openExternal: (url) => require(path.join(appPath, 'util/externalLink.js')).openExternalSafe(remote.shell, url),
       supports: machineTranslation.supports,
@@ -889,8 +879,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         }
       }
       fillLibraryChromeUi();
-      $('#option_achievementLanguages').val(String(app.config.achievement.languages || ''));
-      showUnknownAchievementLanguages();
       translationSettings.fill(machineTranslation.settingsOf(app.config), app.config.achievement.lang);
       if (!app.config.general) app.config.general = {};
       $('#option_startWithWindows').val(String(app.config.general.startWithWindows !== false)).change();
@@ -1582,7 +1570,14 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     new MutationObserver(markCurrentTab).observe(settingNav, { attributes: true, attributeFilter: ['class'], subtree: true });
     markCurrentTab();
 
+    // From OK until the panel is closed: Cancel has nothing left to undo, a second OK nothing to add.
+    let settingsSaving = false;
+
     $('#btn-settings-cancel, #settings .overlay').click(function () {
+      if (settingsSaving) return;
+      // An edit still waiting to be written would land after the restore below.
+      clearTimeout(customThemeSaveTimer);
+      customThemeSaveTimer = null;
       let self = $(this);
       self.css('pointer-events', 'none');
       animateSettingsClose(() => {
@@ -1618,7 +1613,20 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       });
     });
 
+    function showSettingsSaveError(err) {
+      remote.dialog.showMessageBoxSync({
+        type: 'error',
+        title: t('unexpected-error', 'Unexpected Error', 'Erreur inattendue'),
+        message:
+          err && err.isStartupSettingError
+            ? t('errorUpdatingStartupSetting', 'Error while updating the startup setting.', 'Erreur lors de la mise à jour du paramètre de démarrage.')
+            : t('errorSavingSettings', 'Error while saving settings.', 'Erreur lors de l’enregistrement des paramètres.'),
+        detail: `${err}`,
+      });
+    }
+
     $('#btn-settings-save').click(function () {
+      if (settingsSaving) return;
       let self = $(this);
       self.css('pointer-events', 'none');
 
@@ -1661,8 +1669,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // re-request their covers if the orientation changed) instead of rebuilding the library.
       if (typeof window.applyLibraryView === 'function') window.applyLibraryView(app.config.achievement.libraryLayout, previousLayout);
       Object.assign(app.config.achievement, readLibraryChromeUi());
-      // Names it cannot read are dropped; the field already said which ones.
-      app.config.achievement.languages = achievementLanguages.parseLanguageList($('#option_achievementLanguages').val()).value;
       const translationBefore = JSON.stringify(machineTranslation.settingsOf(app.config));
       app.config.translation = translationSettings.read();
       const translationChanged = translationBefore !== JSON.stringify(app.config.translation);
@@ -1834,10 +1840,10 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         });
 
       settings.setUserDataPath(ipcRenderer.sendSync('get-user-data-path-sync'));
-      withSettingsTimeout(Promise.all([userDir.save(userDirList), libraryDirs.save(libraryDirList), applyStartup]), 'Saving folders/startup')
+      settingsSaving = true;
+      withSettingsTimeout(Promise.all([userDir.save(userDirList), libraryDirs.save(libraryDirList), applyStartup, flushThemeDraft()]), 'Saving folders/startup')
         .then(() => withSettingsTimeout(settings.save(app.config), 'Writing options.ini'))
         .then(() => {
-          if (startupError) throw startupError;
           closeThemeEditor();
           ipcRenderer.send('theme-changed', $('#option_theme').val() || 'default');
           /*
@@ -1852,13 +1858,16 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           window.__awBlacklistDirty = false;
           window.__awFoldersFound = false;
           animateSettingsClose(() => {
+            settingsSaving = false;
             self.css('pointer-events', 'initial');
             if (rescan) resetUI();
             else closeSettingsPanel();
+            if (startupError) showSettingsSaveError(startupError);
           });
         })
         .catch((err) => {
           animateSettingsClose(() => {
+            settingsSaving = false;
             $('#settings').hide();
             let elem = $('#settingNav li[data-view]').first();
             $('#settingNav li[data-view]').removeClass('active');
@@ -1868,15 +1877,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
             self.css('pointer-events', 'initial');
             $('title-bar')[0].inSettings = false;
 
-            remote.dialog.showMessageBoxSync({
-              type: 'error',
-              title: t('unexpected-error', 'Unexpected Error', 'Erreur inattendue'),
-              message:
-                err && err.isStartupSettingError
-                  ? t('errorUpdatingStartupSetting', 'Error while updating the startup setting.', 'Erreur lors de la mise à jour du paramètre de démarrage.')
-                  : t('errorSavingSettings', 'Error while saving settings.', 'Erreur lors de l’enregistrement des paramètres.'),
-              detail: `${err}`,
-            });
+            showSettingsSaveError(err);
           });
         });
     });
@@ -4186,28 +4187,38 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     // On the Custom slot an edit is the slot's own content and is written immediately; on anything
     // else it is only a preview draft until Save turns it into a theme of its own.
+    async function writeThemeDraft() {
+      customThemeSaveTimer = null;
+      const draft = customThemeFromDom();
+      try {
+        const channel = editingValue === 'custom' ? 'save-custom-theme' : 'preview-theme-model';
+        const payload = await ipcRenderer.invoke(channel, editingValue === 'custom' ? { theme: draft } : draft);
+        if (payload && payload.appCss) userThemes.applyCss(payload.appCss);
+        if (editingValue === 'custom') reportThemeBackground();
+        if (payload && payload.customTheme && customThemeDraft) {
+          // Keep the generated blur paths without re-rendering (avoids losing focus mid-drag).
+          for (const id of CUSTOM_IMAGE_LAYERS) {
+            const next = payload.customTheme[id];
+            if (next && next.effect && customThemeDraft[id]) customThemeDraft[id].effect.blurImage = next.effect.blurImage;
+          }
+        }
+        // The overlay follows the draft too, so what is being designed is what would be shown.
+        if (payload && payload.overlayCss) ipcRenderer.send('theme-preview', payload);
+      } catch (err) {
+        debug.log(`theme draft failed: ${err}`);
+      }
+    }
+
     function scheduleCustomThemeSave() {
       clearTimeout(customThemeSaveTimer);
-      customThemeSaveTimer = setTimeout(async () => {
-        const draft = customThemeFromDom();
-        try {
-          const channel = editingValue === 'custom' ? 'save-custom-theme' : 'preview-theme-model';
-          const payload = await ipcRenderer.invoke(channel, editingValue === 'custom' ? { theme: draft } : draft);
-          if (payload && payload.appCss) userThemes.applyCss(payload.appCss);
-          if (editingValue === 'custom') reportThemeBackground();
-          if (payload && payload.customTheme && customThemeDraft) {
-            // Keep the generated blur paths without re-rendering (avoids losing focus mid-drag).
-            for (const id of CUSTOM_IMAGE_LAYERS) {
-              const next = payload.customTheme[id];
-              if (next && next.effect && customThemeDraft[id]) customThemeDraft[id].effect.blurImage = next.effect.blurImage;
-            }
-          }
-          // The overlay follows the draft too, so what is being designed is what would be shown.
-          if (payload && payload.overlayCss) ipcRenderer.send('theme-preview', payload);
-        } catch (err) {
-          debug.log(`theme draft failed: ${err}`);
-        }
-      }, 250);
+      customThemeSaveTimer = setTimeout(writeThemeDraft, 250);
+    }
+
+    // OK pressed right after an edit of the Custom slot: it is written now rather than dropped.
+    async function flushThemeDraft() {
+      if (customThemeSaveTimer === null || editingValue !== 'custom') return;
+      clearTimeout(customThemeSaveTimer);
+      await writeThemeDraft();
     }
 
     $('#theme-customizer-name').on('input', refreshThemeNameState);
@@ -4255,6 +4266,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     function closeThemeEditor() {
       $('#theme-customizer').hide();
       clearTimeout(customThemeSaveTimer);
+      customThemeSaveTimer = null;
       editingValue = '';
       editingBase = '';
     }
@@ -6674,6 +6686,15 @@ function autosaveNotifications() {
   }, 200);
 }
 
+// A row changed to a folder another row of its list holds takes that row's place.
+function dropSameFolderRows(row) {
+  const same = path.normalize(folderEntryFromRow(row).path);
+  row
+    .siblings()
+    .filter((index, other) => path.normalize(folderEntryFromRow(other).path) === same)
+    .remove();
+}
+
 function populateUserDirList(option) {
   let dir = option.dir || option.path || '';
   if (!dir) return;
@@ -6746,6 +6767,7 @@ function populateUserDirList(option) {
           const accepted = diagnosis.canonicalPath || filePaths[0];
           elem.find('.path').attr('title', accepted);
           elem.find('.path span').text(accepted);
+          dropSameFolderRows(elem);
           elem.find('.path').removeClass('overflow');
           if (elem.find('.path span').width() >= 350) {
             elem.find('.path').addClass('overflow');
@@ -6843,6 +6865,7 @@ function populateLibraryDirList(option) {
         debug.log(`Editing library folder to: ${filePaths}`);
         elem.find('.path').attr('title', filePaths[0]);
         elem.find('.path span').text(filePaths[0]);
+        dropSameFolderRows(elem);
         elem.find('.path').removeClass('overflow');
         if (elem.find('.path span').width() >= 350) {
           elem.find('.path').addClass('overflow');

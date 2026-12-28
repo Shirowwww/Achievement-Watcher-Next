@@ -234,11 +234,6 @@
         "keyRefused": "Questa chiave è stata rifiutata.",
         "keyUnreachable": "Il servizio non ha risposto, riprova più tardi."
       },
-      "extraLanguages": {
-        "name": "Lingue aggiuntive degli obiettivi",
-        "description": "Nomi delle lingue di Steam separati da virgole, per esempio: french, german. I testi degli obiettivi vengono conservati anche in queste lingue, oltre all’inglese e alla lingua dell’interfaccia.",
-        "invalid": "Non è un nome di lingua di Steam: {names}"
-      },
       "startup": {
         "name": "Avvia all’avvio del sistema",
         "description": "Avvia AW Next automaticamente con Windows, nascosto nella barra delle applicazioni."

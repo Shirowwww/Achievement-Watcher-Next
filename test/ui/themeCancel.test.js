@@ -48,24 +48,28 @@ function panel(savedTheme) {
     debug: { log() {} },
     setThemeSaveStatus: () => {},
     renderCustomThemeLayers: () => {},
+    customThemeFromDom: () => EDITED,
+    CUSTOM_IMAGE_LAYERS: [],
+    customThemeDraft: null,
     freeThemeName: () => 'Copy',
     builtinThemeLabel: () => 'Steam Blue',
     refreshThemeNameState: () => {},
     themeLayers: { BUILTIN_COLORS: {}, defaultCustomTheme: () => ({}) },
   };
   const code = `
-    let customThemeSnapshot = null, customThemeSaveTimer = null, editingValue = '', editingBase = '';
+    let customThemeSnapshot = null, customThemeSaveTimer = null, editingValue = '', editingBase = '', settingsSaving = false;
+    ${between('async function writeThemeDraft(', "$('#theme-customizer-name').on('input'")}
     ${between('function openThemeEditor(', '// Bound first: the draft')}
     ${between("$('#btn-settings-cancel, #settings .overlay').click(", "$('#btn-settings-save').click(")}
-    return openThemeEditor;`;
-  const open = new Function(...Object.keys(scope), code)(...Object.values(scope));
+    return { open: openThemeEditor, edit: scheduleCustomThemeSave, flush: flushThemeDraft };`;
+  const { open, edit, flush } = new Function(...Object.keys(scope), code)(...Object.values(scope));
   const settle = () => new Promise((resolve) => setImmediate(resolve));
   const pick = async (value) => {
     state.css = cssOf(value);
     open(value);
     await settle();
   };
-  return { state, pick, cancel: async () => (cancel.call(null), settle()) };
+  return { state, pick, edit, flush, cancel: async () => (cancel.call(null), settle()) };
 }
 
 test('looking at Custom then cancelling leaves the saved theme on screen', async () => {
@@ -95,4 +99,25 @@ test('Cancel gives Custom its colours back when nothing else was looked at', asy
   await cancel();
   assert.deepEqual(state.slot, SLOT);
   assert.equal(state.css, 'custom #111111');
+});
+
+test('an edit made just before Cancel is not written after it', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { state, pick, edit, cancel } = panel('custom');
+  await pick('custom');
+  edit();
+  await cancel();
+  t.mock.timers.tick(1000);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(state.slot, SLOT);
+  assert.equal(state.css, 'custom #111111');
+});
+
+test('an edit made just before OK is written at once', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { state, pick, edit, flush } = panel('custom');
+  await pick('custom');
+  edit();
+  await flush();
+  assert.deepEqual(state.slot, EDITED);
 });

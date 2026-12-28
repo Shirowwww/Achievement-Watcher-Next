@@ -234,11 +234,6 @@
         "keyRefused": "Ezt a kulcsot elutasították.",
         "keyUnreachable": "A szolgáltatás nem válaszolt, próbáld újra később."
       },
-      "extraLanguages": {
-        "name": "További teljesítménynyelvek",
-        "description": "Steam-nyelvnevek vesszővel elválasztva, például: french, german. A teljesítmények szövegei ezeken a nyelveken is megmaradnak, az angol és a felület nyelve mellett.",
-        "invalid": "Nem Steam-nyelvnév: {names}"
-      },
       "startup": {
         "name": "Indítás a rendszerrel",
         "description": "Az AW Nextet automatikusan elindítja a Windowsszal, elrejtve a tálcán."

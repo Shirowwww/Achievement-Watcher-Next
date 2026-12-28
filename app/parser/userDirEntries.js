@@ -45,4 +45,10 @@ function readUserDirEntries(file) {
   }
 }
 
-module.exports = { USER_DIR_FILE, userDirFile, parseUserDirEntries, readUserDirEntries };
+// A folder list to save after a read that failed: the screen showed none of the stored folders, so they stay.
+function withUnshownFolders(entries, stored, keyOf) {
+  const saved = new Set(entries.map((entry) => keyOf(entry.path || entry)));
+  return [...entries, ...stored.filter((entry) => !saved.has(keyOf(entry.path)))];
+}
+
+module.exports = { USER_DIR_FILE, withUnshownFolders, userDirFile, parseUserDirEntries, readUserDirEntries };

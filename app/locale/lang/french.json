@@ -210,11 +210,6 @@
         "keyRefused": "Cette clé a été refusée.",
         "keyUnreachable": "Le service n’a pas répondu, réessaie plus tard."
       },
-      "extraLanguages": {
-        "name": "Langues de succès en plus",
-        "description": "Noms de langues Steam séparés par des virgules, par exemple : french, german. Les textes des succès sont aussi gardés dans ces langues, en plus de l’anglais et de la langue de l’interface.",
-        "invalid": "Pas un nom de langue Steam : {names}"
-      },
       "startup": {
         "name": "Lancer au démarrage",
         "description": "Lance AW Next automatiquement avec Windows, caché dans la zone de notification."
