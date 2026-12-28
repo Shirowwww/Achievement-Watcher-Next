@@ -86,6 +86,13 @@ function isReplaceableCrack(existingFix) {
   return !!existingFix && existingFix.kind === 'loader' && existingFix.replaceable === true && REPLACEABLE_CRACK_LOADERS.has(existingFix.name);
 }
 
+// The crack or loader serving a folder, null when none does or when it is GBE's own setup. Asked for a
+// game `inspect` refuses, whatever the reason: Fix all games must not write over it either.
+function crackToKeep(gameDir) {
+  const existingFix = findExistingFix(gameDir);
+  return existingFix && existingFix.kind !== 'steam-settings' ? { name: existingFix.name, path: existingFix.path } : null;
+}
+
 /*
   `replaceCrack`: passed by the game menu's "replace the crack" and by Fix all games for the cracks the
   user ticked. The automatic fix never does, so a working scene crack stays untouched there.
@@ -146,4 +153,4 @@ function inspect({ gameDir, gameName = '', source = '', system = '', isUbisoft =
   return { eligible: true, reason: 'unconfigured' };
 }
 
-module.exports = { findExistingFix, hasSteamApiDll, inspect, isReplaceableCrack };
+module.exports = { crackToKeep, findExistingFix, hasSteamApiDll, inspect, isReplaceableCrack };

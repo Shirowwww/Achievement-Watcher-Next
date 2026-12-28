@@ -42,7 +42,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Fix all games replaces the crack of games you never started (#316).** Settings > Advanced > Fix all games
   now lists the cracked games with no save, unlock or playtime, and you tick the ones to switch to AW Next's
   emulator. A game whose save place is unknown starts unticked. The crack goes into a backup you can restore,
-  and a cracked game you already played is left as it is.
+  and a cracked game you already played is left as it is. So is one whose crack the fix cannot replace, such as
+  ColdClient.
 - **Live popups for Epic Games Store games.** With your Epic account connected in Settings > Accounts, an
   achievement earned in an Epic game now gets its popup within about 30 seconds, and shows in the
   library at once.

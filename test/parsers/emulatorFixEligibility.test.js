@@ -206,3 +206,25 @@ test('a game set to a console platform is refused before its folder is walked', 
   }
   assert.equal(walked, 0);
 });
+
+test('Fix all games keeps the crack of a game the fix refuses, whatever the reason, but not its own setup', () => {
+  const served = (name, marker) => {
+    const dir = gameDir(name);
+    fs.writeFileSync(path.join(dir, marker), 'stub');
+    return dir;
+  };
+  for (const [name, marker] of [['coldclient', 'ColdClientLoader.ini'], ['smartsteamemu', 'SmartSteamEmu.ini'], ['universelan', 'UniverseLAN.ini']]) {
+    const dir = served(`keep-${name}`, marker);
+    assert.equal(eligibility.inspect({ gameDir: dir, allowManual: true, replaceCrack: true }).eligible, false);
+    assert.equal(eligibility.crackToKeep(dir).path, dir, name);
+  }
+  // Ubisoft's Steam edition is refused before its folder is read; the crack in it still counts.
+  const ubisoft = served('keep-ubisoft', 'steam_emu.ini');
+  assert.equal(eligibility.inspect({ gameDir: ubisoft, isUbisoft: true, replaceCrack: true }).reason, 'ubisoft');
+  assert.ok(eligibility.crackToKeep(ubisoft));
+
+  const gbe = gameDir('keep-gbe');
+  fs.mkdirSync(path.join(gbe, 'steam_settings'));
+  assert.equal(eligibility.crackToKeep(gbe), null);
+  assert.equal(eligibility.crackToKeep(gameDir('keep-bare')), null);
+});

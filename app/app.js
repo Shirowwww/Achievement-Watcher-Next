@@ -5464,7 +5464,8 @@ function gameSavesNote({ steamId }, { copy, cloudFiles }) {
 
 /*
   For "Fix all games": the crack this game runs on when it is one the emulator fix may replace, and
-  whether the game was ever started. Null when no such crack serves it.
+  whether the game was ever started. A crack it may not replace comes as { game, name, kept: true };
+  null when no crack serves the game.
 */
 async function bulkCrackOf(game, { manifest, documentsFolders, appHosts }) {
   const { eligible, reason, crack } = emulatorFixEligibility.inspect({
@@ -5477,7 +5478,10 @@ async function bulkCrackOf(game, { manifest, documentsFolders, appHosts }) {
     allowManual: true,
     replaceCrack: true,
   });
-  if (!eligible || reason !== 'replace-crack') return null;
+  if (!eligible || reason !== 'replace-crack') {
+    const kept = eligible ? null : emulatorFixEligibility.crackToKeep(game.gameDir);
+    return kept && { game, name: kept.name, kept: true };
+  }
   const hosts = winHosts.hostsFor(game.gameDir, appHosts());
   const emu = goldberg.detectEmulator(game.gameDir);
   const { playtime, lastplayed } = PlaytimeTracking.readSync(game.appid);
@@ -5496,7 +5500,7 @@ async function bulkCrackOf(game, { manifest, documentsFolders, appHosts }) {
   return { game, name: crack.name, started };
 }
 
-// The cracked games among `games`: Map of appid to { game, name, started }.
+// The cracked games among `games`: Map of appid to what bulkCrackOf found.
 async function bulkCracksOf(games, onProgress) {
   const { appHosts, documentsFolders } = require(path.join(appPath, 'util/appHosts.js'));
   const manifest = await require(path.join(appPath, 'util/gameSaveLocations.js')).loadManifest({ cacheDir: getUserDataPath(), log: (line) => debug.log(`[fix-all] ${line}`) });
@@ -5520,8 +5524,9 @@ async function bulkCracksOf(games, onProgress) {
   crack serves. Resolves with the appids whose crack is replaced, or null when the user cancels.
 */
 async function confirmFixAll(ordinary, cracks) {
-  const open = cracks.filter((entry) => entry.started !== neverStarted.STARTED.YES);
-  const played = cracks.length - open.length;
+  const replaceable = cracks.filter((entry) => !entry.kept);
+  const open = replaceable.filter((entry) => entry.started !== neverStarted.STARTED.YES);
+  const played = replaceable.length - open.length;
   const title = t('fix-all-games', 'Fix all games', 'Réparer tous les jeux');
   const fixText = t(
     'apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b',
@@ -12670,6 +12675,8 @@ var app = {
         }
         const replacing = new Set(picked);
         const targets = detected.filter((g) => !cracks.has(String(g.appid)) || replacing.has(String(g.appid)));
+        const kept = [...cracks.values()].filter((entry) => entry.kept);
+        for (const { game, name } of kept) debug.log(`[fix-all] ${game.appid} (${game.name}) skipped - runs on ${name}, which the fix does not replace`);
         let fixed = 0;
         let failed = 0;
         for (let i = 0; i < targets.length; i++) {
@@ -12817,7 +12824,7 @@ var app = {
             endRepairRecord(bulkRecord);
           }
         }
-        const skipped = targets.length - fixed - failed;
+        const skipped = targets.length + kept.length - fixed - failed;
         result.text(
           t('done-x-game-s-fixed-x-skipped-x-failed', 'Done - {fixed} game(s) fixed, {skipped} skipped, {failed} failed.', 'Terminé - {fixed} jeu(x) réparé(s), {skipped} ignoré(s), {failed} en échec.', { fixed, skipped, failed })
         );
