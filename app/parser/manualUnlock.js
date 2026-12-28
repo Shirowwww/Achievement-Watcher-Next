@@ -6,10 +6,9 @@
   Renderer-friendly so the pure logic stays unit-testable.
 */
 
-const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 
 let userDataPath = null;
 
@@ -29,7 +28,7 @@ function gameKey(appid, source) {
 // `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
 function readMap(filePath, { strict = false } = {}) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    const parsed = JSON.parse(readStoreSync(filePath, 'utf8'));
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch (err) {
     if (err instanceof SyntaxError) quarantineCorruptFile(filePath);

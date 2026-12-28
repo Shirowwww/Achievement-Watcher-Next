@@ -3559,6 +3559,7 @@
     "library-filter-any-platform": "Toutes les plateformes",
     "ach-group-base": "Jeu de base",
     "library-filter-none": "Aucun jeu ne correspond à ces filtres.",
+    "game-page-offline": "Les stores sont injoignables, il n'y a donc pas de description pour l'instant.",
     "game-page-no-details": "Les stores n'ont rien à dire sur ce jeu pour l'instant.",
     "game-page-loading": "Chargement de la page du store…",
     "relock-ach-menu": "Reverrouiller ce succès",

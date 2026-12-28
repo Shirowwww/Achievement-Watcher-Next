@@ -26,7 +26,7 @@ const { steamUserOptions } = require(path.join(appPath, 'util/steamUserOptions.j
 const DEFAULT_THEME_COLOR = themeLayers.BUILTIN_COLORS.default.bg;
 const emulatorFixEligibility = require(path.join(appPath, 'util/emulatorFixEligibility.js'));
 const { panelToClose } = require(path.join(appPath, 'util/panelEscape.js'));
-const { focusTrapTarget } = require(path.join(appPath, 'util/panelFocus.js'));
+const { focusTrapTarget, openPrompt, strayEscapeTarget } = require(path.join(appPath, 'util/panelFocus.js'));
 const { t } = require(path.join(appPath, 'locale/t.js'));
 const { writeFailureText } = require(path.join(appPath, 'util/writeFailure.js'));
 const { steppedIndex } = require(path.join(appPath, 'util/selectStep.js'));
@@ -1534,6 +1534,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     // cover picker, a search field, a hotkey being recorded) gets the key first and is left alone.
     $(document).on('keydown.panelEscape', function (event) {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
+      const stray = strayEscapeTarget(document, event.target);
+      if (stray) return void stray.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       const panel = panelToClose({
         gameConfigOpen: $('#game-config').is(':visible'),
         settingsOpen: $('#settings').is(':visible'),
@@ -1551,7 +1553,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     // The library stays in the DOM under the scrim, so Tab has to be kept inside the open panel.
     document.addEventListener('focusin', function (event) {
       const gameConfig = $('#game-config').is(':visible');
-      const panel = gameConfig ? $('#game-config .box')[0] : $('#settings').is(':visible') ? $('#settings .box')[0] : null;
+      const panel = openPrompt(document) || (gameConfig ? $('#game-config .box')[0] : $('#settings').is(':visible') ? $('#settings .box')[0] : null);
       const target = focusTrapTarget({
         panel,
         landed: event.target,

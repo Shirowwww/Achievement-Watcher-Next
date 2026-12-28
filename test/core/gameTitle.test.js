@@ -147,3 +147,30 @@ test('the Watchdog uses the option it was configured with', (t) => {
 
   assert.equal(gameTitle.displayTitle({ appid: '1687950', name: 'Persona 5 Royal' }), 'ペルソナ５ ザ・ロイヤル');
 });
+
+test('a name written while the disk is full keeps the names already there', (t) => {
+  const dir = profile(t);
+  gameTitle.setCustomTitle(persona, 'P5R');
+  const realWrite = fs.writeFileSync;
+  const full = t.mock.method(fs, 'writeFileSync', (target, data, ...rest) => {
+    realWrite(target, String(data).slice(0, 5), ...rest);
+    throw Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' });
+  });
+  assert.throws(() => gameTitle.setCustomTitle({ appid: '42', source: 'Steam' }, 'Other'), /ENOSPC/);
+  full.mock.restore();
+
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'cfg', 'gameTitles.json'), 'utf8')), { 'steam:1687950': 'P5R' });
+});
+
+test('renaming a game over a damaged file keeps that file aside', (t) => {
+  const dir = profile(t);
+  const cfg = path.join(dir, 'cfg');
+  fs.mkdirSync(cfg);
+  fs.writeFileSync(path.join(cfg, 'gameTitles.json'), '{"steam:10":"Counter","steam:20":"Te');
+
+  gameTitle.setCustomTitle(persona, 'P5R');
+
+  assert.equal(gameTitle.customTitle(persona), 'P5R');
+  const aside = fs.readdirSync(cfg).find((name) => name.startsWith('gameTitles.json.corrupt-'));
+  assert.match(fs.readFileSync(path.join(cfg, aside), 'utf8'), /Counter/);
+});

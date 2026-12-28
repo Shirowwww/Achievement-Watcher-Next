@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const emuIni = require('../util/emuIni.js');
 const winHosts = require('../util/winHosts.js');
-const { replaceFileSync, writeFileAtomicSync, unlinkForce, clearReadOnly } = require('../util/replaceFile.js');
+const { replaceFileSync, writeFileAtomicSync, readStoreSync, unlinkForce, clearReadOnly } = require('../util/replaceFile.js');
 const { editTextBuffer } = require('../util/achievementRelockText.js');
 const { isTruthyFlag } = require('./emuSave.js');
 
@@ -730,7 +730,7 @@ function installsFilePath(userDataPath) {
 // `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
 function readInstalls(userDataPath, { strict = false } = {}) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(installsFilePath(userDataPath), 'utf8'));
+    const parsed = JSON.parse(readStoreSync(installsFilePath(userDataPath), 'utf8'));
     return parsed && Array.isArray(parsed.installs) ? parsed.installs.filter((entry) => entry && entry.gameDir && entry.gogAppId) : [];
   } catch (err) {
     if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;

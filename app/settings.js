@@ -7,7 +7,7 @@ const fs = require('fs');
 const os = require('os');
 const aes = require(path.join(appPath, 'util/aes.js'));
 const machineTranslation = require(path.join(appPath, 'util/machineTranslation.js'));
-const { writeFileAtomicSync, readFileRetrySync } = require(path.join(appPath, 'util/replaceFile.js'));
+const { writeFileAtomicSync, readStoreSync, readFileRetrySync } = require(path.join(appPath, 'util/replaceFile.js'));
 const { optionsFile } = require(path.join(appPath, 'util/dataLayout.js'));
 const uiLanguages = require(path.join(appPath, 'locale/uiLanguages.js'));
 const controllerLabels = require(path.join(appPath, 'util/controllerLabels.js'));
@@ -1151,7 +1151,7 @@ const MAIN_OWNED_GENERAL_KEYS = ['skippedVersion', 'updatePostponedVersion', 'up
 function carryMainOwnedKeys(options) {
   let onDisk;
   try {
-    onDisk = ini.parse(fs.readFileSync(filename, 'utf8'));
+    onDisk = ini.parse(readStoreSync(filename, 'utf8'));
   } catch {
     return; // no file yet, or unreadable: there is nothing to preserve
   }

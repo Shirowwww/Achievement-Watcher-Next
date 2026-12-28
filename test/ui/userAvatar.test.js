@@ -87,3 +87,37 @@ test('locale loader can be required outside the Electron renderer', () => {
     Module._load = originalLoad;
   }
 });
+
+test('resetting the avatar without a Windows account picture goes back to the default one', async () => {
+  const source = fs
+    .readFileSync(path.join(appDir, 'components/userAvatar/index.js'), 'utf8')
+    .replace("import { template } from './template.js';", 'const template = "";')
+    .replace('export default class titleBar', 'class titleBar')
+    .concat('\nmodule.exports = titleBar;\n');
+  let stored = 'data:image/png;base64,AAAA';
+  const context = {
+    HTMLElement: class {
+      style = {};
+      attachShadow() {
+        return {};
+      }
+    },
+    require: () => ({
+      getAvatar: async () => {
+        if (!stored) throw new Error('Windows account picture file not found');
+        return stored;
+      },
+    }),
+    module: { exports: {} },
+  };
+  vm.runInNewContext(source, context, { filename: 'userAvatar/index.js' });
+  const element = new context.module.exports();
+  const painted = async () => {
+    element.update();
+    await new Promise((resolve) => setImmediate(resolve));
+    return element.style.background;
+  };
+  assert.match(await painted(), /AAAA/);
+  stored = null;
+  assert.equal(await painted(), '', 'the stylesheet draws the default picture again');
+});

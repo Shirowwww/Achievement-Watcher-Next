@@ -384,6 +384,13 @@
     return hero;
   }
 
+  function aboutText(details) {
+    const { t } = state.host;
+    if (details && details.description) return details.description;
+    if (details && details.unreachable) return t('game-page-offline', 'The stores could not be reached, so there is no description for now.', "Les stores sont injoignables, il n'y a donc pas de description pour l'instant.");
+    return t('game-page-no-details', 'The stores have nothing to say about this game yet.', "Les stores n'ont rien à dire sur ce jeu pour l'instant.");
+  }
+
   function fillDetails(details) {
     const { t } = state.host;
     const { game } = state;
@@ -394,7 +401,7 @@
     main.replaceChildren();
     const about = el('section', 'game-overview-section');
     about.append(text('h2', 'game-overview-title', t('game-page-about', 'About', 'À propos')));
-    about.append(text('p', 'game-overview-about', details && details.description ? details.description : t('game-page-no-details', 'The stores have nothing to say about this game yet.', "Les stores n'ont rien à dire sur ce jeu pour l'instant.")));
+    about.append(text('p', 'game-overview-about', aboutText(details)));
     main.append(about);
     const items = details ? mediaItems(details) : [];
     if (items.length) main.append(mediaSection(items));

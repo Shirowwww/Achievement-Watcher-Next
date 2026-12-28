@@ -312,3 +312,37 @@ test('the overview shows the store page, keeps store text as text and drops what
     fs.rmSync(harnessDir, { recursive: true, force: true });
   }
 });
+
+test('a store that could not be reached is not said to have nothing', { concurrency: 1, timeout: 180000 }, async (t) => {
+  const { browser, userDataDir, failures } = await launchBrowser();
+  if (!browser) {
+    t.skip(skipReason(failures));
+    return;
+  }
+  const harnessDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-overview-offline-'));
+  const harness = path.join(harnessDir, 'overview.html');
+  fs.writeFileSync(harness, buildHarness());
+  try {
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(harness).href);
+    // app.js shapes the service's answer for the page.
+    const { lift } = require('../helpers/liftSource.js');
+    const { overviewDetails } = lift(fs.readFileSync(path.join(appDir, 'app.js'), 'utf8'), ['overviewDetails']);
+    const about = (answer) =>
+      page.evaluate(async (details) => {
+        const root = document.getElementById('root');
+        window.GameOverview.reset();
+        window.GameOverview.show(root, window.game(), window.host({ loadDetails: () => Promise.resolve(details) }));
+        await window.settle();
+        return root.querySelector('.game-overview-about').textContent;
+      }, overviewDetails(answer));
+
+    assert.equal(await about({ details: null, networkError: true }), 'The stores could not be reached, so there is no description for now.');
+    assert.equal(await about({ details: { description: '', ratings: [] }, networkError: true }), 'The stores could not be reached, so there is no description for now.');
+    assert.equal(await about({ details: { description: 'A town.' }, networkError: true }), 'A town.');
+    assert.equal(await about({ details: null }), 'The stores have nothing to say about this game yet.');
+  } finally {
+    await closeBrowser(browser, userDataDir);
+    fs.rmSync(harnessDir, { recursive: true, force: true });
+  }
+});

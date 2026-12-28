@@ -29,7 +29,10 @@ function writeOptions(cfg_file, options) {
 module.exports.load = async (cfg_file) => {
   let text;
   try {
-    text = await fs.readFile(cfg_file, 'utf8');
+    text = await fs.readFile(cfg_file, 'utf8').catch((err) => {
+      if (err.code !== 'ENOENT') throw err;
+      return replaceFile.readStoreSync(cfg_file, 'utf8');
+    });
   } catch (err) {
     // Rewriting a file that exists but could not be read (EBUSY, EPERM during an app save) would
     // erase every setting the user had, so only a missing one receives the defaults on disk.

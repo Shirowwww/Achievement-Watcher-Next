@@ -29,7 +29,7 @@ test('the switch only exists for a connected account, and hides nothing without 
 
   const sort = fs.readFileSync(path.join(appDir, 'ui', 'sort.js'), 'utf8');
   const enabled = sort.slice(sort.indexOf('function hideStaleEnabled()'));
-  assert.match(enabled.slice(0, enabled.indexOf('\n}')), /undefined'\) return true/, 'the default is on');
+  assert.match(enabled.slice(0, enabled.indexOf('\n}')), /readChoice\('showStaleSteamGames'\) !== 'true'/, 'the default is on');
 
   /*
     Nothing is marked stale without a positive ownership list, so with no account the class the

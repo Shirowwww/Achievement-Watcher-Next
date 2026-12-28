@@ -140,6 +140,18 @@ test('the asynchronous write stores the same library, the last of overlapping wr
   assert.deepEqual(fs.readdirSync(dir), ['library.json'], 'no temporary file is left behind');
 });
 
+test('the half-written library of an app killed while saving goes at the next save', async () => {
+  const userData = makeTempDir('aw-library-snapshot-killed-');
+  const config = { achievement: { lang: 'english' }, achievement_source: {} };
+  const folder = path.dirname(snapshot.snapshotFile(userData));
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(path.join(folder, '.library.json.55452.tmp'), '{"format":2,"games":[');
+
+  await snapshot.writeAsync(userData, config, [game(10)]);
+
+  assert.deepEqual(fs.readdirSync(folder), ['library.json']);
+});
+
 test('saving the settings does not lose the stored library at the next start', () => {
   // The settings window holds a level as text and the file gives it back as a number, in another order.
   const root = makeTempDir('aw-library-types-');

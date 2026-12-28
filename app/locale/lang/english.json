@@ -3559,6 +3559,7 @@
     "library-filter-any-platform": "All platforms",
     "ach-group-base": "Base game",
     "library-filter-none": "No game matches these filters.",
+    "game-page-offline": "The stores could not be reached, so there is no description for now.",
     "game-page-no-details": "The stores have nothing to say about this game yet.",
     "game-page-loading": "Loading the store page…",
     "relock-ach-menu": "Re-lock this achievement",

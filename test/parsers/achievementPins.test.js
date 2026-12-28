@@ -38,6 +38,12 @@ test('a pin goes only once its achievement is seen unlocked', (t) => {
   assert.deepEqual(pins.dropUnlocked('480', ['ACH_TRAVEL', 'ACH_OTHER']), { changed: true, pins: ['ACH_WIN'] });
 });
 
+test('a pin of a trophy numbered by its emulator goes once it is unlocked', (t) => {
+  profile(t);
+  pins.setPinned('NPWR00001_00', '0', true);
+  assert.deepEqual(pins.dropUnlocked('NPWR00001_00', [0]), { changed: true, pins: [] });
+});
+
 test('a broken pin file is set aside, not overwritten, and reads as no pins', (t) => {
   const file = profile(t);
   fs.mkdirSync(path.dirname(file), { recursive: true });

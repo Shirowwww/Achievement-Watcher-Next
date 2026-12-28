@@ -13,7 +13,7 @@ const { pickBestClaim, isPlaceholderClaim } = require('../util/claimCollision.js
 const { isLaunchBootstrapper } = require('../util/launchBootstrappers.js');
 const { knownUserDataDir } = require('../util/userDataPath.js');
 const { gameIndexFile } = require('../util/dataLayout.js');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readStoreSync } = require('../util/replaceFile.js');
 const fs = require('fs');
 
 // Resolved on each use (knownUserDataDir caches): a require before AW_USER_DATA is set still works.
@@ -75,6 +75,8 @@ function installPathOf(entry, exeByAppid) {
 
 let cachedList = null;
 let cachedSignature = '';
+// The rows the file held when it was last read here: any other in it since was added by another process.
+let loadedAppids = new Set();
 let batchDepth = 0;
 let batchDirty = false;
 
@@ -93,13 +95,15 @@ function loadList() {
   const signature = fileSignature(file);
   if (cachedList && (batchDepth > 0 || signature === cachedSignature)) return cachedList;
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = JSON.parse(readStoreSync(file, 'utf8'));
     cachedList = Array.isArray(parsed) ? parsed : [];
+    loadedAppids = new Set(cachedList.map((row) => String(row && row.appid)));
     cachedSignature = signature;
     return cachedList;
   } catch (err) {
     if (err.code === 'ENOENT') {
       cachedList = [];
+      loadedAppids = new Set();
       cachedSignature = 'missing';
       return cachedList;
     }
@@ -110,6 +114,7 @@ function loadList() {
     // and start over: this index is rebuilt by the next scan.
     quarantineCorruptIndex(file, err);
     cachedList = [];
+    loadedAppids = new Set();
     cachedSignature = fileSignature(file);
     return cachedList;
   }
@@ -132,6 +137,20 @@ function quarantineCorruptIndex(file, err) {
   }
 }
 
+// The Watchdog adds a game started during a scan, whose rows are all written at its end.
+function addRowsWrittenMeanwhile(file) {
+  if (fileSignature(file) === cachedSignature) return;
+  let rows = [];
+  try {
+    rows = JSON.parse(readStoreSync(file, 'utf8'));
+  } catch (err) {
+    if (!(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;
+  }
+  const mine = new Set(cachedList.map((row) => String(row.appid)));
+  const added = (Array.isArray(rows) ? rows : []).filter((row) => row && !loadedAppids.has(String(row.appid)) && !mine.has(String(row.appid)));
+  if (added.length > 0) cachedList = [...cachedList, ...added];
+}
+
 function writeList() {
   if (!cachedList) return;
   if (batchDepth > 0) {
@@ -139,8 +158,10 @@ function writeList() {
     return;
   }
   const file = userFile();
+  addRowsWrittenMeanwhile(file);
   writeFileAtomicSync(file, JSON.stringify(cachedList, null, 2));
   cachedSignature = fileSignature(file);
+  loadedAppids = new Set(cachedList.map((row) => String(row.appid)));
   batchDirty = false;
 }
 

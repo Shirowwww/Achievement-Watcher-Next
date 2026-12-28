@@ -42,7 +42,10 @@ const removeTree = (target) => fs.promises.rm(target, { recursive: true, force: 
 // steam_cache/schema/<lang>/<appid>.db goes, except the lists of remembered games: their unlocks
 // (steam_cache/data) cannot be drawn without them, and their own files may be gone.
 async function clearSchemas(dir, userDataDir) {
-  const kept = new Set(rememberedGames.keptIds(userDataDir).map((id) => `${id}.db`));
+  const ids = rememberedGames.keptIds(userDataDir);
+  // Which lists to keep is unknown while the index is locked: they all stay until the next clear.
+  if (!ids) return;
+  const kept = new Set(ids.map((id) => `${id}.db`));
   for (const entry of await fs.promises.readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     const files = entry.isDirectory() ? await fs.promises.readdir(full) : [];

@@ -7,7 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync } = require('./replaceFile.js');
+const { writeFileAtomicSync, readStoreSync } = require('./replaceFile.js');
 
 const MAX_PER_GAME = 32;
 
@@ -18,7 +18,7 @@ function createHealthIgnoreStore(userDataPath) {
   // `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
   function readAll({ strict = false } = {}) {
     try {
-      const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const parsed = JSON.parse(readStoreSync(file, 'utf8'));
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
     } catch (err) {
       if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;

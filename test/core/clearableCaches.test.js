@@ -292,3 +292,21 @@ test('clearing caches keeps the achievement list of a remembered game whose file
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('clearing caches keeps every achievement list while the index of remembered games cannot be read', async () => {
+  const remembered = require('../../app/parser/rememberedGames.js');
+  const root = makeUserDataDir();
+  try {
+    fs.mkdirSync(remembered.indexFile(root), { recursive: true });
+    const list = path.join('steam_cache', 'schema', 'english', 'x360-4D5307E6.db');
+    seedFile(root, list);
+    seedFile(root, path.join('steam_cache', 'icon', '480', 'header.jpg'));
+
+    await clearSafeCaches(root);
+
+    assert.equal(fs.existsSync(path.join(root, list)), true);
+    assert.equal(fs.existsSync(path.join(root, 'steam_cache', 'icon')), false, 'the rest is still cleared');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

@@ -42,7 +42,8 @@ export default class titleBar extends HTMLElement {
         self.style['background'] = `url(${avatar})`;
       })
       .catch(() => {
-        /*Do Nothing*/
+        // No picture to show: the one painted before goes too, and the stylesheet's default is back.
+        self.style['background'] = '';
       });
   }
 }

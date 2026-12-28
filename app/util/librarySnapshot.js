@@ -121,6 +121,14 @@ function write(userDataPath, config, games, meta = {}) {
   return list.length;
 }
 
+// An app closed or killed while saving leaves its temporary file, up to tens of megabytes, under a
+// process id no later save reuses.
+async function clearLeftovers(file) {
+  const folder = path.dirname(file);
+  const left = (await fs.promises.readdir(folder)).filter((name) => name.startsWith(`.${path.basename(file)}.`) && name.endsWith('.tmp'));
+  await Promise.all(left.map((name) => fs.promises.rm(path.join(folder, name), { force: true }).catch(() => {})));
+}
+
 // One write at a time: they share the temporary file, and the last list asked for must win.
 let writing = Promise.resolve();
 
@@ -135,6 +143,7 @@ function writeAsync(userDataPath, config, games, meta = {}) {
   const run = async () => {
     const temporary = temporaryFile(file);
     await fs.promises.mkdir(path.dirname(file), { recursive: true });
+    await clearLeftovers(file).catch(() => {});
     try {
       await fs.promises.writeFile(temporary, text, 'utf8');
       await fs.promises.rename(temporary, file);

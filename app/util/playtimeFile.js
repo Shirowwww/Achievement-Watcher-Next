@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { sleepSync, writeFileAtomicSync, quarantineCorruptFile } = require(path.join(__dirname, 'replaceFile.js'));
+const { sleepSync, writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require(path.join(__dirname, 'replaceFile.js'));
 
 /*
   Playtime counters where there is no Windows registry: `cfg/playtime.json` in the profile, one
@@ -69,7 +69,7 @@ function change(file, work) {
 // file is never saved over.
 function readAll(file) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = JSON.parse(readStoreSync(file, 'utf8'));
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch (err) {
     if (err && err.code === 'ENOENT') return {};

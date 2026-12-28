@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { userDataDir } = require('./userDataPath.js');
-const { writeFileAtomicSync, quarantineCorruptFile } = require('./replaceFile.js');
+const { writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require('./replaceFile.js');
 const { isPlatformChoice, normalizePlatformChoice } = require('./platformGroups.js');
 
 const FILE_NAME = 'platforms.db';
@@ -27,7 +27,7 @@ function read(strict) {
   const target = file();
   let data;
   try {
-    data = JSON.parse(fs.readFileSync(target, 'utf8'));
+    data = JSON.parse(readStoreSync(target, 'utf8'));
   } catch (err) {
     // Moved aside so the next set() cannot erase every other pick with it.
     if (err instanceof SyntaxError) quarantineCorruptFile(target);

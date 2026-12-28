@@ -13,7 +13,9 @@
     // A class toggle, not inline display, so search composes with the installed-only and collection filters.
     input.on('input search keyup', function () {
       const list = document.querySelector('#game-list ul');
-      if (list) librarySearch.applyToList(list, activeFilter());
+      if (!list) return;
+      librarySearch.applyToList(list, activeFilter());
+      updateInstalledEmptyState(); // ui/sort.js: the "no game matches" message follows the text
     });
 
     $('#search-bar input[type=search]').change(function () {

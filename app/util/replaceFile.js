@@ -74,9 +74,40 @@ function renameRetry(from, to) {
   retryRecoverable(() => fs.renameSync(from, to));
 }
 
+/*
+  Whether a file exists, asked again while a replace has it set aside (the 'swap' below). Taken for a
+  first use in that instant, the user's list was written over by an empty one.
+*/
+function existsSettledSync(file) {
+  const aside = `${path.basename(file)}${SIDECAR_MARKER}`;
+  // A folder listed in the middle of a rename can miss both names, hence more than one look.
+  let unseen = 0;
+  for (let attempt = 0; attempt < 8 && !fs.existsSync(file); attempt++) {
+    let names = [];
+    try {
+      names = fs.readdirSync(path.dirname(file));
+    } catch {
+      /* no folder, no file */
+    }
+    if (names.some((name) => name.startsWith(aside))) sleepSync(20);
+    else if (++unseen === 3) break;
+  }
+  return fs.existsSync(file);
+}
+
+// For a store whose absence means an empty one: only a file that really is not there throws ENOENT.
+function readStoreSync(file, encoding) {
+  try {
+    return fs.readFileSync(file, encoding);
+  } catch (err) {
+    if (err.code !== 'ENOENT' || !existsSettledSync(file)) throw err;
+    return fs.readFileSync(file, encoding);
+  }
+}
+
 // A read that survives another process replacing the file, or an antivirus scan, for a moment.
 function readFileRetrySync(file, encoding) {
-  return retryRecoverable(() => fs.readFileSync(file, encoding));
+  return retryRecoverable(() => readStoreSync(file, encoding));
 }
 
 /*
@@ -282,4 +313,4 @@ function quarantineCorruptFile(file) {
   }
 }
 
-module.exports = { sleepSync, replaceFileSync, writeFileAtomicSync, readFileRetrySync, readJsonStoreSync, clearReadOnly, unlinkForce, removeTreeForce, sweepSidecars, renameRetry, quarantineCorruptFile };
+module.exports = { sleepSync, replaceFileSync, writeFileAtomicSync, existsSettledSync, readStoreSync, readFileRetrySync, readJsonStoreSync, clearReadOnly, unlinkForce, removeTreeForce, sweepSidecars, renameRetry, quarantineCorruptFile };

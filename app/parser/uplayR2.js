@@ -14,7 +14,7 @@ const uplaySteamTable = require(path.join(__dirname, 'uplaySteamTable.js'));
 const ubisoftFiles = require(path.join(__dirname, 'ubisoftFiles.js'));
 const liveKeys = require(path.join(__dirname, 'uplayR2Live.js'));
 const { derivePrefixedIds, OBJECTIVE_MAP_FILE } = liveKeys;
-const { replaceFileSync, unlinkForce } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
+const { replaceFileSync, readStoreSync, unlinkForce } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
 const { canonicalSteamAppid } = require(path.join(__dirname, '..', 'util', 'steamAppid.js'));
 const { isAnsiSafe, ansiReadablePath } = require(path.join(__dirname, '..', 'util', 'ansiPath.js'));
 
@@ -218,7 +218,7 @@ function productMappingsFile() {
 // `strict` is for a read followed by a write, as in readMappingOverrides.
 function readProductMappings({ strict = false } = {}) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(productMappingsFile(), 'utf8'));
+    const parsed = JSON.parse(readStoreSync(productMappingsFile(), 'utf8'));
     const games = parsed && parsed.format === 1 && parsed.games && typeof parsed.games === 'object' ? parsed.games : {};
     return games;
   } catch (err) {
@@ -270,7 +270,7 @@ function saveObjectiveMap({ steamAppid, prefix = '', objectiveIds } = {}) {
 
   let stored = { format: 1, games: {} };
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = JSON.parse(readStoreSync(file, 'utf8'));
     if (parsed && typeof parsed.games === 'object' && parsed.games) stored = { format: 1, games: parsed.games };
   } catch (err) {
     // Locked for a moment: the tables of the other games are fine, this one is written at the next repair.
@@ -298,7 +298,7 @@ function mappingInstallKey(gameDir) {
 // `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
 function readMappingOverrides({ strict = false } = {}) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(mappingOverridesFile(), 'utf8'));
+    const parsed = JSON.parse(readStoreSync(mappingOverridesFile(), 'utf8'));
     const entries = parsed && Array.isArray(parsed.mappings) ? parsed.mappings : [];
     return entries.filter(
       (entry) =>

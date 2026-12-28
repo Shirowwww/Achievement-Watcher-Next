@@ -11,7 +11,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 
 const { FILE_FORMAT, FILE_VERSION, MAX_TEXT_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_STEPS, MAX_FILE_BYTES, cleanText, imageUrl, rarityOf, parseImportText } = require('../util/stepsPackage.js');
 
@@ -31,7 +31,7 @@ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Arra
 // `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
 function readMap(filePath, { strict = false } = {}) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    const parsed = JSON.parse(readStoreSync(filePath, 'utf8'));
     return isObject(parsed) ? parsed : {};
   } catch (err) {
     if (err instanceof SyntaxError) quarantineCorruptFile(filePath);

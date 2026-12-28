@@ -13,7 +13,7 @@ const path = require('path');
 const { fileURLToPath, pathToFileURL } = require('url');
 const { userDataDir } = require('./userDataPath.js');
 const { imageSize } = require('./imageSize.js');
-const { writeFileAtomicSync, quarantineCorruptFile } = require('./replaceFile.js');
+const { writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require('./replaceFile.js');
 
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif']);
 
@@ -154,7 +154,7 @@ function createImageOverrideStore({ fileName, folder, recoverPrefix = null } = {
       const stat = fs.statSync(f, { bigint: true });
       const nextStamp = stamp(stat);
       if (cacheMap && cachePath === f && cacheStamp === nextStamp) return { ...cacheMap };
-      const data = JSON.parse(fs.readFileSync(f, 'utf8'));
+      const data = JSON.parse(readStoreSync(f, 'utf8'));
       cachePath = f;
       cacheStamp = nextStamp;
       cacheMap = data && typeof data === 'object' ? data : {};

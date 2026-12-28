@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { userDataDir } = require('./userDataPath.js');
-const { writeFileAtomicSync } = require('./replaceFile.js');
+const { writeFileAtomicSync, readStoreSync } = require('./replaceFile.js');
 
 const FITS = Object.freeze(['fill', 'contain', 'stretch']);
 const DEFAULT_FIT = 'fill';
@@ -30,7 +30,7 @@ function setStoreFile(target) {
 // `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
 function readAll({ strict = false } = {}) {
   try {
-    const map = JSON.parse(fs.readFileSync(file(), 'utf8'));
+    const map = JSON.parse(readStoreSync(file(), 'utf8'));
     return map && typeof map === 'object' && !Array.isArray(map) ? map : {};
   } catch (err) {
     if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;

@@ -9,7 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { readFileRetrySync, writeFileAtomicSync } = require('../util/replaceFile.js');
 
 const STEAM_LANGUAGES = new Set(require('../locale/steam.json').map((language) => language.api));
 
@@ -27,7 +27,7 @@ module.exports.file = file;
 function read({ strict = false } = {}) {
   if (!cfgDir) return {};
   try {
-    const obj = JSON.parse(fs.readFileSync(file(), 'utf8'));
+    const obj = JSON.parse((strict ? readFileRetrySync : fs.readFileSync)(file(), 'utf8'));
     return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
   } catch (err) {
     if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;

@@ -2088,6 +2088,32 @@ function achievementStepLabels() {
   };
 }
 
+// Remembers the step fields being typed in under `root`; call the answer once their rows are drawn again.
+function keepStepTyping(root) {
+  const typed = [];
+  root.find('.ach-step-new input, .ach-step-rename').each((index, field) => {
+    const focused = field === document.activeElement;
+    if (!field.value && !focused) return;
+    const name = $(field).closest('.achievement').attr('data-name');
+    const step = $(field).closest('.ach-step').attr('data-step');
+    typed.push({ name, step, focused, text: field.value, start: field.selectionStart, end: field.selectionEnd });
+  });
+  return () => {
+    for (const { name, step, focused, text, start, end } of typed) {
+      const row = $('#achievement .achievement').filter((index, el) => el.getAttribute('data-name') === name);
+      const own = row.find('.ach-step').filter((index, el) => el.getAttribute('data-step') === step);
+      // A step being renamed goes back to its field the way the player opened it (ui/game.js).
+      if (step) own.find('.ach-step-text[title]').trigger('dblclick');
+      const field = step ? own.find('.ach-step-rename')[0] : row.find('.ach-step-new input')[0];
+      if (!field) continue;
+      field.value = text;
+      if (!focused) continue;
+      field.focus({ preventScroll: true });
+      field.setSelectionRange(start, end);
+    }
+  };
+}
+
 // Draws one row's steps and its bar again, in place, from what is stored.
 function repaintAchievementSteps(game, row) {
   const achievement = game.achievement.list.find((entry) => entry && String(entry.name) === String(row.attr('data-name')));
@@ -2104,6 +2130,7 @@ function repaintAchievementSteps(game, row) {
   const focused = row.find('.ach-steps :focus');
   const focusedStep = focused.closest('.ach-step').attr('data-step');
   const focusedToggle = focused.is('.ach-steps-toggle');
+  const keepTyping = keepStepTyping(row);
   row.find('.ach-steps').replaceWith(block);
   const fresh = row.find('.ach-steps');
   if (focusedToggle) fresh.find('.ach-steps-toggle').trigger('focus');
@@ -2111,6 +2138,7 @@ function repaintAchievementSteps(game, row) {
     const same = fresh.find('.ach-step').filter((index, el) => el.getAttribute('data-step') === focusedStep).find('input');
     (same.length ? same : fresh.find('.ach-step-new input')).trigger('focus');
   }
+  keepTyping();
   const own = getAchievementProgressState(achievement);
   const progress = achievementStepsView.barState(own, steps, achieved);
   row
@@ -4171,6 +4199,19 @@ function carryPaintedCover(from, to) {
   for (const name of ['glow', 'portrait-fallback']) to.classList.toggle(name, from.classList.contains(name));
 }
 
+// A rebuilt tile takes the focus its old self had: the game just played is rebuilt by every scan,
+// and a keyboard or a pad on it would start over from the first tile.
+function replaceTile(from, item) {
+  const focused = from.contains(document.activeElement) ? document.activeElement : null;
+  $(from.closest('li')).replaceWith(item);
+  if (!focused) return;
+  const part = ['play-button', 'achievement-button', 'config-button'].find((name) => focused.classList.contains(name));
+  const target = item.find(part ? `.${part}` : '.game-box')[0];
+  if (!target) return;
+  if (!part) target.setAttribute('tabindex', '-1'); // as the pad's own selection does (ui/controller.js)
+  target.focus({ preventScroll: true });
+}
+
 function scheduleLibraryCover(game, headerEl, portrait) {
   if (!game || !headerEl || !headerEl.length) return;
   const image = game.img || {};
@@ -6123,6 +6164,12 @@ function formatReleaseDate(value) {
   return Number.isFinite(iso) ? intlFormat.formatDate(iso, uiLang(), { dateStyle: 'long' }) : String(value || '');
 }
 
+// A store that did not answer must not read as a store with nothing on the game.
+function overviewDetails(answer) {
+  if (!answer) return null;
+  return answer.networkError ? { ...answer.details, unreachable: true } : answer.details || null;
+}
+
 // What the game page says about the player's own time: all in seconds, 0 when unknown. The first
 // launch is recorded for games first played after 3.12.6; the others fall back on their first unlock.
 function gamePagePlaytime(game) {
@@ -6161,6 +6208,8 @@ function showGameOverview(box, game) {
   const unlocked = Math.max(0, Math.floor(finiteNumber(counted.unlocked, 0)));
   const total = Math.max(Math.floor(finiteNumber(counted.total, 0)), unlocked);
   const catalogAppid = catalogAppidOf(game);
+  // A scan replaces tiles under an open page, and a tile out of the grid opens no menu.
+  const tile = () => (gameElements.has(String(game.appid)) ? $(gameElements.get(String(game.appid))) : box);
   const viewer = captureViewerStrings();
   const detailsRequest = { appid: game.appid, source: game.source, system: game.system, steamappid: game.steamappid, name: game.name, console: game.console, detailsTitle: game.detailsTitle, customTitle: gameTitle.customTitle(game), platform: game.platform };
   window.GameOverview.show(
@@ -6179,14 +6228,14 @@ function showGameOverview(box, game) {
       formatDate: (at) => intlFormat.formatDateTime(at, uiLang()),
       formatRelease: formatReleaseDate,
       actions: {
-        play: () => app.onPlayButtonClick(box),
+        play: () => app.onPlayButtonClick(tile()),
         achievements: () => setGameView('list'),
         cover: () => openCoverPicker(game, game.appid, catalogAppid || String(game.steamappid || game.appid)),
-        health: () => app.onConfigButtonClick(box),
-        settings: () => box.trigger('contextmenu'),
+        health: () => app.onConfigButtonClick(tile()),
+        settings: () => tile().trigger('contextmenu'),
         back: () => $('#btn-previous').trigger('click'),
       },
-      loadDetails: () => ipcRenderer.invoke('get-game-details', { game: detailsRequest, lang: uiLang() }).then((answer) => (answer && answer.details) || null),
+      loadDetails: () => ipcRenderer.invoke('get-game-details', { game: detailsRequest, lang: uiLang() }).then(overviewDetails),
       loadTimeToBeat: (year) => ipcRenderer.invoke('get-time-to-beat', { game: detailsRequest, year }),
       playtime: () => gamePagePlaytime(game),
       formatPlaytime,
@@ -6534,6 +6583,24 @@ async function takenExePaths(appid) {
     return new Set(all.filter((e) => String(e.appid) !== String(appid) && e.exe).map((e) => e.exe));
   } catch {
     return new Set();
+  }
+}
+
+// A choice made in a game's right-click menu, kept in a small file of its own. False, and said, when it was not saved.
+function saveGameChoice(label, save) {
+  try {
+    save();
+    return true;
+  } catch (err) {
+    debug.error(`[game-menu] ${label} not saved => ${err}`);
+    remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+      type: 'error',
+      title: label,
+      message: t('nothing-changed-files-locked', 'Nothing was changed: these files could not be written. Close the game if it is running, then try again.', 'Rien n’a été modifié : ces fichiers n’ont pas pu être écrits. Ferme le jeu s’il est lancé, puis réessaie.'),
+      detail: `${err}`,
+      noLink: true,
+    });
+    return false;
   }
 }
 
@@ -6922,7 +6989,7 @@ var app = {
             if (existingElement && existingElement.closest('li')) {
               // Only the text changed (a tile painted before the locale loaded): keep the cover shown.
               if (previousSignature && previousSignature.endsWith(artworkKey)) carryPaintedCover(existingElement.querySelector('.header'), item.find('.header')[0]);
-              $(existingElement.closest('li')).replaceWith(item);
+              replaceTile(existingElement, item);
             } else replaceSkeletonWith(item);
             stopInsert();
             const headerEl = item.find('.header').first();
@@ -7903,7 +7970,7 @@ var app = {
                   label: t(opt.labelKey, opt.labelEn, opt.labelFr),
                   checked: emulatorSourceForced === opt.value,
                   click() {
-                    emulatorSourceOverride.set(appid, opt.value);
+                    saveGameChoice(t('emulator-source', 'Emulator source', 'Source de l’émulateur'), () => emulatorSourceOverride.set(appid, opt.value));
                   },
                 })
               );
@@ -7947,7 +8014,7 @@ var app = {
                     });
                     return;
                   }
-                  appidOverride.set(ctxGame.gameDir, typed);
+                  if (!saveGameChoice(t('appid-override', 'Set AppID manually…', 'Définir l’AppID manuellement…'), () => appidOverride.set(ctxGame.gameDir, typed))) return;
                   try {
                     const steamSettings = path.join(ctxGame.gameDir, 'steam_settings');
                     await journaledRepair(appid, 'appid-override', repairJournal.gbeRoots({ files: [path.join(steamSettings, 'steam_appid.txt')] }), () =>
@@ -7965,8 +8032,7 @@ var app = {
                 new MenuItem({
                   label: t('appid-override-clear', 'Clear the manual AppID override', 'Effacer l’AppID manuel'),
                   click() {
-                    appidOverride.set(ctxGame.gameDir, null);
-                    app.onStart();
+                    if (saveGameChoice(t('appid-override-clear', 'Clear the manual AppID override', 'Effacer l’AppID manuel'), () => appidOverride.set(ctxGame.gameDir, null))) app.onStart();
                   },
                 })
               );
@@ -8027,13 +8093,7 @@ var app = {
             const currentLanguage = schemaLanguage.get(appid);
             const languageMenu = new Menu();
             const pickLanguage = (value) => {
-              try {
-                schemaLanguage.set(appid, value);
-              } catch (err) {
-                debug.error(err);
-                return;
-              }
-              resetUI();
+              if (saveGameChoice(t('schema-language-menu', 'Achievement language', 'Langue des succès'), () => schemaLanguage.set(appid, value))) resetUI();
             };
             languageMenu.append(
               new MenuItem({
@@ -8100,12 +8160,8 @@ var app = {
                 label: progressMute.isMuted(appid)
                   ? $('#game-list').attr('data-ctx-unmuteprogress') || ''
                   : $('#game-list').attr('data-ctx-muteprogress') || '',
-                click() {
-                  try {
-                    progressMute.toggle(appid);
-                  } catch (err) {
-                    debug.error(err);
-                  }
+                click(item) {
+                  saveGameChoice(item.label, () => progressMute.toggle(appid));
                 },
               })
             );
@@ -10018,7 +10074,8 @@ var app = {
         setLibraryBusyCursor(false);
         clearSkeletonTiles();
         markLibraryDelivered();
-        $('#game-list .isEmpty').show();
+        if (gameElements.size > 0) updateInstalledEmptyState();
+        else $('#game-list .isEmpty').show();
         remote.dialog.showMessageBoxSync({
           type: 'error',
           title: t('unexpected-error', 'Unexpected Error', 'Erreur inattendue'),
@@ -10150,7 +10207,8 @@ var app = {
     // Every game page picture, whatever its source, goes under the one veil app.css defines:
     // darkening it anywhere else as well is how pages came out black (issue #61).
     const paintBackdrop = (url) => $('body').fadeIn().attr('style', `--game-backdrop-image: ${url}`);
-    $('#home').fadeOut(180, function () {
+    const drawPage = function () {
+      const keepTyping = String($('#achievement .wrapper > .header').attr('data-appid')) === String(game.appid) ? keepStepTyping($('#achievement')) : () => {};
       paintBackdrop(`url('../resources/img/ach_background.jpg')`);
       const customBackground = backgroundOverrideFor(game.appid);
       const fetchArt = (url) => (url ? ipcRenderer.invoke('fetch-icon', url, game.steamappid || game.appid) : Promise.resolve(null));
@@ -10325,7 +10383,7 @@ var app = {
           ? `<div class="description masked-desc" role="button" tabindex="0" data-desc="${escapeHtml(realDesc)}">${escapeHtml(hiddenDescLabel)}</div>`
           : `<div class="description"${sourceDescription ? ` title="${escapeHtml(sourceDescription)}"` : ''}>${escapeHtml(realDesc)}</div>`;
 
-        const pinned = !isRemoved && !achievement.Achieved && pinnedNames.has(achievement.name);
+        const pinned = !isRemoved && !achievement.Achieved && pinnedNames.has(String(achievement.name));
         const groupAttr = groupIndex && !isRemoved ? ` data-group="${groupIndex.get(String(category || '').trim())}"` : '';
         const platinumAttr = inPlatinum ? ` data-platinum-need="${platinumNeed ? 1 : 0}"` : '';
         let template = `
@@ -10533,6 +10591,7 @@ var app = {
 
       // Reconciled rarity: sources that map to Steam (Uplay R1/R2, Ubisoft id bridge, Epic-with-Steam)
       // get the same Steam column; console emulators use Exophase, Xbox PC its import cache, EA hides it.
+      dropPendingRarity();
       const rarityContext = resolveGameRarityContext(game);
       if (!rarityContext) {
         $('.achievement:not(.psn-platinum) .stats .community').hide();
@@ -10564,6 +10623,7 @@ var app = {
       showAchievementTags(game, rarityContext).catch((err) => debug.log(`[tags] not shown for ${game.appid}: ${err.message || err}`));
 
       showGameOverview(self, game);
+      keepTyping();
 
       $('#achievement').fadeIn(260, function () {
         // Focus is requested per open (setAchievementFocus), not read from app.args on every render:
@@ -10581,7 +10641,11 @@ var app = {
 
         self.css('pointer-events', 'initial');
       });
-    });
+    };
+    // The library already hidden (the open page drawn again), there is no fade to wait for: Back
+    // pressed during that wait would have the page come back over the library.
+    if ($('#home').css('display') === 'none') drawPage();
+    else $('#home').fadeOut(180, drawPage);
   },
   // Mark/clear a manually-unlocked achievement (right-click on an achievement row) and re-render
   // the current game view so counters/lists reflect the override immediately.

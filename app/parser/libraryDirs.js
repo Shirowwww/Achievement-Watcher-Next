@@ -1,10 +1,9 @@
 'use strict';
 
 const path = require('path');
-const fs = require('fs');
 const saveRoots = require(path.join(__dirname, 'saveRoots.js'));
 const launcherLibraries = require(path.join(__dirname, 'launcherLibraries.js'));
-const { writeFileAtomicSync, readFileRetrySync, readJsonStoreSync, quarantineCorruptFile } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
+const { writeFileAtomicSync, readFileRetrySync, existsSettledSync, readJsonStoreSync, quarantineCorruptFile } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
 const listDrive = require(path.join(__dirname, '..', 'util', 'listDrive.js'));
 const downloadsGames = require(path.join(__dirname, 'downloadsGames.js'));
 // Same key the scan scope uses, so a trailing separator or drive-letter case never splits one folder into two entries.
@@ -66,11 +65,9 @@ module.exports.getEntries = async () => {
 
 async function readEntries() {
   try {
-    if (!fs.existsSync(file)) {
-      // Smart Find owns automatic additions so every detected root is presented to the user first.
-      await module.exports.save([]);
-      return { entries: [], failed: false };
-    }
+    // Smart Find owns automatic additions so every detected root is presented to the user first.
+    // Nothing is written here: a reader that takes a list for missing must not be able to empty it.
+    if (!existsSettledSync(file)) return { entries: [], failed: false };
     const raw = readFileRetrySync(file, 'utf8');
     try {
       return { entries: normalizeEntries(JSON.parse(raw)), failed: false };

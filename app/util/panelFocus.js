@@ -21,4 +21,19 @@ function focusTrapTarget({ panel, landed, exempt, preferred }) {
   return Array.from(panel.querySelectorAll(FOCUSABLE)).find(canTakeFocus) || null;
 }
 
-module.exports = { focusTrapTarget };
+// The dialog card on top (rename, unlock date, share...), or null; one still fading out is gone.
+function openPrompt(document) {
+  const boxes = document.querySelectorAll('.aw-prompt-overlay:not(.is-closing) > .aw-prompt');
+  return boxes[boxes.length - 1] || null;
+}
+
+/*
+  Dialog cards and the colour picker hear Escape on themselves. A click on their empty space gives the
+  focus to the page, and the key then reached nobody, or closed Settings under the picker.
+*/
+function strayEscapeTarget(document, landed) {
+  if (landed !== document.body && landed !== document.documentElement) return null;
+  return document.querySelector('.aw-color-popover:not(.is-closing)') || openPrompt(document);
+}
+
+module.exports = { focusTrapTarget, openPrompt, strayEscapeTarget };

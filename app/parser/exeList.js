@@ -5,7 +5,7 @@ const { isPlaceholderClaim, pickBestClaim } = require('../util/claimCollision.js
 const sourceIdentity = require('../util/sourceIdentity.js');
 const { knownUserDataDir, userDataDir } = require('../util/userDataPath.js');
 const { sharedIndexedGameLookup } = require('../util/indexedGameLookup.js');
-const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 const { exeHintsFor } = require('./exeHints.js');
 const fs = require('fs');
 
@@ -115,7 +115,7 @@ module.exports.firstExistingExecutable = firstExistingExecutable;
 
 // A damaged list is set aside and starts again: left in place, it made every later choice fail.
 function parseList() {
-  const text = fs.readFileSync(listFile(), 'utf8');
+  const text = readStoreSync(listFile(), 'utf8');
   try {
     return JSON.parse(text);
   } catch (err) {

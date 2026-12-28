@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { sharedBrowser } = require('../helpers/chromium');
+const { functionSource } = require('../helpers/liftSource');
 
 const inContext = sharedBrowser();
 
@@ -661,5 +662,49 @@ test('a game that starts or unlocks moves up the sort on that date and leaves ev
     } finally {
       fs.rmSync(harnessDir, { recursive: true, force: true });
     }
+  });
+});
+
+test('sorting the library again keeps the keyboard on the tile it was on', { concurrency: 1, timeout: 180000 }, async (t) => {
+  await inContext(t, async (context) => {
+    const harnessDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-sort-focus-harness-'));
+    try {
+      const harness = path.join(harnessDir, 'sort.html');
+      fs.writeFileSync(harness, buildHarness());
+      const page = await context.newPage();
+      await page.goto(pathToFileURL(harness).href);
+      const focused = await page.evaluate(() => {
+        window.runSortFixture({ alpha: true, direction: 'asc' });
+        $('#games [data-appid="4"]').attr('tabindex', 0)[0].focus();
+        window.sort($('#games'), { percent: true, direction: 'desc' });
+        return document.activeElement.dataset.appid;
+      });
+      assert.equal(focused, '4');
+    } finally {
+      fs.rmSync(harnessDir, { recursive: true, force: true });
+    }
+  });
+});
+
+test('a tile a scan rebuilds keeps the keyboard or pad position', { concurrency: 1, timeout: 180000 }, async (t) => {
+  await inContext(t, async (context) => {
+    const page = await context.newPage();
+    const tile = '<li><div class="game-box" data-appid="7"><button class="config-button"></button></div></li>';
+    await page.setContent(`<ul>${tile}</ul><script>${fs.readFileSync(path.join(appDir, 'ui', 'lib', 'jquery-3.7.1.min.js'), 'utf8')}</script>
+      <script>${functionSource(fs.readFileSync(path.join(appDir, 'app.js'), 'utf8'), 'replaceTile')}</script>`);
+    const landed = await page.evaluate((markup) => {
+      const rebuild = (target) => {
+        const old = document.querySelector('.game-box');
+        target(old).focus();
+        replaceTile(old, $(markup));
+        return { fresh: document.querySelector('.game-box') !== old, on: document.activeElement.className };
+      };
+      const box = rebuild((el) => (el.setAttribute('tabindex', '-1'), el));
+      const button = rebuild((el) => el.querySelector('button'));
+      document.activeElement.blur();
+      replaceTile(document.querySelector('.game-box'), $(markup));
+      return { box, button, untouched: document.activeElement === document.body };
+    }, tile);
+    assert.deepEqual(landed, { box: { fresh: true, on: 'game-box' }, button: { fresh: true, on: 'config-button' }, untouched: true });
   });
 });

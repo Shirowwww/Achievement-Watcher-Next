@@ -104,3 +104,58 @@ test('focus that lands behind an open panel is sent back inside it', (t) =>
     assert.ok(outcome.hiddenPreference, 'a preference that does not exist falls back to the first control');
     assert.equal(outcome.noPanel, null, 'with no panel open nothing is redirected');
   }));
+
+// The dialog cards and the colour picker, with the two document listeners ui/settings.js binds.
+async function openDialogs(context) {
+  const page = await openStaticApp(context);
+  const settings = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
+  const from = settings.indexOf("$(document).on('keydown.panelEscape'");
+  const listeners = settings.slice(from, settings.indexOf('// The open tab is a CSS class', from));
+  const source = (file) => fs.readFileSync(path.join(appDir, file), 'utf8');
+  const module = (file) => `(() => { const module = { exports: {} }; ${source(file)}; return module.exports; })()`;
+  await page.addScriptTag({
+    content: `window.require = (id) => id === 'path' ? { join: (...parts) => parts.join('/') }
+      : id === '@electron/remote' ? { app: { getAppPath: () => 'APP' } }
+      : id.endsWith('localDateTime.js') ? ${module('util/localDateTime.js')} : { t: (key, text) => text };`,
+  });
+  await page.addScriptTag({ content: source('ui/dateTimePrompt.js') });
+  await page.addScriptTag({ content: source('ui/colorPicker.js') });
+  await page.addScriptTag({
+    content: `{ const { focusTrapTarget, openPrompt, strayEscapeTarget } = ${module('util/panelFocus.js')};
+      const { panelToClose } = ${module('util/panelEscape.js')};
+      const shortcutFields = { isRecording: () => false };
+      const closeThemePreview = () => {};
+      ${listeners} }`,
+  });
+  return page;
+}
+
+test('Escape still closes a dialog after a click on its empty space, and Tab stays in it', (t) =>
+  inContext(t, async (context) => {
+    const page = await openDialogs(context);
+    await page.evaluate(() => {
+      window.answer = 'waiting';
+      window.DateTimePrompt.open({ title: 'Unlock date' }).then((value) => (window.answer = value));
+    });
+    await page.click('.aw-datetime-note');
+    assert.equal(await page.evaluate(() => document.activeElement === document.body), true);
+    for (let i = 0; i < 12; i += 1) await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => !!document.activeElement.closest('.aw-prompt') || document.activeElement === document.body), true);
+    await page.click('.aw-datetime-note');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => window.answer), null, 'cancelled');
+  }));
+
+test('Escape after a click inside the colour picker closes the picker, not Settings', (t) =>
+  inContext(t, async (context) => {
+    const page = await openDialogs(context);
+    await showPanel(page, '#settings');
+    await page.evaluate(() => {
+      window.cancelled = 0;
+      $('#btn-settings-cancel').on('click', () => (window.cancelled += 1));
+      window.awColorPicker.open(document.querySelector('#settingNav li[data-view="general"]'), { value: '#336699' });
+    });
+    await page.click('.aw-color-preview');
+    await page.keyboard.press('Escape');
+    assert.deepEqual(await page.evaluate(() => ({ picker: !!document.querySelector('.aw-color-popover:not(.is-closing)'), cancelled: window.cancelled })), { picker: false, cancelled: 0 });
+  }));

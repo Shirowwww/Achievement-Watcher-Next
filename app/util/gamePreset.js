@@ -10,7 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync, quarantineCorruptFile } = require('./replaceFile.js');
+const { writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require('./replaceFile.js');
 const { NO_SOUND, RANDOM_SOUND } = require('./notificationSounds.js');
 
 const POSITIONS = [
@@ -95,7 +95,7 @@ function read({ strict = false } = {}) {
   if (cache) return cache;
   const map = new Map();
   try {
-    const parsed = JSON.parse(fs.readFileSync(file(), 'utf8'));
+    const parsed = JSON.parse(readStoreSync(file(), 'utf8'));
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
       for (const [appid, value] of Object.entries(parsed)) {
         const settings = normalizeSettings(value);

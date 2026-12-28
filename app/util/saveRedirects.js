@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync } = require(path.join(__dirname, 'replaceFile.js'));
+const { writeFileAtomicSync, readStoreSync } = require(path.join(__dirname, 'replaceFile.js'));
 const { pathKey } = require(path.join(__dirname, 'winHosts.js'));
 
 /*
@@ -22,7 +22,7 @@ function redirectsFile(userDataRoot) {
 function read(file, { strict = false } = {}) {
   let text;
   try {
-    text = fs.readFileSync(file, 'utf8');
+    text = readStoreSync(file, 'utf8');
   } catch (err) {
     if (strict && err.code !== 'ENOENT') throw err;
     return {};

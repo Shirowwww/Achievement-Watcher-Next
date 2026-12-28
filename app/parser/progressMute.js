@@ -6,7 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { readFileRetrySync, writeFileAtomicSync } = require('../util/replaceFile.js');
 
 const CACHE_MS = 2000;
 
@@ -26,7 +26,7 @@ function file() {
 // `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
 function read({ strict = false } = {}) {
   try {
-    const a = JSON.parse(fs.readFileSync(file(), 'utf8'));
+    const a = JSON.parse((strict ? readFileRetrySync : fs.readFileSync)(file(), 'utf8'));
     return new Set((Array.isArray(a) ? a : []).map(String));
   } catch (err) {
     if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;

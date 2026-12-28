@@ -8,7 +8,7 @@ const { mapLimit } = require('../util/onboardingDetect.js');
 const { lazyRequire } = require('../util/lazyRequire.js');
 const glob = lazyRequire('fast-glob');
 const fs = require('fs');
-const { writeFileAtomicSync, readFileRetrySync, readJsonStoreSync, quarantineCorruptFile } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readFileRetrySync, existsSettledSync, readJsonStoreSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 const { canonicalSteamAppid } = require('../util/steamAppid.js');
 const saveRoots = require(path.join(appPath, 'parser/saveRoots.js'));
 const { appHosts, documentsFolders, documentsFor } = require(path.join(appPath, 'util/appHosts.js'));
@@ -438,10 +438,8 @@ module.exports.getEntries = async () => {
 
 async function readEntries() {
   try {
-    if (!fs.existsSync(file)) {
-      await module.exports.save([]);
-      return { entries: [], failed: false };
-    }
+    // Nothing is written here: a reader that takes a list for missing must not be able to empty it.
+    if (!existsSettledSync(file)) return { entries: [], failed: false };
     const raw = readFileRetrySync(file, 'utf8');
     try {
       return { entries: parseUserDirEntries(JSON.parse(raw)), failed: false };

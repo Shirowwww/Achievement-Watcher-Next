@@ -10,7 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 
 const MAX_PER_GAME = 200;
 const MAX_NAME_LENGTH = 512;
@@ -33,7 +33,7 @@ const validName = (name) => typeof name === 'string' && name.length > 0 && name.
 function readMap(file, { strict = false } = {}) {
   if (!file) return {};
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = JSON.parse(readStoreSync(file, 'utf8'));
     return isObject(parsed) ? parsed : {};
   } catch (err) {
     // A broken file is set aside rather than overwritten, so the pins in it can still be recovered.
@@ -75,7 +75,7 @@ function setPinned(appid, name, pinned) {
 // Drops the pins of achievements now unlocked. `unlockedNames` comes from a whole list that was read.
 function dropUnlocked(appid, unlockedNames) {
   const pins = pinsForGame(appid);
-  const unlocked = new Set(unlockedNames || []);
+  const unlocked = new Set((unlockedNames || []).map(String));
   const next = pins.filter((name) => !unlocked.has(name));
   if (next.length === pins.length) return { changed: false, pins };
   save(appid, next);

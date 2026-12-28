@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { crc32 } = require('../util/crc32.js');
 const { gameIndexFile } = require('../util/dataLayout.js');
-const { writeFileAtomicSync, readJsonStoreSync, quarantineCorruptFile } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readStoreSync, readJsonStoreSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 
 let debug;
 let exclusionFile;
@@ -39,7 +39,7 @@ function excludedIds() {
   ];
 
   try {
-    let userExclusion = JSON.parse(fs.readFileSync(exclusionFile, 'utf8'));
+    let userExclusion = JSON.parse(readStoreSync(exclusionFile, 'utf8'));
     const aliases = readAliasesQuietly();
     const aliasIds = userExclusion.flatMap((id) => aliases[String(id)] || []);
     exclude = [...new Set([...exclude, ...userExclusion, ...aliasIds])];
@@ -63,7 +63,7 @@ const aliasesFile = () => path.join(path.dirname(exclusionFile), 'exclusion-alia
 // rewritten from nothing.
 function readStore(file, empty) {
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
+    return JSON.parse(readStoreSync(file, 'utf8'));
   } catch (err) {
     if (err instanceof SyntaxError) quarantineCorruptFile(file);
     else if (!err || err.code !== 'ENOENT') throw err;
@@ -301,7 +301,7 @@ module.exports.setName = async (appid, name) => {
 module.exports.getUserDetailed = async () => {
   let userExclusion;
   try {
-    userExclusion = JSON.parse(fs.readFileSync(exclusionFile, 'utf8'));
+    userExclusion = JSON.parse(readStoreSync(exclusionFile, 'utf8'));
   } catch (e) {
     userExclusion = [];
   }
@@ -348,7 +348,7 @@ module.exports.lift = async (ids) => {
   const lifting = new Set((Array.isArray(ids) ? ids : []).map(String).filter(Boolean));
   let userExclusion;
   try {
-    userExclusion = JSON.parse(fs.readFileSync(exclusionFile, 'utf8'));
+    userExclusion = JSON.parse(readStoreSync(exclusionFile, 'utf8'));
   } catch {
     return [];
   }

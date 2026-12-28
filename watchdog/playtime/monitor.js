@@ -18,7 +18,7 @@ const { configuredExecutable, appidForExecutable } = require(sharedAppModulePath
 const { isLaunchBootstrapper } = require(sharedAppModulePath('util/launchBootstrappers.js'));
 const meritline = require(sharedAppModulePath('parser/meritline.js'));
 const { gameIndexFile, gameIndexCatalogueFile, optionsFile } = require(sharedAppModulePath('util/dataLayout.js'));
-const { writeFileAtomicSync } = require(sharedAppModulePath('util/replaceFile.js'));
+const { writeFileAtomicSync, readStoreSync } = require(sharedAppModulePath('util/replaceFile.js'));
 const watchdogSettings = require('../settings.js');
 const { loadRegodit } = require('../util/regodit.js');
 
@@ -835,7 +835,7 @@ async function addToGameIndex(game) {
   if (isIgnoredAppid(game.appid) || disabledOfficialSteamAppids.has(normalizeAppid(game.appid))) return;
   let userOverride;
   try {
-    userOverride = JSON.parse(fs.readFileSync(gameIndexFile(userDataDir()), 'utf8'));
+    userOverride = JSON.parse(readStoreSync(gameIndexFile(userDataDir()), 'utf8'));
   } catch (err) {
     // A locked or half-written file is left alone: rewriting it from scratch would drop the
     // user's other entries; the caller still tracks this run, and the next launch retries.

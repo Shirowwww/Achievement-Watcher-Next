@@ -3,12 +3,13 @@
 /*
   The title a game is shown under: a name the user gave it, then (opt-in) Steam's own title in the
   user's language, then the name the scan resolved. Display only: cover lookups, title matching and
-  every cache keep game.name. Shared with the Watchdog, so it requires no other app module.
+  every cache keep game.name. Shared with the Watchdog, so it requires only self-contained modules.
 */
 
 const fs = require('fs');
 const path = require('path');
 const { SOURCE_LABEL } = require('./sourceIdentity.js');
+const { writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require('./replaceFile.js');
 
 const CUSTOM_FILE = path.join('cfg', 'gameTitles.json');
 const SORT_FILE = path.join('cfg', 'sortTitles.json');
@@ -58,11 +59,11 @@ function readMap(rel, { strict = false } = {}) {
   }
   let map = {};
   try {
-    const parsed = JSON.parse(fs.readFileSync(target, 'utf8'));
+    const parsed = JSON.parse(readStoreSync(target, 'utf8'));
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) map = parsed;
   } catch (err) {
-    // A locked store must not be replaced by a map holding a single entry.
-    if (strict && err.code) throw err;
+    // A locked store must not be replaced by a map holding a single entry, nor a damaged one erased.
+    if (strict && (err.code || !quarantineCorruptFile(target))) throw err;
   }
   readCache.set(target, { mtimeMs: stat.mtimeMs, size: stat.size, map, checkedAt: now });
   return map;
@@ -71,8 +72,7 @@ function readMap(rel, { strict = false } = {}) {
 function writeMap(rel, map) {
   const target = file(rel);
   if (!target) throw new Error('gameTitle: no user data path');
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, JSON.stringify(map), 'utf8');
+  writeFileAtomicSync(target, JSON.stringify(map));
   readCache.delete(target);
 }
 

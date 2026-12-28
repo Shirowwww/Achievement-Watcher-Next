@@ -1167,12 +1167,15 @@ async function discoverWithCache(option, steamAccFilter) {
   await bridgeAnadiusSaves(option);
   perfTrace.reset('discover:');
   _readAheadListed = 0;
+  x360Profile.takeReadFiles();
   const appidList = await discover(option.achievement_source, steamAccFilter, activeScope);
   exeCandidateCache.flush();
   // Only a full scan is a usable baseline for the background poll; a scoped one looked at a subset.
   // Proton makes a game's prefix, where its saves go, on the first run: a new one calls for a scan.
   const prefixParents = process.platform === 'win32' ? [] : compatdataDirs();
-  _discoverFingerprint = activeScope ? null : dirFingerprint.capture([...dirCache.lastVisitedDirs(), ...prefixParents], dirCache.visitedNamesKey);
+  _discoverFingerprint = activeScope
+    ? null
+    : [...dirFingerprint.capture([...dirCache.lastVisitedDirs(), ...prefixParents], dirCache.visitedNamesKey), ...x360Profile.takeReadFiles()];
   if (!activeScope) _readAheadDirs = dirCache.lastVisitedDirs().slice();
   if (perfTrace.isEnabled())
     debug.log(
@@ -6408,7 +6411,13 @@ module.exports.reloadGames = async (option, records, onGame = () => {}) => {
 const inScanMode = (option, fn) =>
   cacheFreshness.run(!!(option && option.fastStart === true && option.forceAchievementRecheck !== true), () => inScan(fn));
 
-module.exports.makeList = (option, callbackProgress, onGame) => inScanMode(option, () => makeListInScan(option, callbackProgress, onGame));
+module.exports.makeList = (option, callbackProgress, onGame) =>
+  inScanMode(option, () =>
+    rememberedGames.writeTogether(
+      () => makeListInScan(option, callbackProgress, onGame),
+      (err) => debug.log(`could not note the games seen with unlocks => ${err}`)
+    )
+  );
 
 const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
   try {

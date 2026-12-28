@@ -1,9 +1,8 @@
 'use strict';
 
 const crypto = require('crypto');
-const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 
 let file = '';
 
@@ -22,7 +21,7 @@ function normalize(record) {
 function read() {
   if (!file) return [];
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = JSON.parse(readStoreSync(file, 'utf8'));
     return (Array.isArray(parsed) ? parsed : []).map(normalize).filter(Boolean);
   } catch (err) {
     if (err.code === 'ENOENT') return [];

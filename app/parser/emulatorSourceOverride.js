@@ -6,7 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { readFileRetrySync, writeFileAtomicSync } = require('../util/replaceFile.js');
 
 let cfgDir = null;
 module.exports.setUserDataPath = (p) => {
@@ -22,7 +22,7 @@ function file() {
 function read({ strict = false } = {}) {
   let text;
   try {
-    text = fs.readFileSync(file(), 'utf8');
+    text = (strict ? readFileRetrySync : fs.readFileSync)(file(), 'utf8');
   } catch (err) {
     if (strict && err.code !== 'ENOENT') throw err;
     return {};

@@ -10,7 +10,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const collections = require('./collections.js');
-const { writeFileAtomicSync, unlinkForce } = require('./replaceFile.js');
+const { writeFileAtomicSync, readStoreSync, unlinkForce } = require('./replaceFile.js');
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MIN_IMAGE_BYTES = 12;
@@ -36,7 +36,7 @@ function createCollectionStore(userDataPath) {
   function read({ strict = false } = {}) {
     let text;
     try {
-      text = fs.readFileSync(stateFile, 'utf8');
+      text = readStoreSync(stateFile, 'utf8');
     } catch (err) {
       if (strict && err.code !== 'ENOENT') throw err;
       return collections.emptyState();

@@ -1,17 +1,39 @@
 'use strict';
 
+// Sorts and filters kept in localStorage. When it is full or refused, a choice lasts until the app closes.
+const unsavedChoices = new Map();
+
+function readChoice(key) {
+  if (unsavedChoices.has(key)) return unsavedChoices.get(key);
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function saveChoice(key, value) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+    unsavedChoices.delete(key);
+  } catch {
+    unsavedChoices.set(key, value);
+  }
+}
+
 // Single-select, three-state sort: first click selects the intuitive direction, second click
 // reverses it, third click clears the sort. Both the criterion and its direction survive restarts.
 //   time   = most recent achievement unlock
 //   played = most recently played (watchdog last-played timestamp)
 function activeSortMode() {
-  let mode = localStorage.sortBy;
+  let mode = readChoice('sortBy');
   if (!['none', 'alpha', 'percent', 'time', 'played'].includes(mode)) {
     // Migrate from the old per-criterion flags (prefer time > percent > alpha), else default alpha.
-    if (localStorage.sortByTime === 'true') mode = 'time';
-    else if (localStorage.sortByPercent === 'false' && localStorage.sortByAlpha === 'false') mode = 'alpha';
+    if (readChoice('sortByTime') === 'true') mode = 'time';
+    else if (readChoice('sortByPercent') === 'false' && readChoice('sortByAlpha') === 'false') mode = 'alpha';
     else mode = 'alpha';
-    localStorage.sortBy = mode;
+    saveChoice('sortBy', mode);
   }
   return mode;
 }
@@ -21,7 +43,7 @@ function defaultSortDirection(mode) {
 }
 
 function activeSortDirection(mode) {
-  const direction = localStorage.sortDirection;
+  const direction = readChoice('sortDirection');
   return direction === 'asc' || direction === 'desc' ? direction : defaultSortDirection(mode);
 }
 
@@ -183,6 +205,8 @@ function sort(elem, option = {}) {
 
   let li = elem.children('li');
   const values = snapshotGameSortValues(li, options);
+  // Moving a tile drops the focus on it, and a scan sorts while the keyboard or the pad is in use.
+  const focused = document.activeElement;
 
   li.detach().sort(function (a, b) {
     const aValue = values.get(a);
@@ -215,6 +239,7 @@ function sort(elem, option = {}) {
   });
 
   elem.append(li);
+  if (focused && elem[0]?.contains(focused)) focused.focus({ preventScroll: true });
 }
 
 // One-list mode (below) shows both sections in #unlock; that merged list keeps its own sort and folds.
@@ -414,14 +439,14 @@ function applyAchievementSort(root, mode, direction) {
 function restoreAchievementSort(root, reorder = false) {
   const modeKey = achievementStorageKey(root, 'mode');
   const directionKey = achievementStorageKey(root, 'direction');
-  let mode = localStorage[modeKey];
-  let direction = localStorage[directionKey];
+  let mode = readChoice(modeKey);
+  let direction = readChoice(directionKey);
   // Preserve the previous version's sole achievement preference on first run after the update.
-  if (!mode && sectionId(root) === 'unlock' && localStorage.sortAchByTime === 'true') {
+  if (!mode && sectionId(root) === 'unlock' && readChoice('sortAchByTime') === 'true') {
     mode = 'time';
     direction = 'desc';
-    localStorage[modeKey] = mode;
-    localStorage[directionKey] = direction;
+    saveChoice(modeKey, mode);
+    saveChoice(directionKey, direction);
   }
   if (ACHIEVEMENT_SORT_MODES.includes(mode) && ['asc', 'desc'].includes(direction)) applyAchievementSort(root, mode, direction);
   else if (reorder || (window.achievementGroupHeads || []).length) applyAchievementSort(root, null, 'asc');
@@ -439,7 +464,7 @@ function restoreAchievementSort(root, reorder = false) {
 const ONE_LIST_KEY = 'achievementOneList';
 
 function oneListEnabled() {
-  return localStorage[ONE_LIST_KEY] === 'true';
+  return readChoice(ONE_LIST_KEY) === 'true';
 }
 
 // Returns true when rows moved or the layout changed, so both lists are put back in order.
@@ -468,7 +493,7 @@ function layOutAchievementSections() {
 }
 
 function setOneList(on) {
-  localStorage[ONE_LIST_KEY] = String(Boolean(on));
+  saveChoice(ONE_LIST_KEY, String(Boolean(on)));
   window.restoreAchievementSorts();
 }
 
@@ -483,8 +508,8 @@ window.restoreAchievementSorts = function () {
 window.reorderAchievementRows = function () {
   $('.achievement-list').each(function () {
     const root = $(this);
-    const mode = localStorage[achievementStorageKey(root, 'mode')];
-    const direction = localStorage[achievementStorageKey(root, 'direction')];
+    const mode = readChoice(achievementStorageKey(root, 'mode'));
+    const direction = readChoice(achievementStorageKey(root, 'direction'));
     if (ACHIEVEMENT_SORT_MODES.includes(mode) && ['asc', 'desc'].includes(direction)) applyAchievementSort(root, mode, direction);
     else applyAchievementSort(root, null, 'asc');
   });
@@ -538,7 +563,7 @@ window.applyAchievementFilter = () => setAchievementFilter(achievementFilter);
 // Persist the installed-only filter and keep it CSS-driven for streamed tiles. Off until chosen:
 // finished games whose folder is gone still have their achievements in the emulator's saves.
 function installedOnlyEnabled() {
-  return localStorage.showInstalledOnly === 'true';
+  return readChoice('showInstalledOnly') === 'true';
 }
 
 // Same two ways in as librarySort above.
@@ -593,17 +618,16 @@ function applyInstalledFilter({ animateStats = false } = {}) {
 
 // Shared by the library toolbar and the stats panel, so the two can never disagree.
 function toggleInstalledOnly() {
-  localStorage.showInstalledOnly = installedOnlyEnabled() ? 'false' : 'true';
+  saveChoice('showInstalledOnly', installedOnlyEnabled() ? 'false' : 'true');
   applyInstalledFilter({ animateStats: true });
 }
 // Ghost entries are hidden by default: an entry the Steam account no longer knows about shouldn't
 // occupy the grid until the user asks to see it.
 function hideStaleEnabled() {
-  if (typeof localStorage.showStaleSteamGames === 'undefined') return true;
-  return localStorage.showStaleSteamGames !== 'true';
+  return readChoice('showStaleSteamGames') !== 'true';
 }
 function setHideStale(hidden) {
-  localStorage.showStaleSteamGames = hidden ? 'false' : 'true';
+  saveChoice('showStaleSteamGames', hidden ? 'false' : 'true');
   applyStaleFilter();
 }
 
@@ -623,9 +647,9 @@ window.hideStaleEnabled = hideStaleEnabled;
 window.setHideStale = setHideStale;
 
 function applyLibrarySort(state) {
-  localStorage.sortBy = state.mode;
-  if (state.mode === 'none') localStorage.removeItem('sortDirection');
-  else localStorage.sortDirection = state.direction;
+  saveChoice('sortBy', state.mode);
+  if (state.mode === 'none') saveChoice('sortDirection', null);
+  else saveChoice('sortDirection', state.direction);
   paintLibrarySortButton(state);
   const gamelist = $('#game-list ul');
   gamelist.fadeOut(() => {
@@ -638,11 +662,7 @@ function applyLibrarySort(state) {
 // order, any other stays put.
 window.resortLibraryFor = (mode) => {
   const state = librarySortState();
-  if (state.mode !== mode) return;
-  const focused = document.activeElement;
-  const gamelist = $('#game-list ul');
-  sort(gamelist, librarySort.sortOptions(state));
-  if (focused && gamelist[0]?.contains(focused)) focused.focus({ preventScroll: true });
+  if (state.mode === mode) sort($('#game-list ul'), librarySort.sortOptions(state));
 };
 
 /*
@@ -793,19 +813,19 @@ function openSortMenu({ keyboard = false } = {}) {
       const mode = modeForButton(self);
       const modeKey = achievementStorageKey(root, 'mode');
       const directionKey = achievementStorageKey(root, 'direction');
-      const currentMode = localStorage[modeKey];
-      const currentDirection = localStorage[directionKey];
+      const currentMode = readChoice(modeKey);
+      const currentDirection = readChoice(directionKey);
       const initialDirection = initialAchievementDirection(mode);
       if (currentMode === mode && currentDirection === oppositeDirection(initialDirection)) {
-        localStorage.removeItem(modeKey);
-        localStorage.removeItem(directionKey);
-        localStorage.sortAchByTime = 'false';
+        saveChoice(modeKey, null);
+        saveChoice(directionKey, null);
+        saveChoice('sortAchByTime', 'false');
         applyAchievementSort(root, null, 'asc');
       } else {
         const direction = currentMode === mode ? oppositeDirection(currentDirection) : initialDirection;
-        localStorage[modeKey] = mode;
-        localStorage[directionKey] = direction;
-        localStorage.sortAchByTime = mode === 'time' ? 'true' : 'false'; // legacy preference migration
+        saveChoice(modeKey, mode);
+        saveChoice(directionKey, direction);
+        saveChoice('sortAchByTime', mode === 'time' ? 'true' : 'false'); // legacy preference migration
         applyAchievementSort(root, mode, direction);
       }
       self.css('pointer-events', 'initial');

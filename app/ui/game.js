@@ -163,8 +163,13 @@ function showUnlockRates(appid) {
   }
 }
 
-// Bumped on every game shown, so a late answer for the previous game cannot touch this one.
+// Bumped on every game shown, so a late answer for the previous game cannot touch this one. The page
+// draw bumps it too (app.js): some games ask for no rate, and would take the previous game's.
 let rarityRequest = 0;
+// oxlint-disable-next-line no-unused-vars -- called from app.js (shared classic-script scope).
+function dropPendingRarity() {
+  rarityRequest += 1;
+}
 
 // Once the lookup is over, a row nobody has a rate for says nothing rather than "--".
 function hideUnknownRarity() {
@@ -211,10 +216,10 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
         });
   pending
     .then((entries) => {
+      // The profile's trophy counts rank unlocks by these same rates, whatever page is open now.
+      if (typeof window.forgetTrophyRates === 'function') window.forgetTrophyRates(appid);
       if (request !== rarityRequest) return;
       applyRarity(entries);
-      // The profile's trophy counts rank unlocks by these same rates.
-      if (typeof window.forgetTrophyRates === 'function') window.forgetTrophyRates(appid);
       if (typeof window.repaintLinkedPlatinum === 'function') window.repaintLinkedPlatinum();
     })
     .catch(() => {})
@@ -579,9 +584,13 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
       const finish = (save) => {
         if (settled) return;
         settled = true;
+        // No longer being typed: the redraw below must not bring the field back.
+        input.removeClass('ach-step-rename');
         const text = input.val();
-        if (save && text.trim() && text !== span.text()) window.app?.achievementStepAction?.(name, { op: 'rename', id, text });
-        else input.replaceWith(span);
+        const wanted = save && text.trim() && text !== span.text();
+        const result = wanted ? window.app?.achievementStepAction?.(name, { op: 'rename', id, text }) : null;
+        // Saved, the row was drawn again; otherwise (a locked file, a full disk) the step comes back as it was.
+        if (!result || !result.changed) input.replaceWith(span);
       };
       input.on('keydown', (event) => {
         if (event.key === 'Enter') finish(true);
@@ -631,6 +640,13 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
       $('#achievement')
         .addClass('is-leaving')
         .fadeOut(200, function () {
+          // A notification opened a game while this page was leaving: the page stays, for that game.
+          if ($('#achievement .wrapper > .header').attr('data-appid')) {
+            $(this).removeClass('is-leaving').scrollTop(0);
+            $('body').removeClass('is-leaving-game');
+            self.css('pointer-events', 'initial');
+            return;
+          }
           $(this).removeClass('is-leaving').scrollTop(0).removeAttr('data-view');
           window.GameOverview?.reset();
           $('body').removeAttr('style').removeClass('is-leaving-game');

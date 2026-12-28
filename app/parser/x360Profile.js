@@ -83,9 +83,25 @@ function isProfilePackage(file) {
  * @returns {string[]}
  */
 function findProfiles(dir) {
+  return namedLikeProfiles(dir).filter(isProfilePackage);
+}
+
+function namedLikeProfiles(dir) {
   const found = new Set();
   for (const steps of LAYOUTS) walk(dir, steps, found);
-  return [...found].filter(isProfilePackage);
+  return [...found];
+}
+
+/*
+  [file, mtimeMs] of every file the scans since the last call took for a profile, dated before it was
+  read. One whose copy had just begun shows no game yet and no folder changes when it ends: without
+  this the library kept was served again without its games.
+*/
+let readFiles = new Map();
+function takeReadFiles() {
+  const taken = [...readFiles];
+  readFiles = new Map();
+  return taken;
 }
 
 /*
@@ -143,6 +159,13 @@ function readArrived(file) {
 
 // With several profiles a title is listed once, from the profile written last, as Xenia does.
 function scan(dir) {
+  for (const file of namedLikeProfiles(dir)) {
+    try {
+      readFiles.set(file, fs.statSync(file).mtimeMs);
+    } catch {
+      /* gone since the folder was listed */
+    }
+  }
   const newest = new Map();
   for (const file of findProfiles(dir)) {
     let mtime = 0;
@@ -182,4 +205,4 @@ async function getAchievements(data) {
 */
 const importedRoot = (userDataPath) => path.join(userDataPath, 'consoles', 'x360');
 
-module.exports = { TYPE, SOURCE, MAX_PROFILE_BYTES, scan, findProfiles, readProfile, readArrived, importedRoot, getGameData, getAchievements };
+module.exports = { TYPE, SOURCE, MAX_PROFILE_BYTES, scan, takeReadFiles, findProfiles, readProfile, readArrived, importedRoot, getGameData, getAchievements };

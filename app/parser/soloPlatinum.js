@@ -9,7 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readStoreSync } = require('../util/replaceFile.js');
 
 const CACHE_MS = 2000;
 
@@ -30,7 +30,7 @@ const keyOf = (name) => String(name).toLowerCase();
 // `strict` is for a read followed by a write: a locked file must not be saved back without its other games.
 function read({ strict = false } = {}) {
   try {
-    const saved = JSON.parse(fs.readFileSync(file(), 'utf8'));
+    const saved = JSON.parse(readStoreSync(file(), 'utf8'));
     return isObject(saved) ? saved : {};
   } catch (err) {
     if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;

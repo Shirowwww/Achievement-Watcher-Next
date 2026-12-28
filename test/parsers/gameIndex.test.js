@@ -334,3 +334,20 @@ test('games sharing one launcher keep the exe the user picked, through a scan se
   assert.equal(rows.find((r) => r.appid === 'ps4-b').exePath, `${dir}\\Uncharted.exe`);
   fs.rmSync(file, { force: true });
 });
+
+test('a game the Watchdog adds during a scan survives the end of the scan', () => {
+  const file = path.join(userData, 'cfg', 'gameIndex.json');
+  gameIndex.beginBatch();
+  gameIndex.upsert({ appid: 'scan-new', name: 'Found By The Scan', binary: 'scan.exe' });
+  gameIndex.upsert({ appid: 'scan-gone', name: 'Removed By The Scan', binary: 'gone.exe' });
+  const rows = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const known = rows[0].appid;
+  // The other process writes its own row meanwhile.
+  fs.writeFileSync(file, JSON.stringify([...rows, { appid: 'watchdog-new', name: 'Started Meanwhile', binary: 'live.exe' }]));
+  gameIndex.remove(known);
+  gameIndex.endBatch();
+  const ids = JSON.parse(fs.readFileSync(file, 'utf8')).map((row) => row.appid);
+  assert.ok(ids.includes('watchdog-new'));
+  assert.ok(ids.includes('scan-new'));
+  assert.ok(!ids.includes(known), 'a row the scan removed stays removed');
+});
