@@ -240,12 +240,29 @@ function replaceFileSync(temporary, destination) {
   throw failure;
 }
 
+// The user's own data (settings, names, collections, unlocks set by hand) lives there; caches do not,
+// and a file kept elsewhere that nothing can rebuild asks for it with `durable`.
+const DURABLE_FOLDER = 'cfg';
+const NO_FLUSH_SUPPORT = new Set(['EINVAL', 'ENOSYS', 'ENOTSUP']);
+
+// Written through to the disk: a rename can reach it before the bytes do, and a power cut in between
+// leaves an empty or zeroed file.
+function writeFlushedSync(file, data) {
+  try {
+    fs.writeFileSync(file, data, { flush: true });
+  } catch (err) {
+    if (!NO_FLUSH_SUPPORT.has(err && err.code)) throw err;
+    fs.writeFileSync(file, data);
+  }
+}
+
 // A whole-file write a concurrent reader sees either before or after, never torn.
-function writeFileAtomicSync(file, data) {
+function writeFileAtomicSync(file, data, { durable = path.basename(path.dirname(file)) === DURABLE_FOLDER } = {}) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const temporary = `${file}.${process.pid}-${crypto.randomBytes(4).toString('hex')}.tmp`;
   try {
-    fs.writeFileSync(temporary, data);
+    if (durable) writeFlushedSync(temporary, data);
+    else fs.writeFileSync(temporary, data);
     replaceFileSync(temporary, file);
   } catch (err) {
     unlinkForce(temporary);

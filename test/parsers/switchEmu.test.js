@@ -410,3 +410,22 @@ test('a lists copy held for a moment is read again, not remembered as empty', as
   assert.deepEqual(whileLocked(lists.cacheFile(), () => lists.allLists()), {});
   assert.deepEqual(Object.keys(lists.allLists()), [HOLLOW]);
 });
+
+test('a damaged file of kept unlocks is set aside, and unlocks are kept again', () => {
+  freshPc();
+  const file = write(rules.storeFile(), Buffer.alloc(200));
+  rules.keepUnlocks(HOLLOW, ['charm_first'], T0, [USER]);
+  assert.deepEqual([...rules.keepUnlocks(HOLLOW, ['charm_first'], T0 + 500, [USER])], [['charm_first', T0]], 'dated when first seen');
+  assert.equal(fs.readdirSync(path.dirname(file)).filter((name) => name.includes('.corrupt-')).length, 1);
+
+  const before = fs.readFileSync(file, 'utf8');
+  whileLocked(file, () => rules.keepUnlocks(HOLLOW, ['grubs_10'], T0, [USER]));
+  assert.equal(fs.readFileSync(file, 'utf8'), before, 'a file held for a moment is left as it is');
+});
+
+test('the file a list reads is found in a save of many files', () => {
+  const save = makeTempDir('aw-switchemu-many-');
+  for (let i = 0; i < 300; i += 1) write(path.join(save, 'course', `${i}.bcd`), 'x');
+  write(path.join(save, 'save.dat'), 'x');
+  assert.deepEqual(rules.readSave(save, { save_files: ['save.dat'] }).files.map((file) => file.path), ['save.dat']);
+});

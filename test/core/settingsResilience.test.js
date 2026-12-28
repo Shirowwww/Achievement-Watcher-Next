@@ -158,3 +158,73 @@ test('a network folder or a doubled backslash comes back from the file as it was
     assert.equal(settings.load().souvenir.dir, dir, 'and it stays so at the next save');
   }
 });
+
+// A full or read-only profile at the very first start: the window has to open all the same.
+test('a first run that cannot write its settings file still starts on the defaults', (t) => {
+  const userData = makeTempDir('aw-settings-readonly-');
+  settings.setUserDataPath(userData);
+  const refused = t.mock.method(fs, 'writeFileSync', () => {
+    throw Object.assign(new Error('EROFS: read-only file system'), { code: 'EROFS' });
+  });
+
+  const options = settings.load();
+  refused.mock.restore();
+
+  assert.equal(options.overlay.notificationPreset, 'AW Next');
+});
+
+// The key that opens them can be missing for one start: a Linux keyring that has not answered yet, or
+// a Windows key file that did not open. Saving any setting then erased the password and both keys.
+test('a password that could not be opened this time is kept by the next save', async (t) => {
+  const aes = require('../../app/util/aes.js');
+  const before = process.env.AW_SECRET;
+  t.after(() => {
+    if (before === undefined) delete process.env.AW_SECRET;
+    else process.env.AW_SECRET = before;
+    aes.resetKeyCache();
+  });
+  withConfig(COMPLETE);
+  process.env.AW_SECRET = 'a1'.repeat(32);
+  const options = settings.load();
+  options.emulator.loginPassword = 'hunter2';
+  options.translation.deeplKey = 'deepl-key';
+  await settings.save(options);
+
+  delete process.env.AW_SECRET;
+  aes.resetKeyCache();
+  const locked = settings.load();
+  assert.equal(locked.emulator.loginPassword, '');
+  locked.achievement.showHidden = true;
+  locked.translation.geminiKey = 'typed-now';
+  await settings.save(locked);
+
+  process.env.AW_SECRET = 'a1'.repeat(32);
+  const reopened = settings.load();
+  assert.equal(reopened.emulator.loginPassword, 'hunter2');
+  assert.equal(reopened.translation.deeplKey, 'deepl-key');
+  assert.equal(reopened.translation.geminiKey, 'typed-now');
+});
+
+// What a power cut leaves of a file that was being replaced: nothing, or its length in zero bytes.
+for (const [state, contents] of [['empty', ''], ['zeroed', '\0'.repeat(4096)], ['blank', '\r\n  \n']]) {
+  test(`an ${state} settings file is read from its .bak, which stays`, () => {
+    const { file } = withConfig(contents);
+    fs.writeFileSync(`${file}.bak`, COMPLETE);
+
+    assert.equal(settings.load().general.theme, 'user:MyTheme');
+
+    assert.match(fs.readFileSync(file, 'utf8'), /theme=user:MyTheme/, 'the settings file is whole again');
+    assert.equal(fs.readFileSync(`${file}.bak`, 'utf8'), COMPLETE);
+  });
+}
+
+test('a zeroed settings file with no usable .bak gives the defaults and none of its zero bytes', async () => {
+  const { file } = withConfig('\0'.repeat(4096));
+  fs.writeFileSync(`${file}.bak`, '\0'.repeat(10));
+
+  const options = settings.load();
+  await settings.save(options);
+
+  assert.equal(options.overlay.hotkey, 'Ctrl+Shift+K');
+  assert.equal(fs.readFileSync(file, 'utf8').includes('\0'), false);
+});

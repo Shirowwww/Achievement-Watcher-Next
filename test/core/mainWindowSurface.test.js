@@ -9,10 +9,12 @@ const { stayQuiet, surface } = require('../../app/electron/mainWindowSurface.js'
 
 const init = fs.readFileSync(path.join(__dirname, '../../app/electron/init.js'), 'utf8');
 
-function fakeWindow({ visible, minimized = false }) {
+function fakeWindow({ visible, minimized = false, bounds = { x: 0, y: 0, width: 800, height: 600 } }) {
   const calls = [];
   return {
     calls,
+    getBounds: () => bounds,
+    setBounds: (next) => calls.push(next),
     isVisible: () => visible,
     isMinimized: () => minimized,
     show: () => calls.push('show'),
@@ -27,6 +29,19 @@ test('a toast click while a game runs shows the window without focusing it', () 
   const win = fakeWindow({ visible: false, minimized: true });
   assert.equal(surface(win, { inactive }), true);
   assert.deepEqual(win.calls, ['showInactive']);
+});
+
+// Windows moves the open windows off a screen that goes away, never one hidden in the tray.
+test('a window hidden on a screen that is gone comes back on one that exists', () => {
+  const workAreaFor = () => ({ x: 0, y: 0, width: 1920, height: 1040 });
+  const gone = fakeWindow({ visible: false, bounds: { x: 2500, y: 200, width: 1002, height: 700 } });
+  surface(gone, { workAreaFor });
+  assert.deepEqual(gone.calls, [{ x: 918, y: 200, width: 1002, height: 700 }, 'show', 'focus']);
+
+  // One the user left partly outside keeps its place.
+  const partly = fakeWindow({ visible: false, bounds: { x: 1500, y: 200, width: 1002, height: 700 } });
+  surface(partly, { workAreaFor });
+  assert.deepEqual(partly.calls, ['show', 'focus']);
 });
 
 test('a toast click on an already visible window while a game runs touches nothing', () => {

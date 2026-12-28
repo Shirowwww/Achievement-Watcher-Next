@@ -24,7 +24,10 @@ test('the entry lives in the XDG config folder', () => {
 test('an AppImage is relaunched through its own file, with reserved characters quoted', () => {
   assert.equal(autostart.launchCommand({ env: { APPIMAGE: '/opt/Apps/AW Next.AppImage' }, execPath: '/tmp/.mount_x/aw', args: ['--hidden'] }), '"/opt/Apps/AW Next.AppImage" --hidden');
   assert.equal(autostart.launchCommand({ env: {}, execPath: '/usr/bin/aw', args: ['--hidden'] }), '/usr/bin/aw --hidden');
-  assert.equal(autostart.quoteExecArg('a"b$c'), '"a\\"b\\$c"');
+  assert.equal(autostart.quoteExecArg('a"b$c'), '"a\\\\"b\\\\$c"');
+  // The file format unescapes a value once before the command line is split, and % starts a field code.
+  assert.equal(autostart.quoteExecArg('/home/me/50% off/a\\b'), '"/home/me/50%% off/a\\\\\\\\b"');
+  assert.equal(autostart.quoteExecArg('/home/me/AW%20Next.AppImage'), '/home/me/AW%%20Next.AppImage');
 });
 
 test('switching it on writes the entry, off removes it, and a desktop-side opt-out counts as off', () => {

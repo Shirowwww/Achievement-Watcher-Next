@@ -5448,7 +5448,8 @@ function createMainWindow() {
     if (MainWin) {
       const inactive = mainWindowShowInactive;
       mainWindowShowInactive = false;
-      if (mainWindowSurface.surface(MainWin, { inactive }) && refreshPass) refreshPass.noteWindowOpened();
+      const workAreaFor = (bounds) => require('electron').screen.getDisplayMatching(bounds).workArea;
+      if (mainWindowSurface.surface(MainWin, { inactive, workAreaFor }) && refreshPass) refreshPass.noteWindowOpened();
       return;
     }
     // After a game, the files are read in one sequential pass BEFORE the renderer starts: measured,
@@ -9283,6 +9284,7 @@ try {
     }
   }
 
+  require('./quitGuard.js').dropWindowsOpenedWhileQuitting(app);
   bootMark('init');
   app
     .on('ready', async function () {

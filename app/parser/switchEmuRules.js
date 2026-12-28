@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const { userDataDir } = require('../util/userDataPath.js');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 const engine = require('./trophynxEngine/engine.js');
 const { medalOf } = require('./trophyGrade.js');
 
@@ -29,7 +29,7 @@ let storeDirOverride = '';
 
 // ---------------------------------------------------------------- reading a save
 
-function walkFiles(dir, prefix, depth, out) {
+function walkFiles(dir, prefix, depth, out, keep) {
   let entries = [];
   try {
     entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -40,19 +40,20 @@ function walkFiles(dir, prefix, depth, out) {
     if (out.length >= MAX_FILES) return;
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory() && depth < MAX_DEPTH) walkFiles(full, rel, depth + 1, out);
-    else if (entry.isFile() && !SKIPPED_FILES.has(entry.name)) out.push({ path: rel, full });
+    if (entry.isDirectory() && depth < MAX_DEPTH) walkFiles(full, rel, depth + 1, out, keep);
+    else if (entry.isFile() && !SKIPPED_FILES.has(entry.name) && keep(rel)) out.push({ path: rel, full });
   }
 }
 
 /**
  * Every file of one save folder, as paths relative to it ('/'-separated, as the lists name them).
  * @param {string} dir
+ * @param {(rel: string) => boolean} [keep] the files to list; the limit counts only those
  * @returns {{ path: string, full: string }[]}
  */
-function listSaveFiles(dir) {
+function listSaveFiles(dir, keep = () => true) {
   const out = [];
-  walkFiles(dir, '', 0, out);
+  walkFiles(dir, '', 0, out, keep);
   return out;
 }
 
@@ -67,7 +68,7 @@ function readSave(dir, def) {
   const files = [];
   let total = 0;
   let newest = 0;
-  for (const file of listSaveFiles(dir).filter((entry) => wanted(def, entry.path))) {
+  for (const file of listSaveFiles(dir, (rel) => wanted(def, rel))) {
     try {
       const stat = fs.statSync(file.full);
       if (stat.size > MAX_FILE_BYTES || total + stat.size > MAX_TOTAL_BYTES) continue;
@@ -176,8 +177,8 @@ function newestWrite(dir) {
 const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /**
- * A JSON object kept in AW's data folder: {} when the file is not there yet, null when it exists but
- * cannot be read whole or is over the size cap (never saved over then).
+ * A JSON object kept in AW's data folder: {} when the file is not there yet or was damaged (it is then
+ * set aside), null when it cannot be read now or is over the size cap (never saved over then).
  * @param {string} file
  */
 function readJsonStore(file) {
@@ -186,7 +187,8 @@ function readJsonStore(file) {
     const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
     return isPlainObject(raw) ? raw : null;
   } catch (err) {
-    return err && err.code === 'ENOENT' ? {} : null;
+    const damaged = err instanceof SyntaxError && Boolean(quarantineCorruptFile(file));
+    return damaged || (err && err.code === 'ENOENT') ? {} : null;
   }
 }
 
@@ -195,7 +197,7 @@ function writeJsonStore(file, value) {
   const text = JSON.stringify(value);
   if (Buffer.byteLength(text, 'utf8') > MAX_STORE_BYTES) return false;
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  writeFileAtomicSync(file, text);
+  writeFileAtomicSync(file, text, { durable: true });
   return true;
 }
 

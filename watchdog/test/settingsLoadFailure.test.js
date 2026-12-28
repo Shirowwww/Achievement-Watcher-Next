@@ -100,3 +100,16 @@ test('the repair goes through the atomic replace', async (t) => {
   assert.deepEqual(writes, [file]);
   assert.deepEqual(fs.readdirSync(dir), ['options.ini'], 'no temporary file is left behind');
 });
+
+test('a zeroed options.ini is read from its .bak instead of being completed with defaults', async (t) => {
+  const { file } = setup(t, '\0'.repeat(4096));
+  fs.writeFileSync(`${file}.bak`, USER_FILE);
+
+  const loaded = await settings.load(file);
+
+  assert.equal(loaded.achievement.lang, 'french');
+  assert.equal(loaded.notification.notify, false);
+  const persisted = fs.readFileSync(file, 'utf8');
+  assert.equal(ini.parse(persisted).achievement.lang, 'french');
+  assert.equal(persisted.includes('\0'), false);
+});

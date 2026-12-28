@@ -169,7 +169,12 @@ class Logger {
     // directory. It is the deliberate exception to the rule above, which exists to keep production
     // modules - whose paths resolve to the live userData directory - from writing during a run.
     if (options.file && (options.allowDuringTests || !logFilesDisabled())) {
-      this.sink = openLogStream(options.file, Number(options.maxBytes) > 0 ? Number(options.maxBytes) : MAX_BYTES);
+      // Without its folder (a read-only profile) the app runs unlogged rather than not at all.
+      try {
+        this.sink = openLogStream(options.file, Number(options.maxBytes) > 0 ? Number(options.maxBytes) : MAX_BYTES);
+      } catch (error) {
+        console.warn(error);
+      }
     }
   }
 

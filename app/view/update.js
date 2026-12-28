@@ -70,7 +70,12 @@
     if (appearing) byId('auto-check').checked = option.checked === true;
   }
 
+  // Drawn again at every percent: buttons that did not change keep their focus and a press under way.
+  let drawnActions = '';
   function renderActions(actions) {
+    const wanted = JSON.stringify(actions);
+    if (wanted === drawnActions) return;
+    drawnActions = wanted;
     const footer = byId('actions');
     footer.replaceChildren();
     primary = null;

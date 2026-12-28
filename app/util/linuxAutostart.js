@@ -56,11 +56,12 @@ function gameModeUnit({ sessionDirs, ...ctx } = {}) {
 }
 
 // Desktop Entry Exec quoting: an argument with a reserved character goes in double quotes, with
-// `"`, `` ` ``, `$` and `\` escaped inside them.
+// `"`, `` ` ``, `$` and `\` escaped inside them. Each `\` is written twice, since the file format
+// unescapes the value once before that, and `%` is doubled or it would start a field code.
 function quoteExecArg(arg) {
-  const value = String(arg);
+  const value = String(arg).replace(/%/g, '%%');
   if (!/[\s"'\\><~|&;$*?#()`]/.test(value)) return value;
-  return `"${value.replace(/(["`$\\])/g, '\\$1')}"`;
+  return `"${value.replace(/(["`$\\])/g, '\\$1').replace(/\\/g, '\\\\')}"`;
 }
 
 // systemd's ExecStart quoting: `\` and `"` escaped inside double quotes, and `$` and `%` doubled

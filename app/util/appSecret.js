@@ -20,6 +20,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { writeFileAtomicSync } = require('./replaceFile.js');
 
 const SECRET_FILE = 'secret.key';
 
@@ -71,14 +72,10 @@ function loadSecret(userDataPath, safeStorage) {
   }
 }
 
-// Temp file then rename: half a key file is a key nobody can read, and it would take the emulator
-// password and the Xbox session with it.
+// Half a key file is a key nobody can read, and it would take the emulator password and the Xbox
+// session with it.
 function writeKeyFile(userDataPath, sealed) {
-  const file = secretFile(userDataPath);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const temporary = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(temporary, sealed);
-  fs.renameSync(temporary, file);
+  writeFileAtomicSync(secretFile(userDataPath), sealed);
 }
 
 /*

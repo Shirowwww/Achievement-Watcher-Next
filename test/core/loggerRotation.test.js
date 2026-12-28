@@ -69,3 +69,14 @@ test('a line logged while the file is rolling is not lost', async () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// A read-only profile: every process makes its logger first, so a throw here stopped the start.
+test('a log folder that cannot be made costs the log, not the start', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-log-refused-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, 'taken'), '');
+
+  const logger = new Logger({ file: path.join(dir, 'taken', 'logs', 'app.log'), allowDuringTests: true });
+
+  assert.doesNotThrow(() => logger.log('still running'));
+});

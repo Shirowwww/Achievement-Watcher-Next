@@ -104,6 +104,30 @@ function writeOptionsFile(options) {
   writeFileAtomicSync(filename, ini.stringify(options));
 }
 
+const isBlank = (text) => !/[^\s\0\ufeff]/.test(text);
+
+/*
+  A power cut can leave options.ini empty or full of zero bytes. That parses as a file with every
+  setting missing, so its .bak is put back when there is one; without it the text is simply empty.
+*/
+function restoreBlankOptions(file, text) {
+  if (!isBlank(text)) return text;
+  let kept = '';
+  try {
+    kept = fs.readFileSync(`${file}.bak`, 'utf8');
+  } catch {
+    return '';
+  }
+  if (isBlank(kept)) return '';
+  try {
+    writeFileAtomicSync(file, kept);
+  } catch (err) {
+    console.log(`could not restore ${file} from its .bak: ${err}`);
+  }
+  return kept;
+}
+module.exports.restoreBlankOptions = restoreBlankOptions;
+
 /*
   Fill in and clean up a parsed options.ini, in place. The app's load() and the Watchdog's
   (watchdog/settings.js) both go through it, so the two processes agree on every default.
@@ -1055,10 +1079,14 @@ const TRANSLATION_KEYS = ['deeplKey', 'geminiKey'];
 // Set while the session runs on defaults because the settings file is there but could not be read.
 let unreadFile = '';
 
+// The encrypted values this session could not open, by key name: a save puts them back as they were.
+let sealedValues = {};
+
 module.exports.load = () => {
   let options;
+  sealedValues = {};
   try {
-    options = normalize(ini.parse(readFileRetrySync(filename, 'utf8')));
+    options = normalize(ini.parse(restoreBlankOptions(filename, readFileRetrySync(filename, 'utf8'))));
     unreadFile = '';
 
     // The translators' keys, encrypted the same way.
@@ -1067,6 +1095,7 @@ module.exports.load = () => {
       try {
         options.translation[name] = aes.decrypt(options.translation[name]);
       } catch {
+        sealedValues[name] = options.translation[name];
         options.translation[name] = '';
       }
     }
@@ -1076,6 +1105,7 @@ module.exports.load = () => {
       try {
         options.emulator.loginPassword = aes.decrypt(options.emulator.loginPassword);
       } catch {
+        sealedValues.loginPassword = options.emulator.loginPassword;
         options.emulator.loginPassword = '';
       }
     }
@@ -1098,7 +1128,12 @@ module.exports.load = () => {
       console.log(`could not keep ${filename}.bak before resetting settings: ${backupErr}`);
     }
     options = defaults();
-    writeOptionsFile(options);
+    // A read-only or full profile must not keep the app from starting.
+    try {
+      writeOptionsFile(options);
+    } catch (writeErr) {
+      console.log(`could not write ${filename}: ${writeErr}`);
+    }
   }
 
   return options;
@@ -1141,10 +1176,11 @@ module.exports.save = (config, { keepMainOwnedKeys = true } = {}) => {
       // Encrypt the emulator Steam-login password before it touches disk (kept plaintext in memory).
       if (options.emulator && typeof options.emulator.loginPassword === 'string' && options.emulator.loginPassword.length > 0) {
         options.emulator.loginPassword = aes.encrypt(config.emulator.loginPassword);
-      }
+      } else if (options.emulator && sealedValues.loginPassword) options.emulator.loginPassword = sealedValues.loginPassword;
 
       for (const name of TRANSLATION_KEYS) {
         if (options.translation && options.translation[name]) options.translation[name] = aes.encrypt(config.translation[name]);
+        else if (options.translation && sealedValues[name]) options.translation[name] = sealedValues[name];
       }
 
       if (!options.steam) options.steam = {};

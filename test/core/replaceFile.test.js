@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
-const { replaceFileSync, clearReadOnly, unlinkForce, sweepSidecars } = require('../../app/util/replaceFile.js');
+const { replaceFileSync, writeFileAtomicSync, clearReadOnly, unlinkForce, sweepSidecars } = require('../../app/util/replaceFile.js');
 
 const windows = process.platform === 'win32';
 
@@ -155,4 +155,40 @@ test('a retried rename still waits where SharedArrayBuffer does not exist', () =
   }
   assert.equal(fs.readFileSync(to, 'utf8'), 'NEW');
   assert.equal(refused, 2);
+});
+
+// A rename can reach the disk before the bytes do: a power cut then leaves an empty or zeroed file.
+function flushesOf(t, file) {
+  const steps = [];
+  const { fsyncSync, renameSync } = fs;
+  t.mock.method(fs, 'fsyncSync', (fd) => {
+    steps.push('flush');
+    return fsyncSync(fd);
+  });
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    steps.push('rename');
+    return renameSync(from, to);
+  });
+  writeFileAtomicSync(file, 'saved');
+  assert.equal(fs.readFileSync(file, 'utf8'), 'saved');
+  return steps;
+}
+
+test('a file of the cfg folder is on the disk before it takes its place', (t) => {
+  const dir = scratch();
+  assert.deepEqual(flushesOf(t, path.join(dir, 'cfg', 'options.ini')), ['flush', 'rename']);
+});
+
+test('a cache file is not flushed, a scan writes thousands of them', (t) => {
+  const dir = scratch();
+  assert.deepEqual(flushesOf(t, path.join(dir, 'steam_cache', '480.db')), ['rename']);
+});
+
+test('a disk that cannot flush still gets the file', (t) => {
+  const file = path.join(scratch(), 'cfg', 'options.ini');
+  t.mock.method(fs, 'fsyncSync', () => {
+    throw Object.assign(new Error('EINVAL: invalid argument, fsync'), { code: 'EINVAL' });
+  });
+  writeFileAtomicSync(file, 'saved');
+  assert.equal(fs.readFileSync(file, 'utf8'), 'saved');
 });
