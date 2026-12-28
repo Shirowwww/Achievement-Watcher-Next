@@ -29,7 +29,7 @@ des jeux de votre PC, jeux émulés compris. Chaque projet a été vérifié sur
 | Liste des succès par-dessus le jeu | ✅ | ✅ | ⚠️ Une fenêtre pour logiciel de stream | ⚠️ Dans le mode Jeu de Steam | ❌ |
 | Manette | ✅ | ✅ | ❌ | ⚠️ Dans le mode Jeu de Steam | ❌ |
 | Overlay de stream (OBS) | ✅ Source navigateur | ❌ | ✅ Fenêtre de stream | ❌ | ⚠️ Websocket |
-| Steam Deck | ⚠️ Plugin Decky, pas encore essayé sur un vrai Deck | ❌ | ❌ | ✅ Plugin Decky | ❌ |
+| Steam Deck | ⚠️ Plugin Decky, en bêta | ❌ | ❌ | ✅ Plugin Decky | ❌ |
 
 <sub>✅ pris en charge et documenté · ⚠️ en partie, ou autrement · ❌ absent, ou non documenté par le
 projet. Les versions et fonctions viennent du README et des versions GitHub de chaque projet au

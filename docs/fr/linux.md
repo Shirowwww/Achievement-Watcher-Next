@@ -100,11 +100,11 @@ Toutes les sources marchent dans le préfixe Wine ou Proton d'un jeu, et la **Re
 
 ## Steam Deck {#steam-deck}
 
-La prise en charge du Steam Deck **n'a pas encore été vérifiée sur un vrai Deck**. Ce qu'elle doit faire :
+La prise en charge du Steam Deck est en **bêta**. Sur un vrai Deck, le mode Bureau, le retour en mode Jeu et le plugin Decky fonctionnent. La popup propre à AW Next en mode Jeu n'y a pas encore été confirmée.
 
 - En **mode Bureau**, AW Next fonctionne comme sur n'importe quel bureau Linux et trouve les jeux de la carte microSD.
 - Avec **Lancer au démarrage** activé, il tourne aussi en **mode Jeu** et affiche chaque succès dans sa propre popup en haut à gauche.
-- Le **plugin Decky**, dans le dossier `decky/` du dépôt, envoie plutôt les succès aux notifications de Steam. Pour l'instant, il faut le compiler et l'installer à la main, comme l'explique son [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/decky/README.md).
+- Le **plugin Decky**, dans le dossier `decky/` du dépôt, envoie plutôt les succès aux notifications de Steam. Téléchargez `aw-next-decky.zip` depuis la [page des versions](https://github.com/Shirowwww/Achievement-Watcher-Next/releases), activez le mode développeur de Decky et choisissez **Install Plugin from ZIP File**.
 
 Si vous l'essayez sur un vrai Deck, une [issue](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) qui raconte ce que vous avez vu aide.
 

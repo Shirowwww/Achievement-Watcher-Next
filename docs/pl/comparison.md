@@ -29,7 +29,7 @@ stronie 30 listopada 2026.
 | Lista osiągnięć nad grą | ✅ | ✅ | ⚠️ Okno dla programu do streamingu | ⚠️ W trybie gry Steama | ❌ |
 | Kontroler | ✅ | ✅ | ❌ | ⚠️ W trybie gry Steama | ❌ |
 | Nakładka do streamu (OBS) | ✅ Źródło przeglądarki | ❌ | ✅ Okno do streamu | ❌ | ⚠️ Websocket |
-| Steam Deck | ⚠️ Wtyczka Decky, jeszcze nie sprawdzona na prawdziwym Decku | ❌ | ❌ | ✅ Wtyczka Decky | ❌ |
+| Steam Deck | ⚠️ Wtyczka Decky, w wersji beta | ❌ | ❌ | ✅ Wtyczka Decky | ❌ |
 
 <sub>✅ obsługiwane i opisane · ⚠️ częściowo lub w inny sposób · ❌ brak lub nieopisane przez projekt.
 Wersje i funkcje pochodzą z README i wydań GitHub każdego projektu z 30 listopada 2026; projekty te

@@ -16,7 +16,7 @@ description: "Achievement Watcher Next のアカウント、ソース、通知�
 Windows 10 と 11、Linux (x64) です。ほかにインストールするものはありません。
 
 ### Linux や Steam Deck で動きますか? {#does-it-run-on-linux-or-the-steam-deck}
-Linux ではベータとして動きます。GNOME と KDE Plasma 向けのネイティブ AppImage で、Wayland でも X11 でも使えます。Steam と Proton、Wine、Lutris、Heroic、Bottles で動かすゲームを見つけ、自動で更新されます。Steam Deck 対応は新しく、実機ではまだ確認していません。[Linux と Steam Deck](linux.md)を参照してください。
+Linux ではベータとして動きます。GNOME と KDE Plasma 向けのネイティブ AppImage で、Wayland でも X11 でも使えます。Steam と Proton、Wine、Lutris、Heroic、Bottles で動かすゲームを見つけ、自動で更新されます。Steam Deck でもベータとして動き、デスクトップモードと、Decky プラグインを使ったゲームモードに対応します。[Linux と Steam Deck](linux.md)を参照してください。
 
 ### RetroAchievements に対応していますか? {#does-it-support-retroachievements}
 はい。**設定 > コンソールとポート** で **RetroAchievements** をオンにし、**設定 > アカウント** でユーザー名と Web API キーを入力します。ゲームは自動で入り、エミュレーターの実行中は新しい実績が通知されます。[RetroAchievements](sources.md#retroachievements)を参照してください。

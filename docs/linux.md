@@ -135,14 +135,15 @@ folder, your other disks and every known prefix. **Play** starts a game through 
 
 ## Steam Deck
 
-Steam Deck support **has not been checked on a real Deck** yet. What it should do:
+Steam Deck support is in **beta**. On a real Deck, Desktop Mode, the return to Game Mode and the Decky
+plugin work. AW Next's own popup in Game Mode has not been confirmed there yet.
 
 - In **Desktop Mode**, AW Next works as on any Linux desktop, and finds games on the microSD card.
 - With **Launch at startup** on, it also runs in **Game Mode** and draws each unlock as its own popup
   in the top-left corner.
 - The **Decky plugin** in the repository's `decky/` folder sends unlocks to Steam's own notifications
-  instead. For now you build and install it by hand, as its
-  [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/decky/README.md) explains.
+  instead. Download `aw-next-decky.zip` from the [releases page](https://github.com/Shirowwww/Achievement-Watcher-Next/releases), turn on
+  Developer mode in Decky and pick **Install Plugin from ZIP File**.
 
 If you try it on a real Deck, an
 [issue](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) saying what you saw helps.

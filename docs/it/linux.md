@@ -100,11 +100,11 @@ Ogni sorgente funziona dentro il prefisso Wine o Proton di un gioco, e la **Rice
 
 ## Steam Deck {#steam-deck}
 
-Il supporto per Steam Deck **non è ancora stato verificato su un Deck vero**. Cosa dovrebbe fare:
+Il supporto per Steam Deck è in **beta**. Su un Deck vero funzionano la modalità Desktop, il ritorno in modalità Gioco e il plugin Decky. Il popup di AW Next in modalità Gioco non è ancora stato confermato lì.
 
 - In **modalità Desktop**, AW Next funziona come su qualsiasi desktop Linux e trova i giochi sulla scheda microSD.
 - Con **Avvia all'avvio del sistema** attivo, gira anche in **modalità Gioco** e mostra ogni obiettivo in un suo popup in alto a sinistra.
-- Il **plugin Decky**, nella cartella `decky/` del repository, invia invece gli obiettivi alle notifiche di Steam. Per ora va compilato e installato a mano, come spiega il suo [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/decky/README.md).
+- Il **plugin Decky**, nella cartella `decky/` del repository, invia invece gli obiettivi alle notifiche di Steam. Scarica `aw-next-decky.zip` dalla [pagina delle versioni](https://github.com/Shirowwww/Achievement-Watcher-Next/releases), attiva la modalità sviluppatore in Decky e scegli **Install Plugin from ZIP File**.
 
 Se lo provi su un Deck vero, una [issue](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) che racconta cosa hai visto aiuta.
 

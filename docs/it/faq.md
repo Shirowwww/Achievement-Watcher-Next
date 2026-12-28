@@ -16,7 +16,7 @@ No. Gli elenchi degli obiettivi arrivano da fonti pubbliche senza chiave. I tuoi
 Windows 10 e 11, e Linux (x64). Non serve installare nient'altro.
 
 ### Funziona su Linux o su Steam Deck? {#does-it-run-on-linux-or-the-steam-deck}
-Su Linux sì, in beta: un'AppImage nativa per GNOME e KDE Plasma, con Wayland o X11. Trova i giochi avviati con Steam e Proton, Wine, Lutris, Heroic o Bottles, e si aggiorna da sola. Su Steam Deck il supporto è nuovo e non è stato verificato su un Deck vero. Vedi [Linux e Steam Deck](linux.md).
+Su Linux sì, in beta: un'AppImage nativa per GNOME e KDE Plasma, con Wayland o X11. Trova i giochi avviati con Steam e Proton, Wine, Lutris, Heroic o Bottles, e si aggiorna da sola. Funziona anche su Steam Deck, in beta: in modalità Desktop e, con il plugin Decky, in modalità Gioco. Vedi [Linux e Steam Deck](linux.md).
 
 ### Supporta RetroAchievements? {#does-it-support-retroachievements}
 Sì. Attiva **RetroAchievements** in **Impostazioni > Console e porting**, poi inserisci nome utente e chiave Web API in **Impostazioni > Account**. I tuoi giochi arrivano da soli, e i nuovi obiettivi vengono annunciati mentre l'emulatore è aperto. Vedi [RetroAchievements](sources.md#retroachievements).

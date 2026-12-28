@@ -24,7 +24,7 @@ included. Each project was checked on its own page on 30 November 2026.
 | Achievement list over the game | ✅ | ✅ | ⚠️ A window for stream software | ⚠️ In Steam's Gaming Mode | ❌ |
 | Controller | ✅ | ✅ | ❌ | ⚠️ In Steam's Gaming Mode | ❌ |
 | Stream overlay (OBS) | ✅ Browser source | ❌ | ✅ Stream window | ❌ | ⚠️ Websocket |
-| Steam Deck | ⚠️ Decky plugin, not yet tried on a real Deck | ❌ | ❌ | ✅ Decky plugin | ❌ |
+| Steam Deck | ⚠️ Decky plugin, in beta | ❌ | ❌ | ✅ Decky plugin | ❌ |
 
 <sub>✅ supported and documented · ⚠️ partly, or in another way · ❌ not available, or not documented
 by the project. Versions and features come from each project's README and GitHub releases on

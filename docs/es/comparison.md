@@ -29,7 +29,7 @@ logros de los juegos de tu PC, emulados incluidos. Cada proyecto se comprobó en
 | Lista de logros sobre el juego | ✅ | ✅ | ⚠️ Una ventana para software de streaming | ⚠️ En el modo Juego de Steam | ❌ |
 | Mando | ✅ | ✅ | ❌ | ⚠️ En el modo Juego de Steam | ❌ |
 | Overlay para streaming (OBS) | ✅ Fuente de navegador | ❌ | ✅ Ventana de streaming | ❌ | ⚠️ Websocket |
-| Steam Deck | ⚠️ Plugin de Decky, aún sin probar en un Deck real | ❌ | ❌ | ✅ Plugin de Decky | ❌ |
+| Steam Deck | ⚠️ Plugin de Decky, en beta | ❌ | ❌ | ✅ Plugin de Decky | ❌ |
 
 <sub>✅ compatible y documentado · ⚠️ en parte, o de otra forma · ❌ no disponible, o no documentado por
 el proyecto. Las versiones y funciones salen del README y de las versiones de GitHub de cada proyecto

@@ -29,7 +29,7 @@ Erfolge der Spiele auf Ihrem PC anzeigen, emulierte eingeschlossen. Jedes Projek
 | Erfolgsliste über dem Spiel | ✅ | ✅ | ⚠️ Ein Fenster für Streaming-Software | ⚠️ Im Spielmodus von Steam | ❌ |
 | Controller | ✅ | ✅ | ❌ | ⚠️ Im Spielmodus von Steam | ❌ |
 | Stream-Overlay (OBS) | ✅ Browserquelle | ❌ | ✅ Stream-Fenster | ❌ | ⚠️ Websocket |
-| Steam Deck | ⚠️ Decky-Plugin, noch nicht auf einem echten Deck ausprobiert | ❌ | ❌ | ✅ Decky-Plugin | ❌ |
+| Steam Deck | ⚠️ Decky-Plugin, als Beta | ❌ | ❌ | ✅ Decky-Plugin | ❌ |
 
 <sub>✅ unterstützt und dokumentiert · ⚠️ teilweise oder auf andere Weise · ❌ nicht vorhanden oder vom
 Projekt nicht dokumentiert. Versionen und Funktionen stammen aus README und GitHub-Releases jedes

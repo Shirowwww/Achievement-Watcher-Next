@@ -100,11 +100,11 @@ Każde źródło działa w prefiksie Wine lub Protona gry, a **Inteligentne wysz
 
 ## Steam Deck {#steam-deck}
 
-Obsługa Steam Decka **nie została jeszcze sprawdzona na prawdziwym Decku**. Co powinna robić:
+Obsługa Steam Decka jest w wersji **beta**. Na prawdziwym Decku działają tryb pulpitu, powrót do trybu gry i wtyczka Decky. Własne okienko AW Next w trybie gry nie zostało tam jeszcze potwierdzone.
 
 - W **trybie pulpitu** AW Next działa jak w każdym środowisku Linuksa i znajduje gry na karcie microSD.
 - Przy włączonym **Uruchamiaj przy starcie** działa też w **trybie gry** i pokazuje każde osiągnięcie we własnym okienku w lewym górnym rogu.
-- **Wtyczka Decky** w folderze `decky/` repozytorium wysyła zamiast tego osiągnięcia do powiadomień Steam. Na razie budujesz i instalujesz ją ręcznie, jak wyjaśnia jej [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/decky/README.md).
+- **Wtyczka Decky** w folderze `decky/` repozytorium wysyła zamiast tego osiągnięcia do powiadomień Steam. Pobierz `aw-next-decky.zip` ze [strony wydań](https://github.com/Shirowwww/Achievement-Watcher-Next/releases), włącz tryb programisty w Decky i wybierz **Install Plugin from ZIP File**.
 
 Jeśli wypróbujesz to na prawdziwym Decku, pomoże [zgłoszenie](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) opisujące, co zobaczyłeś.
 

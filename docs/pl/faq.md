@@ -16,7 +16,7 @@ Nie. Listy osiągnięć pochodzą z publicznych źródeł bez klucza. Twoje osi�
 Windows 10 i 11 oraz Linux (x64). Nie trzeba instalować niczego więcej.
 
 ### Czy działa w Linuksie albo na Steam Decku? {#does-it-run-on-linux-or-the-steam-deck}
-W Linuksie tak, jako beta: natywny AppImage dla GNOME i KDE Plasma, w Wayland lub X11. Znajduje gry uruchamiane przez Steam i Proton, Wine, Lutris, Heroic czy Bottles i sam się aktualizuje. Na Steam Decku obsługa jest nowa i nie została sprawdzona na prawdziwym Decku. Zobacz [Linux i Steam Deck](linux.md).
+W Linuksie tak, jako beta: natywny AppImage dla GNOME i KDE Plasma, w Wayland lub X11. Znajduje gry uruchamiane przez Steam i Proton, Wine, Lutris, Heroic czy Bottles i sam się aktualizuje. Na Steam Decku też działa, jako beta: w trybie pulpitu, a z wtyczką Decky w trybie gry. Zobacz [Linux i Steam Deck](linux.md).
 
 ### Czy obsługuje RetroAchievements? {#does-it-support-retroachievements}
 Tak. Włącz **RetroAchievements** w **Ustawienia > Konsole i porty**, a potem wpisz nazwę użytkownika i klucz Web API w **Ustawienia > Konta**. Twoje gry pojawią się same, a nowe osiągnięcia są ogłaszane, gdy działa emulator. Zobacz [RetroAchievements](sources.md#retroachievements).

@@ -17,7 +17,7 @@ Windows 10 and 11, and Linux (x64). Nothing else needs to be installed.
 ### Does it run on Linux or the Steam Deck?
 On Linux, yes, as a beta: a native AppImage for GNOME and KDE Plasma, under Wayland or X11. It finds
 games run with Steam and Proton, Wine, Lutris, Heroic or Bottles, and updates itself. On the Steam
-Deck, support is new and has not been checked on a real Deck. See [Linux and the Steam Deck](linux.md).
+Deck it works too, as a beta, in Desktop Mode and in Game Mode with the Decky plugin. See [Linux and the Steam Deck](linux.md).
 
 ### Does it support RetroAchievements?
 Yes. Turn on **RetroAchievements** in **Settings > Consoles & ports**, then enter your username and

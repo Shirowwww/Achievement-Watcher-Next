@@ -100,11 +100,11 @@ AW Next 使用桌面的密钥环 (GNOME Keyring 或 KDE Wallet) 加密你的登�
 
 ## Steam Deck {#steam-deck}
 
-Steam Deck 支持 **尚未在真机上验证**。它应当做到：
+Steam Deck 支持目前是 **测试版**。在真机上，桌面模式、返回游戏模式和 Decky 插件均可正常使用。AW Next 自己的弹窗在游戏模式下尚未在真机上确认。
 
 - 在 **桌面模式** 下，AW Next 和在任何 Linux 桌面上一样工作，并能找到 microSD 卡上的游戏。
 - 开启 **随系统启动** 后，它也会在 **游戏模式** 中运行，并在左上角用自己的弹窗显示每个成就。
-- 仓库 `decky/` 文件夹中的 **Decky 插件** 会改为把成就发送到 Steam 自己的通知。目前需要按照它的 [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/decky/README.md) 手动构建和安装。
+- 仓库 `decky/` 文件夹中的 **Decky 插件** 会改为把成就发送到 Steam 自己的通知。从[发布页面](https://github.com/Shirowwww/Achievement-Watcher-Next/releases)下载 `aw-next-decky.zip`，在 Decky 中开启开发者模式，然后选择 **Install Plugin from ZIP File**。
 
 如果你在真机 Deck 上试过，描述你所见情况的 [issue](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) 会很有帮助。
 

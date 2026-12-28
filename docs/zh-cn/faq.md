@@ -16,7 +16,7 @@ description: "关于 Achievement Watcher Next 的账号、来源、通知、安�
 Windows 10 和 11，以及 Linux (x64)。不需要安装其他东西。
 
 ### 能在 Linux 或 Steam Deck 上运行吗？ {#does-it-run-on-linux-or-the-steam-deck}
-在 Linux 上可以，目前是测试版：适用于 GNOME 和 KDE Plasma 的原生 AppImage，支持 Wayland 和 X11。它能找到通过 Steam 和 Proton、Wine、Lutris、Heroic 或 Bottles 运行的游戏，并会自动更新。Steam Deck 支持是新加入的，尚未在真机上验证。参阅 [Linux 与 Steam Deck](linux.md)。
+在 Linux 上可以，目前是测试版：适用于 GNOME 和 KDE Plasma 的原生 AppImage，支持 Wayland 和 X11。它能找到通过 Steam 和 Proton、Wine、Lutris、Heroic 或 Bottles 运行的游戏，并会自动更新。在 Steam Deck 上同样以测试版运行：支持桌面模式，配合 Decky 插件也支持游戏模式。参阅 [Linux 与 Steam Deck](linux.md)。
 
 ### 支持 RetroAchievements 吗？ {#does-it-support-retroachievements}
 支持。在 **设置 > 主机与移植版** 中开启 **RetroAchievements**，然后在 **设置 > 账号** 中输入用户名和 Web API 密钥。你的游戏会自动加入，模拟器运行时会通知新成就。参阅 [RetroAchievements](sources.md#retroachievements)。

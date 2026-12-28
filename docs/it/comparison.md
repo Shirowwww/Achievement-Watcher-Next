@@ -29,7 +29,7 @@ pagina il 30 novembre 2026.
 | Elenco degli obiettivi sopra il gioco | ✅ | ✅ | ⚠️ Una finestra per software di streaming | ⚠️ Nella modalità Gioco di Steam | ❌ |
 | Controller | ✅ | ✅ | ❌ | ⚠️ Nella modalità Gioco di Steam | ❌ |
 | Overlay per lo streaming (OBS) | ✅ Sorgente browser | ❌ | ✅ Finestra di streaming | ❌ | ⚠️ Websocket |
-| Steam Deck | ⚠️ Plugin Decky, non ancora provato su un Deck reale | ❌ | ❌ | ✅ Plugin Decky | ❌ |
+| Steam Deck | ⚠️ Plugin Decky, in beta | ❌ | ❌ | ✅ Plugin Decky | ❌ |
 
 <sub>✅ supportato e documentato · ⚠️ in parte, o in un altro modo · ❌ assente, o non documentato dal
 progetto. Versioni e funzioni vengono dal README e dalle release GitHub di ogni progetto al

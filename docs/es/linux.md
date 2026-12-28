@@ -100,11 +100,11 @@ Todas las fuentes funcionan dentro del prefijo de Wine o Proton de un juego, y l
 
 ## Steam Deck {#steam-deck}
 
-La compatibilidad con Steam Deck **aún no se ha comprobado en un Deck real**. Lo que debería hacer:
+La compatibilidad con Steam Deck está en **beta**. En un Deck real funcionan el modo Escritorio, la vuelta al modo Juego y el plugin de Decky. La ventana propia de AW Next en modo Juego aún no se ha confirmado ahí.
 
 - En **modo Escritorio**, AW Next funciona como en cualquier escritorio Linux y encuentra los juegos de la tarjeta microSD.
 - Con **Iniciar con el sistema** activado, también funciona en **modo Juego** y muestra cada logro en su propia ventana, arriba a la izquierda.
-- El **plugin de Decky**, en la carpeta `decky/` del repositorio, envía los logros a las notificaciones propias de Steam. Por ahora se compila e instala a mano, como explica su [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/decky/README.md).
+- El **plugin de Decky**, en la carpeta `decky/` del repositorio, envía los logros a las notificaciones propias de Steam. Descarga `aw-next-decky.zip` de la [página de versiones](https://github.com/Shirowwww/Achievement-Watcher-Next/releases), activa el modo de desarrollador en Decky y elige **Install Plugin from ZIP File**.
 
 Si lo pruebas en un Deck real, ayuda una [incidencia](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) que cuente lo que viste.
 

@@ -27,7 +27,7 @@ Achievement Watcher Next 延续了 Xan105 已不再维护的 [Achievement Watche
 | 游戏上方的成就列表 | ✅ | ✅ | ⚠️ 供直播软件使用的窗口 | ⚠️ 在 Steam 游戏模式中 | ❌ |
 | 手柄 | ✅ | ✅ | ❌ | ⚠️ 在 Steam 游戏模式中 | ❌ |
 | 直播叠加层（OBS） | ✅ 浏览器源 | ❌ | ✅ 直播窗口 | ❌ | ⚠️ Websocket |
-| Steam Deck | ⚠️ Decky 插件，尚未在真机上试过 | ❌ | ❌ | ✅ Decky 插件 | ❌ |
+| Steam Deck | ⚠️ Decky 插件，测试版 | ❌ | ❌ | ✅ Decky 插件 | ❌ |
 
 <sub>✅ 支持且有文档 · ⚠️ 部分支持或方式不同 · ❌ 不支持，或项目未写明。版本和功能取自各项目 2026 年 11 月 30 日的 README 和 GitHub 发布页；
 这些项目变化很快，所以某个 ❌ 可能已过时。</sub>

@@ -16,7 +16,7 @@ description: "Короткие ответы об учётных записях, 
 Windows 10 и 11, а также Linux (x64). Больше ничего устанавливать не нужно.
 
 ### Работает ли он в Linux или на Steam Deck? {#does-it-run-on-linux-or-the-steam-deck}
-В Linux да, в виде беты: нативный AppImage для GNOME и KDE Plasma, в Wayland или X11. Он находит игры, запущенные через Steam и Proton, Wine, Lutris, Heroic или Bottles, и обновляется сам. Поддержка Steam Deck новая и не проверялась на настоящем Deck. См. [Linux и Steam Deck](linux.md).
+В Linux да, в виде беты: нативный AppImage для GNOME и KDE Plasma, в Wayland или X11. Он находит игры, запущенные через Steam и Proton, Wine, Lutris, Heroic или Bottles, и обновляется сам. На Steam Deck он тоже работает в виде беты: в режиме рабочего стола и, с плагином Decky, в игровом режиме. См. [Linux и Steam Deck](linux.md).
 
 ### Поддерживается ли RetroAchievements? {#does-it-support-retroachievements}
 Да. Включите **RetroAchievements** в **Настройки > Консоли и порты**, затем введите имя пользователя и ключ Web API в **Настройки > Аккаунты**. Ваши игры появятся сами, а о новых достижениях сообщается, пока работает эмулятор. См. [RetroAchievements](sources.md#retroachievements).

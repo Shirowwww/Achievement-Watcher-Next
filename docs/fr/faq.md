@@ -16,7 +16,7 @@ Non. Les listes de succès viennent de sources publiques sans clé. Vos succès 
 Windows 10 et 11, et Linux (x64). Rien d'autre n'est à installer.
 
 ### Fonctionne-t-il sous Linux ou sur Steam Deck ? {#does-it-run-on-linux-or-the-steam-deck}
-Sous Linux, oui, en bêta : une AppImage native pour GNOME et KDE Plasma, sous Wayland ou X11. Elle trouve les jeux lancés avec Steam et Proton, Wine, Lutris, Heroic ou Bottles, et se met à jour toute seule. Sur Steam Deck, la prise en charge est récente et n'a pas été vérifiée sur un vrai Deck. Voir [Linux et Steam Deck](linux.md).
+Sous Linux, oui, en bêta : une AppImage native pour GNOME et KDE Plasma, sous Wayland ou X11. Elle trouve les jeux lancés avec Steam et Proton, Wine, Lutris, Heroic ou Bottles, et se met à jour toute seule. Sur Steam Deck, il fonctionne aussi, en bêta : en mode Bureau et, avec le plugin Decky, en mode Jeu. Voir [Linux et Steam Deck](linux.md).
 
 ### Gère-t-il RetroAchievements ? {#does-it-support-retroachievements}
 Oui. Activez **RetroAchievements** dans **Paramètres > Consoles et portages**, puis saisissez votre nom d'utilisateur et votre clé Web API dans **Paramètres > Comptes**. Vos jeux arrivent tout seuls, et les nouveaux succès s'affichent pendant que l'émulateur tourne. Voir [RetroAchievements](sources.md#retroachievements).

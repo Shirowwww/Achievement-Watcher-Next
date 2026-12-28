@@ -16,7 +16,7 @@ Não. As listas de conquistas vêm de fontes públicas sem chave. Suas conquista
 Windows 10 e 11, e Linux (x64). Não é preciso instalar mais nada.
 
 ### Funciona no Linux ou no Steam Deck? {#does-it-run-on-linux-or-the-steam-deck}
-No Linux, sim, em beta: um AppImage nativo para GNOME e KDE Plasma, com Wayland ou X11. Ele encontra jogos abertos com Steam e Proton, Wine, Lutris, Heroic ou Bottles, e se atualiza sozinho. No Steam Deck, o suporte é novo e não foi verificado em um Deck de verdade. Veja [Linux e Steam Deck](linux.md).
+No Linux, sim, em beta: um AppImage nativo para GNOME e KDE Plasma, com Wayland ou X11. Ele encontra jogos abertos com Steam e Proton, Wine, Lutris, Heroic ou Bottles, e se atualiza sozinho. No Steam Deck também funciona, em beta: no modo Desktop e, com o plugin do Decky, no modo Jogo. Veja [Linux e Steam Deck](linux.md).
 
 ### Ele suporta RetroAchievements? {#does-it-support-retroachievements}
 Sim. Ative **RetroAchievements** em **Configurações > Consoles e ports** e depois digite seu nome de usuário e sua chave Web API em **Configurações > Contas**. Seus jogos chegam sozinhos, e as conquistas novas são anunciadas enquanto o emulador está aberto. Veja [RetroAchievements](sources.md#retroachievements).

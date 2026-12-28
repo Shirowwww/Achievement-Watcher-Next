@@ -100,11 +100,11 @@ AW Next はサインイン情報をデスクトップのキーリング (GNOME K
 
 ## Steam Deck {#steam-deck}
 
-Steam Deck 対応は **まだ実機の Deck で確認していません**。想定している動作は次のとおりです。
+Steam Deck 対応は **ベータ** です。実機の Deck では、デスクトップモード、ゲームモードへの復帰、Decky プラグインが動作します。ゲームモードでの AW Next 自身のポップアップは、実機ではまだ確認していません。
 
 - **デスクトップモード** では、AW Next はほかの Linux デスクトップと同じように動き、microSD カードのゲームも見つけます。
 - **起動時に開始** がオンなら **ゲームモード** でも動作し、実績ごとに左上へ専用のポップアップを表示します。
-- リポジトリの `decky/` フォルダーにある **Decky プラグイン** は、代わりに Steam 自身の通知へ実績を送ります。今のところ、[README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/decky/README.md) の説明どおり手動でビルドしてインストールします。
+- リポジトリの `decky/` フォルダーにある **Decky プラグイン** は、代わりに Steam 自身の通知へ実績を送ります。[リリースページ](https://github.com/Shirowwww/Achievement-Watcher-Next/releases)から `aw-next-decky.zip` をダウンロードし、Decky の開発者モードをオンにして **Install Plugin from ZIP File** を選びます。
 
 実機の Deck で試したら、見たことを書いた [issue](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) が役に立ちます。
 

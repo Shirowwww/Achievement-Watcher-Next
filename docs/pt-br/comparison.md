@@ -29,7 +29,7 @@ conquistas dos jogos do seu PC, emulados inclusive. Cada projeto foi conferido n
 | Lista de conquistas por cima do jogo | ✅ | ✅ | ⚠️ Uma janela para software de stream | ⚠️ No modo Jogo do Steam | ❌ |
 | Controle | ✅ | ✅ | ❌ | ⚠️ No modo Jogo do Steam | ❌ |
 | Overlay de stream (OBS) | ✅ Fonte de navegador | ❌ | ✅ Janela de stream | ❌ | ⚠️ Websocket |
-| Steam Deck | ⚠️ Plugin Decky, ainda não testado em um Deck de verdade | ❌ | ❌ | ✅ Plugin Decky | ❌ |
+| Steam Deck | ⚠️ Plugin Decky, em beta | ❌ | ❌ | ✅ Plugin Decky | ❌ |
 
 <sub>✅ suportado e documentado · ⚠️ em parte, ou de outro jeito · ❌ ausente, ou não documentado pelo
 projeto. Versões e recursos vêm do README e das versões no GitHub de cada projeto em 30 de novembro de
