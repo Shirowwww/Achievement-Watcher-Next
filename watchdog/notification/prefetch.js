@@ -43,7 +43,15 @@ async function findWorkingLink(appid, basename) {
   return null;
 }
 
-module.exports = async (url, appID) => {
+// Two unlocks in a row ask for the same game art: they share one download, not one file written twice.
+const inFlight = new Map();
+module.exports = (url, appID) => {
+  const key = `${appID} ${url}`;
+  if (!inFlight.has(key)) inFlight.set(key, download(url, appID).finally(() => inFlight.delete(key)));
+  return inFlight.get(key);
+};
+
+async function download(url, appID) {
   let validUrl;
   let filePath;
   try {
@@ -115,4 +123,4 @@ module.exports = async (url, appID) => {
     }
     return url;
   }
-};
+}

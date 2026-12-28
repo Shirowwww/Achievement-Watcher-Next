@@ -35,6 +35,7 @@ const { ipcInvoke, ipcAvailable } = require(path.join(appPath, 'util/ipcInvoke.j
 const steamLanguages = require(path.join(appPath, 'locale/steam.json'));
 const { isUnambiguousRldBlob, decodeRldBlob } = require('../util/rldBlob.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const readAhead = require('../util/readAhead.js');
 const achievementLanguages = require('../util/achievementLanguages.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
 const { realAccountIds } = require('../util/steamUserOptions.js');
@@ -556,7 +557,7 @@ module.exports.getCachedData = (cfg) => {
   try {
     let filePath = path.join(`${cache}`, `${cfg.appID}.db`);
     if (fs.existsSync(filePath)) {
-      result = JSON.parse(fs.readFileSync(filePath));
+      result = JSON.parse(readAhead.readFileSync(filePath));
     }
   } catch (err) {
     // A schema cut short mid-write is a cache miss: the lookup that follows rewrites it.
@@ -1008,7 +1009,7 @@ function readFirstSaveFile(filePath) {
   let lastReadError = null;
   for (const file of SAVE_FOLDER_FILES) {
     try {
-      return { local: emuSave.parseSaveFile(file, fs.readFileSync(path.join(filePath, file))), matchedFile: file };
+      return { local: emuSave.parseSaveFile(file, readAhead.readFileSync(path.join(filePath, file))), matchedFile: file };
     } catch (e) {
       if (e && e.code !== 'ENOENT' && e.code !== 'ENOTDIR') lastReadError = { file, error: e };
     }
@@ -1018,6 +1019,18 @@ function readFirstSaveFile(filePath) {
   }
   throw `No achievement file found in '${filePath}'`;
 }
+
+// What getGameData() and getAchievementsFromFile() open first for a game: its cached list and, in
+// each save folder, the first save file by the order above. For util/readAhead.js.
+module.exports.filesReadFirst = async ({ appID, lang, saveDirs = [] }) => {
+  const saves = saveDirs.map(async (dir) => {
+    const names = new Set((await fs.promises.readdir(dir)).map((name) => name.toLowerCase()));
+    const file = SAVE_FOLDER_FILES.find((name) => names.has(name.toLowerCase()));
+    return file ? path.join(dir, file) : null;
+  });
+  const found = await Promise.all(saves.map((save) => save.catch(() => null)));
+  return [path.join(cacheRoot, 'steam_cache/schema', lang, `${appID}.db`), ...found.filter(Boolean)];
+};
 
 // Whether a save folder holds a file its unlocks can be read from.
 module.exports.holdsSaveFile = (dir) => typeof dir === 'string' && dir !== '' && [...SAVE_FOLDER_FILES, 'achievement.dat'].some((file) => fs.existsSync(path.join(dir, file)));

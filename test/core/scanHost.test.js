@@ -57,6 +57,20 @@ test('the games stream in the order the host loads them, and the list comes back
   assert.deepEqual(result.discoveredAppids, ['1', '2']);
 });
 
+test('a game the caller chokes on does not take the rest of its group with it', async (t) => {
+  const { host, logs } = hostFor(t);
+  const drawn = [];
+
+  const result = await host.makeList({ games: games('a', 'b', 'c', 'd') }, () => {}, (game) => {
+    if (game.appid === 'c') throw new Error('no tile for it');
+    drawn.push(game.appid);
+  });
+
+  assert.deepEqual(drawn, ['a', 'b', 'd']);
+  assert.equal(result.list.length, 4);
+  assert.ok(logs.some((line) => /game c was refused/.test(line)));
+});
+
 test('a reload of a few games streams them like a scan and returns them', async (t) => {
   const { host } = hostFor(t);
   const streamed = [];

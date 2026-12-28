@@ -6,8 +6,10 @@
 const fs = require('fs');
 const path = require('path');
 const { userDataDir } = require('./userDataPath.js');
+const { mapLimit } = require('./onboardingDetect.js');
 
 const CACHE_BASE = userDataDir();
+const NAME_READS_AT_ONCE = 32;
 
 function resolveSteamDbRuntimePath(opts = {}) {
   const explicit = String(opts.runtimePath || '').trim();
@@ -80,21 +82,11 @@ function lookupSteamDbName(appid, opts = {}) {
   Steam twin stay unmerged. Exists as soon as a game has been listed once, unlike the 250k-row dump.
 */
 function lookupSchemaCacheName(userDataPath, appid) {
-  // The id names a file, so it is filtered the same way imageOverrideStore filters its own: a
-  // separator or a drive letter reaching path.join here would read outside the schema cache.
-  const id = String(appid ?? '').trim().replace(/[^\w.-]/g, '_');
+  const id = schemaFileId(appid);
   if (!id) return '';
-  const schemaRoot = path.join(userDataPath || CACHE_BASE, 'steam_cache', 'schema');
-  let langs;
-  try {
-    langs = fs.readdirSync(schemaRoot, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
-  } catch {
-    return '';
-  }
-  for (const lang of langs) {
+  for (const dir of schemaLanguageDirs(userDataPath)) {
     try {
-      const parsed = JSON.parse(fs.readFileSync(path.join(schemaRoot, lang, `${id}.db`), 'utf8'));
-      const name = String((parsed && parsed.name) || '').trim();
+      const name = schemaName(fs.readFileSync(path.join(dir, `${id}.db`), 'utf8'));
       if (name) return name;
     } catch {
       /* missing/corrupt entry for this language - try the next one */
@@ -103,7 +95,44 @@ function lookupSchemaCacheName(userDataPath, appid) {
   return '';
 }
 
+// The id names a file, so it is filtered the same way imageOverrideStore filters its own: a
+// separator or a drive letter reaching path.join here would read outside the schema cache.
+const schemaFileId = (appid) => String(appid ?? '').trim().replace(/[^\w.-]/g, '_');
+
+function schemaLanguageDirs(userDataPath) {
+  const schemaRoot = path.join(userDataPath || CACHE_BASE, 'steam_cache', 'schema');
+  try {
+    return fs
+      .readdirSync(schemaRoot, { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => path.join(schemaRoot, e.name));
+  } catch {
+    return [];
+  }
+}
+
+const schemaName = (text) => String(JSON.parse(text)?.name || '').trim();
+
+/*
+  lookupSchemaCacheName for a whole library, as a Map of id to name ('' when none is cached). The
+  files are read together: one by one, an antivirus made each of them wait its own 8 ms.
+*/
+async function lookupSchemaCacheNames(userDataPath, appids) {
+  const dirs = schemaLanguageDirs(userDataPath);
+  const names = new Map();
+  await mapLimit([...new Set(appids.map(String))], NAME_READS_AT_ONCE, async (appid) => {
+    let name = '';
+    for (const dir of dirs) {
+      name = await fs.promises.readFile(path.join(dir, `${schemaFileId(appid)}.db`), 'utf8').then(schemaName, () => '').catch(() => '');
+      if (name) break;
+    }
+    names.set(appid, name);
+  });
+  return names;
+}
+
 module.exports = {
   lookupSteamDbName,
   lookupSchemaCacheName,
+  lookupSchemaCacheNames,
 };

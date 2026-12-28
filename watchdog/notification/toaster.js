@@ -488,45 +488,50 @@ module.exports = async (message, option = {}) => {
         else cutClip('');
       }
 
-      if (options.prefetch) {
-        debug.log(`Prefetching...`);
-        if (message.icon) {
-          message.icon = await fetch(message.icon, message.appid);
-          // A download that failed hands its URL back: a toast cannot draw it either, and dropping it
-          // lets the game's square icon below take the slot instead of an empty one.
-          if (toastPossible && /^https?:\/\//i.test(message.icon)) message.icon = '';
+      // Only a toast needs its pictures on disk first. A popup draws its own: waiting here would hold
+      // the next unlock back for as long as this one's pictures take to download.
+      const pictures = (async () => {
+        if (options.prefetch) {
+          debug.log(`Prefetching...`);
+          if (message.icon) {
+            message.icon = await fetch(message.icon, message.appid);
+            // A download that failed hands its URL back: a toast cannot draw it either, and dropping it
+            // lets the game's square icon below take the slot instead of an empty one.
+            if (toastPossible && /^https?:\/\//i.test(message.icon)) message.icon = '';
+          }
+
+          if (message.gameIcon) {
+            message.gameIcon = await fetch(message.gameIcon, message.appid);
+          }
+
+          // The transport always gives playtime cards their game header as a hero image, even when
+          // ordinary achievement images are disabled. Desktop AUMIDs cannot render remote artwork,
+          // so cache it before Powertoast builds the Windows payload.
+          if (
+            toastPossible &&
+            (message.notificationType === 'playtime' || options.toast.imageIntegration != '0') &&
+            message.image
+          ) {
+            message.image = await fetch(message.image, message.appid);
+          }
         }
 
-        if (message.gameIcon) {
-          message.gameIcon = await fetch(message.gameIcon, message.appid);
+        // The toast's app-logo slot is square; Steam library art is portrait/landscape, so center-crop a
+        // high-res local copy for cards that show the game rather than an achievement (playtime, and any
+        // source with no per-achievement icon). Overlay/websocket keep the original art, and only local
+        // sources are cropped - downloading just for this would cost latency/offline failures for no benefit.
+        if (toastPossible && (message.notificationType === 'playtime' || !message.icon)) {
+          const squareSource = message.gameIcon || message.image;
+          const isLocal =
+            typeof squareSource === 'string' &&
+            (squareSource.startsWith('file:///') || (!/^https?:\/\//i.test(squareSource) && fs.existsSync(squareSource)));
+          if (isLocal) {
+            const square = await makeSquareIcon(squareSource, message.appid).catch(() => null);
+            if (square) message.gameIcon = square;
+          }
         }
-
-        // The transport always gives playtime cards their game header as a hero image, even when
-        // ordinary achievement images are disabled. Desktop AUMIDs cannot render remote artwork,
-        // so cache it before Powertoast builds the Windows payload.
-        if (
-          toastPossible &&
-          (message.notificationType === 'playtime' || options.toast.imageIntegration != '0') &&
-          message.image
-        ) {
-          message.image = await fetch(message.image, message.appid);
-        }
-      }
-
-      // The toast's app-logo slot is square; Steam library art is portrait/landscape, so center-crop a
-      // high-res local copy for cards that show the game rather than an achievement (playtime, and any
-      // source with no per-achievement icon). Overlay/websocket keep the original art, and only local
-      // sources are cropped - downloading just for this would cost latency/offline failures for no benefit.
-      if (toastPossible && (message.notificationType === 'playtime' || !message.icon)) {
-        const squareSource = message.gameIcon || message.image;
-        const isLocal =
-          typeof squareSource === 'string' &&
-          (squareSource.startsWith('file:///') || (!/^https?:\/\//i.test(squareSource) && fs.existsSync(squareSource)));
-        if (isLocal) {
-          const square = await makeSquareIcon(squareSource, message.appid).catch(() => null);
-          if (square) message.gameIcon = square;
-        }
-      }
+      })().catch((err) => debug.error(err));
+      if (plan.toast || plan.decky) await pictures;
 
       // The fallback decision, made once, in the only place that knows whether a notification already
       // went out. `overlayAckId` exists only when a fallback was authorized at planning time, so this can
@@ -555,6 +560,7 @@ module.exports = async (message, option = {}) => {
       }
 
       if (deliverToast) {
+        await pictures;
         debug.log(`Toast notification - ${plan.reason}${plan.breakthrough ? ', over a fullscreen game' : ''}`);
         try {
           await toast(message, options);

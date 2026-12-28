@@ -8,6 +8,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createGameStream } = require('../../app/util/gameStream.js');
 
 let nextId = 0;
 const pending = new Map();
@@ -32,6 +33,8 @@ function request(type, fields) {
   });
 }
 
+const streamTo = (id) => createGameStream((group) => process.send({ type: 'games', id, ...group }));
+
 const methods = {
   async makeList(id, option) {
     const answers = {};
@@ -40,16 +43,20 @@ const methods = {
     if (option.send) process.send({ type: 'ipc-send', channel: option.send, args: [1, 2] });
     // What the caller answered comes back as a first, extra game, the only thing the client returns.
     const games = option.ipc || option.event ? [{ appid: 'answers', answers }, ...option.games] : option.games;
+    const stream = streamTo(id);
     games.forEach((game, index) => {
       if (option.crashAfter === index) process.exit(3);
-      process.send({ type: 'progress', id, percent: Math.round(((index + 1) / games.length) * 100), total: games.length });
-      process.send({ type: 'game', id, game });
+      stream.onGame(game);
+      stream.onProgress(Math.round(((index + 1) / games.length) * 100), games.length);
     });
+    stream.close();
     return { count: games.length, fingerprint: { dirs: [['C:/games', 1]], files: [] }, discoveredAppids: ['1', '2'] };
   },
   // Each record comes back as the game it describes, streamed like a scan's.
   reloadGames(id, option, records) {
-    for (const record of records) process.send({ type: 'game', id, game: { appid: record.appid, name: `Reloaded ${record.appid}` } });
+    const stream = streamTo(id);
+    for (const record of records) stream.onGame({ appid: record.appid, name: `Reloaded ${record.appid}` });
+    stream.close();
     return { count: records.length };
   },
   findSmartFolders: () => ({

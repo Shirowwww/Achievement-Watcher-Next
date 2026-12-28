@@ -312,15 +312,19 @@ module.exports.reconcile = async (games) => {
     // exists and is otherwise unique.
     // An unidentified "local-" folder never owns it: an account game (a RetroAchievements set played
     // through a port) given that folder's exe is the same game, and keeps it while the placeholder folds.
-    const claimed = (games || [])
-      .filter((g) => g.gameDir && !isPlaceholderClaim(g.appid, g.source))
-      .map((g) => ({ dir: path.resolve(g.gameDir).toLowerCase(), appid: String(g.appid) }));
     // Games of one collection share a folder: the exe belongs to each of them, not to the first listed.
+    const claimed = new Map();
+    for (const g of games || []) {
+      if (!g.gameDir || isPlaceholderClaim(g.appid, g.source)) continue;
+      const dir = path.resolve(g.gameDir).toLowerCase();
+      claimed.set(dir, [...(claimed.get(dir) || []), String(g.appid)]);
+    }
     for (const e of list) {
       if (!e.exe || e.picked || accountOnly(e)) continue;
-      const exeLower = path.resolve(e.exe).toLowerCase();
-      const owners = claimed.filter((c) => exeLower === c.dir || exeLower.startsWith(c.dir + path.sep));
-      if (owners.length > 0 && !owners.some((c) => c.appid === String(e.appid))) {
+      // Up from the exe, one lookup a folder: comparing it with every game cost half a second at 1600.
+      const owners = [];
+      for (let dir = path.resolve(e.exe).toLowerCase(); path.dirname(dir) !== dir; dir = path.dirname(dir)) owners.push(...(claimed.get(dir) || []));
+      if (owners.length > 0 && !owners.includes(String(e.appid))) {
         e.exe = '';
         changed++;
       }

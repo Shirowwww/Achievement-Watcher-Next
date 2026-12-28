@@ -185,6 +185,7 @@ const { playtimeEntryOf, playtimeTotals, sortPlaytimeList, filterPlaytimeList, n
 const rarityCache = require(path.join(appPath, 'util/rarity.js'));
 const rarityPrefetch = require(path.join(appPath, 'util/rarityPrefetch.js'));
 const { resolveGameRarityContext } = rarityCache;
+const { growingList } = require(path.join(appPath, 'util/growingList.js'));
 const { calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, gradeBreakdown, sumGradeBreakdowns } = require(path.join(appPath, 'util/trophyStats.js'));
 const { levelFor, rankFor } = require(path.join(appPath, 'util/profileLevel.js'));
 const { derivedPlatinumRate } = require(path.join(appPath, 'util/platinumRate.js'));
@@ -407,7 +408,9 @@ window.addEventListener(
 // Recomputing the profile summary per streamed game was quadratic on a large library. Streamed
 // repaints are throttled to ~one a frame; explicit callers (batch paint, end-of-scan) never are.
 const PROFILE_STATS_MIN_INTERVAL_MS = 120;
-let lastProfileStatsAt = 0;
+// And never more than a tenth of the time: over 1,600 games one repaint costs 14 ms.
+const PROFILE_STATS_COST_RATIO = 10;
+let nextProfileStatsAt = 0;
 let profileStatsNodes = null;
 function profileStatsElements() {
   if (profileStatsNodes && profileStatsNodes.stats.length && document.contains(profileStatsNodes.stats[0])) {
@@ -430,12 +433,15 @@ function renderProfileStats(stats, { animate = false } = {}) {
   const gamesText = localeText(trophies ? 'profileChips.games' : 'profileChips.perfectGames');
   if (gamesLabel && gamesText && gamesLabel.textContent !== gamesText) gamesLabel.textContent = gamesText;
   nameCompactChips();
+  const pending = $('#home').hasClass('library-pending');
   let changed = false;
   nodes.data.each(function (index) {
     // Compared with where the number is going, not with the one shown mid-roll.
     if ((this.dataset.countTarget ?? this.textContent) === values[index]) return;
     this.dataset.countTarget = values[index];
-    window.awCountUp.countTo(this, values[index]);
+    // Hidden behind the placeholders, a rolling number only costs a layout of the library per step.
+    if (pending) this.textContent = values[index];
+    else window.awCountUp.countTo(this, values[index]);
     changed = true;
   });
 
@@ -1352,9 +1358,8 @@ async function paintAchievementIcon(box, game, achievement, isCurrent) {
 }
 
 /*
-  Every unlock, rarest first, in place of the panel body. A library can hold thousands of unlocks,
-  so rows skip layout until they scroll near (content-visibility) and each icon is only looked up
-  once its row comes into view.
+  Every unlock, rarest first, in place of the panel body. A library can hold tens of thousands, so
+  rows are drawn as they come near (growingList), and an icon is looked up once its row is in view.
 */
 let allAchievementEntries = [];
 let allAchievementsToken = 0;
@@ -1397,25 +1402,26 @@ function renderAllAchievements() {
     t('profile-trophies-all-title', 'Unlocked achievements, rarest first', 'Succès débloqués, du plus rare au plus commun')
   );
   $('#profile-stats-all-count').text(`${formatCount(allAchievementEntries.length)} ${localeText('achievements')}`);
-  const list = $('#profile-stats-all-list');
-  list.html(allAchievementEntries.map(allAchievementRow).join(''));
-
   allAchievementsObserver?.disconnect();
   const container = document.getElementById('profile-stats-all');
+  const entries = allAchievementEntries;
   allAchievementsObserver = new IntersectionObserver(
     (records, observer) => {
       for (const record of records) {
         if (!record.isIntersecting) continue;
         observer.unobserve(record.target);
-        const entry = allAchievementEntries[Number(record.target.dataset.index)];
+        const index = Number(record.target.dataset.index);
+        rows.reached(index);
+        const entry = entries[index];
         const box = record.target.querySelector('.row-icon');
         if (entry && box) paintAchievementIcon(box, entry.game, entry.achievement, () => token === allAchievementsToken).catch(() => {});
       }
     },
     { root: container, rootMargin: '300px 0px' }
   );
-  list.children('li[data-index]').each(function () {
-    allAchievementsObserver.observe(this);
+  const rows = growingList(document.getElementById('profile-stats-all-list'), entries.length, (index) => allAchievementRow(entries[index], index), {
+    onRow: (row) => allAchievementsObserver.observe(row),
+    isCurrent: () => token === allAchievementsToken,
   });
   if (container) container.scrollTop = 0;
 }
@@ -2980,6 +2986,8 @@ function tileHiddenByInstalledFilter(item) {
 }
 
 function appendSkeletonTiles(count) {
+  // Asked for none after each streamed tile, and finding the list walks every tile in it.
+  if (count <= 0) return;
   const list = $('#game-list ul');
   for (let i = 0; i < count; i++) {
     const tile = $(skeletonTileHtml(skeletonSequence++));
@@ -3010,9 +3018,11 @@ function setSkeletonExpected(total) {
 }
 
 function replaceSkeletonWith(item) {
-  const skeleton = skeletonTiles.shift();
-  if (skeleton && skeleton.parent().length) skeleton.replaceWith(item);
-  else $('#game-list ul').append(item);
+  // In front of the placeholders, which stay: removing one to add another back cost more than the tile.
+  const skeleton = skeletonTiles[0];
+  if (skeleton && skeleton.parent().length) skeleton.before(item);
+  // The jQuery selector would walk every tile already placed to look for another list.
+  else document.querySelector('#game-list ul').append(item[0]);
   // makeList's total includes games installed-only will hide via CSS. A hidden arrival is removed
   // from what's still expected instead of counted as delivered, so placeholders keep matching.
   if (tileHiddenByInstalledFilter(item)) {
@@ -6611,10 +6621,7 @@ var app = {
     // Marked indeterminate: discovery and the Steam ownership call both run before makeList's first
     // percentage, so the bar used to sit frozen on the previous scan's 100% (or a cold start's 0%).
     loadingElem.progress.attr('data-percent', 0).addClass('indeterminate');
-    // Clear the width instead of pinning it to 0%: an inline width beats the .indeterminate rule
-    // that gives the sweeping meter its 35%, which left the bar empty and motionless for the whole
-    // discovery phase - the longest part of a cold start.
-    loadingElem.meter.css('width', '');
+    loadingElem.meter.css('--progress', '');
     setLoadingLabel();
     // Not shown yet. A launch that reuses the stored library finishes in a few hundred milliseconds,
     // and a progress bar that appears and disappears inside that window is noise, not feedback. The
@@ -6887,9 +6894,9 @@ var app = {
             window.awCollections?.applyToTile(item[0], game);
             if (!deferStats) {
               const now = performance.now();
-              if (now - lastProfileStatsAt >= PROFILE_STATS_MIN_INTERVAL_MS) {
-                lastProfileStatsAt = now;
+              if (now >= nextProfileStatsAt) {
                 refreshProfileStats();
+                nextProfileStatsAt = now + Math.max(PROFILE_STATS_MIN_INTERVAL_MS, (performance.now() - now) * PROFILE_STATS_COST_RATIO);
               }
             }
 
@@ -7037,7 +7044,7 @@ var app = {
             setSkeletonExpected(total);
             if (percent <= 0) return;
             loadingElem.progress.removeClass('indeterminate').attr('data-percent', percent);
-            loadingElem.meter.css('width', percent + '%');
+            loadingElem.meter.css('--progress', percent + '%');
           },
           (game) => renderGame(game)
         );
@@ -9991,7 +9998,7 @@ var app = {
       const startedAt = performance.now();
       const shownBefore = new Set(gameElements.keys());
       loadingElem.progress.attr('data-percent', 0).addClass('indeterminate');
-      loadingElem.meter.css('width', '');
+      loadingElem.meter.css('--progress', '');
       $('#main-footer').removeClass('done');
       loadingElem.elem.show();
       let result = null;
@@ -10001,7 +10008,7 @@ var app = {
           (percent) => {
             if (percent <= 0) return;
             loadingElem.progress.removeClass('indeterminate').attr('data-percent', percent);
-            loadingElem.meter.css('width', percent + '%');
+            loadingElem.meter.css('--progress', percent + '%');
           },
           (game) => renderGame(game)
         );

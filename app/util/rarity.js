@@ -482,14 +482,18 @@ function rarityMapOf(entries) {
   return map;
 }
 
+// What is already on this PC, however old.
+const keptRarityMap = (appid) => rarityMapOf(readRarityCacheEntries(appid));
+
 async function getRarityMap(appid, { ttlMs, source = '' } = {}) {
-  if (!isSteamRarityId(appid, source)) return rarityMapOf(readRarityCacheEntries(appid));
+  if (!isSteamRarityId(appid, source)) return keptRarityMap(appid);
   return rarityMapOf(await getRarityEntries(appid, source, { ttlMs }));
 }
 
 module.exports = {
   isSteamRarityId,
   getRarityMap,
+  keptRarityMap,
   RARITY_SOURCES,
   normalizeSteamBridgeName,
   fetchEpicRarityByArtifactId,

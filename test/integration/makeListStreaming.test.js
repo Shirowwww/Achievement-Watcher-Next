@@ -52,11 +52,7 @@ test('the renderer clears the previous percentage before it scans again', () => 
   assert.ok(end > start, 'the loading footer setup still runs before showLoadingIndicator');
   const setup = app.slice(start, end);
   assert.match(setup, /addClass\('indeterminate'\)/, 'no percentage exists yet, so the bar must sweep instead');
-  // An inline width wins over any stylesheet rule, so pinning the meter to 0% here left the sweep
-  // running on a zero-width element: an empty bar, motionless for the whole discovery phase. The
-  // previous scan's width still has to go - by being cleared, not by being replaced with another one.
-  assert.match(setup, /meter\.css\('width', ''\)/, 'the inline width must be cleared, never pinned');
-  assert.doesNotMatch(setup, /meter\.css\('width', '\d/, 'an inline width would override the sweeping rule');
+  assert.match(setup, /meter\.css\('--progress', ''\)/, "the previous scan's position goes");
 
   assert.match(app, /removeClass\('indeterminate'\)\.attr\('data-percent', percent\)/, 'the first real report ends the sweep');
   // callbackProgress(0, total) is the opening announcement, not progress: the ownership call still

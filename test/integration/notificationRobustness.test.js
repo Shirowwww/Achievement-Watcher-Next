@@ -27,11 +27,9 @@ test('a save is read once per change, never skipped because another file changed
 });
 
 test('the unlock rates of a game are asked for when it starts, not at its first unlock', () => {
-  const launch = /runningGames\.push\(game\);[\s\S]{0,200}?loadRarityMap\(game, String\(game\.appid\)\);/.exec(watchdog);
+  const launch = /runningGames\.push\(game\);[\s\S]{0,200}?unlockRates\.start\(game, String\(game\.appid\)\);/.exec(watchdog);
   assert.ok(launch, 'a launched game does not start loading its rates');
-  // The unlock joins that same request rather than starting a second one.
-  assert.match(watchdog, /if \(!game\.__rarityLoad\) game\.__rarityLoad = rarity\.getRarityMap\(/);
-  assert.match(watchdog, /if \(!game\.__rarityMap\) game\.__rarityMap = await loadRarityMap\(game, appID\);/);
+  assert.match(watchdog, /await unlockRates\.forPopup\(game, appID\);/);
 });
 
 test('a popup that cannot draw is closed at once rather than holding the queue', () => {

@@ -3,6 +3,7 @@
 const path = require('path');
 const { forkNode, unpackedPath } = require('./nodeProcess.js');
 const dirFingerprint = require('./dirFingerprint.js');
+const gameStream = require('./gameStream.js');
 
 const WORKER_FILE = unpackedPath(path.join(__dirname, '..', 'parser', 'scanWorker.js'));
 // A host that keeps dying is not worth restarting forever: after this many deaths in a row the
@@ -87,6 +88,18 @@ function createScanHost({
     return handlers[name](...(name === 'packageBlocked' ? [toError(args[0])] : args));
   }
 
+  function receiveGames(call, { packed, progress }) {
+    for (const game of packed ? gameStream.unpack(packed) : []) {
+      try {
+        call.onGame?.(game);
+      } catch (err) {
+        // One game the caller chokes on takes none of its group with it.
+        log(`[scan-host] game ${game && game.appid} was refused => ${(err && err.stack) || err}`);
+      }
+    }
+    if (progress) call.onProgress?.(progress.percent, progress.total);
+  }
+
   function onMessage(proc, message) {
     if (!message || typeof message !== 'object') return;
     started.add(proc);
@@ -98,11 +111,8 @@ function createScanHost({
         if (message.ok) call.resolve(message.value);
         else call.reject(toError(message.error));
         return;
-      case 'game':
-        if (call && call.onGame) call.onGame(message.game);
-        return;
-      case 'progress':
-        if (call && call.onProgress) call.onProgress(message.percent, message.total);
+      case 'games':
+        if (call) receiveGames(call, message);
         return;
       case 'ipc':
         reply(proc, message.id, () => {

@@ -139,6 +139,7 @@ const { fillArt } = require('../util/artFallback.js');
 const libraryReuse = require('../util/libraryReuse.js');
 const xboxLiveIcons = require('../util/xboxLiveIcons.js');
 const gameNameCache = require(path.join(appPath, '..', 'util', 'gameNameCache.js'));
+const readAhead = require('../util/readAhead.js');
 const perfTrace = require(path.join(appPath, '..', 'util', 'perfTrace.js'));
 const dirCache = require(path.join(appPath, '..', 'util', 'dirCache.js'));
 // The recompilation walk shares the scan's directory memo, so its folders count in the reuse fingerprint.
@@ -673,7 +674,8 @@ function isLoneSave({ data, _sources }) {
   return !(_sources || []).some((source) => source.data && (source.data.type === 'ea' || OFFICIAL_RECORD_TYPES.has(source.data.type)));
 }
 
-function mergeCrossSourceDuplicates(input) {
+// `cachedNames` holds what gameNameCache.lookupSchemaCacheNames read for the whole list at once.
+function mergeCrossSourceDuplicates(input, cachedNames = new Map()) {
   // The caller's records may be a cached discovery list the next scan is handed again.
   const appidList = copyDiscoveryList(input || []);
   const byAppid = new Map(appidList.map((g) => [String(g.appid), g]));
@@ -685,7 +687,7 @@ function mergeCrossSourceDuplicates(input) {
   };
   // Looks in every cached language, not just english - the app writes only the user's own, so an
   // english-only lookup found nothing on a non-English profile and the dedupe below never ran.
-  const cachedSteamName = (appid) => gameNameCache.lookupSchemaCacheName(userDataDir(), appid);
+  const cachedSteamName = (appid) => cachedNames.get(String(appid)) ?? gameNameCache.lookupSchemaCacheName(userDataDir(), appid);
   // Use named numeric appids as Steam targets; fill missing names from local caches. An account
   // library's own ids are numeric too (an Xbox titleId is all digits), and an entry that matched
   // itself by name would make the merge below depend on the order the list arrived in.
@@ -6420,7 +6422,8 @@ const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
     let appidList = await discoverWithCache(option, option.steam.main);
     let finalList = appidList;
     if (option.achievement.mergeDuplicate) {
-      appidList = mergeCrossSourceDuplicates(appidList);
+      const unnamed = appidList.filter((game) => !game.name && /^\d+$/.test(String(game.appid))).map((game) => game.appid);
+      appidList = mergeCrossSourceDuplicates(appidList, await gameNameCache.lookupSchemaCacheNames(userDataDir(), unnamed));
 
       const seen = new Map();
       const duplicates = new Set();
@@ -6474,6 +6477,11 @@ const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
     await refreshSteamOwnership(appidList);
     if (finalList.length > 0) {
       gameIndex.beginBatch();
+      const ahead = readAhead.start(finalList, (record) => {
+        const sources = getDiscoverySources(record, appidList, discoveryLookup);
+        const saveDirs = sources.filter((source) => source.data?.type === 'file' && source.data.path).map((source) => source.data.path);
+        return steam.filesReadFirst({ appID: record.appid, lang: option.achievement.lang, saveDirs });
+      });
       try {
         let count = 0;
         // Bounded concurrency: firing every game at once would spike disk reads/sockets/file handles
@@ -6481,7 +6489,9 @@ const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
         // stream into the UI via onGame as each one resolves. mapLimit also yields between games,
         // so the timeouts and replies of the games still waiting are not held back (#244).
         await mapLimit(finalList, GAME_LOAD_CONCURRENCY, async (record) => {
+          await ahead.ready(record);
           const game = await loadListedGame(option, record, appidList, discoveryLookup);
+          ahead.done(record);
           if (game) {
             result.push(game);
             // Hand the game straight to the caller, never via requestAnimationFrame: rAF only fires
@@ -6492,6 +6502,7 @@ const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
           callbackProgress(Math.floor((count / finalList.length) * 100), finalList.length);
         });
       } finally {
+        ahead.stop();
         gameIndex.endBatch();
       }
     }

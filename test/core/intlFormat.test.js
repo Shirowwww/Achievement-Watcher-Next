@@ -138,3 +138,52 @@ test('compact durations use the locale templates and drop leading zero units', (
   assert.equal(intlFormat.formatCompactDuration(600, 'english', { templates: { minutes: 'broken' } }), '10m', 'a template without {count} is not trusted');
   assert.equal(intlFormat.formatCompactDuration(600, 'english', { units: ['weeks'] }), '');
 });
+
+function countingMade(t, name) {
+  const Real = Intl[name];
+  let made = 0;
+  class Counted extends Real {
+    constructor(...args) {
+      super(...args);
+      made += 1;
+    }
+  }
+  Object.defineProperty(Counted, 'name', { value: Real.name });
+  Intl[name] = Counted;
+  t.after(() => {
+    Intl[name] = Real;
+  });
+  return () => made;
+}
+
+test('a number formatter is made once per language and format, however many numbers it writes', (t) => {
+  const made = countingMade(t, 'NumberFormat');
+  const written = new Set();
+  for (let i = 0; i < 50; i++) {
+    written.add(intlFormat.formatPercent(12.5, 'german', { maximumFractionDigits: 1 }).replace(/\s/, ' '));
+    written.add(intlFormat.formatPercent(12.5, 'english', { maximumFractionDigits: 1 }));
+    written.add(intlFormat.formatPercent(12.5, 'english'));
+  }
+
+  assert.deepEqual([...written], ['12,5 %', '12.5%', '13%']);
+  assert.ok(made() <= 3, `${made()} formatters made for 3 formats`);
+});
+
+test('a date formatter is made once per language and format too', (t) => {
+  const made = countingMade(t, 'DateTimeFormat');
+  for (let day = 1; day <= 50; day++) intlFormat.formatDate(1700000000 + day * 86400, 'italian', { dateStyle: 'full' });
+  assert.equal(made(), 1);
+});
+
+test('a date follows the time zone the PC has now, not the one of the first date written', (t) => {
+  const zone = process.env.TZ;
+  t.after(() => {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
+  const at = () => intlFormat.formatDate(1700000000, 'english', { hour: 'numeric', hourCycle: 'h23' });
+  process.env.TZ = 'UTC';
+  assert.equal(at(), '22');
+  process.env.TZ = 'Asia/Tokyo';
+  assert.equal(at(), '07');
+});

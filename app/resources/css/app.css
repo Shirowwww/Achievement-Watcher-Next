@@ -1004,6 +1004,10 @@ body.is-resizing #game-list {
   border-radius: var(--radius-pill);
   background: var(--surface-sunken);
 }
+/* The average moves with every group of games: eased, its width would lay the page out each frame. */
+#home.library-pending #user-info .info .completion-dist .fill {
+  transition: none;
+}
 /* And no empty state at all: the placeholders already say the library is on its way. */
 #home.library-pending #game-list .isEmpty {
   display: none !important;
@@ -2457,21 +2461,30 @@ body.is-resizing #game-list {
   background: color-mix(in srgb, var(--border) 26%, transparent);
 }
 
+/* The bar slides in from the left of its own clip: an animated width laid out the whole library once
+   per frame while it loaded, a move costs the page nothing. */
 .loading .progressBar .meter {
-  width: 0%;
   height: 100%;
   display: block;
-  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.loading .progressBar .meter::before {
+  content: '';
+  display: block;
+  height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, black 8%), var(--accent));
-  transition: width var(--dur-slow) var(--ease-out);
+  transform: translateX(calc(var(--progress, 0%) - 100%));
+  transition: transform var(--dur-slow) var(--ease-out);
 }
 
 /* Discovery and the Steam ownership call run before the first percentage exists. There is nothing
    truthful to count during that phase, so a short segment glides from end to end and the label
    names the phase. 257% is the rest of the track (72%) in the segment's own width (28%). */
-.loading .progressBar.indeterminate .meter {
+.loading .progressBar.indeterminate .meter::before {
   width: 28%;
+  transform: none;
   transition: none;
   animation: loading-glide 1.2s var(--ease-in-out) infinite alternate;
 }
@@ -17131,7 +17144,7 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   }
 
   /* A waiting bar frozen in place says the app has hung. It breathes instead: opacity, no travel. */
-  .loading .progressBar.indeterminate .meter {
+  .loading .progressBar.indeterminate .meter::before {
     width: 100%;
     animation: loading-breathe 1.6s ease-in-out infinite alternate !important;
   }

@@ -622,6 +622,17 @@ function madnessGameRoot(modRoot) {
   return /^win32$/i.test(path.basename(modRoot)) && /^binaries$/i.test(path.basename(binaries)) ? path.dirname(binaries) : modRoot;
 }
 
+// More folders than a game keeps at its top. Reading every game of a library froze the window for seconds.
+const GAME_FOLDERS_MAX = 40;
+
+function isLibraryFolder(dir) {
+  try {
+    return fs.readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).length > GAME_FOLDERS_MAX;
+  } catch {
+    return false;
+  }
+}
+
 /*
   Achievement mods and recompiled games keep their unlock lists in layouts no emulator config names,
   so their own readers are asked. Each answer says where the game lives (gameRoot, '' for a list kept
@@ -806,7 +817,7 @@ module.exports.diagnose = async (dirpath) => {
   // save root is never inside a game, and its parent is a whole AppData folder: 5 s for no answer.
   const knownRoot = saveRoots.defaultSteamEmuSaveRoots().some((root) => pathKey(root) === pathKey(dirpath));
   let parent = path.dirname(path.resolve(dirpath));
-  for (let level = 0; !knownRoot && level < 2 && path.dirname(parent) !== parent; level += 1, parent = path.dirname(parent)) {
+  for (let level = 0; !knownRoot && level < 2 && path.dirname(parent) !== parent && !isLibraryFolder(parent); level += 1, parent = path.dirname(parent)) {
     const owner = ownLayoutGames(parent).find((game) => isWithin(dirpath, game.gameRoot) || isWithin(game.dataPath, dirpath));
     if (owner) {
       const canonicalPath = owner.gameRoot || parent;

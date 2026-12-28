@@ -9,7 +9,7 @@
 
   Protocol, over the fork IPC channel (structured clone):
     in   { type: 'call', id, method, args }           -> out { type: 'result', id, ok, value | error }
-    out  { type: 'game' | 'progress', id, ... }        streamed during makeList
+    out  { type: 'games', id, packed, progress }       streamed during makeList (util/gameStream.js)
     out  { type: 'ipc', id, channel, args }            -> in  { type: 'reply', id, ok, value | error }
     out  { type: 'ipc-send', channel, args }
     out  { type: 'event', id, name, args }             -> in  { type: 'reply', id, ok, value | error }
@@ -64,15 +64,20 @@ function parser() {
   return achievements;
 }
 
+async function streamed(id, scan) {
+  const stream = load('util/gameStream.js').createGameStream((group) => post({ type: 'games', id, ...group }));
+  try {
+    return await scan(stream);
+  } finally {
+    stream.close();
+  }
+}
+
 const methods = {
-  // The games go out one by one as they load; the reply only says how the scan ended, so the list
-  // is not cloned a second time.
+  // The games go out as they load; the reply only says how the scan ended, so the list is not cloned
+  // a second time.
   async makeList(id, option) {
-    const list = await parser().makeList(
-      option,
-      (percent, total) => post({ type: 'progress', id, percent, total }),
-      (game) => post({ type: 'game', id, game })
-    );
+    const list = await streamed(id, (stream) => parser().makeList(option, stream.onProgress, stream.onGame));
     return {
       count: Array.isArray(list) ? list.length : 0,
       fingerprint: parser().getScanFingerprint(),
@@ -81,7 +86,7 @@ const methods = {
   },
   // The few games a reused library left undescribed, streamed the same way.
   async reloadGames(id, option, records) {
-    const games = await parser().reloadGames(option, records, (game) => post({ type: 'game', id, game }));
+    const games = await streamed(id, (stream) => parser().reloadGames(option, records, stream.onGame));
     return { count: games.length };
   },
   // Smart Find's walks and folder checks. The figures say what the search cost this process.

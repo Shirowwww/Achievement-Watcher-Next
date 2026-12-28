@@ -110,3 +110,20 @@ test('a folder beside a patched game in a library is still refused', async () =>
   assert.equal(whole.accepted, true, 'the library holding a patched game can be watched as a whole');
   assert.equal(whole.canonicalPath, undefined);
 });
+
+test('refusing a game of a large library does not read its neighbours', async () => {
+  const library = path.join(tmp, 'large', 'Games');
+  for (let i = 0; i < 60; i++) fs.mkdirSync(path.join(library, `Neighbour ${i}`, 'data'), { recursive: true });
+  const picked = path.join(library, 'Plain Game');
+  write(path.join(picked, 'game.exe'), 'MZ');
+
+  const read = [];
+  const original = { readdirSync: fs.readdirSync, existsSync: fs.existsSync, statSync: fs.statSync };
+  for (const [name, call] of Object.entries(original)) fs[name] = (target, ...rest) => (read.push(String(target)), call(target, ...rest));
+  try {
+    assert.equal((await userDir.diagnose(picked)).code, 'game-folder-no-data');
+  } finally {
+    Object.assign(fs, original);
+  }
+  assert.deepEqual(read.filter((target) => target.includes('Neighbour')), []);
+});

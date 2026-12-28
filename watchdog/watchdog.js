@@ -163,7 +163,7 @@ gogMapping.setUserDataPath(userDataDir());
 epicMapping.setUserDataPath(userDataDir());
 const epicOfficial = require(sharedAppModulePath('parser/epicOfficial.js'));
 epicOfficial.setUserDataPath(userDataDir());
-const rarity = require(sharedAppModulePath('util/rarity.js'));
+const unlockRates = require('./util/unlockRates.js');
 const { keepUnlockRate, keepPayloadRate } = require('./util/unlockRateKeeper.js');
 const { createReadMemory, isObservedLateUnlock } = require('./util/lateUnlock.js');
 // Shared by every watched root: a save file's previous read, for unlocks it gets written late.
@@ -830,16 +830,6 @@ function reportProgressToApp(game, name, current, max) {
   } catch (err) {
     debug.error(`[library] progress report failed: ${err}`);
   }
-}
-
-/*
-  The unlock rates of a game, fetched once per session. Started when the game launches, so the first
-  unlock of a session does not wait on the network before it can pop; an unlock arriving first just
-  joins the same request.
-*/
-function loadRarityMap(game, appID) {
-  if (!game.__rarityLoad) game.__rarityLoad = rarity.getRarityMap(appID, { source: game.source }).catch(() => new Map());
-  return game.__rarityLoad;
 }
 
 // The rate a live watcher's unlock had, for the game page (#208). Never blocks the popup.
@@ -1546,9 +1536,7 @@ var app = {
             let cache = await track.load(appID);
 
             // Global unlock % per achievement, used to flag a toast as "rare" (15% of players or fewer).
-            // Fetched at most once per game per session and shares the renderer's sidecar cache.
-            if (!game.__rarityMap) game.__rarityMap = await loadRarityMap(game, appID);
-            const rarityMap = game.__rarityMap;
+            const { rates: rarityMap, complete: ratesComplete } = await unlockRates.forPopup(game, appID);
 
             // Boot-seed / anti-avalanche: the first time a game is observed there is no persisted
             // baseline, so surface only the latest few unlocks then record the full state as baseline.
@@ -1600,7 +1588,9 @@ var app = {
             let platinumNewUnlock = false;
             let platinumIcon = null;
             // The game's own "every achievement" one, popped as the platinum in place of the 100% one.
-            if (game.__platinumLike === undefined) game.__platinumLike = platinumLikeForGame(game, self.options.achievement.lang, rarityMap);
+            // Kept once the rates are complete: they help to tell which one it is.
+            const ownPlatinum = game.__platinumLike === undefined ? platinumLikeForGame(game, self.options.achievement.lang, rarityMap) : game.__platinumLike;
+            if (ratesComplete) game.__platinumLike = ownPlatinum;
             const platinumOn = self.options.notification.platinum !== false;
             // With "DLC included", neither is the platinum before the whole list is done.
             const wholeTotal = requiredCount(game.achievement.list);
@@ -1608,7 +1598,7 @@ var app = {
               self.options.notification.platinumScope,
               wholeTotal > 0 && requiredUnlockedCount(achievements, schemaIndex) >= wholeTotal
             );
-            const platinumLike = platinumOn && ownStands ? game.__platinumLike : null;
+            const platinumLike = platinumOn && ownStands ? ownPlatinum : null;
             // The achievement tied to the PlayStation platinum pops as the platinum, as on the live paths.
             const platinumTwin = platinumOn && ownStands ? psnTrophyLink.platinumTwinName(psnLink) : null;
             const gradeOf = (achievementName) => {
@@ -2018,7 +2008,7 @@ var app = {
             startXboxPolling(game);
             epicPolling.start(game);
             requestArtworkPrefetch(game);
-            loadRarityMap(game, String(game.appid));
+            unlockRates.start(game, String(game.appid));
             if (game.appid === meritlineWatch.APPID) meritlineWatch.gameStarted(game.exePath);
           }
           forwardGameActivity();

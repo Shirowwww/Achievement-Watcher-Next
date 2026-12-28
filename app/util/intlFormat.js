@@ -67,8 +67,24 @@
     return undefined;
   }
 
-  // Intl constructors throw on a tag the runtime cannot parse; never let a label take the UI down.
+  const kept = new Map();
+
+  // A date formatter keeps the time zone the PC had when it was made. These two dates tell zones apart,
+  // summer time included, at next to no cost.
+  const WINTER = new Date(1704110400000);
+  const SUMMER = new Date(1719835200000);
+  const timeZone = () => `${WINTER.getTimezoneOffset()}/${SUMMER.getTimezoneOffset()}`;
+
+  // A formatter costs thirty times what it formats, and a library asks for thousands.
   function build(Ctor, lang, options) {
+    const zone = Ctor === Intl.DateTimeFormat ? timeZone() : '';
+    const key = `${Ctor.name} ${zone} ${lang} ${JSON.stringify(options)}`;
+    if (!kept.has(key)) kept.set(key, create(Ctor, lang, options));
+    return kept.get(key);
+  }
+
+  // Intl constructors throw on a tag the runtime cannot parse; never let a label take the UI down.
+  function create(Ctor, lang, options) {
     try {
       return new Ctor(toBcp47(lang), options);
     } catch {

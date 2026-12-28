@@ -5069,17 +5069,17 @@ async function fetchSteamDbLaunch(appid) {
   };
   const rememberMiss = () => writeCache({ miss: true, at: new Date().toISOString() });
   try {
-    if (fs.existsSync(cacheFile)) {
-      const age = Date.now() - fs.statSync(cacheFile).mtimeMs;
-      const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
-      if (cached && cached.best_process_name) {
-        if (age < TTL) return cached;
-      } else if (age < NEGATIVE_TTL) {
-        return null;
-      }
+    // Not synchronous: a scan asks once per game, and this process also draws the tray and the popups.
+    const [stat, text] = await Promise.all([fs.promises.stat(cacheFile), fs.promises.readFile(cacheFile, 'utf8')]);
+    const age = Date.now() - stat.mtimeMs;
+    const cached = JSON.parse(text);
+    if (cached && cached.best_process_name) {
+      if (age < TTL) return cached;
+    } else if (age < NEGATIVE_TTL) {
+      return null;
     }
   } catch {
-    /* stale/corrupt -> refetch */
+    /* absent/stale/corrupt -> refetch */
   }
   if (steamdbLaunchInFlight.has(id)) return steamdbLaunchInFlight.get(id);
 

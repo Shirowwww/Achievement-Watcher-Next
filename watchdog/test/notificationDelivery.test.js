@@ -277,6 +277,19 @@ test('a toast whose icon could not be downloaded drops the dead URL, and the pop
   assert.ok(cached.calls.overlays[0].includes(`--icon=${dead}`), 'the popup is handed the original and resolves its own');
 });
 
+test('a popup does not hold back the next one while its pictures download', async () => {
+  const { notify, calls } = loadToaster({ prefetch: () => new Promise(() => {}) });
+  for (const achievementName of ['A', 'B', 'C']) await notify(unlock({ achievementName, icon: 'https://example.invalid/ach.jpg' }), options('auto', { prefetch: true }));
+  assert.equal(calls.overlays.length, 3);
+});
+
+test('a notification shown because the popup failed still has the picture it waited for', async () => {
+  const slow = async () => new Promise((resolve) => setTimeout(resolve, 30, 'C:\\cache\\ach.jpg'));
+  const { notify, calls } = loadToaster({ reply: REPLY.REJECT, prefetch: slow });
+  await notify(unlock({ icon: 'https://example.invalid/ach.jpg' }), options('auto', { prefetch: true }));
+  assert.equal(calls.toasts[0][0].icon, 'C:\\cache\\ach.jpg');
+});
+
 /*
   Dead Space 2 through MarkerPatch (3.13.1-nightly.10): the watcher sends no game art and its appid is
   no Steam appid, so an imported SAN theme painting "game art" showed an empty card. The library's art

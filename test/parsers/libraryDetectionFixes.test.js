@@ -175,6 +175,27 @@ test('a corrupt or empty schema entry falls through to the next language', () =>
   }
 });
 
+test('the names of a whole library are the ones each game would get alone', async () => {
+  const userData = tempDir('aw-schema-names-');
+  try {
+    const schema = path.join(userData, 'steam_cache', 'schema');
+    for (const [file, body] of [
+      ['english/1.db', '{ cut short'],
+      ['french/1.db', '{"name":"Un"}'],
+      ['french/2.db', '{"name":"Deux"}'],
+      ['french/3.db', 'null'],
+    ]) {
+      fs.mkdirSync(path.dirname(path.join(schema, file)), { recursive: true });
+      fs.writeFileSync(path.join(schema, file), body);
+    }
+    const names = await gameNameCache.lookupSchemaCacheNames(userData, ['1', 2, '3', '4', '../french/2']);
+    assert.deepEqual(Object.fromEntries(names), { 1: 'Un', 2: 'Deux', 3: '', 4: '', '../french/2': '' });
+    assert.deepEqual([...(await gameNameCache.lookupSchemaCacheNames(path.join(userData, 'gone'), ['1']))], [['1', '']]);
+  } finally {
+    fs.rmSync(userData, { recursive: true, force: true });
+  }
+});
+
 test('a missing cache never throws', () => {
   assert.equal(gameNameCache.lookupSchemaCacheName(path.join(os.tmpdir(), 'aw-does-not-exist-xyz'), '1'), '');
 });
