@@ -6236,6 +6236,9 @@ function paintTileProgress(game) {
   const { percent, summary } = tileProgressOf(game);
   updateGameBox(game.appid, percent);
   gameEl.dataset.progress = percent;
+  // No longer the markup the scan built: unmarked, a save restored to that state kept this count on screen.
+  const signature = libraryTileSignatures.get(String(game.appid));
+  if (signature && !signature.startsWith('repainted:')) libraryTileSignatures.set(String(game.appid), `repainted:${signature}`);
   const text = gameEl.querySelector('.library-achievement-summary .library-scroll-text');
   if (!text) return;
   text.setAttribute('title', summary);
@@ -6272,7 +6275,10 @@ function updateGameBox(appid, newProgress) {
   const value = progressBar.querySelector('.progress-value');
   meter.style.width = `${newProgress}%`;
   progressBar.dataset.percent = newProgress;
-  if (value) value.textContent = formatPercentValue(newProgress);
+  if (value) {
+    value.textContent = formatPercentValue(newProgress);
+    value.title = value.textContent;
+  }
 }
 
 // An account-only game gains or loses Play with its configured executable: the tile follows at once.

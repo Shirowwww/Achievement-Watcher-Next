@@ -129,4 +129,7 @@ function record(userDataPath, appid) {
 
 const isRecorded = (userDataPath, appid) => Boolean(userDataPath) && readIndex(userDataPath).has(String(appid));
 
-module.exports = { isRememberable, remember, readSchema, schemaFile, record, isRecorded, indexFile };
+// The ids whose kept list nothing can download again: every recorded game but Steam's.
+const keptIds = (userDataPath) => [...readIndex(userDataPath)].filter(isRememberable);
+
+module.exports = { isRememberable, remember, readSchema, schemaFile, record, isRecorded, indexFile, keptIds };

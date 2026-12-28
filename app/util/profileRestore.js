@@ -117,20 +117,28 @@ async function stageRestore(file, { userDataDir, home = '', onProgress = null })
   }
 }
 
+// The marker goes first: left behind without the staged files, it would have the undo run over good data.
 function discardStaged(userDataDir) {
-  removeTree(stagingOf(userDataDir));
   fs.rmSync(path.join(dirOf(userDataDir), MARKER), { force: true });
+  removeTree(stagingOf(userDataDir));
 }
 
+// Can be run again after stopping anywhere: a placed copy goes back to staging before the held one
+// returns, so a unit already undone reads as untouched.
 function undoUnits(userDataDir, pending) {
   const staging = stagingOf(userDataDir);
   const previous = previousOf(userDataDir, pending.id);
   for (const unit of pending.units.toReversed()) {
     const target = toPath(userDataDir, unit.rel);
     const held = toPath(previous, unit.rel);
-    const untouched = fs.existsSync(toPath(staging, unit.rel));
+    const staged = toPath(staging, unit.rel);
+    const untouched = fs.existsSync(staged);
     if (fs.existsSync(held)) {
-      removeTree(target);
+      if (untouched) removeTree(target);
+      else if (fs.existsSync(target)) {
+        fs.mkdirSync(path.dirname(staged), { recursive: true });
+        renameRetry(target, staged);
+      }
       fs.mkdirSync(path.dirname(target), { recursive: true });
       renameRetry(held, target);
     } else if (!untouched) {

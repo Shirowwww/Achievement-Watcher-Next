@@ -32,6 +32,7 @@ const RULES = [
   { path: 'gameIcons', include: true, mode: 'replace', why: 'square logos the user picked' },
   { path: 'backgrounds', include: true, mode: 'replace', why: 'achievement page backgrounds the user picked' },
   { path: 'themes', include: true, mode: 'replace', why: 'user CSS themes' },
+  { path: 'theme-packs', include: true, mode: 'replace', why: 'imported and saved .awtheme themes' },
   { path: 'theme-images', include: true, mode: 'replace', why: 'custom theme source pictures' },
   { path: 'sounds', include: true, mode: 'replace', why: 'imported notification sounds' },
   { path: 'presets', include: true, mode: 'replace', why: 'generated and imported notification presets' },
@@ -41,6 +42,9 @@ const RULES = [
   { path: 'steam_cache/retroachievements', include: true, mode: 'replace', why: 'imported RetroAchievements library' },
   { path: 'steam_cache/psn', include: true, mode: 'replace', why: 'imported PlayStation Network library' },
   { path: 'steam_cache/ea', include: true, mode: 'replace', why: 'EA app games its log has rotated out' },
+  { path: 'steam_cache/switchemu', include: true, mode: 'replace', why: 'Switch emulator unlocks and play log, no emulator keeps them' },
+  { path: 'cache/ps4recomp', include: true, mode: 'replace', why: 'unlocks read from logs the PS4 ports have since rewritten' },
+  { path: 'consoles', include: true, mode: 'replace', why: 'profiles imported from a console on the network' },
   { path: TOOL_CACHE_DIRS.uplayR2, include: true, mode: 'replace', why: 'user-seeded Uplay R2 loader, no download source' },
   { path: `${TOOL_CACHE_DIRS.gbeFork}/custom`, include: true, mode: 'replace', why: 'user-imported emulator dll, no download source' },
 

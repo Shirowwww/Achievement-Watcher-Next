@@ -13,6 +13,9 @@ const MAX_KEEP = 365;
 const HOUR_MS = 3600000;
 // A weekly slot is at most seven days back; one more covers a day that a clock change shortened.
 const SEARCH_DAYS = 8;
+// Where the hours are counted from when they do not fill a day whole: counted from today, "every
+// 48 hours" would have a slot each day.
+const FIXED_DAY = new Date(2000, 0, 1);
 
 function wholeNumber(value, fallback, max) {
   const n = Number(value);
@@ -51,7 +54,7 @@ function dayAt(base, offsetDays, { hour, minute }) {
 
 function intervalSlot(config, at, forward) {
   const step = config.intervalHours * HOUR_MS;
-  const anchor = dayAt(new Date(at), 0, clockOf(config));
+  const anchor = dayAt(24 % config.intervalHours === 0 ? new Date(at) : FIXED_DAY, 0, clockOf(config));
   const index = Math.floor((at - anchor) / step);
   return anchor + (forward ? index + 1 : index) * step;
 }

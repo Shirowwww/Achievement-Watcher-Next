@@ -72,6 +72,18 @@ test('daily, weekly and interval slots follow the local clock', () => {
   assert.equal(schedule.latestSlot(schedule.normalize({}), Date.now()), null);
 });
 
+test('an interval that does not fill a day whole is still that many hours between two backups', () => {
+  for (const hours of [5, 48, 168]) {
+    const config = schedule.normalize({ frequency: 'interval', time: '03:00', intervalHours: hours });
+    const slots = new Set();
+    for (let day = 1; day <= 28; day += 1) for (const hour of [0, 6, 12, 18]) slots.add(schedule.latestSlot(config, local(2026, 1, day, hour)));
+    const times = [...slots];
+    for (let i = 1; i < times.length; i += 1) assert.equal((times[i] - times[i - 1]) % (hours * 3600000), 0, `every ${hours} h`);
+    assert.ok(times.length <= Math.ceil((28 * 24) / hours) + 1, `every ${hours} h: ${times.length} backups in 28 days`);
+    assert.equal(new Date(schedule.nextSlot(config, times.at(-1))).getTime() - times.at(-1), hours * 3600000);
+  }
+});
+
 test('retention only ever picks archives this runner wrote, oldest first', () => {
   const created = [
     { name: schedule.archiveName(local(2026, 1, 1)), at: 1 },

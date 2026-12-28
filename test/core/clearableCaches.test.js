@@ -253,3 +253,42 @@ test('a preserved folder with nothing left to preserve does not linger as an emp
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('clearing caches keeps the unlocks only AW Next remembers', async () => {
+  const root = makeUserDataDir();
+  try {
+    // A Switch emulator records no unlock, and a baseline is all that is left of a deleted game.
+    const kept = [path.join('steam_cache', 'switchemu', 'unlocks.json'), path.join('steam_cache', 'switchemu', 'playlog.json'), path.join('steam_cache', 'data', 'x360-4D5307E6.db')];
+    for (const rel of kept) seedFile(root, rel);
+
+    await clearSafeCaches(root);
+
+    assert.deepEqual(kept.filter((rel) => !fs.existsSync(path.join(root, rel))), []);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('clearing caches keeps the achievement list of a remembered game whose files are gone', async () => {
+  const remembered = require('../../app/parser/rememberedGames.js');
+  const root = makeUserDataDir();
+  try {
+    const game = { name: 'Gone Game', achievement: { list: [{ name: 'A1', displayName: 'First', Achieved: true, UnlockTime: 5 }] } };
+    for (const lang of ['english', 'french']) remembered.remember({ userDataPath: root, lang, appid: 'x360-4D5307E6', game });
+    remembered.record(root, 'x360-4D5307E6');
+    remembered.record(root, '480');
+    const refetchable = [path.join('english', '480.db'), path.join('english', 'x360-NEVERSHOWN.db'), path.join('german', '480.db'), 'appList.json'];
+    for (const rel of refetchable) seedFile(root, path.join('steam_cache', 'schema', rel));
+
+    await clearSafeCaches(root);
+
+    for (const lang of ['english', 'french']) {
+      const schema = remembered.readSchema({ userDataPath: root, lang, appid: 'x360-4D5307E6' });
+      assert.equal(schema && schema.name, 'Gone Game', `the ${lang} list is what draws its unlocks`);
+    }
+    assert.deepEqual(refetchable.filter((rel) => fs.existsSync(path.join(root, 'steam_cache', 'schema', rel))), [], 'the rest is downloaded again');
+    assert.equal(fs.existsSync(path.join(root, 'steam_cache', 'schema', 'german')), false, 'no empty folder is left');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

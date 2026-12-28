@@ -5560,13 +5560,14 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     async function renderBlacklistManager() {
       const listEl = $('#blacklist-manager');
       const emptyEl = $('#blacklist-empty');
-      listEl.empty();
       let entries = [];
       try {
         entries = await blacklist.getUserDetailed();
       } catch (err) {
         debug.log(err);
       }
+      // Emptied once the list is read: two games brought back quickly would each add every row.
+      listEl.empty();
       emptyEl.text(entries.length === 0 ? listEl.attr('data-empty') || '' : '');
       const unresolved = [];
       for (const entry of entries) {

@@ -152,15 +152,15 @@
       save({ includeRestorePoints: this.value === 'true' });
     });
     // Typed numbers and times are saved once the field is left, then shown back as stored.
-    $('#auto-backup-hours').on('change', function () {
-      save({ intervalHours: this.value });
-    });
-    $('#auto-backup-keep').on('change', function () {
-      save({ keep: this.value });
-    });
-    $('#auto-backup-time').on('change', function () {
-      if (this.value) save({ time: this.value.slice(0, 5) });
-    });
+    // One left empty keeps what it had: an empty "Backups kept" was read as 1, which deletes the others.
+    const onTyped = (selector, toPatch) =>
+      $(selector).on('change', function () {
+        if (this.value) save(toPatch(this.value));
+        else if (shown) paint(shown, { keepMessage: true });
+      });
+    onTyped('#auto-backup-hours', (intervalHours) => ({ intervalHours }));
+    onTyped('#auto-backup-keep', (keep) => ({ keep }));
+    onTyped('#auto-backup-time', (time) => ({ time: time.slice(0, 5) }));
     const activate = (selector, action) =>
       $(selector).on('click keydown', (event) => {
         if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;

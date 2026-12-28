@@ -202,6 +202,28 @@ test('round trip restores the saved profile, keeps secrets out and merges cfg', 
   }
 });
 
+test('imported themes, console profiles and unlocks kept only by AW Next travel with the profile', async (t) => {
+  const sandbox = temp();
+  t.after(() => fs.rmSync(sandbox, { recursive: true, force: true }));
+  const old = path.join(sandbox, 'old');
+  const fresh = path.join(sandbox, 'fresh');
+  const kept = [
+    'theme-packs/Aurora/theme.json',
+    'theme-packs/Aurora/assets/main.png',
+    'consoles/x360/E000012345678901/FFFE07D1.gpd',
+    'consoles/switch/TrophyNX/state.json',
+    'steam_cache/switchemu/unlocks.json',
+    'cache/ps4recomp/CUSA00001.json',
+  ];
+  for (const rel of kept) put(old, rel, rel);
+  const file = path.join(sandbox, 'save.awbackup');
+  await exportTo(old, file);
+  await restore.stageRestore(file, { userDataDir: fresh });
+  assert.equal(restore.applyPendingRestore(fresh, { registry: fakeRegistry() }).ok, true);
+
+  assert.deepEqual(kept.filter((rel) => !fs.existsSync(path.join(fresh, rel))), []);
+});
+
 test('collections and their pictures survive a round trip', async () => {
   const sandbox = temp();
   try {
@@ -438,6 +460,40 @@ test('an apply interrupted by a crash is undone at the next start', async () => 
   } finally {
     fs.rmSync(sandbox, { recursive: true, force: true });
   }
+});
+
+// A file held by an antivirus can stop the undo itself: running it again must not take what it had put back.
+test('an undo that stopped half way is finished at the next start without losing a file', async (t) => {
+  const sandbox = temp();
+  t.after(() => fs.rmSync(sandbox, { recursive: true, force: true }));
+  const old = path.join(sandbox, 'old');
+  fakeProfile(old, { home: sandbox });
+  const file = path.join(sandbox, 'save.awbackup');
+  await exportTo(old, file);
+  const live = path.join(sandbox, 'live');
+  put(live, 'covers/mine.png', 'mine');
+  put(live, 'sounds/mine.wav', 'mine');
+  put(live, 'cfg/options.ini', 'mine');
+  const { id } = await restore.stageRestore(file, { userDataDir: live });
+
+  const held = path.join(live, '.profile-restore', 'previous', id);
+  const realRename = fs.renameSync;
+  const locked = t.mock.method(fs, 'renameSync', (from, to) => {
+    if (from === path.join(held, 'cfg', 'options.ini')) throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' });
+    return realRename(from, to);
+  });
+  const units = JSON.parse(fs.readFileSync(path.join(live, '.profile-restore', 'pending.json'), 'utf8')).units;
+  const failed = restore.applyPendingRestore(live, {
+    registry: fakeRegistry(),
+    hooks: { beforePlace: (_unit, index) => { if (index === units.length - 1) throw new Error('forced failure'); } },
+  });
+  assert.equal(failed.rolledBack, false);
+  locked.mock.restore();
+
+  assert.equal(restore.applyPendingRestore(live, { registry: fakeRegistry() }).rolledBack, true);
+  assert.deepEqual(tree(live).filter((p) => !p.startsWith('.profile-restore/')).sort(), ['cfg/options.ini', 'covers/mine.png', 'sounds/mine.wav']);
+  assert.equal(read(live, 'covers/mine.png'), 'mine');
+  assert.equal(read(live, 'cfg/options.ini'), 'mine');
 });
 
 test('a live lock from another process stops a second apply', async () => {
