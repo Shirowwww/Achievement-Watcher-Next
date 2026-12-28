@@ -17,7 +17,12 @@ const game = (appid, list, extra = {}) => ({
 const ach = (name, Achieved, extra = {}) => ({ name, Achieved, UnlockTime: Achieved ? 1700000000 : 0, ...extra });
 
 test('a rarer unlock is worth more, and an unknown rate counts as a common one', () => {
-  assert.deepEqual([3, 5, 12, 20, 60, null].map((percent) => pointsForUnlock(null, percent)), [90, 90, 30, 30, 15, 15]);
+  assert.deepEqual([5, 12, 20, 60, null].map((percent) => pointsForUnlock(null, percent)), [90, 30, 30, 15, 15]);
+});
+
+test('under 5% the points climb with the rarity, never as far as a platinum', () => {
+  assert.deepEqual([4.9, 3, 2, 1, 0.5, 0.3, 0].map((percent) => pointsForUnlock(null, percent)), [91, 116, 142, 201, 285, 285, 285]);
+  assert.equal(pointsForUnlock(null, '1.0'), 201, 'Steam sends its rates as text');
 });
 
 test("a PlayStation trophy's own grade wins over its unlock rate", () => {
@@ -50,7 +55,7 @@ test('the library adds up its unlocks and its platinums, a platinum trophy only 
   const steam = game(1, [ach('a', 1), ach('b', 1)]);
   const console_ = game(2, [ach('p', 1, { type: 'P' }), ach('s', 1, { type: 'S' }), ach('b', 0, { type: 'B', category: 'dlc' })]);
   const rarityOf = ({ appid }) => (appid === 1 ? new Map([['a', 2], ['b', 60]]) : null);
-  assert.equal(calculateTrophyStats([steam], { rarityOf }).points, 90 + 15 + 300);
+  assert.equal(calculateTrophyStats([steam], { rarityOf }).points, 142 + 15 + 300);
   assert.equal(calculateTrophyStats([console_], { rarityOf }).points, 30 + 300);
 });
 
@@ -69,7 +74,7 @@ test('the points of each game add up to the profile total, whatever its platinum
   };
   const each = games.map((entry) => gamePoints(entry, options));
   assert.deepEqual(each, [
-    { earned: 90, total: 90 + 30 + 300 },
+    { earned: 142, total: 142 + 30 + 300 },
     { earned: 30 + 300, total: 30 + 15 + 300 },
     { earned: 45 + 300, total: 45 + 300 },
     { earned: 15 + 300, total: 30 + 300 },
@@ -91,7 +96,7 @@ test('the display thresholds never change the points', () => {
 });
 
 test('a popup brings the points of its unlock, and none for progress or playtime', () => {
-  assert.equal(pointsForPopup({ notificationType: 'achievement', unlockRate: 3 }), 90);
+  assert.equal(pointsForPopup({ notificationType: 'achievement', unlockRate: 3 }), 116);
   assert.equal(pointsForPopup({ unlockRate: null, rarityPercent: '' }), 15);
   assert.equal(pointsForPopup({ trophyGrade: 'silver', unlockRate: 1 }), 30);
   assert.equal(pointsForPopup({ notificationType: 'platinum' }), 300);

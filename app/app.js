@@ -189,7 +189,7 @@ const rarityPrefetch = require(path.join(appPath, 'util/rarityPrefetch.js'));
 const { resolveGameRarityContext } = rarityCache;
 const { growingList } = require(path.join(appPath, 'util/growingList.js'));
 const { calculateTrophyStats, gamePoints, listUnlockedByRarity, platinumEarnedAt, gradeBreakdown, sumGradeBreakdowns } = require(path.join(appPath, 'util/trophyStats.js'));
-const { levelFor, rankFor, POINTS, GOLD_MAX_PERCENT, SILVER_MAX_PERCENT } = require(path.join(appPath, 'util/profileLevel.js'));
+const { levelFor, rankFor, POINTS, RAREST_POINTS, GOLD_MAX_PERCENT, SILVER_MAX_PERCENT } = require(path.join(appPath, 'util/profileLevel.js'));
 const { derivedPlatinumRate } = require(path.join(appPath, 'util/platinumRate.js'));
 const platinumLike = require(path.join(appPath, 'util/platinumLike.js'));
 const platinumScope = require(path.join(appPath, 'util/platinumScope.js'));
@@ -1042,9 +1042,11 @@ function pointsPerTier() {
     silver: t('profile-trophies-between', '{from} to {to}', 'de {from} à {to}', { from: percent(GOLD_MAX_PERCENT), to: percent(SILVER_MAX_PERCENT) }),
     gold: t('profile-trophies-at-most', '{percent} or less', '{percent} ou moins', { percent: percent(GOLD_MAX_PERCENT) }),
   };
+  // The rarer a gold unlock, the more it brings.
+  const goldPoints = t('profile-trophies-between', '{from} to {to}', 'de {from} à {to}', { from: formatCount(POINTS.gold), to: formatCount(RAREST_POINTS) });
   return ['bronze', 'silver', 'gold', 'platinum'].map((tier) => ({
     tier,
-    text: `${labels[tier]}: ${formatCount(POINTS[tier])}${rates[tier] ? ` (${rates[tier]})` : ''}`,
+    text: `${labels[tier]}: ${tier === 'gold' ? goldPoints : formatCount(POINTS[tier])}${rates[tier] ? ` (${rates[tier]})` : ''}`,
   }));
 }
 

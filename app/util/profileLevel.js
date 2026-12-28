@@ -8,6 +8,10 @@
 const POINTS = Object.freeze({ platinum: 300, gold: 90, silver: 30, bronze: 15 });
 const GOLD_MAX_PERCENT = 5;
 const SILVER_MAX_PERCENT = 20;
+// Under the gold bound the points climb as the rate falls; the floor keeps them below a platinum.
+const RAREST_PERCENT = 0.5;
+const pointsForRare = (percent) => Math.round(POINTS.gold * Math.sqrt(GOLD_MAX_PERCENT / Math.max(percent, RAREST_PERCENT)));
+const RAREST_POINTS = pointsForRare(RAREST_PERCENT);
 
 // Points per level, for each hundred levels: 1 to 99, 100 to 199, and so on.
 const LEVEL_COSTS = Object.freeze([60, 90, 450, 900, 1350, 1800, 2250, 2700, 3150, 3600]);
@@ -16,7 +20,7 @@ const MAX_LEVEL = 999;
 function pointsForUnlock(grade, percent) {
   if (POINTS[grade]) return POINTS[grade];
   if (percent === null || percent === undefined || percent === '' || !Number.isFinite(Number(percent))) return POINTS.bronze;
-  if (percent <= GOLD_MAX_PERCENT) return POINTS.gold;
+  if (percent <= GOLD_MAX_PERCENT) return pointsForRare(percent);
   return percent <= SILVER_MAX_PERCENT ? POINTS.silver : POINTS.bronze;
 }
 
@@ -61,4 +65,4 @@ function levelFor(points) {
   return { level: MAX_LEVEL, progress: 1, missing: 0 };
 }
 
-module.exports = { POINTS, GOLD_MAX_PERCENT, SILVER_MAX_PERCENT, MAX_LEVEL, pointsForUnlock, pointsForPopup, levelFor, rankFor };
+module.exports = { POINTS, RAREST_POINTS, GOLD_MAX_PERCENT, SILVER_MAX_PERCENT, MAX_LEVEL, pointsForUnlock, pointsForPopup, levelFor, rankFor };

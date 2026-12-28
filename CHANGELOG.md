@@ -33,6 +33,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **See what your level is made of.** With Profile level on, a bar beside your rank shows how far the next one
   is. Hover the level or the rank, or open Library stats, to see what a bronze, silver, gold and platinum are
   worth. Each game's page shows the points it has given you, out of all it can give.
+- **Very rare achievements bring more points.** Under 5% of players, the rarer the achievement, the more it
+  adds to your level and rank: from 90 points up to 285 at 0.5% or less, still under a platinum. The other
+  achievements keep their points, so no level or rank goes down.
 - **Bronze, silver and gold for RecompLauncher games.** Their achievements take a tier from the points
   RecompLauncher gives them: 5 or 10 is bronze, 25 silver, 50 gold. The library, the overlay, the popups and
   their sounds, the captures and your level all follow it. A list without points stays as it was.
