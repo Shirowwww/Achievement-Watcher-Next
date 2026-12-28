@@ -59,12 +59,12 @@ const watched = new Map();
 
 // The user's folders first, then Documents, one target per title; a known port still waiting for
 // its list gives way to that title's list found elsewhere.
-function discover(configFile = kit.userDirFile(), documentsRoots = undefined) {
+function discover(configFile = kit.userDirFile(), documentsRoots = undefined, reachable = kit.everyFolder) {
   let targets = [];
   const add = (records) => {
     targets = x360.mergeRecords(targets, records).records;
   };
-  for (const dir of kit.portWatchFolders(configFile)) {
+  for (const dir of kit.portWatchFolders(configFile, reachable)) {
     try {
       add(x360.scan(dir));
     } catch (err) {
@@ -213,8 +213,8 @@ async function handleChange(record, changedFile, ctx) {
   try {
     if (changedFile) await waitForFileStable(changedFile);
     if (await settledGoneList(record, changedFile)) return;
-    const unlocked = x360.getAchievements(record.data);
     let cache = cacheLoad(record.appid);
+    const unlocked = await kit.settledRead(() => x360.getAchievements(record.data), cache?.unlocked, (entries) => entries.map((entry) => entry.id));
     // A list created after startup (a first unlock) has no baseline: its recent unlocks are news.
     if (!cache) {
       seedBaseline(record, { keepRecent: true });
@@ -378,7 +378,11 @@ module.exports.start = async (ctx) => {
     attach(record, ctx);
   }
   watchForNewLists(ctx);
-  rediscoverTimer = setInterval(() => rediscover(ctx), FALLBACK_REDISCOVER_MS);
+  rediscoverTimer = setInterval(async () => {
+    const generation = lifecycle;
+    const reachable = await kit.reachableFolders();
+    if (generation === lifecycle) await rediscover(ctx, () => discover(undefined, undefined, reachable), { full: true });
+  }, FALLBACK_REDISCOVER_MS);
   rediscoverTimer.unref();
   documentsTimer = setInterval(() => rediscover(ctx, () => x360.scanDocuments()), DOCUMENTS_CHECK_MS);
   documentsTimer.unref();

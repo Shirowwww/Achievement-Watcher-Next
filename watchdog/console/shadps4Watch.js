@@ -23,6 +23,8 @@ const { newestStateFile } = shadps4Ports;
 
 const watchers = kit.createWatcherList('shadps4', debug);
 const changes = createChangeCoalescer();
+// The ports are left out: finding them reads every library folder, too much to do again this often.
+const newGames = kit.createNewGamePoll({ tag: 'shadps4', debug, discover: (known, reachable) => discover([], kit.watchedFolders().filter(reachable)), keyOf: (target) => target.appid });
 
 // Parse one TROP*.XML string into { title, trophies:[{id, ttype, hidden, displayName, description, unlockstate, timestamp}] }.
 function parseXml(xml) {
@@ -76,19 +78,26 @@ function read(target, lang) {
   // them). Since 0.19 it lives only in the per-user copy of TROPCONF.XML.
   const stateFiles = target.statePath ? [target.statePath] : files.map((file) => path.join(target.xmlDir, file));
   const stateById = new Map();
+  let wholeFiles = 0;
   for (const file of stateFiles) {
-    let parsed;
+    let xml;
     try {
-      parsed = parseXml(fs.readFileSync(file, 'utf8'));
+      xml = fs.readFileSync(file, 'utf8');
     } catch {
       continue;
     }
+    // Saved in place: a cut file would read as trophies locked again, then announce them all twice.
+    if (!/<\/trophyconf>/i.test(xml)) continue;
+    wholeFiles += 1;
+    const parsed = parseXml(xml);
     for (const t of parsed.trophies) {
       const unlocked = String(t.unlockstate).toLowerCase() === 'true' || String(t.unlockstate).toLowerCase() === 'yes';
       const prev = stateById.get(t.id);
       if (!prev || (unlocked && !prev.achieved)) stateById.set(t.id, { achieved: unlocked, time: toUnixSeconds(t.timestamp) });
     }
   }
+
+  if (wholeFiles === 0) return null;
 
   const list = base.trophies.map((t) => {
     const st = stateById.get(t.id) || { achieved: false, time: 0 };
@@ -187,13 +196,11 @@ async function handleChange(target, changedFile, ctx) {
     if (!data) return;
 
     const achievedNow = data.list.filter((t) => t.achieved);
-    const cache = cacheLoad(target.appid);
-    const isFirstObservation = !cache || !Array.isArray(cache.unlocked);
-
     // First time we ever see this game: record the baseline silently so a pre-existing save full of
     // already-earned trophies doesn't toast on startup. Only real unlocks afterwards notify.
-    if (!isFirstObservation) {
-      const prev = new Set(cache.unlocked);
+    const known = kit.knownUnlocks(target, cacheLoad(target.appid), achievedNow);
+    if (known) {
+      const prev = new Set(known);
       let delay = 0;
       for (const t of achievedNow) {
         if (prev.has(t.id)) continue;
@@ -231,17 +238,13 @@ module.exports.start = async (ctx) => {
 
   if (!kit.canStart(ctx, 'shadps4')) return;
 
-  let targets;
+  let targets = [];
   try {
     targets = discover();
   } catch (err) {
     debug.warn(`[shadps4] discovery failed: ${err}`);
-    return;
   }
-  if (targets.length === 0) {
-    debug.log('[shadps4] no trophy set found - nothing to watch');
-    return;
-  }
+  if (targets.length === 0) debug.log('[shadps4] no trophy set found yet');
 
   for (const target of targets) {
     try {
@@ -250,20 +253,29 @@ module.exports.start = async (ctx) => {
         const data = read(target, ctx.options.achievement.lang);
         if (data) cacheSave(target.appid, data.list.filter((t) => t.achieved).map((t) => t.id));
       }
-      const watched = target.statePath ? path.dirname(target.statePath) : target.xmlDir;
-      const filter = target.statePath ? (name) => path.basename(name) === path.basename(target.statePath) : /trop(_\d{2})?\.xml$/i;
-      const w = watchers.open(watched, { recursive: false, filter }, (evt, name) => {
-        if (evt !== 'update') return;
-        changes.run(target.appid, () => handleChange(target, name, ctx));
-      });
-      if (w) debug.log(`[shadps4] watching trophies for ${target.appid}`);
+      follow(target, ctx);
     } catch (err) {
       debug.warn(`[shadps4] cannot watch ${target.appid}: ${err}`);
     }
   }
+  newGames.start(targets, (target) => {
+    follow(target, ctx);
+    changes.run(target.appid, () => handleChange(target, target.statePath || '', ctx));
+  });
 };
 
+function follow(target, ctx) {
+  const watched = target.statePath ? path.dirname(target.statePath) : target.xmlDir;
+  const filter = target.statePath ? (name) => path.basename(name) === path.basename(target.statePath) : /trop(_\d{2})?\.xml$/i;
+  const w = watchers.open(watched, { recursive: false, filter }, (evt, name) => {
+    if (evt !== 'update') return;
+    changes.run(target.appid, () => handleChange(target, name, ctx));
+  });
+  if (w) debug.log(`[shadps4] watching trophies for ${target.appid}`);
+}
+
 module.exports.stop = () => {
+  newGames.stop();
   changes.clear();
   watchers.closeAll();
 };

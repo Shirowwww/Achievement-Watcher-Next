@@ -12,6 +12,9 @@ const path = require('path');
 const watch = require('../util/nodeWatch.js');
 const { longPath } = require('../util/longPath.js');
 const { guardWatcher } = require('../util/watchGuard.js');
+const waitForFileStable = require('../util/waitForFileStable.js');
+const { catchUpFiles } = require('../util/rootCatchUp.js');
+const { answering } = require('../util/folderReach.js');
 const { iconPathOf } = require('../util/iconPath.js');
 const { notifyOptions } = require('../notification/notifyOptions.js');
 const notifyStrings = require('../util/notifyStrings.js');
@@ -27,6 +30,12 @@ const COPIED_IN_UNLOCKS = 10;
 // How long a removed unlock file must stay gone to count as a reset, not a delete-then-create.
 const RESET_CONFIRM_MS = 1000;
 const DUPLICATE_UNLOCK_MS = 15000;
+const WHOLE_FILE_ATTEMPTS = 3;
+// How often a watched folder that disappeared is looked for again.
+const LOST_FOLDER_POLL_MS = 3000;
+// How often the games of a source are listed again: a game's files are created the first time it is
+// played. Slower on Linux, where every Wine prefix is listed.
+const NEW_GAME_POLL_MS = process.platform === 'win32' ? 15 * 1000 : 60 * 1000;
 // When this Watchdog began watching, less what a coarse file system may round a write time down by.
 const SESSION_SLACK_MS = 2000;
 const SESSION_START_MS = Date.now() - SESSION_SLACK_MS;
@@ -114,14 +123,22 @@ const listing = (dir) => {
   }
 };
 
+const everyFolder = () => true;
+
+// Which of the user's folders answer now, as a filter: one on a NAS that is off would hold the Watchdog.
+async function reachableFolders(configFile = userDirFile()) {
+  const up = await answering([...watchedFolders(configFile), ...libraryFolders(configFile)]);
+  return (dir) => up.has(dir);
+}
+
 /*
   Where the recompiled-port watchers look: the Folders, then the ports set straight in a game
   library, which the library reads at every scan too (portFinder.js), each game folder listed once.
 */
-function portWatchFolders(configFile = userDirFile()) {
-  const watched = watchedFolders(configFile);
+function portWatchFolders(configFile = userDirFile(), reachable = everyFolder) {
+  const watched = watchedFolders(configFile).filter(reachable);
   const launcherInstalls = portLaunchers.installFolders({ near: watched }).filter((dir) => !portFinder.isUnder(dir, watched));
-  return [...watched, ...portFinder.libraryPorts(libraryFolders(configFile), listing, (dir) => portFinder.isUnder(dir, watched)), ...launcherInstalls];
+  return [...watched, ...portFinder.libraryPorts(libraryFolders(configFile).filter(reachable), listing, (dir) => portFinder.isUnder(dir, watched)), ...launcherInstalls];
 }
 
 // A runtime can rewrite one file several times per unlock; the baseline diff blocks true re-toasts,
@@ -148,15 +165,52 @@ function closeQuietly(watcher) {
 
 /*
   The watches one watcher holds. `open` guards the watch (an 'error' event would otherwise kill the
-  Watchdog) and logs a watch that cannot start under the watcher's tag; it returns null then.
+  Watchdog) and logs a watch that cannot start under the watcher's tag; it returns null then. A
+  folder that disappears is followed again once back, under the watch the caller already holds.
 */
 function createWatcherList(tag, debug) {
   let list = [];
+  // The caller's watch -> the one that replaced it, or the wait for its folder.
+  const reopened = new Map();
+  const closeAny = (watcher) => {
+    closeQuietly(watcher);
+    const later = reopened.get(watcher);
+    if (later) later.close();
+    reopened.delete(watcher);
+  };
+  const guarded = (dir, options, onEvent) => guardWatcher(watch(longPath(dir), options, onEvent), `'${dir}'`, debug);
+
+  function followAgain(owner, dir, options, onEvent) {
+    if (!list.includes(owner)) return;
+    debug.warn(`[${tag}] '${dir}' disappeared, waiting for it to come back`);
+    const lostAt = Date.now();
+    let closed = false;
+    const timer = setInterval(async () => {
+      if (!(await answering([dir])).has(dir) || closed || !isDirectory(dir)) return;
+      closed = true;
+      clearInterval(timer);
+      try {
+        const watcher = guarded(dir, options, onEvent);
+        reopened.set(owner, watcher);
+        watcher.on('lost', () => followAgain(owner, dir, options, onEvent));
+        for (const file of catchUpFiles(dir, options, lostAt)) onEvent('update', file);
+      } catch (err) {
+        debug.warn(`[${tag}] failed to watch '${dir}' again: ${err}`);
+      }
+    }, LOST_FOLDER_POLL_MS);
+    timer.unref();
+    const close = () => {
+      closed = true;
+      clearInterval(timer);
+    };
+    reopened.set(owner, { close });
+  }
+
   return {
     open(dir, options, onEvent) {
       try {
-        const watcher = watch(longPath(dir), options, onEvent);
-        guardWatcher(watcher, `'${dir}'`, debug);
+        const watcher = guarded(dir, options, onEvent);
+        watcher.on('lost', () => followAgain(watcher, dir, options, onEvent));
         list.push(watcher);
         return watcher;
       } catch (err) {
@@ -166,11 +220,11 @@ function createWatcherList(tag, debug) {
     },
     includes: (watcher) => list.includes(watcher),
     close(watcher) {
-      closeQuietly(watcher);
+      closeAny(watcher);
       list = list.filter((entry) => entry !== watcher);
     },
     closeAll() {
-      for (const watcher of list) closeQuietly(watcher);
+      for (const watcher of list) closeAny(watcher);
       list = [];
     },
     get size() {
@@ -244,10 +298,96 @@ function writtenThisSession(paths, sinceMs = SESSION_START_MS) {
   return paths.filter(Boolean).some((target) => newer(String(target), 0));
 }
 
+/*
+  Waits for the writer of a JSON unlock file, then throws when what is there is not whole: the
+  parsers read such a file as "nothing unlocked", and that baseline would announce it all again.
+  A file that is gone is a reset, for the caller to handle.
+*/
+async function wholeJson(file) {
+  for (let attempt = 1; ; attempt += 1) {
+    await waitForFileStable(file);
+    try {
+      JSON.parse(await fs.promises.readFile(file, 'utf8'));
+      return;
+    } catch (err) {
+      if (err.code === 'ENOENT') return;
+      if (attempt === WHOLE_FILE_ATTEMPTS) throw err;
+    }
+  }
+}
+
 // True when none of `files` exists any more `ms` after a remove event: a reset, not a rewrite.
 async function stillGone(files, ms = RESET_CONFIRM_MS) {
   await new Promise((resolve) => setTimeout(resolve, ms));
   return !files.some((file) => fs.existsSync(file));
+}
+
+/*
+  What `read` gives, read again a moment later when an unlock of `known` is missing from it: a save
+  caught half-written gives fewer, and that baseline would announce them all again. Still missing
+  the second time, it was a reset.
+*/
+async function settledRead(read, known, idsOf) {
+  const first = read();
+  const ids = new Set(idsOf(first).map(String));
+  if (!Array.isArray(known) || known.every((id) => ids.has(String(id)))) return first;
+  await new Promise((resolve) => setTimeout(resolve, RESET_CONFIRM_MS));
+  return read();
+}
+
+/*
+  Finds the games that appear once a watcher has started. `discover` lists the targets again, given
+  the keys already followed and the filter of reachableFolders; each new one goes to `follow` once,
+  marked with when the watcher started. A listing that fails is tried again at the next turn.
+*/
+function createNewGamePoll({ tag, debug, discover, keyOf }) {
+  let timer = null;
+  let lastFailure = '';
+  const list = (known, reachable) => {
+    try {
+      return discover(known, reachable).filter((target) => !known.has(keyOf(target)));
+    } catch (err) {
+      if (String(err) !== lastFailure) debug.warn(`[${tag}] looking for new games failed: ${err}`);
+      lastFailure = String(err);
+      return [];
+    }
+  };
+  const stop = () => {
+    clearInterval(timer);
+    timer = null;
+  };
+  return {
+    start(targets, follow) {
+      stop();
+      const startedAt = Math.floor(Date.now() / 1000);
+      const known = new Set(targets.map(keyOf));
+      const own = setInterval(async () => {
+        const reachable = await reachableFolders();
+        if (timer !== own) return;
+        for (const target of list(known, reachable)) {
+          known.add(keyOf(target));
+          debug.log(`[${tag}] a game appeared: ${keyOf(target)}`);
+          follow({ ...target, firstSeenAfter: startedAt });
+        }
+      }, NEW_GAME_POLL_MS);
+      timer = own;
+      timer.unref();
+    },
+    stop,
+  };
+}
+
+/*
+  The ids already announced for a target: its stored baseline; without one, what a game that appeared
+  since the watcher started says it earned before, and what it does not date when there is too much
+  of it to be play; null for any other game, whose unlocks are a back-catalogue never to be
+  replayed. `earned` is [{ id, time }], in seconds.
+*/
+function knownUnlocks(target, cache, earned) {
+  if (cache && Array.isArray(cache.unlocked)) return cache.unlocked;
+  if (!target.firstSeenAfter) return null;
+  const copiedIn = earned.filter((entry) => !entry.time).length > COPIED_IN_UNLOCKS;
+  return earned.filter((entry) => (entry.time ? entry.time < target.firstSeenAfter : copiedIn)).map((entry) => entry.id);
 }
 
 // Re-reads of a file caught mid-rewrite, a few at most, all dropped by cancel() on stop.
@@ -285,6 +425,8 @@ module.exports = {
   gameArt,
   watchedFolders,
   portWatchFolders,
+  reachableFolders,
+  everyFolder,
   createDuplicateGuard,
   createWatcherList,
   isDirectory,
@@ -292,6 +434,10 @@ module.exports = {
   nearestExistingParent,
   awaitSegment,
   stillGone,
+  settledRead,
+  wholeJson,
   writtenThisSession,
   createRetrier,
+  createNewGamePoll,
+  knownUnlocks,
 };

@@ -174,7 +174,8 @@ module.exports = (option = {}) => {
 // A Decky plugin before the bridge (watchdog/decky/) connects as ?client=decky and shows each
 // notification as a Steam toast.
 function isDeckyRequest(url) {
-  return new URL(url || '/', 'http://localhost').searchParams.get('client') === 'decky';
+  // Not `new URL`: it throws on a url such as `//`, and nothing catches here.
+  return new URLSearchParams(String(url || '').split('?')[1]).get('client') === 'decky';
 }
 
 function isDeckyListening(clients = WebSocket ? WebSocket.clients : []) {

@@ -377,3 +377,21 @@ test('runXboxPoll counts consecutive failures for the back-off and clears them o
   assert.equal(state.failures, 0);
   assert.equal(state.lastError, null);
 });
+
+test('the first look at a title with nothing saved announces only what is earned from then on', async () => {
+  const state = { ...createState(), snapshot: {}, firstLookAt: 1700000000000 };
+  const announced = [];
+  const rows = { old: { earned: true, earned_time: 1600000000 }, fresh: { earned: true, earned_time: 1700000005 } };
+  const poll = (previous, added = {}) =>
+    runXboxPoll({
+      state,
+      getCurrentState: () => state,
+      ensureSession: () => ({ token: 't', xuid: '7' }),
+      pollOnce: () => ({ snapshot: { ...rows, ...added }, newUnlocked: [...Object.keys(rows), ...Object.keys(added)].filter((id) => !previous.includes(id)) }),
+      writeState: (_appid, _snapshot, xuid) => assert.equal(xuid, '7'),
+      notifyUnlock: async (id) => announced.push(id),
+    });
+  await poll([]);
+  await poll(['old', 'fresh'], { undated: { earned: true } });
+  assert.deepEqual(announced, ['fresh', 'undated']);
+});

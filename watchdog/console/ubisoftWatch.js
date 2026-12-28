@@ -81,11 +81,12 @@ function seed(targets) {
 async function handleChange(target, ctx) {
   try {
     await waitForFileStable(target.spoolFilePath);
-    const records = readSpool(target.spoolFilePath);
+    const cache = baseline.loadCopy(target.appid, copyOf(target), Boolean(target.firstSeenAfter));
+    const records = await kit.settledRead(() => readSpool(target.spoolFilePath), cache?.unlocked, (list) => list.map((record) => record.id));
     if (!records.length) return;
 
     // A spool that appeared mid-session beside another account's is judged by its own record times.
-    const known = baselineFor(target, baseline.loadCopy(target.appid, copyOf(target), Boolean(target.firstSeenAfter)), records);
+    const known = kit.knownUnlocks(target, cache, records);
 
     if (known) {
       const prev = new Set(known);
@@ -176,14 +177,6 @@ function matchSpoolTarget(dirTargets, name, spoolDir, startedAt) {
   return target;
 }
 
-// Without a stored baseline, the records already earned before a new spool was seen; null when the
-// spool existed at startup, whose records are a back-catalogue never to be replayed.
-function baselineFor(target, cache, records) {
-  if (cache && Array.isArray(cache.unlocked)) return cache.unlocked;
-  if (!target.firstSeenAfter) return null;
-  return records.filter((r) => r.time && r.time < target.firstSeenAfter).map((r) => r.id);
-}
-
 module.exports.stop = () => {
   changes.clear();
   watchers.closeAll();
@@ -198,7 +191,7 @@ module.exports._internal = {
   discover,
   spoolUserDirs,
   matchSpoolTarget,
-  baselineFor,
+  baselineFor: kit.knownUnlocks,
   readTitles,
   handleChange,
   seed,

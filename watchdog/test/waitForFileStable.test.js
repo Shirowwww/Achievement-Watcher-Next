@@ -44,6 +44,27 @@ test('waitForFileStable behaves as documented', async () => {
     assert.ok(elapsed < 1000, `stable file should settle fast, took ${elapsed}ms`);
   });
 
+  await test('waits for another program to let go of the file, though not for ever', async (t) => {
+    const file = tmp('locked.json');
+    fs.writeFileSync(file, '{}');
+    const { open } = fs.promises;
+    let refusals = 0;
+    let locked = 3;
+    t.mock.method(fs.promises, 'open', async (...args) => {
+      if (locked <= 0) return open(...args);
+      locked -= 1;
+      refusals += 1;
+      throw Object.assign(new Error('EBUSY: simulated'), { code: 'EBUSY' });
+    });
+
+    await waitForFileStable(file, { intervalMs: 10, maxWaitMs: 5000 });
+    assert.strictEqual(refusals, 3, 'returned once it could be read');
+
+    locked = Infinity;
+    await waitForFileStable(file, { intervalMs: 10, maxWaitMs: 100 });
+    fs.rmSync(file, { force: true });
+  });
+
   await test('bails out (does not hang) when the file does not exist', async () => {
     const start = Date.now();
     await waitForFileStable(tmp('missing.json'), { intervalMs: 40, maxWaitMs: 2000 });

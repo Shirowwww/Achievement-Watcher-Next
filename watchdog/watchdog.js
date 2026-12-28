@@ -10,19 +10,17 @@ process.on('uncaughtException', (err) => {
 /*
   A rejection nobody handled means a subsystem gave up mid-flight, and the process kept running with
   it dead: the heartbeat still beat, so the supervisor saw a healthy monitor tracking nothing. The
-  parent restarts this process on exit, so exiting is what actually recovers - but only past the
-  first few, since one lost promise during startup is not worth dropping every watcher for.
+  parent restarts this process on exit, so exiting is what actually recovers - but only for several
+  close together, since one lost promise is not worth dropping every watcher for.
 */
-let unhandledRejections = 0;
-const UNHANDLED_REJECTION_LIMIT = 3;
+const tooManyRejections = require('./util/rejectionBudget.js').createRejectionBudget();
 
 process.on('unhandledRejection', (reason) => {
-  unhandledRejections += 1;
   console.error('Unhandled promise rejection:', reason);
-  debug?.error?.(`Unhandled promise rejection (${unhandledRejections}/${UNHANDLED_REJECTION_LIMIT}): ${reason && reason.stack ? reason.stack : reason}`);
-  if (unhandledRejections < UNHANDLED_REJECTION_LIMIT) return;
+  debug?.error?.(`Unhandled promise rejection: ${reason && reason.stack ? reason.stack : reason}`);
+  if (!tooManyRejections()) return;
   debug?.error?.('Too many unhandled rejections - exiting so the app can start a healthy monitor');
-  process.exit(1);
+  exitAfterSavingPlaytime(1);
 });
 
 // Terminate the controller HID worker thread cleanly when the monitor is asked to stop.
@@ -39,11 +37,11 @@ for (const signal of ['SIGTERM', 'SIGINT']) {
 
 require('./util/exitWithParent.js').exitWithParent(process, {
   onExit: () => overlayControllerService?.shutdown('app-gone'),
-  exit: exitAfterSavingPlaytime,
+  exit: () => exitAfterSavingPlaytime(),
 });
 
 // Quitting the app while a game runs used to drop the session; a stuck write never holds the exit.
-function exitAfterSavingPlaytime() {
+function exitAfterSavingPlaytime(code = 0) {
   try {
     require('./notification/clip.js').shutdown();
   } catch {}
@@ -55,7 +53,7 @@ function exitAfterSavingPlaytime() {
     save = playtimeMonitorEmitter?.saveActiveSessions?.() ?? save;
   } catch {}
   const timeout = new Promise((resolve) => setTimeout(resolve, 2000));
-  Promise.race([save, timeout]).finally(() => process.exit());
+  Promise.race([save, timeout]).finally(() => process.exit(code));
 }
 
 const debug = require('./util/log.js');
@@ -64,6 +62,7 @@ const instance = new (require('single-instance'))('Achievement Watchdog 3.0');
 const { spawn } = require('child_process');
 const path = require('path');
 const watch = require('./util/nodeWatch.js');
+const { createFreshWrites } = require('./util/freshWrite.js');
 // RPCS3 says which game it runs in its log; read only when the overlay shortcut opens.
 const overlayTarget = require('./util/overlayTarget.js').createOverlayTarget({
   emulatorGame: () =>
@@ -85,6 +84,7 @@ const parseWithRetry = require('./util/parseWithRetry.js');
 const waitForFileStable = require('./util/waitForFileStable.js');
 const { createChangeCoalescer } = require('./util/changeCoalescer.js');
 const { catchUpFiles, unlockedSince } = require('./util/rootCatchUp.js');
+const { answering } = require('./util/folderReach.js');
 const { fileStamp, sameStamp } = require('./util/fileStamp.js');
 const notificationDedup = require('./util/notificationDedup.js');
 const { reachesProgressMilestone, onePopupPerStat } = require('./util/progressMilestone.js');
@@ -534,7 +534,9 @@ function startXboxPolling(game) {
   if (!titleId) return false;
   stopXboxPolling();
   debug.log(`[xbox-pc] live polling started for ${game.name}(${titleId})${String(game.appid) !== titleId ? ` run as ${game.source} ${game.appid}` : ''}`);
-  const state = { appid: titleId, game, auth, snapshot: xboxPc.readState(titleId), timer: null, polling: false, failures: 0 };
+  const snapshot = xboxPc.readState(titleId);
+  const firstLookAt = Object.keys(snapshot).length ? 0 : Date.now();
+  const state = { appid: titleId, game, auth, snapshot, firstLookAt, timer: null, polling: false, failures: 0 };
   xboxPollState = state;
   startPollLoop(state, () => pollXboxTitle(state));
   return true;
@@ -1278,27 +1280,30 @@ var app = {
       clearInterval(self.newRootTimer);
       self.newRootTimer = null;
     }
-    let pending = Array.isArray(missing) ? [...missing] : [];
+    const missingSince = Date.now();
+    let pending = (Array.isArray(missing) ? missing : []).map((folder) => ({ since: missingSince, ...folder }));
+    self.pendingRoots = pending;
     const rediscover = process.platform !== 'win32';
     if (pending.length === 0 && !rediscover) return;
-    const missingSince = Date.now();
     let hostsListedAt = missingSince;
 
     if (pending.length) debug.log(`${pending.length} save root(s) do not exist yet - watching for them to appear`);
-    self.newRootTimer = setInterval(() => {
+    const timer = setInterval(async () => {
       if (rediscover && Date.now() - hostsListedAt >= HOST_POLL_MS) {
         hostsListedAt = Date.now();
-        pending.push(...self.rootsOfNewHosts());
+        pending.push(...self.rootsOfNewHosts().map((folder) => ({ since: missingSince, ...folder })));
       }
+      const up = await answering(pending.map((folder) => folder.dir));
+      if (self.newRootTimer !== timer) return;
       const stillMissing = [];
       for (const folder of pending) {
         try {
-          if (!fs.existsSync(folder.dir)) {
+          if (!up.has(folder.dir) || !fs.existsSync(folder.dir)) {
             stillMissing.push(folder);
             continue;
           }
           debug.log(`New save root appeared, now monitored: "${folder.dir}"`);
-          self.watch(self.nextWatchIndex, folder.dir, folder.options, { catchUpSince: missingSince });
+          self.watch(self.nextWatchIndex, folder.dir, folder.options, { catchUpSince: folder.since, knownChildren: folder.knownChildren });
           self.nextWatchIndex += 1;
         } catch (err) {
           debug.log(err);
@@ -1306,13 +1311,20 @@ var app = {
         }
       }
       pending = stillMissing;
+      self.pendingRoots = pending;
       if (pending.length === 0 && !rediscover) {
         clearInterval(self.newRootTimer);
         self.newRootTimer = null;
       }
     }, NEW_ROOT_POLL_MS);
+    self.newRootTimer = timer;
     // Never a reason to keep the process alive on its own.
     if (typeof self.newRootTimer.unref === 'function') self.newRootTimer.unref();
+  },
+  // A watched root that disappeared (deleted, drive unplugged) waits with the ones not created yet.
+  rootLost: function (folder) {
+    debug.warn(`Save root disappeared, waiting for it to come back: "${folder.dir}"`);
+    this.watchForNewRoots([...(this.pendingRoots || []), { ...folder, since: Date.now() }]);
   },
   // The save roots of the Wine and Proton prefixes listed since the last look, marked as known.
   rootsOfNewHosts: function () {
@@ -1329,15 +1341,16 @@ var app = {
   },
   // `catchUpSince` (ms) marks a root that did not exist when watching started: everything in it was
   // written since then, including the first unlock no event will report (see util/rootCatchUp.js).
-  watch: function (i, dir, options, { catchUpSince = 0 } = {}) {
+  watch: function (i, dir, options, { catchUpSince = 0, knownChildren = [] } = {}) {
     let self = this;
     debug.log(`Monitoring ach change in "${dir}" ...`);
 
     // Snapshotted once, when this root starts being watched - so a game's genuinely new appid folder
     // can be told apart from one that was already sitting here unwatched. Only the first case may
     // notify every achievement at once; the second is what boot-seed below must stay silent for. A
-    // root that appeared after startup holds only new folders, so its snapshot stays empty.
-    const preexistingChildren = new Set();
+    // root that appeared after startup holds only new folders, so its snapshot stays empty; one that
+    // came back keeps the folders it was known to hold.
+    const preexistingChildren = new Set(knownChildren);
     const watchedSinceUnix = Math.floor((catchUpSince || Date.now()) / 1000);
     if (!catchUpSince) {
       try {
@@ -1349,6 +1362,7 @@ var app = {
       }
     }
 
+    const isFreshWrite = createFreshWrites(Date.now());
     // `seenAt` is when the change was reported, which a read at the end of a burst comes after.
     const onChange = async function (evt, name, catchUp = false, seenAt = Date.now()) {
       try {
@@ -1356,7 +1370,7 @@ var app = {
 
         const currentTime = seenAt;
         const fileLastModified = fs.statSync(name).mtimeMs || 0;
-        if (catchUp ? fileLastModified < catchUpSince : currentTime - fileLastModified > 1000) return;
+        if (catchUp ? fileLastModified < catchUpSince : !isFreshWrite(name, fileLastModified, currentTime)) return;
 
         /*
           A counter moving rewrites only CODEX/RUNE's stats.ini or one of GBE's stats/<name> files.
@@ -1896,6 +1910,7 @@ var app = {
       saveReads.run(String(saveFileFor(name, options) || name).toLowerCase(), () => onChange(evt, name, false, seenAt));
     });
     self.watcher[i].on('error', (err) => debug.error(`[watch:${dir}] ${err}`));
+    self.watcher[i].on('lost', () => self.rootLost({ dir, options, knownChildren: preexistingChildren }));
 
     if (catchUpSince) {
       const written = catchUpFiles(dir, options, catchUpSince);

@@ -208,3 +208,91 @@ test('one unreadable ShadPS4 trophy set does not leave the next one unwatched', 
   await shadps4.start(context());
   assert.ok(createBaselineCache().load('NPWR00002_00'));
 });
+
+// After the first read (240 ms at most), before the second one (1 s later).
+const RESTORED_AFTER_MS = 500;
+
+/*
+  A save caught while its writer is halfway: `cut` leaves it short, `whole` finishes it a moment
+  later. The unlocks missing from the short read were known, so nothing may be announced.
+*/
+async function announcedAfterShortRead({ whole, cut, handle }) {
+  const ctx = context();
+  whole();
+  await handle(ctx);
+  ctx.sent.length = 0;
+  cut();
+  const handling = handle(ctx);
+  setTimeout(whole, RESTORED_AFTER_MS);
+  await handling;
+  await new Promise((resolve) => setTimeout(resolve, RESTORED_AFTER_MS));
+  await handle(ctx);
+  return ctx.sent.map(String);
+}
+
+test('a Ubisoft spool read halfway does not replay its unlocks', async () => {
+  const target = { ...spool('half', []), appid: '79' };
+  writeSpool(target, [1, 2, 3]);
+  ubisoft.seed([target]);
+  const announced = await announcedAfterShortRead({
+    whole: () => writeSpool(target, [1, 2, 3]),
+    cut: () => writeSpool(target, [1]),
+    handle: (ctx) => ubisoft.handleChange(target, ctx),
+  });
+  assert.deepEqual(announced, []);
+});
+
+test('an Xbox 360 port list read halfway does not replay its unlocks', async () => {
+  const { handleChange } = require('../console/x360RecompWatch.js')._internal;
+  const titleId = '5752084C';
+  const icons = path.join(process.env.AW_USER_DATA, 'icon_cache', 'x360recomp', titleId);
+  const write = (file, text) => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+    return file;
+  };
+  for (const file of ['1.png', '2.png', 'art/boxartlg.jpg', 'art/background.jpg', 'art/tile.png']) write(path.join(icons, file), 'img');
+  const achievements = [1, 2].map((id) => ({ achievement_id: id, gamerscore: 5, localizations: [{ locale: { identifier: 'en_US' }, name: `N${id}`, description: 'd' }] }));
+  write(path.join(process.env.AW_USER_DATA, 'steam_cache', 'x360recomp', `${titleId}.json`), JSON.stringify({ fetchedAt: Date.now(), name: 'Demo', achievements }));
+  const list = (ids) => ids.map((id) => `[unlocked.${id}]\nfiletime = 134337554689438302\n`).join('\n');
+  const file = write(path.join(temp, 'port', 'achievements', `${titleId}.toml`), list([1, 2]));
+  const record = { appid: `x360-${titleId}`, data: { type: 'x360recomp', format: 'toml', titleId, file, folder: 'port' } };
+  const announced = await announcedAfterShortRead({
+    whole: () => fs.writeFileSync(file, list([1, 2])),
+    cut: () => fs.writeFileSync(file, list([1]) + '\n[unlo'),
+    handle: (ctx) => handleChange(record, file, ctx),
+  });
+  assert.deepEqual(announced, []);
+});
+
+test('an Alan Wake 2 save read halfway does not replay its unlocks', async () => {
+  const remedy = require('../console/remedyEpicWatch.js')._internal;
+  remedy.primeSchema([{ name: '1', displayName: 'One' }]);
+  const chunk = Buffer.alloc(24);
+  [1, 1, 2, 100, 1].forEach((value, index) => chunk.writeUInt32LE(value, index * 4));
+  const file = path.join(temp, 'data.chunk');
+  const announced = await announcedAfterShortRead({
+    whole: () => fs.writeFileSync(file, chunk),
+    cut: () => fs.writeFileSync(file, chunk.subarray(0, 12)),
+    handle: (ctx) => remedy.handleChange(ctx, [file]),
+  });
+  assert.deepEqual(announced, []);
+});
+
+test('one of two Games for Windows profiles read halfway does not replay its unlocks', async () => {
+  const { makeGameFolder, unlockRecord } = require('../../test/helpers/xlln.js');
+  const { discover, handleChange } = require('../console/xllnWatch.js')._internal;
+  const library = path.join(temp, 'gfwl');
+  makeGameFolder(library, 'Demo', { unlocks: [unlockRecord(1, 1577836800)] });
+  const folder = makeGameFolder(library, 'Demo', { unlocks: [unlockRecord(2, 1577836800)], profile: '0009000000000001' });
+  const file = fs.readdirSync(folder, { recursive: true }).map(String).find((name) => name.includes('0009000000000001') && name.endsWith('.dat'));
+  const config = path.join(temp, 'gfwl.db');
+  fs.writeFileSync(config, JSON.stringify([{ path: library, enabled: true }]));
+  const [game] = discover(config);
+  const announced = await announcedAfterShortRead({
+    whole: () => fs.writeFileSync(path.join(folder, file), unlockRecord(2, 1577836800)),
+    cut: () => fs.writeFileSync(path.join(folder, file), unlockRecord(2, 1577836800).subarray(0, 9)),
+    handle: (ctx) => handleChange(game, path.join(folder, file), ctx),
+  });
+  assert.deepEqual(announced, []);
+});

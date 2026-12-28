@@ -83,10 +83,10 @@ async function handleChange(game, stateFile, ctx) {
   try {
     if (stateFile) await waitForFileStable(stateFile);
 
-    const unlocked = xlln.getAchievements(game);
+    const cache = cacheLoad(game.titleId);
+    const unlocked = await kit.settledRead(() => xlln.getAchievements(game), cache?.unlocked, (entries) => entries.map((entry) => entry.id));
     if (unlocked.length === 0) return;
 
-    const cache = cacheLoad(game.titleId);
     const isFirstObservation = !cache || !Array.isArray(cache.unlocked);
 
     // First observation: record the baseline silently, so a profile that already holds a whole
@@ -210,4 +210,4 @@ module.exports.stop = () => {
   watchers.closeAll();
 };
 
-module.exports._internal = { discover, watchRootFor, watchedFolders, iconPathOf, attach };
+module.exports._internal = { discover, handleChange, watchRootFor, watchedFolders, iconPathOf, attach };

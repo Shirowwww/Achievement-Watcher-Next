@@ -15,7 +15,6 @@ const moment = require('moment');
 const debug = require('../util/log.js');
 const { createBaselineCache } = require('../util/baselineCache.js');
 const { createChangeCoalescer } = require('../util/changeCoalescer.js');
-const waitForFileStable = require('../util/waitForFileStable.js');
 const { userDataDir } = require('../util/userData.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 const kit = require('./watcherKit.js');
@@ -121,7 +120,7 @@ async function announce(title, fresh, ctx) {
 */
 async function handleChange(title, file, ctx, knownAtStart) {
   try {
-    if (file) await waitForFileStable(file);
+    if (file) await kit.wholeJson(file);
     const readAt = moment().unix();
     const unlocked = kyty.getAchievements(title);
     const user = kyty.activeUserId(title);

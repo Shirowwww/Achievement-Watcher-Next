@@ -249,3 +249,24 @@ test('a game inside an Xbox 360 recomp or PC port install is not taken for a PS5
   assert.deepEqual(target.titles.map((title) => title.titleId), ['PPSA00702']);
 });
 
+// The emulator rewrites the file in place: caught cut, it read as "nothing unlocked" and every trophy came back.
+test('an unlock file caught cut keeps the baseline, so nothing is announced twice', async () => {
+  const cut = 'PPSA02100';
+  const root = path.join(temp, 'cut');
+  makeGame(path.join(root, 'Games'), { titleId: cut });
+  const emulator = makeEmulator(root, { gameDirs: [path.join(root, 'Games')], unlocks: null });
+  writeUnlocks(emulator, cut, { 1000: { 1: 1700000000, 0: 1700000500 } });
+  const file = unlockFile(emulator, cut);
+  const title = titleFor({ root: emulator, titles: [] }, file);
+  const known = new Set([cut]);
+  const ctx = context();
+  await handleChange(title, file, ctx, known);
+  const whole = fs.readFileSync(file);
+  for (const broken of ['', whole.subarray(0, whole.length / 2)]) {
+    fs.writeFileSync(file, broken);
+    await handleChange(title, file, ctx, known);
+    fs.writeFileSync(file, whole);
+    await handleChange(title, file, ctx, known);
+    assert.deepEqual(ctx.sent, []);
+  }
+});

@@ -93,27 +93,31 @@ function findProfiles(dir) {
   Keyed on the bytes, not the date: an FTP client may keep the console's date (often a clock never
   set) on a copy of the same size.
 */
-let cached = { key: '', titles: new Map() };
+let cached = { key: '', titles: new Map(), missing: null };
 
 /**
  * The title GPDs of a profile, keyed by upper-case title id; empty when the file is not readable.
+ * `missing` names the titles it lists that are not all there, as while it is being copied; null when
+ * the list itself is not.
  * @param {string} file
- * @returns {Map<string, Buffer>}
+ * @returns {{ titles: Map<string, Buffer>, missing: string[]|null }}
  */
 function readTitles(file) {
   const buf = fs.readFileSync(file);
   const key = `${file}|${crypto.createHash('sha1').update(buf).digest('hex')}`;
-  if (cached.key === key) return cached.titles;
+  if (cached.key === key) return cached;
   const pkg = stfs.openPackage(buf);
   const titles = new Map();
+  const missing = [];
   for (const entry of pkg ? pkg.files : []) {
     const match = TITLE_GPD.exec(entry.path);
     if (!match || match[1].toLowerCase() === DASHBOARD_TITLE_ID) continue;
     const raw = entry.read();
     if (raw) titles.set(match[1].toUpperCase(), raw);
+    if (!raw || (raw.length && !xenia.isGpdWhole(raw))) missing.push(match[1].toUpperCase());
   }
-  cached = { key, titles };
-  return titles;
+  cached = { key, titles, missing: pkg && pkg.complete ? missing : null };
+  return cached;
 }
 
 /**
@@ -123,12 +127,18 @@ function readTitles(file) {
  */
 function readProfile(file) {
   const out = [];
-  for (const [titleId, raw] of readTitles(file)) {
+  for (const [titleId, raw] of readTitles(file).titles) {
     const { title, list, imagesById } = xenia.readGpd(raw, `${titleId}.gpd`);
     // Apps and the avatar editor keep a GPD too, with no achievement in it.
     if (list.length) out.push({ titleId, title, list, imagesById });
   }
   return out;
+}
+
+// For the Watchdog: only the titles that are all there, and the names of the ones that are not.
+function readArrived(file) {
+  const { missing } = readTitles(file);
+  return { titles: readProfile(file).filter(({ titleId }) => !missing || !missing.includes(titleId)), missing };
 }
 
 // With several profiles a title is listed once, from the profile written last, as Xenia does.
@@ -152,7 +162,7 @@ function scan(dir) {
 }
 
 function gpdOf(data) {
-  const raw = readTitles(data.path).get(String(data.titleId).toUpperCase());
+  const raw = readTitles(data.path).titles.get(String(data.titleId).toUpperCase());
   if (!raw) throw new Error(`title ${data.titleId} is no longer in the profile`);
   return raw;
 }
@@ -172,4 +182,4 @@ async function getAchievements(data) {
 */
 const importedRoot = (userDataPath) => path.join(userDataPath, 'consoles', 'x360');
 
-module.exports = { TYPE, SOURCE, MAX_PROFILE_BYTES, scan, findProfiles, readProfile, importedRoot, getGameData, getAchievements };
+module.exports = { TYPE, SOURCE, MAX_PROFILE_BYTES, scan, findProfiles, readProfile, readArrived, importedRoot, getGameData, getAchievements };

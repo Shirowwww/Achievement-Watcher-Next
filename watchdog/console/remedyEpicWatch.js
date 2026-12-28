@@ -106,7 +106,8 @@ async function handleChange(ctx, files = remedy.remedyAchievementFiles()) {
   if (files.length === 0) return;
   try {
     for (const file of files) await waitForFileStable(file);
-    const diff = diffUnlocked(baseline.load(KEY), remedy.readRemedyAlanWake2Unlocks({ files }));
+    const known = baseline.load(KEY);
+    const diff = diffUnlocked(known, await kit.settledRead(() => remedy.readRemedyAlanWake2Unlocks({ files }), known?.unlocked, Object.keys));
     // An unlock the schema cannot name yet (Epic unreachable) stays out of the baseline, so it is announced later.
     const unnamed = diff.fresh.length > 0 ? new Set(await notifyUnlocks(ctx, diff.fresh, diff.unlocked)) : new Set();
     baseline.save(KEY, diff.unlocked.filter((id) => !unnamed.has(String(id))));

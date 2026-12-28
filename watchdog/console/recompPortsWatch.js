@@ -28,6 +28,14 @@ const watchers = kit.createWatcherList('recompports', debug);
 const changes = createChangeCoalescer();
 const baseline = createBaselineCache({ prefix: 'recompports', tag: 'recompports', debug });
 
+// A port known by its save alone has none until it is first played.
+const newPorts = kit.createNewGamePoll({
+  tag: 'recompports',
+  debug,
+  discover: () => ports.knownEntries().filter((entry) => entry.data.saveFile),
+  keyOf: (entry) => entry.data.port,
+});
+
 // Every port to watch, once: those under the user's Folders first, then the game libraries', Quiver's and the saves found.
 function discoverGames() {
   const games = new Map();
@@ -167,9 +175,11 @@ module.exports.start = async (ctx) => {
     seedBaseline(game);
     attach(game, ctx);
   }
+  newPorts.start(games, (game) => attach(game, ctx));
 };
 
 module.exports.stop = () => {
+  newPorts.stop();
   changes.clear();
   watchers.closeAll();
 };

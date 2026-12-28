@@ -22,6 +22,7 @@ const xenia = require(sharedAppModulePath('parser/xenia.js'));
 
 const watchers = kit.createWatcherList('xenia', debug);
 const changes = createChangeCoalescer();
+const newGames = kit.createNewGamePoll({ tag: 'xenia', debug, discover: (known, reachable) => discover(undefined, reachable), keyOf: (target) => target.gpdPath });
 
 // One GPD read the way the library reads it: { title, list, imagesById }.
 function read(gpdPath) {
@@ -47,10 +48,10 @@ function ensureIcon(titleId, imageId, imagesById) {
 
 // Discover per-title achievement GPDs under the user's saved folders (cfg/userdir.db - the same list
 // the app scans), in both layouts app/parser/xenia.js reads.
-function discover(configFile = kit.userDirFile()) {
+function discover(configFile = kit.userDirFile(), reachable = kit.everyFolder) {
   const targets = [];
   const seen = new Set();
-  const userDirs = kit.watchedFolders(configFile);
+  const userDirs = kit.watchedFolders(configFile).filter(reachable);
 
   const subdirs = (dir) => {
     try {
@@ -117,7 +118,7 @@ async function handleChange(target, ctx) {
   try {
     await waitForFileStable(target.gpdPath);
     const data = read(target.gpdPath);
-    if (data && data.list.length > 0) await announceUnlocks({ key: target.key, titleId: target.titleId, data, ctx });
+    if (data && data.list.length > 0) await announceUnlocks({ key: target.key, titleId: target.titleId, data, ctx, firstSeenAfter: target.firstSeenAfter });
   } catch (err) {
     debug.warn(`[xenia] handleChange failed for ${target.key}: ${err}`);
   }
@@ -126,15 +127,15 @@ async function handleChange(target, ctx) {
 /*
   Notifies what one title GPD earned since its baseline, then moves the baseline. A title seen for
   the first time is recorded silently, so a profile full of old unlocks does not toast on startup,
-  unless `announceNew` says the title itself is new since watching began (a re-copied console profile).
+  unless `announceNew` says the title itself is new since watching began (a re-copied console profile)
+  or `firstSeenAfter` when watching began, for a game first played since.
 */
-async function announceUnlocks({ key, titleId, data, ctx, source = 'Xenia Emulator', announceNew = false }) {
+async function announceUnlocks({ key, titleId, data, ctx, source = 'Xenia Emulator', announceNew = false, firstSeenAfter = 0 }) {
   const gameName = data.title || titleId;
   const achievedNow = data.list.filter((a) => a.achieved);
-  const cache = cacheLoad(key);
-  const isFirstObservation = !cache || !Array.isArray(cache.unlocked);
-  if (!isFirstObservation || announceNew) {
-    const prev = new Set(isFirstObservation ? [] : cache.unlocked.map(String));
+  const known = kit.knownUnlocks({ firstSeenAfter }, cacheLoad(key), achievedNow) || (announceNew ? [] : null);
+  if (known) {
+    const prev = new Set(known.map(String));
     let delay = 0;
     for (const a of achievedNow) {
       if (prev.has(String(a.id))) continue;
@@ -172,17 +173,13 @@ module.exports.start = async (ctx) => {
 
   if (!kit.canStart(ctx, 'xenia')) return;
 
-  let targets;
+  let targets = [];
   try {
     targets = discover();
   } catch (err) {
     debug.warn(`[xenia] discovery failed: ${err}`);
-    return;
   }
-  if (targets.length === 0) {
-    debug.log('[xenia] no achievement file found in the saved folders - nothing to watch');
-    return;
-  }
+  if (targets.length === 0) debug.log('[xenia] no achievement file found in the saved folders yet');
 
   for (const target of targets) {
     // Seed the baseline up front so we never replay a back-catalogue of unlocks on launch.
@@ -194,18 +191,27 @@ module.exports.start = async (ctx) => {
         debug.warn(`[xenia] baseline seed failed for ${target.key}: ${err}`);
       }
     }
-    const wantedFile = path.basename(target.gpdPath).toLowerCase();
-    const w = watchers.open(target.dataDir, { recursive: false }, (evt, name) => {
-      if (evt !== 'update') return;
-      // Only the title's own GPD matters - Xenia touching sibling files must not re-trigger.
-      if (String(path.basename(name || '')).toLowerCase() !== wantedFile) return;
-      changes.run(target.key, () => handleChange(target, ctx));
-    });
-    if (w) debug.log(`[xenia] watching achievements for ${target.key}`);
+    follow(target, ctx);
   }
+  newGames.start(targets, (target) => {
+    follow(target, ctx);
+    changes.run(target.key, () => handleChange(target, ctx));
+  });
 };
 
+function follow(target, ctx) {
+  const wantedFile = path.basename(target.gpdPath).toLowerCase();
+  const w = watchers.open(target.dataDir, { recursive: false }, (evt, name) => {
+    if (evt !== 'update') return;
+    // Only the title's own GPD matters - Xenia touching sibling files must not re-trigger.
+    if (String(path.basename(name || '')).toLowerCase() !== wantedFile) return;
+    changes.run(target.key, () => handleChange(target, ctx));
+  });
+  if (w) debug.log(`[xenia] watching achievements for ${target.key}`);
+}
+
 module.exports.stop = () => {
+  newGames.stop();
   changes.clear();
   watchers.closeAll();
 };

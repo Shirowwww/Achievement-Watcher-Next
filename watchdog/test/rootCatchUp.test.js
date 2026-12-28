@@ -76,7 +76,9 @@ test('an unlock counts as caught up only when it is not older than the missing r
 
 test('the watchdog replays a late root through the same change handler, from an empty snapshot', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'watchdog.js'), 'utf8');
-  assert.match(source, /self\.watch\(self\.nextWatchIndex, folder\.dir, folder\.options, \{ catchUpSince: missingSince \}\)/);
+  assert.match(source, /self\.watch\(self\.nextWatchIndex, folder\.dir, folder\.options, \{ catchUpSince: folder\.since, knownChildren: folder\.knownChildren \}\)/);
+  // A root that disappears while watched waits with the missing ones, from then on.
+  assert.match(source, /\.on\('lost', \(\) => self\.rootLost\(\{ dir, options, knownChildren: preexistingChildren \}\)\)/);
   assert.match(source, /if \(!catchUpSince\) \{\s+try \{\s+for \(const entry of fs\.readdirSync\(dir/);
   assert.match(source, /for \(const file of written\) await onChange\('update', file, true\);/);
 });

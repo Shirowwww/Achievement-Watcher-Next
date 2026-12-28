@@ -9,7 +9,11 @@
   been past it since 1970. A broken save can hold micro or nanoseconds (#212), read by the same rule
   of a factor 1000 per range. A stamp between those ranges (a Windows FILETIME, .NET ticks) would
   divide into a plausible but wrong year, so it answers no date at all.
+
+  Neither does one before 2003, the year Steam opened: a save cut while it was written leaves
+  "17338" for 1733800000, and the oldest date wins wherever two are merged.
 */
+const EARLIEST_UNLOCK = Date.UTC(2003, 0, 1) / 1000;
 const MILLISECOND_THRESHOLD = 10_000_000_000;
 const UNIT_RANGES = [
   [MILLISECOND_THRESHOLD, 1],
@@ -21,7 +25,8 @@ const UNIT_RANGES = [
 
 function epochSeconds(numeric) {
   const range = UNIT_RANGES.find(([below]) => numeric < below);
-  return range && range[1] ? Math.floor(numeric / range[1]) : 0;
+  const seconds = range && range[1] ? Math.floor(numeric / range[1]) : 0;
+  return seconds >= EARLIEST_UNLOCK ? seconds : 0;
 }
 
 function parseUnlockTimeSeconds(value) {

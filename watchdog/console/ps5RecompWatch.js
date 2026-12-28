@@ -97,8 +97,10 @@ async function announce(record, fresh, ctx) {
 }
 
 // Announces what the files hold now and was not seen. AnyPS5 replaces a file by renaming a full copy over it.
-async function handleChange(record, ctx) {
+// KytyPS5 rewrites its JSON in place.
+async function handleChange(record, ctx, file = '') {
   try {
+    if (/\.json$/i.test(file)) await kit.wholeJson(file);
     const unlocked = ps5.readUnlocks(record.data);
     const previous = baselines.get(record.appid) || new Set();
     const fresh = [...unlocked].filter(([id]) => !previous.has(id));
@@ -122,8 +124,8 @@ function seedBaseline(record) {
 
 const nearestExisting = (dir) => kit.nearestExistingParent(dir, MAX_PARENT_LEVELS);
 
-function checkFolder(folder, ctx) {
-  for (const record of folder.records) changes.run(record.appid, () => handleChange(record, ctx));
+function checkFolder(folder, ctx, file = '') {
+  for (const record of folder.records) changes.run(record.appid, () => handleChange(record, ctx, file));
 }
 
 /*
@@ -133,7 +135,7 @@ function checkFolder(folder, ctx) {
 function attach(folder, ctx) {
   if (isDirectory(folder.dir)) {
     const watcher = watchers.open(folder.dir, { recursive: false }, (evt, name) => {
-      if (!name || ps5.isProgressName(name)) checkFolder(folder, ctx);
+      if (!name || ps5.isProgressName(name)) checkFolder(folder, ctx, name || '');
     });
     if (watcher) debug.log(`[ps5recomp] watching the unlock files in '${folder.dir}'`);
     return;

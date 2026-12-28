@@ -68,3 +68,10 @@ test('a hardcore mark on an entry reaches its state, and its absence leaves the 
   assert.equal(entryState('A', { Achieved: true, UnlockTime: 1700000000, Hardcore: true }).state.Hardcore, true);
   assert.equal('Hardcore' in entryState('A', { Achieved: true, UnlockTime: 1700000000 }).state, false);
 });
+
+test('a date cut short by a half written save is no date, and the unlock still counts', () => {
+  for (const cut of ['1', '17338', '173380000']) {
+    assert.deepEqual(entryState('ACH_A', { Achieved: '1', UnlockTime: cut }).state, { Achieved: true, CurProgress: 0, UnlockTime: 0 });
+  }
+  assert.equal(entryState('ACH_A', { Achieved: '1', UnlockTime: '1733800000' }).state.UnlockTime, 1733800000);
+});

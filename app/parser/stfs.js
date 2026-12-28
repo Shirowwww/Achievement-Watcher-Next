@@ -128,13 +128,13 @@ function parseEntry(table, at, index) {
 function readFileTable(buf, h) {
   const blocks = blockChain(buf, h, h.fileTableBlock, h.fileTableBlockCount, false);
   const table = readBlocks(buf, h, blocks, blocks.length * BLOCK_SIZE);
-  if (!table) return [];
+  if (!table) return { entries: [], complete: false };
   const entries = [];
   for (let i = 0; i * FILE_ENTRY_SIZE < table.length; i += 1) {
     const entry = parseEntry(table, i * FILE_ENTRY_SIZE, i);
     if (entry) entries.push(entry);
   }
-  return entries;
+  return { entries, complete: entries.length > 0 && blocks.length === h.fileTableBlockCount };
 }
 
 function entryPath(entry, byIndex) {
@@ -152,19 +152,20 @@ function entryPath(entry, byIndex) {
 /**
  * Lists the files of an STFS package and gives a reader for each.
  * @param {Buffer} buf the whole package
- * @returns {{ files: Array<{ path: string, size: number, read: () => (Buffer|null) }> } | null}
+ * @returns {{ files: Array<{ path: string, size: number, read: () => (Buffer|null) }>, complete: boolean } | null}
+ *   complete is false when part of the file list itself is missing
  */
 function openPackage(buf) {
   const h = readHeader(buf);
   if (!h) return null;
-  const entries = readFileTable(buf, h);
+  const { entries, complete } = readFileTable(buf, h);
   const byIndex = new Map(entries.map((e) => [e.index, e]));
   const files = entries.filter((e) => !e.directory).map((e) => ({
     path: entryPath(e, byIndex),
     size: e.size,
     read: () => readBlocks(buf, h, blockChain(buf, h, e.startBlock, e.blockCount, e.consecutive), e.size),
   }));
-  return { files };
+  return { files, complete };
 }
 
 // The first of the header's per-locale display names; on a profile package it is the gamertag.

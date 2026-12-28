@@ -35,6 +35,7 @@ try {
 
 const watchers = kit.createWatcherList('gog', debug);
 const changes = createChangeCoalescer();
+const newGames = kit.createNewGamePoll({ tag: 'gog', debug, discover: (known) => discover(known), keyOf: (target) => copyOf(target) });
 let lastDiscoveryError = '';
 
 function normalizeId(value) {
@@ -115,11 +116,12 @@ function read(target) {
     .filter(Boolean);
 }
 
-function discover() {
-  return galaxyInstalls().flatMap(discoverInstall);
+// `known`: the copies already followed. With no other on disk, Galaxy's catalog is not even opened.
+function discover(known = new Set()) {
+  return galaxyInstalls().flatMap((install) => discoverInstall(install, known));
 }
 
-function discoverInstall({ storageDb, applicationsRoot }) {
+function discoverInstall({ storageDb, applicationsRoot }, known) {
   const targets = [];
   // Galaxy not installed (or installed for another user) is the normal case, not a failure: probe
   // the two paths first so a missing catalog never reaches SQLite, which would only report the
@@ -131,13 +133,10 @@ function discoverInstall({ storageDb, applicationsRoot }) {
   } catch {
     return targets;
   }
-  if (clientDirs.length === 0) return targets;
-  const products = readProductsByClientId(storageDb);
+  let products = null;
   for (const clientDir of clientDirs) {
-    if (!clientDir.isDirectory()) continue;
-    const clientId = normalizeId(clientDir.name);
-    const product = clientId ? products.get(clientId) : null;
-    if (!product) continue;
+    const clientId = clientDir.isDirectory() ? normalizeId(clientDir.name) : '';
+    if (!clientId) continue;
     const gameplayRoot = path.join(applicationsRoot, clientId, 'Gameplay');
     let userDirs = [];
     try {
@@ -149,7 +148,10 @@ function discoverInstall({ storageDb, applicationsRoot }) {
       if (!userDir.isDirectory()) continue;
       const gameplayDir = path.join(gameplayRoot, userDir.name);
       const gameplayDbPath = path.join(gameplayDir, 'gameplay.db');
-      if (!fs.existsSync(gameplayDbPath)) continue;
+      if (known.has(copyOf({ gameplayDir })) || !fs.existsSync(gameplayDbPath)) continue;
+      products = products || readProductsByClientId(storageDb);
+      const product = products.get(clientId);
+      if (!product) break;
       targets.push({
         appid: product.productId,
         name: product.title || `GOG ${product.productId}`,
@@ -202,13 +204,12 @@ async function handleChange(target, ctx) {
     if (!list || list.length === 0) return;
 
     const achievedNow = list.filter((a) => a.earned);
-    const cache = baseline.loadCopy(target.appid, copyOf(target));
-    const isFirstObservation = !cache || !Array.isArray(cache.unlocked);
-
     // First observation of a game: baseline silently so a pre-existing library of unlocks doesn't
     // toast-storm on startup. Only real new unlocks notify afterwards.
-    if (!isFirstObservation) {
-      const prev = new Set(cache.unlocked);
+    const cache = baseline.loadCopy(target.appid, copyOf(target), Boolean(target.firstSeenAfter));
+    const known = kit.knownUnlocks(target, cache, achievedNow.map((a) => ({ id: a.key, time: a.time })));
+    if (known) {
+      const prev = new Set(known);
       let delay = 0;
       for (const a of achievedNow) {
         if (prev.has(a.key)) continue;
@@ -253,7 +254,7 @@ module.exports.start = async (ctx) => {
     return;
   }
 
-  let targets;
+  let targets = [];
   try {
     targets = discover();
     lastDiscoveryError = '';
@@ -264,22 +265,27 @@ module.exports.start = async (ctx) => {
       lastDiscoveryError = message;
       debug.warn(`[gog] discovery failed: ${message}`);
     }
-    return;
   }
-  if (targets.length === 0) return;
 
   seed(targets);
-  for (const target of targets) {
-    // WAL mode: an unlock may only touch gameplay.db-wal, so watch every gameplay.db* sibling.
-    const w = watchers.open(target.gameplayDir, { recursive: false, filter: /gameplay\.db/i }, (evt) => {
-      if (evt !== 'update') return;
-      changes.run(copyOf(target), () => handleChange(target, ctx));
-    });
-    if (w) debug.log(`[gog] watching achievements for ${target.name} (${target.appid})`);
-  }
+  for (const target of targets) follow(target, ctx);
+  newGames.start(targets, (target) => {
+    follow(target, ctx);
+    changes.run(copyOf(target), () => handleChange(target, ctx));
+  });
 };
 
+function follow(target, ctx) {
+  // WAL mode: an unlock may only touch gameplay.db-wal, so watch every gameplay.db* sibling.
+  const w = watchers.open(target.gameplayDir, { recursive: false, filter: /gameplay\.db/i }, (evt) => {
+    if (evt !== 'update') return;
+    changes.run(copyOf(target), () => handleChange(target, ctx));
+  });
+  if (w) debug.log(`[gog] watching achievements for ${target.name} (${target.appid})`);
+}
+
 module.exports.stop = () => {
+  newGames.stop();
   changes.clear();
   watchers.closeAll();
 };

@@ -84,6 +84,81 @@ test('a profile unreadable when watching began is baselined, not announced, once
   assert.deepEqual(calls, []);
 });
 
+// Three games of three blocks: the copy stops in the first of them, then in the middle of the last.
+for (const [how, partOf] of [
+  ['cut short', (whole, end) => whole.subarray(0, end)],
+  ['given its full size at once', (whole, end) => Buffer.concat([whole.subarray(0, end), Buffer.alloc(whole.length - end)])],
+]) {
+  test(`a first copy ${how} announces none of the old unlocks of the games still to come`, async () => {
+    const names = ['4D5307E6', '545408BA', '41560817'];
+    const long = (title) => buildGpd({ title, achievements: Array.from({ length: 60 }, (_, i) => ({ id: i + 1, name: `${title} ${i + 1}`, gamerscore: 5, earnedAt: day })) });
+    const files = names.map((name, i) => ({ name: `${name}.gpd`, data: long(name), blocks: [1 + i * 3, 2 + i * 3, 3 + i * 3] }));
+    const whole = buildStfs(files, { allocated: 12 });
+    const file = path.join(temp, how, 'E00001234ABCDEF2');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const calls = [];
+    fs.writeFileSync(file, partOf(whole, 0xa000 + 0x1000 * 6.5));
+    seed(file);
+    fs.writeFileSync(file, partOf(whole, 0xa000 + 0x1000 * 9.5));
+    await handleChange(file, ctx(calls));
+    fs.writeFileSync(file, whole);
+    await handleChange(file, ctx(calls));
+    assert.deepEqual(calls.map((c) => c.achievementDisplayName), []);
+
+    // The profile is known from there on: a game played on the console since is announced.
+    fs.writeFileSync(file, buildStfs([...files, { name: '4D530805.gpd', data: game('Shooter', [2]), blocks: [10] }], { allocated: 12 }));
+    await handleChange(file, ctx(calls));
+    assert.deepEqual(calls.map((c) => c.achievementDisplayName), ['Shooter 2']);
+  });
+}
+
+test('a first copy cut, then taken up again minutes later, announces no old unlock', async (t) => {
+  const file = path.join(temp, 'resumed', 'E00001234ABCDEF4');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const whole = profileWith([['4D5307E6.gpd', game('Racing', [1])], ['545408BA.gpd', game('Wrestling', [2])], ['41560817.gpd', game('Shooter', [3])]]);
+  const upTo = (block) => fs.writeFileSync(file, whole.subarray(0, 0xa000 + 0x1000 * block));
+  upTo(4.01);
+  seed(file);
+
+  const calls = [];
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  for (const block of [4.02, 5.01]) {
+    t.mock.timers.tick(5 * 60 * 1000);
+    upTo(block);
+    await handleChange(file, ctx(calls));
+  }
+  t.mock.timers.tick(5 * 60 * 1000);
+  fs.writeFileSync(file, whole);
+  await handleChange(file, ctx(calls));
+  assert.deepEqual(calls.map((c) => c.achievementDisplayName), []);
+});
+
+test('the first game ever played on a profile is announced', async () => {
+  const file = path.join(temp, 'fresh', 'E00001234ABCDEF5');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const dashboard = ['FFFE07D1.gpd', buildGpd({ title: 'Dashboard', achievements: [] })];
+  fs.writeFileSync(file, profileWith([dashboard]));
+  seed(file);
+
+  fs.writeFileSync(file, profileWith([dashboard, ['4D5307E6.gpd', game('Racing', [1])]]));
+  const calls = [];
+  await handleChange(file, ctx(calls));
+  assert.deepEqual(calls.map((c) => c.achievementDisplayName), ['Racing 1']);
+});
+
+test('a profile with a title damaged for good still announces a game played later', async () => {
+  const file = path.join(temp, 'damaged', 'E00001234ABCDEF3');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const damaged = ['41560817.gpd', Buffer.alloc(0x200, 7)];
+  fs.writeFileSync(file, profileWith([['4D5307E6.gpd', game('Racing', [1])], damaged]));
+  seed(file);
+
+  fs.writeFileSync(file, profileWith([['4D5307E6.gpd', game('Racing', [1])], damaged, ['545408BA.gpd', game('Wrestling', [2])]]));
+  const calls = [];
+  await handleChange(file, ctx(calls));
+  assert.deepEqual(calls.map((c) => c.achievementDisplayName), ['Wrestling 2']);
+});
+
 test('two copies of one profile in two folders keep baselines of their own', () => {
   const a = baselineKey(path.join(temp, 'a', 'E00001234ABCDEF0'), '4D5307E6');
   const b = baselineKey(path.join(temp, 'b', 'E00001234ABCDEF0'), '4D5307E6');

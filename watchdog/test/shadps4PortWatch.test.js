@@ -75,3 +75,18 @@ test('a trophy GR2port saves in its userdata is announced, what it had before st
   assert.equal(ctx.sent[0].time, 1764600000);
   assert.ok(ctx.sent[0].icon && ctx.sent[0].icon.endsWith('TROP002.PNG'));
 });
+
+// shadPS4 saves this file in place: caught cut, it read as "nothing unlocked" and every trophy came back.
+test('a trophy file caught cut keeps the baseline, so nothing is announced twice', async () => {
+  const target = discover().find((entry) => entry.appid === port.NPCOMMID);
+  const ctx = context();
+  await handleChange(target, null, ctx);
+  const whole = fs.readFileSync(target.statePath);
+  for (const broken of ['', whole.subarray(0, 60)]) {
+    fs.writeFileSync(target.statePath, broken);
+    await handleChange(target, target.statePath, ctx);
+    fs.writeFileSync(target.statePath, whole);
+    await handleChange(target, target.statePath, ctx);
+    assert.deepEqual(ctx.sent, []);
+  }
+});

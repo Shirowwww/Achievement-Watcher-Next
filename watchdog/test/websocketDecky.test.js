@@ -15,6 +15,11 @@ test('the Decky plugin is told apart by the client named in its connection URL',
   assert.equal(websocket.isDeckyRequest(undefined), false);
 });
 
+// Read inside a server event: an exception there ends the whole Watchdog.
+test('a connection URL no URL parser accepts is just not the plugin', () => {
+  for (const url of ['//', 'http://[', '/?client=%zz', '?']) assert.equal(websocket.isDeckyRequest(url), false, url);
+});
+
 test('the plugin counts as listening only while its connection is open', () => {
   assert.equal(websocket.isDeckyListening([{ decky: true, readyState: OPEN }]), true);
   assert.equal(websocket.isDeckyListening([{ decky: true, readyState: CLOSED }]), false);

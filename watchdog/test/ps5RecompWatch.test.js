@@ -131,3 +131,19 @@ test('the source switched off watches nothing', async () => {
   assert.equal(watcher._internal.watcherCount(), 0);
   watcher.stop();
 });
+
+test('a KytyPS5 unlock file caught cut keeps what was seen, so nothing is announced twice', async () => {
+  const { engine } = fixture.makeKytyPort(path.join(temp, 'cut', 'Port'), path.join(temp, 'cut', 'Dump'));
+  const [record] = discover(writeDb([path.join(temp, 'cut', 'Port')]));
+  const file = path.join(engine, '_Trophies', fixture.TITLE_ID, 'trophies_1000_0.json');
+  const ctx = context();
+  seedBaseline(record);
+  const whole = fs.readFileSync(file);
+  for (const broken of ['', whole.subarray(0, whole.length / 2)]) {
+    fs.writeFileSync(file, broken);
+    await handleChange(record, ctx, file);
+    fs.writeFileSync(file, whole);
+    await handleChange(record, ctx, file);
+    assert.deepEqual(ctx.sent, []);
+  }
+});

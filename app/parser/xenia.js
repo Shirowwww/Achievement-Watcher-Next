@@ -194,6 +194,22 @@ function parseGpdBuffer(raw, filePath) {
   return { filePath, title: title || path.basename(filePath, path.extname(filePath)), achievements, imagesById };
 }
 
+/*
+  False for a GPD still being copied into space reserved for it: what has not arrived is zeros, which
+  no written entry of the table, nor the struct size of an achievement, ever holds.
+*/
+function isGpdWhole(raw) {
+  const header = parseHeader(raw);
+  if (!header) return false;
+  const { entryEntries } = resolveTableSizes(header, raw.length);
+  const count = Math.min(header.entryCount, entryEntries);
+  if (XDBF_HEADER_SIZE + count * ENTRY_SIZE > raw.length) return false;
+  for (let at = XDBF_HEADER_SIZE; at < XDBF_HEADER_SIZE + count * ENTRY_SIZE; at += ENTRY_SIZE) {
+    if (raw.subarray(at, at + ENTRY_SIZE).every((byte) => byte === 0)) return false;
+  }
+  return parseGpdBuffer(raw, '').achievements.every((a) => a.structSize !== 0);
+}
+
 const txt = (v) => String(v || '').trim();
 const uint32 = (v) => Number.isInteger(Number(v)) && Number(v) >= 0 && Number(v) <= 0xffffffff;
 
@@ -296,6 +312,7 @@ function baselineKeyForGpd(gpdPath) {
 }
 
 module.exports.baselineKeyForGpd = baselineKeyForGpd;
+module.exports.isGpdWhole = isGpdWhole;
 
 // Relative to a content root, then relative to a folder picked inside the tree (a guide often
 // points at the profile folder holding the .gpd files rather than at the emulator).
