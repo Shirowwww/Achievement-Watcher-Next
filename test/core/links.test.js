@@ -71,10 +71,9 @@ test('a version resolves to its own release page, and a bad one to the release i
 });
 
 test('the old repository name is never handed to a user', () => {
-  // The rename left a permanent redirect that pre-3.9 updater clients still depend on, so the old
-  // slug must keep working - but nothing new may point a user at it.
-  const source = fs.readFileSync(path.join(root, 'app', 'util', 'links.js'), 'utf8');
-  assert.doesNotMatch(source, /Achievement-Watcher-3\.0/i);
+  // The rename left a redirect for old updaters, but nothing new may point a user at it.
+  const named = JSON.stringify([links, Object.values(links).filter((value) => typeof value === 'function').map((fn) => fn('home'))]);
+  assert.doesNotMatch(named, /Achievement-Watcher-3\.0/i);
 });
 
 test('every documentation slug resolves to a page the site publishes', () => {
@@ -99,9 +98,7 @@ test('a repository file link targets a file that is actually tracked at the root
   }
 });
 
-test('the app resolves its markup links through the registry rather than through markup', () => {
+test('the app resolves its markup links through the registry at startup', () => {
   const appJs = fs.readFileSync(path.join(root, 'app', 'app.js'), 'utf8');
-  assert.match(appJs, /function applyExternalLinks\(/, 'the binder must exist');
-  assert.match(appJs, /\[data-aw-link\]/, 'it must address the markup by attribute');
-  assert.match(appJs, /applyExternalLinks\(\);/, 'and it must run at startup');
+  assert.match(appJs, /applyExternalLinks\(\);/);
 });

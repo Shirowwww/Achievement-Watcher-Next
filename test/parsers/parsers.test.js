@@ -1,8 +1,8 @@
 'use strict';
 
-// Standalone test runner (no framework). Run with: node test/parsers/parsers.test.js
 // Verifies the pure parsing logic of the console-emulator parsers (shadps4 XML, xenia GPD/XDBF)
 // against synthetic fixtures - the highest-risk part, exercised headless.
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -11,18 +11,6 @@ const { makeTempDir } = require('../helpers/tempDir');
 const shadps4 = require('../../app/parser/shadps4.js');
 const xenia = require('../../app/parser/xenia.js');
 const xeniaWatch = require('../../watchdog/console/xeniaWatch.js');
-
-let passed = 0;
-async function test(name, fn) {
-  try {
-    await fn();
-    console.log(`  ok   - ${name}`);
-    passed += 1;
-  } catch (e) {
-    console.error(`  FAIL - ${name}\n         ${e.stack || e.message || e}`);
-    process.exitCode = 1;
-  }
-}
 
 const mkTmp = (name) => makeTempDir(`aw-${name}-`);
 
@@ -99,7 +87,7 @@ function makeGpdBuffer({ strings = ['Test Ach', 'Shown once earned', 'Shown befo
   return Buffer.concat([header, entryTable, achPayload, imgPayload, titlePayload]);
 }
 
-(async () => {
+test('parsers behaves as documented', async () => {
   // ShadPS4 tests.
   await test('shadps4.scan finds the CUSA game under game_data', async () => {
     const { root } = makeShadPs4Game();
@@ -236,6 +224,4 @@ function makeGpdBuffer({ strings = ['Test Ach', 'Shown once earned', 'Shown befo
     fs.writeFileSync(configFile, JSON.stringify([{ path: tmp, notify: true, enabled: false }]), 'utf8');
     assert.deepStrictEqual(xeniaWatch._internal.discover(configFile), []);
   });
-
-  console.log(`\n${passed} passed`);
-})();
+});

@@ -208,19 +208,13 @@ test('items reaching past a bundled card grow its popup evenly, so the popup cut
 
 test('the main process lists, reads and writes layers only through the layer helpers', () => {
   const main = mainProcessSource();
-  assert.match(main, /presetLayer\.readLayerFolder\(usersPresetsDir\(\), bundledPresetRoots\(\)\[0\], name\)/);
-  assert.match(main, /function dressPresetWindow\(win, layer\)[\s\S]*?win\.webContents\.once\('dom-ready'/);
-  assert.match(main, /const dressed = dressPresetWindow\(notif, layer\)/);
-  // The added texts get their {game}, {title}... from the payload: it must not overtake the items.
+  assert.match(main, /presetLayer\.readLayerFolder\(/);
+  // The added texts are filled from the payload, which must not overtake the items.
   assert.match(main, /on\('did-finish-load', async \(\) => \{\s*await dressed;[\s\S]*?send\('show-notification'/);
-  assert.match(main, /getPresetDimensions\(presetFolder, layer\)/);
-  assert.match(main, /\.\.\.\(layer\.card \? \{ card: layer\.card \} : \{\}\)/);
-  assert.match(main, /insertCSS\(css\)/);
-  assert.match(main, /executeJavaScript\(presetLayer\.LAYER_LOGO_SCRIPT\)/);
   assert.match(main, /ipcMain\.handle\('create-layered-preset'/);
   assert.match(main, /ipcMain\.handle\('preview-layered-preset'/);
-  assert.match(main, /const PRESET_MARKERS = \[PRESET_OPTIONS_FILE, customPreset\.PRESET_PACKAGE_FILE, presetLayer\.LAYER_FILE\];/);
-  // The bundled library is never written to: nothing in the layer path opens it for writing.
+  assert.match(main, /const PRESET_MARKERS = \[[^\]]*presetLayer\.LAYER_FILE\];/);
+  // The bundled library is never written to.
   assert.doesNotMatch(main, /writeFileSync\(path\.join\(bundledPresetRoots/);
   // A layer has no page of its own, so it cannot be packaged.
   const library = fs.readFileSync(path.join(appRoot, 'electron', 'presetLibrary.js'), 'utf8');

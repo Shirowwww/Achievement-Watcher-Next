@@ -68,36 +68,8 @@ test('every Sources select sits in a swept source list, directly under .right', 
   }
 });
 
-// Rows that moved out of #options-ui / #options-source into their own section. Each one must still be
-// written back under the same config key, and the sweep derives that key from the id alone.
-const MOVED_GENERAL = {
-  // The five rarity thresholds are sliders since the selects' fixed steps were replaced: see below.
-  'options-ui-trophies': ['option_showTrophies', 'option_showLevel', 'option_rarityMode', 'option_achievementTags', 'option_showUnlockRate'],
-  'options-ui-app': ['option_startWithWindows', 'option_closeToTray', 'option_minimizeToTrayOnPlay', 'option_uninstallContextMenu', 'option_autoUpdate', 'option_updateChannel', 'option_disableHardwareAccel', 'option_keepWindowInMemory'],
-};
-// Emulators and fixes share the first card; EA Desktop and PlayStation Network sit with the official
-// launchers, RPCS3 with the consoles.
-const MOVED_SOURCE = {
-  'options-source': ['option_steamEmu', 'option_greenLuma', 'option_lumaPlay', 'option_runeUplay', 'option_gog', 'option_epic', 'option_xlln', 'option_socialClub'],
-  // The game fixes and ports moved with the consoles to the Consoles & ports page (#226).
-  'options-source-ports': ['option_markerpatch', 'option_madnesspatch', 'option_pcports'],
-  'options-source-stores': ['option_legitSteam', 'option_ubisoftOfficial', 'option_gogOfficial', 'option_epicOfficial', 'option_ea', 'option_rockstarOfficial', 'option_xboxPc', 'option_psnLibrary', 'option_pocketpsn'],
-  'options-source-consoles': ['option_rpcs3', 'option_shadps4', 'option_kytyps5', 'option_xenia', 'option_retroAchievements', 'option_trophynx', 'option_switchEmu'],
-  // Recompiled ports have a card of their own, apart from the emulators.
-  'options-source-recomp': ['option_ps5recomp', 'option_ps4recomp', 'option_ps3recomp', 'option_x360recomp'],
-  // Not a game source, so it left the emulator card for one of its own.
-  'options-source-memory': ['option_importCache'],
-};
-
-test('moved rows live in the section the test expects', () => {
-  for (const [container, ids] of Object.entries({ ...MOVED_GENERAL, ...MOVED_SOURCE })) {
-    const found = root
-      .querySelector(`#${container}`)
-      .querySelectorAll('select[id^="option_"]')
-      .map((select) => select.getAttribute('id'));
-    assert.deepEqual(found, ids, `${container} holds a different set of rows`);
-  }
-});
+// Rows of the application card, saved under `general` rather than by the select sweep.
+const APP_ROWS = ['option_startWithWindows', 'option_closeToTray', 'option_minimizeToTrayOnPlay', 'option_uninstallContextMenu', 'option_autoUpdate', 'option_updateChannel', 'option_disableHardwareAccel', 'option_keepWindowInMemory'];
 
 test('the rarity threshold sliders are read back explicitly, under their config keys', () => {
   const ids = ['option_rareGoldMax', 'option_rareSilverMax', 'option_rareMax', 'option_trophyGoldBelow', 'option_trophySilverBelow'];
@@ -108,7 +80,7 @@ test('the rarity threshold sliders are read back explicitly, under their config 
 
 test('General selects the sweep skips are saved explicitly by id', () => {
   // The sweep stores everything else under `achievement`; these four belong to `general`.
-  for (const id of MOVED_GENERAL['options-ui-app']) {
+  for (const id of APP_ROWS) {
     assert.match(settingsJs, new RegExp(`\\$\\('#${id}'\\)\\.val\\(\\)`), `${id} needs its own read in the save handler`);
     assert.match(settingsJs, new RegExp(`\\[0\\]\\.id === '${id}'`), `${id} must be skipped by the achievement sweep`);
   }

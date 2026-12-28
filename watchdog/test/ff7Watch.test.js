@@ -5,6 +5,7 @@
   second copy of the bit table. What matters here is that a generic achievement.dat found somewhere
   else is refused instead of being decoded as 36 FINAL FANTASY VII unlocks.
 */
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -13,7 +14,7 @@ const monitor = require(path.join(__dirname, '..', 'monitor.js'));
 const { sharedAppModulePath } = require(path.join(__dirname, '..', 'util', 'sharedAppModule.js'));
 const ff7 = require(sharedAppModulePath('parser/ff7.js'));
 
-(async () => {
+test('the Watchdog decodes achievement.dat only inside a FINAL FANTASY VII folder', async () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-ff7-watch-'));
   try {
     const game = path.join(temp, 'FINAL FANTASY VII');
@@ -47,12 +48,7 @@ const ff7 = require(sharedAppModulePath('parser/ff7.js'));
       }),
       'an achievement.dat outside a FINAL FANTASY VII folder must not be decoded'
     );
-
-    console.log('PASS: the Watchdog decodes achievement.dat only inside a FINAL FANTASY VII folder');
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });

@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -27,7 +28,7 @@ const options = {
   notification_toast: { customToastAudio: '0', groupToast: false },
 };
 
-(async () => {
+test('runeUplayWatch behaves as documented', async () => {
   try {
     const file = path.join(temp, 'RUNE', 'Ubisoft Connect', 'achievements', 'userX', '4242', 'achievements.cfg');
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -105,7 +106,4 @@ const options = {
     runeUplayWatch.stop();
     fs.rmSync(temp, { recursive: true, force: true });
   }
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });

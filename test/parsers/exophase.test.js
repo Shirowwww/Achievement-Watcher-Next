@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const exophase = require('../../app/parser/exophase.js');
@@ -29,7 +30,7 @@ const FIXTURE = `
   </li>
 </ul>`;
 
-(() => {
+test('exophase slug/lang/extraction helpers', () => {
   // platform mapping: emulator ids map to exophase suffixes, unknown ids pass through
   assert.equal(exophase.mapExophasePlatform('xenia'), 'xbox-360');
   assert.equal(exophase.mapExophasePlatform('rpcs3'), 'ps3');
@@ -61,6 +62,4 @@ const FIXTURE = `
 
   // blocked/empty pages extract to nothing instead of throwing
   assert.deepEqual(exophase.extractAchievementsFromHtml('', 'https://x/'), []);
-
-  console.log('PASS: exophase slug/lang/extraction helpers');
-})();
+});

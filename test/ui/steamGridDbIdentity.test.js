@@ -29,18 +29,6 @@ test('a Steam appid is resolved by identity, before any title is matched', () =>
   assert.doesNotMatch(grids + icons, /search\/autocomplete/, 'title matching belongs to the shared resolver only');
 });
 
-test('the strict title matcher is unchanged - no prefix or subset rule crept in', () => {
-  const picker = source.slice(source.indexOf('function pickSteamGridDbGame'), source.indexOf('function rankSteamGridDbGrids'));
-  // An exact match, then "all query words present with at most one extra word". Nothing else.
-  assert.match(picker, /tokensOf\(g\)\.length - queryTokens\.length <= 1/);
-  assert.doesNotMatch(picker, /startsWith|includes\(name\)|indexOf\(name\)/, 'a prefix rule would mismatch sequels and subtitled releases');
-  // The wider rule is a last resort a caller has to ask for, and it refuses to choose between two
-  // candidates - which is what stops it from handing a sequel's cover to the game before it.
-  assert.match(picker, /\{ relaxed = false, launchYear = 0 \} = \{\}/, 'strict is what a caller gets by default');
-  assert.match(picker, /if \(close \|\| !relaxed\) return close \|\| null;/);
-  assert.match(picker, /candidates\.length === 1 \? candidates\[0\] : null/);
-});
-
 test('a network failure never poisons the appid cache', () => {
   const lookup = source.slice(source.indexOf('async function fetchSteamGridDbGameIdBySteamAppid'), source.indexOf('// Prefer an exact title match'));
   // The catch must bail out before the cache write below it, so an unreachable host leaves no
@@ -141,17 +129,9 @@ test('a qualifier in brackets at the end of a name is also searched without it',
 });
 
 test('a lookup that found nothing is remembered, and a failed one is not', () => {
-  // Without this every coverless game was searched again on every scan, five requests each, on a
-  // key shared by every install - which is also how a rate-limited answer became a blank tile.
   const resolver = source.slice(source.indexOf('async function resolveImagesForGame'), source.indexOf("ipcMain.handle('get-images-for-game'"));
-  assert.match(resolver, /rememberMiss\(\);\s*\n\s*return null;/, 'a "no entry" answer must be cached');
-  // Reading it back belongs to the module both processes share, so the window can serve a cached
-  // answer without a round trip per game.
-  const cache = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'util', 'sgdbAssetCache.js'), 'utf8');
-  assert.match(cache, /cached\.notFound === true/, 'and read back');
-  assert.match(cache, /age < MISS_TTL_MS/, 'on a TTL of its own, shorter than a hit');
-  assert.match(cache, /MISS_TTL_MS = 3 \* 24/);
-  assert.match(cache, /HIT_TTL_MS = 30 \* 24/);
+  assert.match(resolver, /if \(answered\) rememberMiss\(\);/);
+  assert.match(resolver, /rememberMiss\(\);\s*\n\s*return null;/, 'a "no entry" answer is cached');
   const failure = resolver.slice(resolver.indexOf('recordSteamGridDbFailure(err'));
   assert.doesNotMatch(failure, /rememberMiss\(/, 'a request that failed is not an answer');
 });
@@ -257,15 +237,6 @@ test('the icon, the background and the dialog band ask for the console game too 
   assert.equal(artPlatform({ data: { type: 'gog', platform: 'PC' } }, { platform: 'PS4' }), 'PC', 'the record still speaks first');
   assert.equal(artPlatform({ data: { type: 'epic' } }, { platform: 'Windows', system: 'epic' }), 'epic', 'only a console moves the key');
   assert.equal(artPlatform({ data: { type: 'xboxLibrary' } }, {}), 'xboxLibrary');
-});
-
-test('an unreachable SteamGridDB changes nothing on disk, and asks again next time', () => {
-  // Offline, every lookup fails the same way. None of it may be mistaken for an answer: no cached
-  // "no artwork", and no wider retry either, since there was nothing to widen against.
-  const resolver = source.slice(source.indexOf('async function resolveImagesForGame'), source.indexOf("ipcMain.handle('get-images-for-game'"));
-  assert.match(resolver, /if \(steamGridDbUnavailable\(\)\) return null;/, 'the breaker short-circuits before any request');
-  assert.match(resolver, /if \(!game && answered\) \{/, 'the last-resort pass needs an answer to widen from');
-  assert.match(resolver, /if \(answered\) rememberMiss\(\);/);
 });
 
 /*

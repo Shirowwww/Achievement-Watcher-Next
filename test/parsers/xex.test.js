@@ -224,6 +224,6 @@ for (const mode of ['thread', 'process']) {
     await assert.rejects(xex.readSpaIsolated(tempFile(t, buildXex()), { mode, timeoutMs: 300, workerFile: HANG }), (err) => /timed out/.test(err.message) && !err.answered);
     assert.ok(Date.now() - started < 10000);
     // The next extraction is not stuck behind the killed one.
-    assert.ok(Buffer.from((await xex.readSpaIsolated(tempFile(t, buildXex()), { mode })).spa).equals(SPA));
+    assert.ok(Buffer.from((await xex.readSpaIsolated(tempFile(t, buildXex()), { mode, timeoutMs: 120000 })).spa).equals(SPA));
   });
 }

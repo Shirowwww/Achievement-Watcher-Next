@@ -245,9 +245,11 @@ test('rate limiting and server errors open the breaker, not just a dead host', (
   const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'parser', 'steam.js'), 'utf8');
   const from = source.indexOf('const accountUnlocksCircuit');
   assert.ok(from > -1, 'the account-unlocks breaker must still exist');
-  const declaration = source.slice(from, source.indexOf('});', from));
-  assert.match(declaration, /429/, 'a throttled Steam must count towards opening the breaker');
-  assert.match(declaration, /5\\d\\d/, 'so must a server error');
+  let options;
+  const declaration = source.slice(from, source.indexOf('});', from) + 3);
+  new Function('createNetworkCircuit', 'isSteamTransportFailure', declaration)((given) => (options = given), () => false);
+  for (const status of [429, 500, 503]) assert.equal(options.shouldCount(new Error(`steam-api-http-${status}`)), true, String(status));
+  assert.equal(options.shouldCount(new Error('steam-api-http-403')), false, 'a private profile is an answer');
 });
 
 test('a request is cut short by the caller signal, on top of its own timeout', async () => {

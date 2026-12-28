@@ -53,29 +53,87 @@ function killProcessesUsing(userDataDir) {
   }
 }
 
-// The explicit `timeout` matters as much as trying several browsers: without it a browser that
-// starts but never speaks CDP hangs this test, and the suite with it, forever.
-async function launchBrowser(extraArgs) {
+/*
+  The explicit `timeout` matters as much as trying several browsers: without it a browser that
+  starts but never speaks CDP hangs this test, and the suite with it, forever. The second one is for a
+  saturated PC, where every browser misses the first and the whole file would be skipped.
+*/
+const LAUNCH_TIMEOUTS_MS = [30000, 120000];
+
+async function startBrowser(extraArgs, launch = puppeteer.launch) {
   const failures = [];
-  for (const executablePath of findBrowsers()) {
-    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-browser-'));
-    try {
-      const browser = await puppeteer.launch({
-        executablePath,
-        headless: true,
-        timeout: 30000,
-        protocolTimeout: 60000,
-        userDataDir,
-        args: ['--no-sandbox', '--disable-gpu'].concat(extraArgs || []),
-      });
-      return { browser, executablePath, userDataDir, failures };
-    } catch (err) {
-      failures.push(`${path.basename(executablePath)}: ${String(err.message || err).split('\n')[0]}`);
-      killProcessesUsing(userDataDir);
-      await removeBrowserProfile(userDataDir, killProcessesUsing);
+  let candidates = findBrowsers();
+  for (const timeout of LAUNCH_TIMEOUTS_MS) {
+    const slow = [];
+    for (const executablePath of candidates) {
+      const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-browser-'));
+      try {
+        const browser = await launch({
+          executablePath,
+          headless: true,
+          timeout,
+          protocolTimeout: 60000,
+          userDataDir,
+          args: ['--no-sandbox', '--disable-gpu'].concat(extraArgs || []),
+        });
+        return { browser, executablePath, userDataDir, failures };
+      } catch (err) {
+        if (err.name === 'TimeoutError') slow.push(executablePath);
+        failures.push(`${path.basename(executablePath)}: ${String(err.message || err).split('\n')[0]}`);
+        killProcessesUsing(userDataDir);
+        await removeBrowserProfile(userDataDir, killProcessesUsing);
+      }
     }
+    candidates = slow;
   }
   return { browser: null, executablePath: null, userDataDir: null, failures };
+}
+
+/*
+  When test/run.js puts several files in one process (helpers/sharedProcess.js), they use one browser
+  per set of launch flags: each launchBrowser() then answers a browser whose pages live in a context of
+  their own, and closing it closes that context only.
+*/
+const SHARED = Symbol.for('aw.test.browsers');
+
+async function sharedLaunch(pool, extraArgs) {
+  const key = (extraArgs || []).join(' ');
+  if (!pool.has(key)) {
+    pool.set(
+      key,
+      startBrowser(extraArgs).then((launched) => ({ ...launched, shutDown: () => stopBrowser(launched.browser, launched.userDataDir) }))
+    );
+  }
+  const launched = await pool.get(key);
+  if (!launched.browser) return { browser: null, executablePath: null, userDataDir: null, failures: launched.failures };
+  if (!launched.browser.connected) {
+    // A test closed or crashed it: the next one gets a fresh browser rather than its failure.
+    pool.delete(key);
+    return sharedLaunch(pool, extraArgs);
+  }
+  const contexts = [await launched.browser.createBrowserContext()];
+  const own = {
+    newPage: () => contexts[0].newPage(),
+    pages: async () => (await Promise.all(contexts.map((context) => context.pages()))).flat(),
+    createBrowserContext: async (options) => {
+      contexts.push(await launched.browser.createBrowserContext(options));
+      return contexts[contexts.length - 1];
+    },
+    close: () => Promise.all(contexts.splice(0).map((context) => context.close().catch(() => {}))),
+  };
+  const browser = new Proxy(launched.browser, {
+    get(target, name) {
+      if (Object.hasOwn(own, name)) return own[name];
+      const value = Reflect.get(target, name, target);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  return { browser, executablePath: launched.executablePath, userDataDir: null, failures: launched.failures };
+}
+
+function launchBrowser(extraArgs) {
+  const pool = globalThis[SHARED];
+  return pool ? sharedLaunch(pool, extraArgs) : startBrowser(extraArgs);
 }
 
 function skipReason(failures) {
@@ -90,7 +148,7 @@ function skipReason(failures) {
   only runs when close() failed. removeBrowserProfile() still calls it from inside its retry loop,
   so a profile actually held by a survivor is not left behind.
 */
-async function closeBrowser(browser, userDataDir) {
+async function stopBrowser(browser, userDataDir) {
   let closed = true;
   if (browser) {
     closed = await browser
@@ -101,6 +159,8 @@ async function closeBrowser(browser, userDataDir) {
   if (!closed) killProcessesUsing(userDataDir);
   await removeBrowserProfile(userDataDir, killProcessesUsing);
 }
+
+const closeBrowser = (browser, userDataDir) => (globalThis[SHARED] && !userDataDir ? browser && browser.close() : stopBrowser(browser, userDataDir));
 
 /*
   One browser per test file instead of one per test: starting Chromium costs more than most tests.
@@ -128,4 +188,4 @@ function sharedBrowser(extraArgs) {
   };
 }
 
-module.exports = { findBrowsers, launchBrowser, closeBrowser, sharedBrowser, killProcessesUsing, skipReason, puppeteer };
+module.exports = { findBrowsers, startBrowser, launchBrowser, closeBrowser, sharedBrowser, killProcessesUsing, skipReason, puppeteer };

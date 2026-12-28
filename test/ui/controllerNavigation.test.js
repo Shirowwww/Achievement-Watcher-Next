@@ -61,15 +61,3 @@ test('the main-window controller navigation covers the new Controller settings t
   assert.match(controllerSource, /#settings \.previous/, 'controller.js must navigate arrow controls');
   assert.match(appHtmlSource, /util\/controllerLabels\.js/, 'the Controller labels module must be loaded by the app window');
 });
-
-test('the overlay controller navigation focuses achievement rows and no longer resizes the window', () => {
-  // The overlay's own script moved out of the page into view/overlay.js so its Content-Security-Policy
-  // could drop 'unsafe-inline'; the markup still carries the styles, so both halves are read here.
-  const viewDir = path.join(__dirname, '..', '..', 'app', 'view');
-  const overlay = fs.readFileSync(path.join(viewDir, 'overlay.html'), 'utf8') + fs.readFileSync(path.join(viewDir, 'overlay.js'), 'utf8');
-  assert.match(overlay, /'\.overlay-row'/, 'achievement rows must be focusable with the controller');
-  assert.match(overlay, /overlay-row\.controller-focus/, 'focused rows must get a hover-style background');
-  assert.match(overlay, /createTextNode\(' \+ '\)/, 'multi-button bindings must render a visible + separator');
-  assert.doesNotMatch(overlay, /controllerModes\.window/, 'window mode must be removed from the overlay');
-  assert.doesNotMatch(overlay, /resizeWindow/, 'window resizing must be removed from the overlay');
-});

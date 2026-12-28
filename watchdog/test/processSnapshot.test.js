@@ -261,15 +261,20 @@ test('the win-tasklist fallback agrees with the native path', { skip: WINDOWS_ON
   delete require.cache[require.resolve('../util/tasklist.js')];
   const fallback = require('../util/tasklist.js');
   try {
-    const processes = await fallback.list();
+    // Side by side: each call spawns tasklist.exe.
+    const [processes, selfRunning, missingRunning] = await Promise.all([
+      fallback.list(),
+      fallback.isProcessRunning(self),
+      fallback.isProcessRunning('aw-no-such-binary.exe'),
+    ]);
     assert.ok(processes.some((entry) => entry.pid === process.pid));
     // Only observed once a call has actually fallen through, which is exactly when the playtime
     // monitor logs it (it seeds a snapshot before writing the line).
     assert.equal(fallback.usingNativeSnapshot(), false);
     // Regression guard: win-tasklist's own isProcessRunning() filters on `STATUS eq RUNNING`, which
     // answers false for an ordinary running process, so the fallback must not use it.
-    assert.equal(await fallback.isProcessRunning(self), true);
-    assert.equal(await fallback.isProcessRunning('aw-no-such-binary.exe'), false);
+    assert.equal(selfRunning, true);
+    assert.equal(missingRunning, false);
   } finally {
     snapshotModule.listSync = listSync;
     delete require.cache[require.resolve('../util/tasklist.js')];

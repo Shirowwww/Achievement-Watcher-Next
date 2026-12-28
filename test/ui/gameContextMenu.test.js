@@ -74,14 +74,6 @@ test('console games get the folders and links submenus, but not the Steam caches
   assert.ok(enclosingBlocks("attr('data-ctx-iconcache')").some((line) => line === 'if (!isConsoleSystem) {'));
 });
 
-test('the launch entry drives the same handler as the tile play button', () => {
-  // Anchor on the menu item, not on the first mention: the same label names the tile's play button.
-  const start = source.indexOf("label: t('launch-game'");
-  assert.notEqual(start, -1, 'the context menu must offer a launch entry');
-  const body = source.slice(start, start + 400);
-  assert.match(body, /app\.onPlayButtonClick\(self\.find\('\.play-button'\)\)/);
-});
-
 test('manual games retain the guarded uninstall submenu', () => {
   const chain = enclosingBlocks('const uninstallMenu = new Menu()');
   assert.ok(

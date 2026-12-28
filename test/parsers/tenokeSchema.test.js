@@ -60,8 +60,6 @@ try {
   assert.equal(schema[0].description, 'Handle your first customer');
   assert.equal(schema[0].icon, 'https://steamcdn-a.akamaihd.net/steamcommunity/public/images/apps/2885870/1903.jpg');
   assert.equal(schema[1].max_progress, 30);
-
-  console.log('PASS: TENOKE appid + local achievement schema');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

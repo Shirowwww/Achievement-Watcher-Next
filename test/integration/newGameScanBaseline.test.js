@@ -6,39 +6,63 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
+const { lift } = require('../helpers/liftSource.js');
 
 const root = path.join(__dirname, '..', '..');
 const appUi = fs.readFileSync(path.join(root, 'app', 'app.js'), 'utf8');
 const refreshUi = fs.readFileSync(path.join(root, 'app', 'ui', 'refresh.js'), 'utf8');
-const scan = appUi.slice(appUi.indexOf('async function runNewGameScan'), appUi.indexOf('function forgetScanCaches'));
 
-test('the detector diffs discovery against the previous discovery, never against the rendered list', () => {
-  assert.match(appUi, /let knownDiscoveredAppids = null;/);
-  assert.match(scan, /const previous = knownDiscoveredAppids;/);
-  assert.match(scan, /knownDiscoveredAppids = new Set\(discovered\);/);
-  assert.match(scan, /discovered\.filter\(\(id\) => !previous\.has\(id\)/);
-  assert.doesNotMatch(scan, /gameList/, 'the rendered list must not take part in the diff');
+// The two real functions over a fake renderer: discovery answers `found`, a refresh is recorded.
+function detector() {
+  const world = { found: [], refreshes: [] };
+  const fns = lift(
+    appUi,
+    ['runNewGameScan', 'seedNewGameScanBaseline', 'isPersistentlyUnrenderable'],
+    {
+      $: () => Object.assign([], { is: () => false }),
+      performance,
+      isDev: false,
+      debug: { log: (line) => assert.doesNotMatch(String(line), /failed/) },
+      foldersUnchanged: async () => false,
+      checkLauncherDatabases: async () => {},
+      armFolderWatch: () => {},
+      seedLauncherDatabaseBaseline: async () => {},
+      scanHost: { detectInstalledAppids: async () => world.found },
+      app: { config: {}, onStart: (options) => world.refreshes.push(options) },
+    },
+    ['FULL_DISCOVERY_EVERY_TICKS', 'newGameScanTicks', 'scanInFlight', 'knownDiscoveredAppids', 'unrenderableAppids', 'UNRENDERABLE_MISS_LIMIT']
+  );
+  return Object.assign(world, fns);
+}
+
+test('the first tick only establishes a baseline, so a cold start cannot refresh on nothing', async () => {
+  const world = detector();
+  world.found = ['480'];
+  await world.runNewGameScan();
+  assert.deepEqual(world.refreshes, []);
 });
 
-test('the first tick only establishes a baseline, so a cold start cannot refresh on nothing', () => {
-  assert.match(scan, /if \(previous === null\) return;/);
+test('only a genuinely new appid refreshes, even when the list never rendered an old one', async () => {
+  const world = detector();
+  world.found = ['480', '620'];
+  // 620 is discovered and never rendered (merged, hidden or without a list).
+  await world.seedNewGameScanBaseline([{ appid: '480' }]);
+  await world.runNewGameScan();
+  assert.deepEqual(world.refreshes, [], 'an install made before the seed is not new');
+  world.found = ['480', '620', '730'];
+  await world.runNewGameScan();
+  assert.deepEqual(world.refreshes, [{ cacheFirst: true }], 'which re-seeds the watchdog index');
+  await world.runNewGameScan();
+  assert.equal(world.refreshes.length, 1, 'once');
 });
 
-test('a completed scan seeds the baseline, so an install during the scan is still detected', () => {
+test('a completed scan seeds the baseline', () => {
   assert.match(appUi, /self\.hasCompletedFirstScan = true;[\s\S]*?seedNewGameScanBaseline\(list\);/);
-  assert.match(appUi, /function seedNewGameScanBaseline\(renderedList\) \{\s*return scanHost\s*\.detectInstalledAppids\(app\.config\)/);
-});
-
-test('a genuinely new appid still triggers the refresh that re-seeds the watchdog index', () => {
-  // Cache-first: the new game is fetched, the others are read from their caches (util/cacheFreshness.js).
-  assert.match(scan, /if \(fresh\.length > 0\) \{[\s\S]*?app\.onStart\(\{ cacheFirst: true \}\)/);
 });
 
 test('a manual refresh clears the resolve caches without touching the baseline', () => {
   assert.match(refreshUi, /forgetScanCaches\(\);/);
   assert.match(appUi, /function forgetScanCaches\(\)[\s\S]*?steamParser\.forgetUnresolved\(\)[\s\S]*?steamParser\.forgetLocalSchemaLocations\(\)/);
-  // The old write-off keyed on the rendered list is gone; the diff is discovery-against-discovery.
-  assert.doesNotMatch(appUi, /unrenderedAppids/);
   // The miss counter that survives it exists for a different failure - discovery itself dropping a
   // phantom appid and re-finding it - and a manual refresh must reset it, or a game the user just
   // fixed by hand would stay suppressed.

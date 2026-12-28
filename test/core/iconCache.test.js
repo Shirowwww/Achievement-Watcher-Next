@@ -26,5 +26,3 @@ const g = [
   { dir: 'ancient', size: 100, atimeMs: 1 },
 ];
 assert.deepStrictEqual(selectStaleIconFolders(g, 100), ['ancient']);
-
-console.log('iconCache.test.js: all assertions passed');

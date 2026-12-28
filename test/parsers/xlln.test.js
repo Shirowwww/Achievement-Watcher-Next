@@ -10,6 +10,7 @@
   records is left unread rather than half-read: a partial answer would relock achievements, then
   replay every one of them as a fresh unlock on the next pass.
 */
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -26,7 +27,17 @@ xlln.setIconRoot(path.join(temp, 'icons'));
 const realLocalAppData = process.env.LOCALAPPDATA;
 process.env.LOCALAPPDATA = path.join(temp, 'LocalAppData');
 
-(async () => {
+test.after(() => {
+  if (realLocalAppData === undefined) delete process.env.LOCALAPPDATA;
+  else process.env.LOCALAPPDATA = realLocalAppData;
+  try {
+    fs.rmSync(temp, { recursive: true, force: true });
+  } catch {
+    /* the OS will reclaim it */
+  }
+});
+
+test('XLiveLessNess: discovery, schema and unlock records', async () => {
   assert.strictEqual(xlln.parseTitleConfig('<x><titleid>4d5307d3</titleid></x>').titleId, '4D5307D3', 'the title id is normalised to upper case');
   assert.strictEqual(xlln.parseTitleConfig('<x><titleid>d3</titleid></x>').titleId, '000000D3', 'a short id is padded to eight digits');
   assert.strictEqual(xlln.parseTitleConfig('<x><titleversion>1.0</titleversion></x>'), null, 'a config with no title id says nothing');
@@ -137,7 +148,6 @@ process.env.LOCALAPPDATA = path.join(temp, 'LocalAppData');
 
     await assert.rejects(() => xlln.getGameData({ titleId: SAMPLE_TITLE_ID_HEX, exe: path.join(temp, 'absent.exe') }), /no readable achievement data/);
 
-    console.log('PASS: XLiveLessNess games are read from their own install, and refused when it disagrees');
   }
 
   /*
@@ -228,19 +238,5 @@ process.env.LOCALAPPDATA = path.join(temp, 'LocalAppData');
     fs.writeFileSync(spelledFile, Buffer.alloc(40));
     assert.deepStrictEqual(xlln.listDlcSpaFiles(spelled, 'ABCDEF12').map((entry) => entry.file), [spelledFile], 'the file is named as the disk spells it');
     assert.deepStrictEqual(xlln.DLC_LIMITS, { maxFiles: 128, maxFileBytes: 64 * 1024 * 1024, maxTotalBytes: 128 * 1024 * 1024 });
-    console.log('PASS: DLC packs add their own achievements, tagged, and untrusted or oversized packs are left out');
   }
-})()
-  .catch((err) => {
-    console.error(err);
-    process.exitCode = 1;
-  })
-  .finally(() => {
-    if (realLocalAppData === undefined) delete process.env.LOCALAPPDATA;
-    else process.env.LOCALAPPDATA = realLocalAppData;
-    try {
-      fs.rmSync(temp, { recursive: true, force: true });
-    } catch {
-      /* the OS will reclaim it */
-    }
-  });
+});

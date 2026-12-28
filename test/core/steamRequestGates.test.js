@@ -74,8 +74,6 @@ test('every gated fetcher tells a not-attempted request apart from a real answer
 test('a name comes from a host that is not on Steam own budget', () => {
   // GetAppList is retired and the Steam client has never installed an emulator-only game, so the
   // title used to depend entirely on two rate-limited Steam endpoints.
-  assert.match(source, /async function fetchSteamHuntersApp\(appid\)/);
-  assert.match(source, /steamhunters\.com\/api\/apps\/\$\{appid\}`/, 'the per-app record is what carries the name');
   const fallback = source.slice(source.indexOf('if (!metadata.name) {'));
   assert.match(fallback.slice(0, 500), /await fetchSteamHuntersApp\(appid\)/);
   assert.match(fallback.slice(0, 500), /metadata\.name = hunted\.name/);

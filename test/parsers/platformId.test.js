@@ -1,9 +1,10 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const { officialAppId, rawAppId, normalizeType } = require('../../app/util/platformId.js');
 
-(() => {
+test('platformId validation + collision-safe cache ids', () => {
   // officialAppId: namespaces the collision-prone native-id sources.
   // Ubisoft small ints overlap Steam appids → must be namespaced
   assert.equal(officialAppId('ubisoftOfficial', '1843'), 'uplay-1843');
@@ -28,6 +29,4 @@ const { officialAppId, rawAppId, normalizeType } = require('../../app/util/platf
   // normalizeType maps parser data.type to a platform tag.
   assert.equal(normalizeType('ubisoftOfficial'), 'ubisoft-official');
   assert.equal(normalizeType('gogOfficial'), 'gog-official');
-
-  console.log('PASS: platformId validation + collision-safe cache ids');
-})();
+});

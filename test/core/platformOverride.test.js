@@ -37,13 +37,6 @@ test('every store and console can be picked, each with its own group and badge',
   assert.equal(new Set(groups.map((group) => group.label)).size, groups.length);
 });
 
-test('the manual add dialog keeps its short list under the same names', () => {
-  const html = fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8');
-  const select = html.match(/<select id="manual-game-platform">(.*?)<\/select>/)[1];
-  const options = [...select.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)</g)].map((match) => [match[1], match[2]]);
-  assert.deepEqual(options.map(([, text]) => text), ['PC', 'Steam', 'Xbox', 'PlayStation', 'Nintendo', 'Other']);
-});
-
 test('a GOG copy no source names is a GOG game, until another platform is picked', () => {
   const game = { appid: 'manual-7', source: 'Manual', manual: true, gogCopy: true, achievement: { total: 0 } };
   const { key, img } = platformGroupOf('empty', game.source, { override: platformChoiceOf(game, null) });

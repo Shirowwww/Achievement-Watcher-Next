@@ -127,11 +127,14 @@ test('a card still sliding in is not reported as settled', { timeout: 60000 }, a
       </style>
       <div class="card"><span class="exit">${TITLE}</span></div>`
     );
-    const started = Date.now();
-    const state = await page.evaluate(probeSource(5000));
+    // Timed on the page, by the glow that started with the slide: a busy machine reaches the probe late.
+    const { state, at } = await page.evaluate(`Promise.resolve(${probeSource(5000)}).then((state) => ({
+      state,
+      at: document.querySelector('.card').getAnimations().find((a) => a.animationName === 'glow').currentTime,
+    }))`);
     assert.equal(state, 'settled');
-    assert.ok(Date.now() - started >= 1100, 'answered before the entry ended');
-    assert.ok(Date.now() - started < 3000, 'an endless glow or a later exit must not hold the answer back');
+    assert.ok(at >= 1100, `answered before the entry ended (${at} ms in)`);
+    assert.ok(at < 4000, `an endless glow or a later exit must not hold the answer back (${at} ms in)`);
   } finally {
     await page.close();
   }

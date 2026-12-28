@@ -2,6 +2,7 @@
 
 // Offline orchestration test for GSE's mandatory generate_interfaces step. A tiny Node shim
 // stands in for the official executable; the production archive/executable is verified separately.
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -9,7 +10,7 @@ const path = require('path');
 const gbe = require(path.join(__dirname, '..', '..', 'app', 'parser', 'gbeInstaller.js'));
 const { signedPe } = require(path.join(__dirname, '..', 'helpers', 'fakePe.js'));
 
-(async () => {
+test('generate_interfaces no-interface output is non-fatal', async () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-gse-interfaces-test-'));
   try {
     const game = path.join(temp, 'game');
@@ -52,11 +53,7 @@ const { signedPe } = require(path.join(__dirname, '..', 'helpers', 'fakePe.js'))
     assert.strictEqual(skipped.generated, false);
     assert.strictEqual(skipped.reason, 'no-interfaces');
     assert.ok(!fs.existsSync(path.join(noInterfacesSettings, 'steam_interfaces.txt')), 'no-interface DLL should not create steam_interfaces.txt');
-    console.log('PASS: generate_interfaces no-interface output is non-fatal');
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });

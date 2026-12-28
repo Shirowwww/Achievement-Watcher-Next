@@ -14,7 +14,9 @@ const { rendererSource } = require('../helpers/rendererSource.js');
 const recomp = require('../../app/parser/recompAchievements.js');
 const recompLauncher = require('../../app/util/recompLauncher.js');
 const sourceIdentity = require('../../app/util/sourceIdentity.js');
-const { platformGroupOf } = require('../../app/util/platformGroups.js');
+const platformGroups = require('../../app/util/platformGroups.js');
+const { platformGroupOf } = platformGroups;
+const { lift } = require('../helpers/liftSource.js');
 
 // The inputs of xcx-recomp's own recomplauncher.json (jmars125/xcx-recomp).
 const XCX_INPUTS = [
@@ -87,12 +89,25 @@ test('a list naming a console is kept when the manifest names none', () => {
   assert.equal(record.data.console, 'Xbox 360');
 });
 
-test('a platform the player picked names the tooltip console too', () => {
-  const source = rendererSource();
-  const label = source.slice(source.indexOf('function recompPortLabel('), source.indexOf('function statusBadgeFor('));
+// The renderer's own badge functions, lifted over plain stubs.
+function statusBadge(game) {
+  const { statusBadgeFor } = lift(rendererSource(), ['statusBadgeFor', 'ownershipBadgeFor', 'recompPortLabel'], {
+    t: (key, english) => english,
+    sourceIdentity,
+    platformGroups,
+    platformChoiceFor: () => game.choice || '',
+    purchasedPlatformFor: () => '',
+    isRetroAchievementsGame: () => false,
+    healthDotFor: () => ({ state: 'ok', label: 'health' }),
+  });
+  return statusBadgeFor(game);
+}
 
-  assert.match(label, /platformChoiceFor\(game\)/);
-  assert.match(label, /portConsoleFamily\(consoleName\) !== choice/);
+test('a platform the player picked names the tooltip console too', () => {
+  const port = { source: 'PC Port', console: 'Xbox 360' };
+  assert.equal(statusBadge(port).label, 'Recompiled game - Xbox 360');
+  assert.equal(statusBadge({ ...port, choice: 'playstation' }).label, 'Recompiled game - PlayStation');
+  assert.equal(statusBadge({ ...port, choice: 'xbox' }).label, 'Recompiled game - Xbox 360', 'the same maker keeps the console');
 });
 
 test('an installed port with no list and no unlock yet still names its console', () => {
@@ -118,14 +133,12 @@ test('a manifest naming no dump, or dumps of several consoles, names no console'
 });
 
 test('every recompiled port gets the recomp badge, not the health dot', () => {
-  const source = rendererSource();
-  const ownership = source.slice(source.indexOf('function ownershipBadgeFor('), source.indexOf('function statusBadgeFor('));
-
-  assert.match(ownership, /recompPortLabel\(game\)/, 'a recomp source without its own sentence still gets one');
-  assert.match(ownership, /function recompPortLabel\(game\)[\s\S]*sourceIdentity\.isRecompSource\(game\.source\)/);
-  assert.match(ownership, /consoleName \? `\$\{label\} - \$\{consoleName\}`/, 'the badge names the console');
-  const status = source.slice(source.indexOf('function statusBadgeFor('), source.indexOf('function statusBadgeHtml('));
-  assert.ok(status.indexOf('ownershipBadgeFor(game)') < status.indexOf('healthDotFor(game)'), 'the recomp badge is asked before the dot');
+  for (const source of ['PC Port', 'PS4 Recomp', 'Xbox 360 Recomp']) {
+    assert.ok(sourceIdentity.isRecompSource(source), source);
+    const badge = statusBadge({ source });
+    assert.deepEqual([badge.kind, badge.state], ['info', 'recomp'], source);
+  }
+  assert.equal(statusBadge({ source: 'Goldberg' }).kind, 'health');
 });
 
 test('a dump format named like an object property is no console', () => {

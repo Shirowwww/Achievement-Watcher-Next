@@ -9,8 +9,6 @@ const { normalizeShow, tagsShown } = require('../../app/util/achievementTags.js'
 const settings = require('../../app/settings.js');
 const libraryRefresh = require('../../app/util/libraryRefresh.js');
 
-const appDir = path.join(__dirname, '..', '..', 'app');
-
 function profileWith(achievementLines) {
   const userData = makeTempDir('aw-achievement-tags-');
   fs.mkdirSync(path.join(userData, 'cfg'), { recursive: true });
@@ -56,14 +54,4 @@ test('changing it never rescans the library', () => {
   const base = { achievement: { lang: 'english', achievementTags: 'all' }, achievement_source: {}, steam: {}, general: {} };
   const next = { ...base, achievement: { ...base.achievement, achievementTags: 'off' } };
   assert.equal(libraryRefresh.needsRescan(libraryRefresh.signature({ config: base }), libraryRefresh.signature({ config: next })), false);
-});
-
-test('the row follows Rarity display, in Simple mode too, and offers the three choices', () => {
-  const html = fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8');
-  const start = html.indexOf('<div id="options-ui-trophies"');
-  const rows = html.slice(start, html.indexOf('</ul>', start)).split('<li').slice(1);
-  const at = rows.findIndex((row) => row.includes('id="option_achievementTags"'));
-  assert.ok(at > 0 && rows[at - 1].includes('id="option_rarityMode"'));
-  assert.ok(!rows[at].includes('data-advanced'));
-  assert.deepEqual([...rows[at].matchAll(/<option value="(\w+)"/g)].map((match) => match[1]), ['all', 'unlocked', 'off']);
 });

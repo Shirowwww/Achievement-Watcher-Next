@@ -8,25 +8,23 @@ const { test } = require('node:test');
 const root = path.join(__dirname, '..', '..');
 const init = fs.readFileSync(path.join(root, 'app', 'electron', 'init.js'), 'utf8');
 
-test('custom notification placement follows its saved display instead of the cursor display', () => {
-  assert.match(init, /function notificationPlacementArea\(customAnchor = null\)/);
-  assert.match(init, /getDisplayNearestPoint\(\{[\s\S]*?customAnchor\.x[\s\S]*?customAnchor\.y/);
-  assert.match(init, /savedDisplay\.bounds/);
-  assert.match(init, /const requestedAnchor = gamePreset\.normalizeCustomPosition\(data\.customPosition\)/);
-  assert.match(init, /const savedGameAnchor = gamePositionAppid \? gamePreset\.getSettings\(gamePositionAppid\)\.customPosition : null/);
-  assert.match(
-    init,
-    /customAnchor = requestedAnchor \|\| savedGameAnchor \|\| notificationPlacement\.savedAnchor\(readOverlayBounds\(\), data\.customAnchor\)/
-  );
-  assert.match(init, /notificationPlacementArea\(customAnchor\)/);
+test('a popup is placed on its saved display, else the cursor one, against the whole screen', () => {
+  const start = init.indexOf('function notificationPlacementArea(');
+  const source = init.slice(start, init.indexOf('\n}\n', start) + 2);
+  const display = (x) => ({ bounds: { x, y: 0, width: 1920, height: 1080 }, workArea: { x, y: 0, width: 1920, height: 1040 } });
+  const screen = {
+    getDisplayNearestPoint: (point) => display(point.x >= 1920 ? 1920 : 0),
+    getCursorScreenPoint: () => ({ x: 10, y: 10 }),
+    getPrimaryDisplay: () => display(0),
+  };
+  const area = new Function('require', `${source}; return notificationPlacementArea;`)(() => ({ screen }));
+  assert.deepEqual(area({ x: 2000, y: 100 }), display(1920).bounds);
+  assert.deepEqual(area(), display(0).bounds, 'full bounds, so a bottom anchor reaches the screen edge');
 });
 
-test('notifications are placed against the whole display, so an edge anchor reaches the edge', () => {
-  // Against display.workArea a bottom anchor floats above the taskbar instead of sitting on the
-  // screen edge the user picked. Both the placement area and the margin have to agree on that.
-  assert.match(init, /if \(display && display\.bounds\) return display\.bounds/);
-  assert.doesNotMatch(init, /if \(display && display\.workArea\) return display\.workArea/);
-  assert.doesNotMatch(init, /margin: position === 'custom' \? 0 : undefined/);
+test('a saved per-game or global anchor is what places the popup', () => {
+  assert.match(init, /const savedGameAnchor = gamePositionAppid \? gamePreset\.getSettings\(gamePositionAppid\)\.customPosition : null/);
+  assert.match(init, /notificationPlacementArea\(customAnchor\)/);
 });
 
 test('Windows repositioning persists on move and real custom popups keep exact bounds', () => {

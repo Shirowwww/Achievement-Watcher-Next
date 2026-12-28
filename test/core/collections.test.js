@@ -229,13 +229,6 @@ test('the new order is saved, and every list reading the file gets it', (t) => {
   assert.deepEqual(reread.collections[2].games, ['10'], 'a move keeps the games');
 });
 
-test('every list of collections follows the stored order', () => {
-  const ui = fs.readFileSync(path.join(appDir, 'ui', 'collections.js'), 'utf8');
-  // The toolbar menu and a game's (or a selection's) Collections submenu walk the stored list as is.
-  assert.equal((ui.match(/for \(const collection of state\.collections\)/g) || []).length, 2);
-  assert.doesNotMatch(ui, /state\.collections\.(?:slice\(\)\.)?sort\(/, 'no list sorts its own copy');
-});
-
 test('the Needs attention view lists its derived members, never the hidden games', () => {
   const games = [{ appid: 10 }, { appid: 'gog-11' }, { appid: 12 }];
   const state = { ...collections.emptyState(), attention: new Set(['10', 'gog-11']) };

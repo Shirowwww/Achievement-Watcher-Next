@@ -15,18 +15,8 @@ for (const card of ['Epic', 'Steam', 'Xbox', 'RetroAchievements']) {
   test(`the ${card} account card repaints its state labels on a language change`, () => {
     const start = settings.indexOf(`registerLocaleRefresh(function apply${card}Labels()`);
     assert.ok(start > 0, `apply${card}Labels must exist`);
-    const refreshAt = settings.indexOf('async function refresh()', start);
-    const apply = settings.slice(start, refreshAt);
-    assert.match(apply, /if \(lastStatus\) repaintAccountState\(status, \(\) => paintStatus\(lastStatus\)\);/);
-
-    const paintAt = settings.indexOf('function paintStatus(s)', refreshAt);
-    const refresh = settings.slice(refreshAt, paintAt);
-    assert.ok(paintAt > refreshAt, `the ${card} card paints through paintStatus`);
-    assert.match(refresh, /lastStatus = s;\s*paintStatus\(s\);\s*status\.data\('stateText', status\.text\(\)\);/);
-
-    const declared = settings.lastIndexOf('let lastStatus = null;', start);
-    const cardStart = settings.lastIndexOf('(function ', start);
-    assert.ok(declared > cardStart, `lastStatus is declared inside the ${card} card, before its refresher runs`);
+    const apply = settings.slice(start, settings.indexOf('async function refresh()', start));
+    assert.match(apply, /repaintAccountState\(status, \(\) => paintStatus\(lastStatus\)\)/);
   });
 }
 

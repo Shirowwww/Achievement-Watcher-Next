@@ -7,6 +7,9 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { watchSteamAppcache, SETTLE_MS } = require('../../app/util/steamAppcacheWatch.js');
 
+test.before(() => test.mock.timers.enable({ apis: ['setTimeout'] }));
+test.after(() => test.mock.timers.reset());
+
 function harness({ rows, baseline = () => null, isWanted = () => true }) {
   let listener = null;
   const unlocks = [];
@@ -28,7 +31,7 @@ function harness({ rows, baseline = () => null, isWanted = () => true }) {
     },
   });
   const change = (name) => listener('change', name);
-  const settle = () => new Promise((resolve) => setTimeout(resolve, SETTLE_MS + 50));
+  const settle = () => test.mock.timers.tick(SETTLE_MS + 50);
   return { watcher, unlocks, progress, reads, change, settle };
 }
 

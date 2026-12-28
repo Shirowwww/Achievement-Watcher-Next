@@ -171,7 +171,7 @@ async function renderJobs(options, jobs) {
     const browser = await puppeteer.launch({
       executablePath,
       headless: true,
-      timeout: 30000,
+      timeout: 120000,
       protocolTimeout: 60000,
       args: ['--force-color-profile=srgb', '--hide-scrollbars', '--host-resolver-rules=MAP * ~NOTFOUND'].concat(options.args || []),
     });

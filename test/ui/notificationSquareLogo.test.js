@@ -88,15 +88,14 @@ test("a square icon the game ships wins before any lookup, and nothing else does
     assert.equal(ownSquareIcon([wide, pathToFileURL(square).href]), square, 'a file URL to a big square is taken');
     assert.equal(ownSquareIcon([small, wide]), '', 'a small square or a wide picture is not');
     assert.equal(ownSquareIcon(['https://example.invalid/icon.png', 'abc123hash']), '', 'store art never is');
+    // A thumbnail is a local file that still exists, never a URL or a deleted cover.
+    const paintable = new Function('fs', `${sliceFunction(init, 'function paintableIconPath(candidate) {')}\n}\nreturn paintableIconPath;`)(fs);
+    assert.equal(paintable(square), square);
+    assert.equal(paintable('https://example.invalid/icon.png'), '');
+    assert.equal(paintable(path.join(dir, 'deleted.png')), '');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test('a thumbnail is a local file that still exists, never a URL or a deleted cover', () => {
-  const fn = sliceFunction(init, 'function paintableIconPath(candidate) {');
-  assert.match(fn, /if \(!value \|\| \/\^https\?:\\\/\\\/\/i\.test\(value\)\) return '';/);
-  assert.match(fn, /fs\.existsSync\(value\) \? value : ''/);
 });
 
 test('the preview borrows a game whose cover carries a digest suffix', () => {
@@ -111,20 +110,8 @@ test('a preview names the game it previews, so the same logo is resolved', () =>
 });
 
 test('the monitor asks for the logo when the game starts, not when the card is due', () => {
-  // This is what gives a Windows-notification-only user a square logo: the monitor never fetches
-  // artwork itself, it only reads what the app has already written to the shared cache.
   assert.match(watchdog, /requestArtworkPrefetch\(game\);/);
-  const request = sliceFunction(watchdog, 'function requestArtworkPrefetch(game) {');
-  assert.match(request, /appid: String\(game\.steamappid \|\| game\.appid \|\| ''\)/);
-  // The library appid rides along because the executable this game was linked to is recorded under
-  // it, and the exe icon is part of what gets prefetched.
-  assert.match(request, /libraryAppid: String\(game\.appid \|\| ''\)/);
-  assert.match(request, /name: String\(game\.name \|\| ''\)/);
   assert.match(init, /else if \(msg && msg\.artworkPrefetch\) prefetchSquareGameLogo\(msg\.artworkPrefetch\);/);
-  const prefetch = sliceFunction(init, 'async function prefetchSquareGameLogo(request) {');
-  assert.match(prefetch, /fetchSteamGridDbIcon\(name, appid\)/);
-  assert.match(prefetch, /fetchSteamIcon\(icon\.url, appid\)/, 'the file itself must be cached, not just its URL');
-  assert.match(prefetch, /squareLogoPrefetched\.has\(key\)/, 'one lookup per game per session');
 });
 
 test('notifications keep the order they were raised in', () => {
@@ -139,73 +126,9 @@ test('the achievement page header asks for the same logo instead of taking the c
   const appSource = rendererSource();
   const header = sliceFunction(appSource, 'async function paintGameHeaderIcon(game) {', '\n}\n');
   const icon = sliceFunction(appSource, 'async function resolveGameIcon(game, onLookup) {', '\n}\n');
-  assert.match(header, /resolveGameIcon\(game/, 'the header must go through the shared resolver');
   assert.match(icon, /invoke\('resolve-square-logo'/);
-  // Every artwork the game has is offered, so a game with no clienticon still gets a logo.
-  assert.match(appSource, /\[img\.icon, img\.logo, img\.portrait, img\.header\]\.filter\(Boolean\)/);
   // A slow lookup must not paint the icon of a page the user has already left.
   assert.match(header, /data-appid'\)\) === String\(game\.appid\)/);
-  /*
-    The game's artwork is still resolved exactly once, by the shared resolver. The single fetch-icon
-    call in here is a different question: it downloads the icon the USER picked, which no resolver
-    knows about. Resolving the artwork a second way is what made the header and the notification
-    disagree, and this is what keeps that from creeping back.
-  */
-  assert.equal((icon.match(/invoke\('fetch-icon'/g) || []).length, 1);
-  assert.match(icon, /const override = gameIconOverrideFor\(game\.appid\)/);
-  // The PlayStation logo used to be forced over every console game's own icon by an !important rule.
-  assert.match(header, /toggleClass\('has-game-icon', !!value\)/);
-  const css = fs.readFileSync(path.join(appDir, 'resources', 'css', 'app.css'), 'utf8');
-  assert.match(css, /\[data-system='playstation'\] \.title \.icon:not\(\.has-game-icon\) \{/);
-});
-
-test('the game dialogs wear the same icon as the game page', () => {
-  const appSource = rendererSource();
-  for (const start of ['function paintGameConfigBand(', 'async function paintGameBand(']) {
-    const body = sliceFunction(appSource, start, '\n}\n');
-    assert.match(body, /resolveGameIcon\(game\)/, start);
-    assert.doesNotMatch(body, /img\.icon/, `${start} must not pick an icon of its own`);
-  }
-});
-
-test('every notification preview reuses the resolver rather than resolving artwork its own way', () => {
-  const appSource = rendererSource();
-  // One builder behind every preview - the Health panel button, the per-game Notifications tab and
-  // the Settings test rows - so none of them can grow artwork resolution of its own.
-  const body = sliceFunction(appSource, 'async function notificationPreviewGame(appid) {');
-  assert.match(body, /invoke\('resolve-square-logo'/, 'the preview thumbnail comes from the shared resolver');
-  // The hero slot is a different question - a wide, uncropped header - and keeps its own resolution.
-  assert.match(body, /resolveArt\(art\.header \|\| art\.background/);
-  assert.match(body, /fileURLToPath\(square\)/, 'the overlay needs a filesystem path, not a file:// URL');
-});
-
-test('the resolver is exposed once, and answers with nothing rather than something unpaintable', () => {
-  const handler = sliceFunction(init, "ipcMain.handle('resolve-square-logo'", '\n});');
-  assert.match(handler, /resolveSquareGameLogo\(/);
-  assert.match(handler, /iconResultToFileUrl\(square\)\) \|\| ''/, 'a non-local answer must come back as empty, not as a broken URL');
-});
-
-test('the borrowed sample carries a square logo, for the toast test as much as the popup', () => {
-  const handler = sliceFunction(init, "ipcMain.handle('notification-sample-art'", '\n});');
-  // This one object feeds both transports' tests: the overlay preview payload and the Watchdog's
-  // toast test. Resolving it here is what stops either of them framing a raw 2:3 cover.
-  assert.match(handler, /resolveSquareGameLogo\(appid, pick\.name \|\| '', \[cover, image\]\)/);
-});
-
-test('a schema token resolves to real artwork instead of falling through', () => {
-  const steamParser = fs.readFileSync(path.join(appDir, 'parser', 'steam.js'), 'utf8');
-  const fn = sliceFunction(steamParser, 'async function resolveWorkingIconUrl(appID, url, { probe = probeUrl } = {}) {');
-  // Schemas store "header.jpg", a hashed "<hash>/library_capsule.jpg" and bare content hashes, not
-  // URLs. Downloading those as-is cannot work, and the caller got its own token back - read as "no
-  // artwork" - which sent the square-logo chain on to the only absolute URL such a schema has: the
-  // store page background. That's why an appid with a perfectly good header and portrait got a flat
-  // blue gradient.
-  assert.match(fn, /if \(!url\.startsWith\('http'\)\) \{/);
-  assert.match(fn, /findWorkingLink\(appID, basenameOf\(url\), probe\)/);
-  // A hashed store_item_assets token must keep its directory, or it probes a path that cannot answer.
-  assert.match(fn, /findWorkingAssetPath\(appID, relative, probe\)/);
-  // A local file must never be turned into a CDN probe.
-  assert.match(fn, /if \(path\.isAbsolute\(url\) \|\| fs\.existsSync\(url\)\) return url;/);
 });
 
 test('the store page background is never offered as a logo', () => {

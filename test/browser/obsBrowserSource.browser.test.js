@@ -125,6 +125,14 @@ test('an unlock paints the preset in a browser source, and nothing paints betwee
 
     const page = await context.newPage();
     await page.setViewport({ width: 474, height: 136 });
+    // The card lasts about a second, less than a busy machine can take between two polls: the page
+    // itself notes what was painted as the card comes up.
+    await page.evaluateOnNewDocument(() => {
+      new MutationObserver(() => {
+        if (window.painted || !document.querySelector('.ach.active')) return;
+        window.painted = getComputedStyle(document.body).display;
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    });
     // A short card keeps the test quick; the app passes the same override as a real duration setting.
     await page.goto(`${server.url}/obs/?duration=1200`, { waitUntil: 'domcontentloaded' });
 
@@ -150,7 +158,7 @@ test('an unlock paints the preset in a browser source, and nothing paints betwee
       time: Date.now(),
     });
 
-    assert.ok(await waitFor(page, () => document.querySelector('.ach') && document.querySelector('.ach').classList.contains('active')), 'the card must appear');
+    assert.ok(await waitFor(page, () => window.painted), 'the card must appear');
     // The card is on screen the moment the payload lands; its picture is still being fetched and
     // decoded, so `naturalWidth` has to be waited for rather than read on the same tick.
     assert.ok(
@@ -162,7 +170,7 @@ test('an unlock paints the preset in a browser source, and nothing paints betwee
     );
 
     const card = await page.evaluate(() => ({
-      display: getComputedStyle(document.body).display,
+      display: window.painted,
       title: document.querySelector('.title').textContent,
       detail: document.querySelector('.detail').textContent,
       game: document.querySelector('.game').textContent,

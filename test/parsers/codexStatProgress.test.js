@@ -3,6 +3,7 @@
 // A CODEX/RUNE save keeps stats in stats.ini under [UserStats], with dashed names, and ships no
 // steam_settings: progress has to map through the Steam client's schema, cached in AW's own folder.
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -26,7 +27,7 @@ function kvInt(key, val) {
   return Buffer.concat([Buffer.from([0x02]), cstr(key), b]);
 }
 
-(async () => {
+test('a GBE schema max comes from max_val', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-codex-progress-'));
   try {
     const appid = '1659420';
@@ -90,11 +91,7 @@ function kvInt(key, val) {
     );
     const local = steam.getLocalAchievementSchema(path.join(tmp, 'gbe'), '480');
     assert.equal(local[0].max_progress, 50);
-    console.log('PASS: a GBE schema max comes from max_val');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });

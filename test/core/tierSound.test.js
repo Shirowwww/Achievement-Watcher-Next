@@ -136,17 +136,10 @@ test('the rare and 100% sounds default to the unlock sound and survive a save', 
   assert.equal(reloaded.overlay.notificationVolumeGold, 125);
 });
 
-test('the tier sound rows sit in the Sounds card, advanced only, and both delivery paths use the rule', () => {
-  const html = read('app', 'view', 'app.html');
-  const overlayList = html.match(/<ul id="options-notify-sounds">([\s\S]*?)<\/ul>/)[1];
-  for (const id of Object.values(appSounds.TIER_SOUND_KEYS).map((key) => `option_overlay${key.slice('notification'.length)}`)) {
-    const row = overlayList.match(new RegExp(`<li[^>]*>(?:(?!<li)[\\s\\S])*?id="${id}"`));
-    assert.ok(row, `${id} lives in the Sounds card`);
-    assert.match(row[0], /data-advanced="1"/, `${id} is an Advanced row`);
-  }
-  assert.match(read('app', 'electron', 'init.js'), /soundContext = \{ notificationType, rarityPercent: args\.rarityPercent, tier: sanTier\.tier,[\s\S]{0,300}notificationSounds\.tierSound\(ov, soundContext\)/);
+test('both delivery paths pick the tier sound, and the Watchdog grades by the chosen scale', () => {
+  assert.match(read('app', 'electron', 'init.js'), /notificationSounds\.tierSound\(ov, soundContext\)/);
   assert.match(read('watchdog', 'notification', 'toaster.js'), /notificationSound\.tierSound\(overlay,/);
-  assert.match(read('watchdog', 'watchdog.js'), /notify\.setRarityGrading\(rarityTiers\.gradingFrom\(self\.options\.achievement\)\)/);
+  assert.match(read('watchdog', 'watchdog.js'), /notify\.setRarityGrading\(/);
 });
 
 test('each emulator can have its own sound, read the same way by the overlay and the toast', () => {

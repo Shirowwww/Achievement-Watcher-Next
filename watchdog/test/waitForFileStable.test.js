@@ -1,28 +1,15 @@
 'use strict';
 
-// Standalone test runner (no framework in the watchdog package).
-// Run with: node watchdog/test/waitForFileStable.test.js
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const waitForFileStable = require('../util/waitForFileStable.js');
 
-let passed = 0;
-async function test(name, fn) {
-  try {
-    await fn();
-    console.log(`  ok   - ${name}`);
-    passed += 1;
-  } catch (e) {
-    console.error(`  FAIL - ${name}\n         ${e.message}`);
-    process.exitCode = 1;
-  }
-}
-
 const tmp = (suffix) => path.join(os.tmpdir(), `aw-wffs-${process.pid}-${suffix}`);
 
-(async () => {
+test('waitForFileStable behaves as documented', async () => {
   await test('does not return until a file still being written has stopped growing', async () => {
     const file = tmp('growing.json');
     const chunk = '"a":1,';
@@ -63,6 +50,4 @@ const tmp = (suffix) => path.join(os.tmpdir(), `aw-wffs-${process.pid}-${suffix}
     const elapsed = Date.now() - start;
     assert.ok(elapsed < 200, `missing file should return promptly, took ${elapsed}ms`);
   });
-
-  console.log(`\n${passed} passed`);
-})();
+});

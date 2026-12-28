@@ -12,7 +12,8 @@ folders:
 - `site`: the website in `docs/`: guides, home page, galleries, generated files.
 
 Reusable code goes in `helpers` (`chromium.js` launches and closes the browser, `contrast.js` is the
-WCAG maths, `runReport.js` is the runner's reporter), and binary and HTML samples in `fixtures`.
+WCAG maths, `sharedProcess.js` runs several files in one process, `runReport.js` is the runner's
+reporter), and binary and HTML samples in `fixtures`.
 
 The Watchdog's own suite lives in `watchdog/test`. It resolves `regodit` and `koffi` from
 `watchdog/node_modules`, so the runner starts it as a second process in that folder. `npm test` from
@@ -22,22 +23,28 @@ rewrite a shipped asset, which `test/run.js` lists by name and runs one at a tim
 
 How `test/run.js` keeps the run short:
 
-- both suites run at the same time, the slowest browser files first (`LONGEST_FIRST`), so no long
-  file starts last;
+- both suites run at the same time, and files share processes (about 14 a process, 9 for the browser
+  tests, which then share one Chromium too): starting them cost more than the tests did. Between two
+  files, `helpers/sharedProcess.js` drops the loaded modules and puts back the environment, the
+  globals and the patched built-ins, so each file starts as if alone. A file that calls
+  `process.exit()` or `process.chdir()`, or runs as a bare async script, keeps a process of its own.
+  Node 22 runs one process per file, and so does `AW_TEST_SHARE=0`;
+- the long files listed in `LONGEST_FIRST` are dealt out first, so none is left to end the run alone;
 - `AW_TEST_CONCURRENCY` sets how many app files run together (default: cores minus one, at most 8;
   more is slower, the suite is CPU-bound);
-- a file that fails under load is rerun alone once: it is reported as `flaky` if it then passes and as
-  `FAILED` if it does not (`AW_TEST_RERUN=0` turns the rerun off);
+- a file that fails is rerun alone once: it is reported as `flaky` if it then passes (load, or
+  something an earlier file of its process left behind) and as `FAILED` if it does not (`AW_TEST_RERUN=0` turns the rerun off);
 - each batch gets a small temp root of its own (`TEMP` points into it), so tests that scan the folders
   above their working directory do not walk the machine's real Temp;
 - the run ends with the slowest files (`AW_TEST_SLOWEST` sets how many, default 8), then
   `=== total: N passed, F files failed, K flaky, Ss ===`; the exit code is 1 only when a file still
   fails.
 
-A browser test starts Chromium once for the whole file with `sharedBrowser(args)` from
-`helpers/chromium.js`, and runs each test in a fresh `BrowserContext` (`inContext(t, async (context)
-=> ...)`). A test that opens many pages at once gives each page a context of its own: a hidden tab of
-a shared context does not run animations or timers.
+A browser test asks `helpers/chromium.js` for its browser: `sharedBrowser(args)` and
+`inContext(t, async (context) => ...)` for one context per test, or `launchBrowser(args)` and
+`closeBrowser()`. In a shared process both answer the browser already running, with pages in a context
+of their own. A test that opens many pages at once gives each page a context: a hidden tab of a shared
+context does not run animations or timers.
 
 To run one family or one file from `app/`:
 

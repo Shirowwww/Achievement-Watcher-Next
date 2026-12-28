@@ -71,15 +71,6 @@ test('the long list is folded inside the dropdown, not behind a command row', ()
   assert.match(menu, /!items\.some\(\(item\) => item\.more && item\.index === select\.selectedIndex\)/, 'a selected extra theme opens the list unfolded');
 });
 
-test('theme rows stay plain so the selected one is obvious', () => {
-  // Tinting the options was tried at full palette and at a faint accent wash; a native <select>
-  // offers no control over how that swatch renders, and either way the list looked like a patchwork
-  // and the tint fought Chromium's highlight for the current row.
-  const optionFn = source.slice(source.indexOf('function themeOption'), source.indexOf('function populateThemeSelect'));
-  assert.doesNotMatch(optionFn, /background-color/, 'theme rows must not be tinted');
-  assert.doesNotMatch(optionFn, /\.css\(/, 'theme rows must not carry inline styling at all');
-});
-
 test('the light accent is muted enough for a pale background', () => {
   const light = themeLayers.BUILTIN_COLORS.light;
   const n = parseInt(light.accent.slice(1), 16);
@@ -109,45 +100,25 @@ test('light is the only light-based built-in and stays readable', () => {
   assert.ok(contrast(light.muted, light.bg) >= 4.5, 'light theme muted text must meet WCAG AA against its background');
 });
 
-test('a theme the picker offers survives being saved', () => {
-  /*
-    settings.js validates general.theme and rewrites anything it does not recognise back to
-    "default". It used to carry its own copy of the built-in names, and that copy never learned
-    about "light": the picker offered it, the stylesheet implemented it, and the next load quietly
-    reset it. Reading the theme engine here is what keeps the two from drifting again.
-  */
-  const validator = fs.readFileSync(path.join(appDir, 'settings.js'), 'utf8');
-  assert.doesNotMatch(
-    validator,
-    /\[\s*'default',\s*'(?:oled|light)'[^\]]*\]\.includes\(options\.general\.theme\)/,
-    'the theme validator must not hard-code a second list of built-ins'
-  );
-  assert.match(
-    validator,
-    /Object\.keys\(themeLayers\.BUILTIN_COLORS\)\.includes\(options\.general\.theme\)/,
-    'the theme validator must accept every palette the theme engine defines'
-  );
-
-  // Custom and user themes are not palettes in BUILTIN_COLORS, so they need their own branches.
-  assert.match(validator, /options\.general\.theme !== 'custom'/, 'the Custom theme must stay valid');
-  assert.match(validator, /\^user:/, 'user themes from <userData>\\themes must stay valid');
-});
-
-/*
-  A theme the user saved, or one somebody sent them, has to survive a restart too.
-
-  `pack:` was missing from the validator, so every read of options.ini rewrote an imported theme back
-  to Steam Blue - an imported theme was applied, saved with OK, and gone the next time the app
-  started. Saved themes live in the same value space, so this is now load-bearing for both.
-*/
-test('a saved or imported theme survives being saved', () => {
-  const validator = fs.readFileSync(path.join(appDir, 'settings.js'), 'utf8');
-  assert.match(validator, /\^pack:/, 'themes in <userData>\theme-packs must stay valid');
-
-  // The validator is a string check on purpose: it runs on every load, so it must not walk storage.
-  const block = validator.slice(validator.indexOf('options.general.theme !== \'custom\''));
-  const body = block.slice(0, block.indexOf('\n    }'));
-  assert.ok(!/readdirSync|existsSync|listInstalledThemes/.test(body), 'validating a theme name must not touch the disk');
+test('a chosen, saved or imported theme survives a reload, and an unknown one is reset', (t) => {
+  const settings = require(path.join(appDir, 'settings.js'));
+  const ini = require(path.join(appDir, 'util', 'ini.js'));
+  const userData = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'aw-theme-'));
+  t.after(() => fs.rmSync(userData, { recursive: true, force: true }));
+  t.mock.method(console, 'log', () => {});
+  settings.setUserDataPath(userData);
+  settings.load();
+  const file = path.join(userData, 'cfg', 'options.ini');
+  const reloaded = (theme) => {
+    const options = ini.parse(fs.readFileSync(file, 'utf8'));
+    options.general.theme = theme;
+    fs.writeFileSync(file, ini.stringify(options), 'utf8');
+    return settings.load().general.theme;
+  };
+  for (const theme of [...Object.keys(themeLayers.BUILTIN_COLORS), 'custom', 'user:mine.css', 'pack:mine']) {
+    assert.equal(reloaded(theme), theme);
+  }
+  assert.equal(reloaded('no-such-theme'), 'default');
 });
 
 /*

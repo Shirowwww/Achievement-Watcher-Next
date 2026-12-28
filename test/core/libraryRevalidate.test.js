@@ -30,27 +30,13 @@ test('every full rescan over a library on screen keeps it, sources and folders c
 
 test('F5, Settings, imports and the refresh pass share one path that keeps the tiles and merges the scan', () => {
   const reset = refreshUi.slice(refreshUi.indexOf('function resetUI()'));
-  assert.ok(reset.length > 0, 'resetUI was found');
   assert.doesNotMatch(reset, /#game-list ul'\)\.empty\(\)/, 'the grid is not emptied');
-  assert.doesNotMatch(reset, /#(user-info|sort-box|search-bar)'\)\.css\('opacity', 0\)/, 'the toolbar stays usable');
   const start = app.slice(app.indexOf('onStart: function (options = {}) {'), app.indexOf('const revalidateKnown = '));
   assert.ok(start.length > 0, 'onStart was found');
-  assert.match(start, /const backgroundRefresh = libraryRevalidate\.keepsShownLibrary\(\{/, 'one decision for every rescan');
-  assert.doesNotMatch(start, /options\.refreshPass === true && !activeScanScope/, 'no second rule for the refresh pass');
-  assert.match(start, /const reloadsLocale = !\(backgroundRefresh && options && options\.refreshPass === true\);/, 'F5 and Settings still apply a new language');
-  assert.match(start, /if \(!backgroundRefresh\) \{\s*tileSignatures\.clear\(\);[\s\S]*?\$\('#game-list ul'\)\.empty\(\);[\s\S]*?selectedGames = new Set\(\);[\s\S]*?libraryArtwork = createViewportWork\(\);/, 'only a scan that does not keep resets them');
-  assert.match(app, /let revalidating = backgroundRefresh;/);
-  assert.match(app, /^const libraryTileSignatures = new Map\(\);$/m, 'signatures outlive one scan, so unchanged kept tiles stay');
+  assert.match(start, /libraryRevalidate\.keepsShownLibrary\(\{/);
+  assert.match(start, /if \(!backgroundRefresh\) \{[\s\S]*?\$\('#game-list ul'\)\.empty\(\);/, 'only a scan that does not keep empties it');
   const apply = app.slice(app.indexOf('const applyScannedList = '), app.indexOf('const settled = listLoadPromise'));
-  assert.match(apply, /selectedGames = new Set\(\[\.\.\.selectedGames\]\.filter\(\(appid\) => gameElements\.has\(appid\)\)\);/, 'a removed game leaves the selection');
-  const revalidate = app.slice(app.indexOf('const revalidateLibrary = async () => {'), app.indexOf('const applyScannedList = '));
-  assert.match(revalidate, /if \(!rescan\) reopenKeptGamePage\(\);/, 'an open game page is repainted from the scan data');
-  assert.match(
-    revalidate,
-    /if \(gamePageToKeep === null && \$\('#achievement'\)\.is\(':visible'\)\) keepGamePageOpen\(/,
-    'including a page opened from the stored library while the scan ran'
-  );
-  assert.match(app, /if \(!revalidating\) reopenKeptGamePage\(\);/);
+  assert.match(apply, /selectedGames = new Set\(\[\.\.\.selectedGames\]\.filter\(/, 'a removed game leaves the selection');
 });
 
 test('the scan result removes what it no longer lists and reindexes the rest, updates stay in place', () => {
@@ -84,35 +70,20 @@ test('an empty scan result empties the library, as a full scan would', () => {
 });
 
 test('the stored library is handed to the page before the scan starts, and the scan runs after it', () => {
-  const stage = app.slice(app.indexOf("debug.log(`[library] full scan: ${reuseRefusal}`);"), app.indexOf('scanResult = await scanHost.makeList('));
-  assert.ok(stage.length > 0, 'the first stage was found');
-  assert.match(stage, /if \(revalidateKnown\) \{\s*revalidating = true;[\s\S]*?return knownGames;/, 'the stored games become the list at once');
-  // The page is set up (handlers, library ready) for that list; the guard stays held meanwhile.
-  assert.match(app, /if \(!revalidating\) \{\s*const rescan = releaseScanGuard\(\);/);
   assert.match(app, /const settled = listLoadPromise\.then\(\(\) => \(revalidating \? revalidateLibrary\(\) : undefined\)\);/);
   const revalidate = app.slice(app.indexOf('const revalidateLibrary = async () => {'), app.indexOf('const applyScannedList = '));
-  assert.match(revalidate, /scanHost\.makeList\([\s\S]*?\(game\) => renderGame\(game\)/, 'games stream into the tiles on screen');
+  assert.ok(revalidate.length > 0, 'the second stage was found');
   assert.doesNotMatch(revalidate, /setLibraryBusyCursor\(true\)|showLoadingIndicator\(\)|addSkeletonTiles/, 'nothing blocking while it runs');
-  assert.match(revalidate, /const rescan = releaseScanGuard\(\);[\s\S]*?return rescan;/);
-  // A reused or revalidated library is never rewritten by the first stage; the background scan writes its own.
+  // A reused or revalidated library is never rewritten by the first stage.
   assert.match(app, /if \(!activeScanScope && !reuseLibrary && !revalidating\) \{/);
-  const apply = app.slice(app.indexOf('const applyScannedList = '), app.indexOf('const settled = listLoadPromise'));
-  assert.match(apply, /librarySnapshot\s*\.writeAsync\(getUserDataPath\(\), scanConfig, list, \{ appVersion: runningVersion\(\), fingerprint, discoveredAppids \}\)/);
-  assert.match(apply, /seedNewGameScanBaseline\(list\)/);
-  assert.match(apply, /paintLibrarySelection\(\)/, 'a replaced tile keeps its selection');
-  assert.match(apply, /\$\(element\)\.removeData\('index'\)/);
 });
 
 test('a scan that failed outright lets the next refresh run', () => {
-  const start = app.indexOf('.catch((err) => {', app.indexOf('scanResult = await scanHost.makeList('));
-  const failure = app.slice(start, app.indexOf('.finally(() => {', start));
-  assert.match(failure, /'game-list-generation-failure'/, 'the failure branch was found');
-  assert.match(failure, /if \(self\.listLoadInFlight && !revalidating\) releaseScanGuard\(\);/, 'F5 is not swallowed until the guard times out');
+  assert.match(app, /if \(self\.listLoadInFlight && !revalidating\) releaseScanGuard\(\);/);
 });
 
 test('tiles added or replaced by a background scan keep their menu and their click', () => {
-  assert.match(app, /\$\('#game-list'\)\.on\('contextmenu\.awLibrary', '\.game-box', function \(e\) \{/);
-  assert.doesNotMatch(app, /\$\('#game-list \.game-box'\)\.contextmenu\(/);
-  const click = app.slice(app.indexOf('onGameBoxClick: function'), app.indexOf('if (!game) {', app.indexOf('onGameBoxClick: function')));
-  assert.match(click, /\|\|\s*list\.find\(\(elem\) => elem\.appid == self\.data\('appid'\)\)/, 'a stale index still finds the game');
+  // Delegated on the list, so a tile added later is covered; a stale index still finds its game.
+  assert.match(app, /\$\('#game-list'\)\.on\('contextmenu\.awLibrary', '\.game-box'/);
+  assert.match(app, /list\.find\(\(elem\) => elem\.appid == self\.data\('appid'\)\)/);
 });

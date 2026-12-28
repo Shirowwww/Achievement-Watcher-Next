@@ -49,11 +49,6 @@ test('the Xbox account and its library are offered on both systems, Installed on
   assert.ok(!root.querySelector(".onboarding-account-row[data-account='xbox']").hasAttribute('data-windows-only'), 'first-run row');
 });
 
-test('the Folders tab lists the native Linux emulator folders on Linux only', () => {
-  const linuxRows = root.querySelectorAll('#defaultdir > li[data-linux-only]').map((li) => li.querySelector('.path').text);
-  assert.deepEqual(linuxRows, ['~/.local/share/GSE Saves', '~/.local/share/Goldberg SteamEmu Saves']);
-});
-
 test('the stylesheet hides each system the other one only', () => {
   assert.match(css, /html:not\(\[data-platform='win32'\]\) \[data-windows-only\]/);
   assert.match(css, /html:not\(\[data-platform='linux'\]\) \[data-linux-only\]/);

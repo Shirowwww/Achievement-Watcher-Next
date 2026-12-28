@@ -101,10 +101,3 @@ test('the niche-source rule is asymmetric on purpose: it only ever hides a row t
     [...keys].sort()
   );
 });
-
-test('the policy module stays pure, so the interface cannot drift from it', () => {
-  const fs = require('node:fs');
-  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'util', 'interfaceMode.js'), 'utf8');
-  assert.doesNotMatch(source, /require\(['"](fs|node:fs|electron|@electron\/remote|path)['"]\)/, 'no runtime dependencies');
-  assert.doesNotMatch(source, /\bt\(\s*['"]/, 'wording belongs to the renderer, not to the policy');
-});

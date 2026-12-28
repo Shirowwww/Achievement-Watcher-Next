@@ -4,6 +4,7 @@
 // Characterizes the per-game emulator-source override store used by the right-click "Emulator
 // source" menu (app.js): get() returns null until set(), set() persists across a fresh require of
 // the module (simulating app restart), and an invalid/"Automatic" value clears the override.
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -12,21 +13,9 @@ const path = require('path');
 const modulePath = path.join(__dirname, '..', '..', 'app', 'parser', 'emulatorSourceOverride.js');
 const emulatorSourceOverride = require(modulePath);
 
-let passed = 0;
-async function test(name, fn) {
-  try {
-    await fn();
-    console.log(`  ok   - ${name}`);
-    passed += 1;
-  } catch (e) {
-    console.error(`  FAIL - ${name}\n         ${e.message}`);
-    process.exitCode = 1;
-  }
-}
-
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-emulatorsourceoverride-'));
 
-(async () => {
+test('emulatorSourceOverride', async () => {
   emulatorSourceOverride.setUserDataPath(temp);
   const storeFile = path.join(temp, 'cfg', 'emulatorSourceOverride.json');
 
@@ -78,9 +67,7 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-emulatorsourceoverride-')
       assert.ok(fs.statSync(storeFile).isDirectory());
       fs.rmSync(storeFile, { recursive: true });
     });
-
-    console.log(`PASS: emulatorSourceOverride (${passed} checks)`);
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
-})();
+});

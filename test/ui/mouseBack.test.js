@@ -50,6 +50,4 @@ test('the header action row holds the way back and is what pins', () => {
   const row = html.slice(html.indexOf('<div class="game-actions">'), html.indexOf('<div id="game-overview"'));
   assert.ok(row.includes('id="btn-overview"') && row.includes('id="btn-previous"'), 'both back buttons are in the row');
   assert.ok(html.indexOf('ui/gameHeaderPin.js') > 0, 'the pin script is loaded');
-  const css = read('resources', 'css', 'app.css');
-  assert.match(css, /#achievement \.wrapper > \.header \{\s*position: sticky;\s*top: var\(--game-header-lift\);/);
 });

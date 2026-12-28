@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -8,7 +9,7 @@ const path = require('node:path');
 const steam = require('../../app/parser/steam.js');
 const { applyLocalStatProgress } = require('../../app/parser/statProgress.js');
 
-(async () => {
+test('local GBE stat progress maps through rich achievement schema', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-stat-progress-'));
   try {
     fs.writeFileSync(
@@ -35,11 +36,7 @@ const { applyLocalStatProgress } = require('../../app/parser/statProgress.js');
     assert.equal(applied, 2);
     assert.deepEqual(root.ACH_PROGRESS, { CurProgress: 3, MaxProgress: 5, Achieved: '0' });
     assert.deepEqual(root.ACH_DONE, { CurProgress: 1, MaxProgress: 1, Achieved: '1' });
-    console.log('PASS: local GBE stat progress maps through rich achievement schema');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });

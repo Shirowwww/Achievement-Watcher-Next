@@ -73,8 +73,6 @@ try {
   assert.strictEqual(iconPathOf({ icon: 'file:///C:/cache/markerpatch/0.png' }), path.normalize('C:/cache/markerpatch/0.png'));
   assert.strictEqual(iconPathOf({ icon: 'https://example.invalid/0.png' }), '', 'only local files are passed to the toast');
   assert.strictEqual(iconPathOf({}), '');
-
-  console.log('PASS: the MarkerPatch watcher covers the folders the library scans, settings.txt or not yet');
 } finally {
   try {
     fs.rmSync(temp, { recursive: true, force: true });

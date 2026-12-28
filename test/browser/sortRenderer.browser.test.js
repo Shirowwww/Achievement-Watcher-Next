@@ -20,6 +20,8 @@ function buildHarness() {
     .join('\n');
   return `<!doctype html><html><head><meta charset="utf-8"><style>
     #games.installed-only li:has(.game-box[data-installed='0']) { display: none; }
+    /* Out of the flow as in the app: a panel still closing must not push the open one down. */
+    .sort-menu { position: fixed; background: #fff; }
   </style></head><body>
     <div id="sort-box"><button class="installed-filter"></button><button type="button" id="sort-menu-button" aria-haspopup="menu" aria-expanded="false"><i class="sort-menu-icon"></i><i class="sort-menu-dir"></i></button></div>
     <div id="game-list"><ul id="games"></ul><div class="isEmpty"></div></div>
@@ -220,11 +222,10 @@ test('the library sort menu picks, flips and clears from the keyboard and the po
             reversed: button.classList.contains('direction-reversed'),
           };
         });
-      // The library fades out, is sorted, then fades back in: wait for the end, not for a fixed time.
-      const settle = async () => {
-        await new Promise((resolve) => setTimeout(resolve, 50));
-        await page.waitForFunction(() => !$('#games').is(':animated') && !document.querySelector('.sort-menu.is-closing'), { timeout: 20000 });
-      };
+      // A closed panel stays 110 ms in the page: a row is clicked in the open one, never in that one.
+      const inMenu = (selector) => page.click('.sort-menu:not(.is-closing) ' + selector);
+      // The library's fade is not what is tested: it is turned off, the sort runs at once.
+      await page.evaluate(() => ($.fx.off = true));
 
       await page.focus('#sort-menu-button');
       await page.keyboard.press('Enter');
@@ -232,20 +233,17 @@ test('the library sort menu picks, flips and clears from the keyboard and the po
       await page.keyboard.press('ArrowDown');
       const moved = await snapshot();
       await page.keyboard.press('Enter');
-      await settle();
       const picked = await snapshot();
       const order = await page.evaluate(() => $('#games > li').map(function () { return this.dataset.id; }).get());
 
       await page.keyboard.press('ArrowDown');
-      await page.click('.sort-menu-reverse');
-      await settle();
+      await inMenu('.sort-menu-reverse');
       const flipped = await snapshot();
       await page.keyboard.press('Escape');
       const escaped = await snapshot();
 
       await page.click('#sort-menu-button');
-      await page.click('.sort-menu-row[data-mode="none"]');
-      await settle();
+      await inMenu('.sort-menu-row[data-mode="none"]');
       const cleared = await snapshot();
 
       assert.deepEqual(

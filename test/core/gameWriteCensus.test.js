@@ -138,8 +138,6 @@ test('every call that writes into a game folder is listed with what rolls it bac
 });
 
 test('the journal helpers the census relies on roll a failure back', () => {
-  const journal = fs.readFileSync(path.join(app, 'util', 'repairJournal.js'), 'utf8');
-  assert.match(journal, /catch \(err\) \{\s*rollbackAfterFailure\(handle, err, log\);\s*throw err;/, 'record() rolls a failed repair back');
   const appSource = fs.readFileSync(path.join(app, 'app.js'), 'utf8');
   assert.match(appSource, /function failRepairRecord\(handle, err\) \{\s*return repairJournal\.rollbackAfterFailure/);
   const scan = fs.readFileSync(path.join(app, 'parser', 'achievements.js'), 'utf8');

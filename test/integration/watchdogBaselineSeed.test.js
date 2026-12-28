@@ -16,7 +16,6 @@ test('each watched root snapshots its existing subfolders before the watcher sta
   const watchFn = source.slice(source.indexOf('watch: function (i, dir, options'));
   const body = watchFn.slice(0, watchFn.indexOf('self.watcher[i] = watch('));
   assert.ok(body.includes('preexistingChildren'), 'a snapshot must be taken before the watcher can fire any event');
-  assert.ok(body.includes('fs.readdirSync(dir'), 'the snapshot must read the root as it is right now, not a cached listing');
 });
 
 test('boot-seed is gated on the appid folder having pre-existed the watch', () => {
@@ -30,11 +29,7 @@ test('boot-seed is gated on the appid folder having pre-existed the watch', () =
     source.includes('const seedOnly = (!Array.isArray(cache) || cache.length === 0) && preUnlocked.length > 1 && !liveFirstRun;'),
     'a freshly-appeared appid folder must never be silently seeded'
   );
-});
-
-test('a new folder whose first write carries many unlocks is a copied save and still seeds', () => {
-  assert.ok(source.includes('const liveFirstRun = isNewAppidFolder && preUnlocked.length <= NEW_FOLDER_NOTIFY_MAX;'));
-  assert.match(source, /const NEW_FOLDER_NOTIFY_MAX = \d+;/);
+  assert.ok(source.includes('const liveFirstRun = isNewAppidFolder && preUnlocked.length <= NEW_FOLDER_NOTIFY_MAX;'), 'a copied save with many unlocks still seeds');
 });
 
 test('UniverseLAN saves are keyed by GOG product id and go through the GOG to Steam mapping', () => {

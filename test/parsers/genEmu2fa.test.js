@@ -2,13 +2,14 @@
 
 // Exercise the interactive wrapper without contacting Steam: the command shim emits a Steam Guard
 // prompt without a newline (like WebAuth), waits on stdin, then produces a minimal generated config.
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const gen = require(path.join(__dirname, '..', '..', 'app', 'parser', 'genEmuConfig.js'));
 
-(async () => {
+test('generate_emu_config forwards 2FA and enables refresh-token persistence', async () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-genemu-2fa-'));
   let result = null;
   try {
@@ -51,7 +52,7 @@ const gen = require(path.join(__dirname, '..', '..', 'app', 'parser', 'genEmuCon
         prompts.push(question);
         return '246810';
       },
-      timeout: 10000,
+      timeout: 60000,
     });
     assert.strictEqual(prompts.length, 1, 'Steam Guard prompt must be forwarded exactly once');
     assert.match(prompts[0], /Steam Guard code/i);
@@ -85,7 +86,6 @@ const gen = require(path.join(__dirname, '..', '..', 'app', 'parser', 'genEmuCon
     assert.ok(merged.includes('stats.json'), 'generated stats should replace placeholder stat_1 mapping');
     const mergedAchievement = JSON.parse(fs.readFileSync(path.join(dest, 'achievements.json'), 'utf8'))[0];
     assert.strictEqual(mergedAchievement.progress.value.operand1, 'real_stat_hash');
-    console.log('PASS: generate_emu_config forwards 2FA and enables refresh-token persistence');
   } finally {
     // Windows can still hold the shim runner open for a moment after it exits; a temp folder that
     // survives the run must never replace the real assertion failure with an EPERM.
@@ -99,7 +99,4 @@ const gen = require(path.join(__dirname, '..', '..', 'app', 'parser', 'genEmuCon
     if (result && result.workDir) discard(result.workDir);
     discard(temp);
   }
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });

@@ -17,12 +17,18 @@ test('an id with an AppUserModelId registry key counts as registered', async () 
   assert.deepEqual(asked, [ACHIEVEMENT_WATCHER_AUMID]);
 });
 
-test('a registry read that fails does not count as registered by itself', { skip: process.platform !== 'win32' && 'Windows-only' }, async () => {
+test('a registry read that fails does not count as registered by itself', { skip: process.platform !== 'win32' && 'Windows-only' }, async (t) => {
+  // Get-StartApps is replaced (seconds of PowerShell), on a module of its own so its list is not kept.
+  t.mock.method(require('../util/startApps.js'), 'listAumids', async () => []);
+  const modulePath = require.resolve('../util/toastIdentity.js');
+  delete require.cache[modulePath];
+  t.after(() => delete require.cache[modulePath]);
+  const fresh = require(modulePath);
   const registryDisplayName = async () => {
     throw new Error('registry unavailable');
   };
   const unknownId = 'io.github.shirowwww.achievement.watcher.test-absent';
-  assert.equal(await isRegistered(unknownId, { registryDisplayName }), false);
+  assert.equal(await fresh.isRegistered(unknownId, { registryDisplayName }), false);
 });
 
 // Off Windows there is no AppUserModelID to look up: the desktop notification service needs none,

@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -40,7 +41,7 @@ function spoolRecord(achId, time) {
   return Buffer.concat([Buffer.from([0x0a, payload.length]), payload]);
 }
 
-(async () => {
+test('ubisoftOfficial spool + archive schema + contract', async () => {
   try {
     const T1 = 1742423507; // 2025-03-19T22:31:47Z
     const T2 = 1742424320;
@@ -291,8 +292,6 @@ function spoolRecord(achId, time) {
     const wZip = ubiWatch._internal.readZipEntries(archivePath);
     const wTexts = ubiWatch._internal.parseLocTxt(wZip.readEntry('fr-FR_loc.txt'));
     assert.equal(wTexts.get('1').displayName, 'Premier sang');
-
-    console.log('PASS: ubisoftOfficial spool + archive schema + contract');
   } finally {
     try {
       fs.rmSync(tmp, { recursive: true, force: true });
@@ -300,7 +299,4 @@ function spoolRecord(achId, time) {
       /* best-effort cleanup - never mask the real test failure */
     }
   }
-})().catch((err) => {
-  console.error(err);
-  process.exit(1);
 });

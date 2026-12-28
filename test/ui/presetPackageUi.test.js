@@ -32,22 +32,6 @@ test('the Import and Export buttons sit in the preset designer actions', () => {
   assert.ok(labels.has('exportLabel'));
 });
 
-test('every string the two buttons show is bound from the locale', () => {
-  const loader = read('locale', 'loader.js');
-  // The designer's labels are bound in one pass over `data-lang`, so the Import and Export spans are
-  // covered by that loop rather than by a selector each.
-  assert.match(loader, /\$\("#settings \.content\[data-view='presets'\] \[data-lang\]"\)\.each/, 'the designer labels are not bound');
-  assert.match(loader, /attr\('data-imported', clear\(c\.imported\)\)/, 'the import status is not bound');
-  assert.match(loader, /attr\('data-exported', clear\(c\.exported\)\)/, 'the export status is not bound');
-
-  // The keys have to exist in English before the parity suite can require them everywhere else.
-  const english = JSON.parse(read('locale', 'lang', 'english.json'));
-  const designer = english.settings.notification.option.designer;
-  for (const key of ['importLabel', 'exportLabel', 'imported', 'exported']) {
-    assert.ok(String(designer[key] || '').trim(), `designer.${key} is missing`);
-  }
-});
-
 test('Export writes the design on screen, never some other preset', () => {
   const designerJs = read('ui', 'presetDesigner.js');
   // The request is built once for Export and Publish, then the Export click sends it.

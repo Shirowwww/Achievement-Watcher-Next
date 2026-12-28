@@ -120,6 +120,4 @@ console.log('PASS: the XLiveLessNess SPAFILE reader decodes a title and refuses 
   assert.throws(() => spa.parseSpa(withBrokenEntry([], 3)), /outside the buffer/, 'an image');
   assert.throws(() => spa.parseSpa(withBrokenEntry([optional(0x1234)], base.length)), /outside the buffer/, 'an unknown metadata entry');
   assert.throws(() => spa.parseSpa(withBrokenEntry([{ namespace: 3, id: XSRC, data: Buffer.from('x') }], base.length)), /outside the buffer/, 'the id only counts in the metadata namespace');
-
-  console.log('PASS: a broken optional XSRC or XVC2 section is skipped, any other broken section still rejects');
 }

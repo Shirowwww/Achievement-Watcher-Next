@@ -266,7 +266,9 @@ test('the payload renders a valid toast XML (hero image, progress, protocol acti
 });
 
 // AppUserModelIDs only exist on Windows; elsewhere the desktop notification service needs none.
-test('applyToastAppSettings honours the user AUMID override and the WinRT flag', { skip: process.platform !== 'win32' && 'Windows-only' }, async () => {
+test('applyToastAppSettings honours the user AUMID override and the WinRT flag', { skip: process.platform !== 'win32' && 'Windows-only' }, async (t) => {
+  // Found as a shortcut: the override resolves without starting PowerShell.
+  t.mock.method(require(path.join(__dirname, '..', 'util', 'startApps.js')), 'hasShortcutAumid', async () => true);
   const payload = { aumid: toastIdentity.DEFAULT_TOAST_AUMID, title: 'T' };
   const options = {
     notification_transport: { winRT: false },

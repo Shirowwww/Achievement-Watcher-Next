@@ -5,36 +5,75 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { test } = require('node:test');
 
-const root = path.join(__dirname, '..', '..', 'app');
-const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'ui', 'refresh.js'), 'utf8');
 
-test('F5 and the refresh button forget the discovery cache before rescanning', () => {
-  const refresh = read('ui/refresh.js');
-  assert.match(refresh, /e\.preventDefault\(\);\s*refreshLibrary\(\);/);
-  assert.match(refresh, /addEventListener\('refresh-library', \(\) => refreshLibrary\(\)\)/);
-  assert.match(refresh, /function refreshLibrary\(\) \{\s*forgetDiscoveryCache\(\);\s*resetUI\(\);\s*refreshRetroAchievements\(\);\s*\}/);
+// ui/refresh.js run as the page does, with a jQuery that only keeps the handlers it is given.
+function page({ account = {}, imported = {} } = {}) {
+  const calls = { forgot: 0, scans: 0, asked: [] };
+  const handlers = {};
+  const node = {
+    keydown: (fn) => (handlers.keydown = fn),
+    addEventListener: (name, fn) => (handlers[name] = fn),
+    is: () => false,
+    attr: () => undefined,
+    first: () => node,
+    data: () => 'general',
+    hide: () => node,
+    addClass: () => node,
+    removeClass: () => node,
+    trigger: () => node,
+  };
+  node[0] = node;
+  const $ = (target) => (typeof target === 'function' ? target() : node);
+  const context = vm.createContext({
+    window: { jQuery: $ },
+    document: {},
+    $,
+    debug: { log: () => {} },
+    app: { args: {}, onStart: () => (calls.scans += 1) },
+    forgetScanCaches: () => {},
+    forgetDiscoveryCache: () => (calls.forgot += 1),
+    ipcRenderer: {
+      invoke: async (channel) => {
+        calls.asked.push(channel);
+        return channel === 'retroachievements:status' ? account : imported;
+      },
+    },
+  });
+  vm.runInContext(source, context);
+  return { context, calls, handlers };
+}
+
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+test('F5 and the refresh button forget the discovery cache before rescanning', async () => {
+  const { calls, handlers } = page();
+  let prevented = false;
+  handlers.keydown({ which: 116, preventDefault: () => (prevented = true) });
+  assert.ok(prevented, 'the page is not reloaded');
+  handlers['refresh-library']();
+  await settle();
+  assert.equal(calls.forgot, 2);
+  assert.equal(calls.scans, 2);
 });
 
-test('F5 asks a connected RetroAchievements account too, and rescans only when it changed something', () => {
-  const refresh = read('ui/refresh.js');
-  const check = refresh.slice(refresh.indexOf('async function refreshRetroAchievements()'));
-  assert.match(check, /invoke\('retroachievements:status'\)[\s\S]*if \(!status\.connected\) return;/);
-  assert.match(check, /invoke\('retroachievements:import'\)/);
-  assert.match(check, /\(r\.created \|\| 0\) \+ \(r\.updated \|\| 0\) > 0\) app\.onStart\(\)/);
+test('F5 asks a connected RetroAchievements account too, and rescans only when it changed something', async () => {
+  const run = async (options) => {
+    const { context, calls } = page(options);
+    await context.refreshRetroAchievements();
+    return calls;
+  };
+  assert.deepEqual((await run({ account: { connected: false } })).asked, ['retroachievements:status']);
+  assert.equal((await run({ account: { connected: true }, imported: { ok: true, result: {} } })).scans, 0);
+  assert.equal((await run({ account: { connected: true }, imported: { ok: true, result: { updated: 1 } } })).scans, 1);
 });
 
 test('resetUI alone, the path of a Settings save, keeps the discovery cache', () => {
-  const refresh = read('ui/refresh.js');
-  const reset = refresh.slice(refresh.indexOf('function resetUI()'));
-  assert.doesNotMatch(reset, /forgetDiscoveryCache/);
-});
-
-test('the window clears the cache in the scan host and in its own parser copy', () => {
-  const appJs = read('app.js');
-  assert.match(appJs, /function forgetDiscoveryCache\(\) \{\s*scanHost\.forgetDiscoveryCache\(\);[\s\S]{0,80}achievements\.forgetDiscoveryCache\(\);/);
-  assert.match(read('util/scanHost.js'), /remote\('forgetDiscoveryCache', \[\]\)/);
-  assert.match(read('parser/scanWorker.js'), /forgetDiscoveryCache: \(\) => parser\(\)\.forgetDiscoveryCache\(\)/);
-  assert.match(read('parser/achievements.js'), /module\.exports\.forgetDiscoveryCache = \(\) => \{\s*_discoverCache = null;\s*\};/);
+  const { context, calls } = page();
+  context.resetUI();
+  assert.equal(calls.forgot, 0);
+  assert.equal(calls.scans, 1);
 });

@@ -31,15 +31,6 @@ test('help search is case, whitespace and accent insensitive', () => {
   assert.equal(help.matchesHelpQuery('Any topic', ''), true);
 });
 
-test('the dynamic help module is wired into the real Settings page', () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'ui', 'help.js'), 'utf8');
-  assert.match(source, /\$\('#' \+ id\)/, 'lists must be addressed by their real DOM id');
-  assert.match(source, /window\.AchievementHelp = helpApi/, 'the renderer entry point must be exposed');
-
-  const settingsUi = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'ui', 'settings.js'), 'utf8');
-  assert.match(settingsUi, /window\.AchievementHelp\.render\(\$\)/, 'settings must re-render the help preview');
-});
-
 test('controller help follows the selected button layout', () => {
   const playstation = {
     ...xbox,

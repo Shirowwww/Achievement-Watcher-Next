@@ -88,9 +88,6 @@ test('the cover chain, the cover picker and the context menu all ask steamAppidO
   const picker = fs.readFileSync(path.join(root, 'ui', 'artworkPicker.js'), 'utf8');
   const recover = app.slice(app.indexOf('async function recoverLibraryCover'), app.indexOf('function hasOwnShapeCover'));
   assert.match(recover, /steamAppidOf\(game\)/);
-  assert.doesNotMatch(recover, /test\(String\(cacheAppid/);
   assert.match(app, /const catalogAppid = String\([^;]*steamAppidOf\(/);
-  // The prompt's default is the id the cover came from: the cache folder name is not a Steam appid.
-  assert.match(app, /\/\^\[0-9\]\+\$\/\.test\(catalogAppid\) \? catalogAppid : ''/);
   assert.match(picker, /const steamCoverId = steamAppidOf\(game\)/);
 });

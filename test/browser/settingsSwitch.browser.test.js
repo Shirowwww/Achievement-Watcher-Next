@@ -6,7 +6,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium');
+const { sharedBrowser } = require('../helpers/chromium');
+
+const inContext = sharedBrowser(['--allow-file-access-from-files']);
 const { openStaticApp, showPanel, appDir } = require('../helpers/staticApp');
 
 const BINARY = '#option_autoApplyNewGames';
@@ -14,8 +16,8 @@ const MULTI = '#option_libraryLayout';
 // A true/false row worded as a choice between two things, like Oldest / Newest.
 const CHOICE = '#option_stampIdentity';
 
-async function openSettingsWithSwitches(browser) {
-  const page = await openStaticApp(browser);
+async function openSettingsWithSwitches(context) {
+  const page = await openStaticApp(context);
   await showPanel(page, '#settings');
   await page.evaluate((binary, choice) => {
     // The locale words almost every true/false row Enabled / Disabled.
@@ -43,58 +45,46 @@ async function openSettingsWithSwitches(browser) {
   return page;
 }
 
-test('a true/false setting shows a named switch in place of the stepper', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
-  if (!browser) return t.skip(skipReason(failures));
-  try {
-    const page = await openSettingsWithSwitches(browser);
-    const result = await page.evaluate((binary, multi, choice) => {
-      const right = document.querySelector(binary).closest('.right');
-      const button = right.querySelector('.setting-switch');
-      const shown = (el) => getComputedStyle(el).display !== 'none';
-      return {
-        role: button && button.getAttribute('role'),
-        checked: button && button.getAttribute('aria-checked'),
-        name: button && button.getAttribute('aria-label'),
-        state: button && button.textContent.trim(),
-        stepperHidden: !shown(right.querySelector('.next')) && !shown(right.querySelector('.previous')) && !shown(right.querySelector('select')),
-        multiUntouched: !document.querySelector(multi).closest('.right').querySelector('.setting-switch'),
-        choiceUntouched: !document.querySelector(choice).closest('.right').querySelector('.setting-switch'),
-      };
-    }, BINARY, MULTI, CHOICE);
-    assert.deepEqual(result, {
-      role: 'switch',
-      checked: 'false',
-      name: 'Apply to new games',
-      state: 'Disabled',
-      stepperHidden: true,
-      multiUntouched: true,
-      choiceUntouched: true,
-    });
-  } finally {
-    await closeBrowser(browser, userDataDir);
-  }
-});
+test('a true/false setting shows a named switch in place of the stepper', (t) => inContext(t, async (context) => {
+  const page = await openSettingsWithSwitches(context);
+  const result = await page.evaluate((binary, multi, choice) => {
+    const right = document.querySelector(binary).closest('.right');
+    const button = right.querySelector('.setting-switch');
+    const shown = (el) => getComputedStyle(el).display !== 'none';
+    return {
+      role: button && button.getAttribute('role'),
+      checked: button && button.getAttribute('aria-checked'),
+      name: button && button.getAttribute('aria-label'),
+      state: button && button.textContent.trim(),
+      stepperHidden: !shown(right.querySelector('.next')) && !shown(right.querySelector('.previous')) && !shown(right.querySelector('select')),
+      multiUntouched: !document.querySelector(multi).closest('.right').querySelector('.setting-switch'),
+      choiceUntouched: !document.querySelector(choice).closest('.right').querySelector('.setting-switch'),
+    };
+  }, BINARY, MULTI, CHOICE);
+  assert.deepEqual(result, {
+    role: 'switch',
+    checked: 'false',
+    name: 'Apply to new games',
+    state: 'Disabled',
+    stepperHidden: true,
+    multiUntouched: true,
+    choiceUntouched: true,
+  });
+}));
 
-test('the switch flips the setting through the same arrow, once per press', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
-  if (!browser) return t.skip(skipReason(failures));
-  try {
-    const page = await openSettingsWithSwitches(browser);
-    const result = await page.evaluate(async (binary) => {
-      const select = document.querySelector(binary);
-      const button = select.closest('.right').querySelector('.setting-switch');
-      button.click();
-      const afterClick = { value: select.value, checked: button.getAttribute('aria-checked'), changes: window.changes };
-      // A value loaded from options.ini arrives without a change event.
-      select.value = 'false';
-      document.querySelector('#settings').click();
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      return { afterClick, afterLoad: button.getAttribute('aria-checked') };
-    }, BINARY);
-    assert.deepEqual(result.afterClick, { value: 'true', checked: 'true', changes: 1 });
-    assert.equal(result.afterLoad, 'false', 'a value set from code repaints the switch');
-  } finally {
-    await closeBrowser(browser, userDataDir);
-  }
-});
+test('the switch flips the setting through the same arrow, once per press', (t) => inContext(t, async (context) => {
+  const page = await openSettingsWithSwitches(context);
+  const result = await page.evaluate(async (binary) => {
+    const select = document.querySelector(binary);
+    const button = select.closest('.right').querySelector('.setting-switch');
+    button.click();
+    const afterClick = { value: select.value, checked: button.getAttribute('aria-checked'), changes: window.changes };
+    // A value loaded from options.ini arrives without a change event.
+    select.value = 'false';
+    document.querySelector('#settings').click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return { afterClick, afterLoad: button.getAttribute('aria-checked') };
+  }, BINARY);
+  assert.deepEqual(result.afterClick, { value: 'true', checked: 'true', changes: 1 });
+  assert.equal(result.afterLoad, 'false', 'a value set from code repaints the switch');
+}));

@@ -35,14 +35,14 @@ after(async () => {
   shared = null;
 });
 
-async function open(t) {
+async function open(t, html = harness) {
   if (!shared || !shared.browser) {
     t.skip(skipReason(shared ? shared.failures : []));
     return null;
   }
   const page = await shared.browser.newPage();
   await page.setViewport({ width: 1200, height: 800 });
-  await page.setContent(harness, { waitUntil: 'load' });
+  await page.setContent(html, { waitUntil: 'load' });
   return page;
 }
 
@@ -71,5 +71,68 @@ test('the collection filter composes with the search filter', async (t) => {
   assert.deepEqual(await visibleIds(page), ['10', '11']);
   await page.evaluate(() => window.collectionFilter.applyToList(document.querySelector('#game-list ul'), null));
   assert.deepEqual(await visibleIds(page), ['10', '11', 'uplay-11']);
+  await page.close();
+});
+
+// The toolbar menu and its dialogs: the real ui/collections.js over a store kept in memory.
+const script = (file) => fs.readFileSync(path.join(appDir, file), 'utf8').replace(/<\/script/gi, '<\\/script');
+const asModule = (file) =>
+  `<script>{ const module = { exports: {} }; const require = window.require; ${script(file)}; window.modules['${path.basename(file)}'] = module.exports; }</script>`;
+const menuHarness = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>
+<div id="sort-box" style="pointer-events: auto"><div class="collection-filter" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false"></div></div>
+<p id="elsewhere">Elsewhere</p>
+<script>
+  window.modules = { 't.js': { t: (key, text) => text }, url: { pathToFileURL: (file) => ({ href: 'file:///' + file }) }, electron: { ipcRenderer: { sendSync: () => '' } } };
+  window.require = (request) => window.modules[request.split('/').pop()];
+  window.process = { argv: [] };
+  var gameList = [];
+  var installedOnlyEnabled = () => false;
+  var updateInstalledEmptyState = () => {};
+</script>
+${['util/achievementGroups.js', 'util/collections.js', 'util/collectionFilter.js', 'util/libraryFilter.js', 'util/interfaceMode.js'].map(asModule).join('\n')}
+<script>
+  {
+    const rules = window.modules['collections.js'];
+    window.saved = rules.emptyState();
+    const keep = (state) => (window.saved = state);
+    window.modules['collectionStore.js'] = { createCollectionStore: () => ({
+      read: () => window.saved,
+      create: (fields) => {
+        const made = rules.createCollection(window.saved, { ...fields, id: crypto.randomUUID?.() || '00000000-0000-4000-8000-00000000000' + window.saved.collections.length });
+        return { collection: made.collection, state: keep(made.state) };
+      },
+      remove: (id) => keep(rules.removeCollection(window.saved, id)),
+      setImage: () => { throw new Error('image type not accepted'); },
+      imagePath: () => '',
+    }) };
+    window.picked = ['C:/pictures/renamed.png'];
+    window.modules.remote = { dialog: { showOpenDialogSync: () => window.picked, showMessageBoxSync: () => 0 } };
+  }
+</script>
+<script>${script('ui/lib/jquery-3.7.1.min.js')}</script>
+<script>${script('ui/collections.js')}</script>
+</body></html>`;
+
+test('the collections menu says it is open, and closes on Escape or on a click elsewhere', async (t) => {
+  const page = await open(t, menuHarness);
+  if (!page) return;
+  const button = '#sort-box .collection-filter';
+  const state = () =>
+    page.evaluate((selector) => {
+      const element = document.querySelector(selector);
+      return { expanded: element.getAttribute('aria-expanded'), menu: !!document.querySelector('.collection-menu:not(.is-closing)'), focused: document.activeElement === element };
+    }, button);
+
+  await page.focus(button);
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await state(), { expanded: 'true', menu: true, focused: false }, 'the keyboard moves into the menu');
+  await page.keyboard.press('Escape');
+  assert.deepEqual(await state(), { expanded: 'false', menu: false, focused: true });
+
+  await page.click(button);
+  assert.equal((await state()).menu, true);
+  await page.click('#elsewhere');
+  const closed = await state();
+  assert.deepEqual([closed.expanded, closed.menu], ['false', false]);
   await page.close();
 });

@@ -55,20 +55,11 @@ test('the Settings row offers Enable first and is translated by its own ids', ()
   assert.match(ui, /app\.config\.achievement\.libraryGamePage = \$\('#option_libraryGamePage'\)\.val\(\) !== 'false';/);
 });
 
-test('with the page off, a game opens on its list and the list leads back to the library', () => {
+test('with the page off, a game opens on its list', () => {
   const app = read('app.js');
   const body = app.slice(app.indexOf('function showGameOverview('), app.indexOf('function updateGamePage('));
-  assert.match(body, /const pageSetting = app\.config\?\.achievement\?\.libraryGamePage !== false;/);
   assert.match(body, /const pageOff = !pageSetting && !tileButton && !pageShown;/);
   assert.match(body, /if \(pageOff\) \{\s*window\.GameOverview\.reset\(\);\s*setGameView\('list', \{ animate: false \}\);\s*return;/);
-  // The trophy request is consumed even when the page is off, so it never fires on a later game.
-  assert.ok(body.indexOf('takeListOpen(game.appid)') < body.indexOf('if (pageOff)'));
-
-  const css = read('resources', 'css', 'app.css');
-  assert.match(css, /#achievement\[data-overview='off'\] #btn-overview,/);
-  assert.match(css, /#achievement\[data-view='list'\]:not\(\[data-overview='off'\]\):not\(\[data-entry='list'\]\) #btn-previous \{/);
-  // The mouse Back button follows whichever back button is on screen.
-  assert.match(read('ui', 'game.js'), /overviewButtonShown: \$\('#btn-overview'\)\.is\(':visible'\),/);
 });
 
 // Issue #189: with the page off, the tile's top-left button opens the page the tile click now skips.

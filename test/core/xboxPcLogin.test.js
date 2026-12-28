@@ -51,18 +51,19 @@ const accounts = require(path.join(appDir, 'electron', 'accounts.js'));
 Module._load = originalLoad;
 accounts.register({ userData, debug: { log() {} }, t: (_k, en) => en, appSecret: () => '', getConfig: () => null, getMainWindow: () => null });
 
-test('the sign-in code is exchanged once, however many times the window reports it', async () => {
+test('the sign-in code is exchanged once, however many times the window reports it', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
   const xboxPc = require(path.join(appDir, 'parser', 'xboxPc.js'));
   const real = xboxPc.completeXboxDirectAuthentication;
   after(() => {
     xboxPc.completeXboxDirectAuthentication = real;
   });
   let exchanges = 0;
+  let answer;
   xboxPc.completeXboxDirectAuthentication = async () => {
     exchanges += 1;
     if (exchanges > 1) throw new Error('invalid_grant');
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    return { gamertag: 'Tester', xuid: '1' };
+    return new Promise((resolve) => (answer = resolve));
   };
 
   const signingIn = handlers.get('xbox-pc:login')({});
@@ -73,6 +74,8 @@ test('the sign-in code is exchanged once, however many times the window reports 
   webContents.url = callback.toString();
   webContents.emit('will-redirect', {}, webContents.url);
   webContents.emit('did-navigate');
+  t.mock.timers.tick(1000); // the URL poll sees the callback again while the exchange is pending
+  answer({ gamertag: 'Tester', xuid: '1' });
 
   assert.deepEqual(await signingIn, { ok: true, gamertag: 'Tester', xuid: '1' });
   assert.equal(exchanges, 1);

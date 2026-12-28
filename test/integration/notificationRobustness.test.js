@@ -17,8 +17,6 @@ const watchdog = fs.readFileSync(path.join(root, 'watchdog', 'watchdog.js'), 'ut
 const rarityTiers = require(path.join(root, 'app', 'util', 'rarityTiers.js'));
 
 test('a save is read once per change, never skipped because another file changed just before', () => {
-  assert.doesNotMatch(watchdog, /Spamming protection/, 'the shared 600 ms window is back');
-  assert.doesNotMatch(watchdog, /self\.tick\b/);
   // One read at a time per save, the changes made during a read folded into one more read.
   assert.match(watchdog, /const saveReads = createChangeCoalescer\(\);/);
   // Keyed by the save read, so a stat file and its save are one read (#232).

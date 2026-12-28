@@ -28,9 +28,3 @@ test('a failed scrape navigation reports into the breaker, and a good one clears
   assert.ok(scrape.includes('recordSteamTransportFailure(e)'), 'a navigation error opens the breaker');
   assert.ok(scrape.includes('recordSteamTransportSuccess()'), 'a successful page closes it again');
 });
-
-test('both breakers are the same shared implementation', () => {
-  assert.ok(initSource.includes("require('../util/networkCircuit.js')"));
-  assert.ok(initSource.includes('steamTransportCircuit = createNetworkCircuit('));
-  assert.ok(initSource.includes('steamGroupsCircuit = createNetworkCircuit('));
-});

@@ -13,6 +13,8 @@ const { makeTempDir } = require('../helpers/tempDir');
 const AUTH = { xuid: '2535000000000000', uhs: '1234567890', xstsToken: 'token', xstsExpiresAt: Date.now() + 3600000 };
 const X360 = '1297287142'; // 0x4D5307E6
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]);
+// The real one scans this PC (drives, Get-AppxPackage): slow, and its games would change the counts.
+const noInstallations = async () => [];
 
 const row = (id, more = {}) => ({
   id,
@@ -65,7 +67,7 @@ test('an Xbox account import brings Xbox 360 games beside One and PC ones', asyn
   const seen = [];
   const restore = fakeXbox(seen);
   try {
-    const result = await xboxPc.importLibrary({ auth: AUTH, includeConsoles: true, iconFetch });
+    const result = await xboxPc.importLibrary({ auth: AUTH, includeConsoles: true, discoverInstallations: noInstallations, iconFetch });
     assert.deepEqual([result.created, result.skipped, result.failed], [3, 0, 0]);
     assert.deepEqual(seen.sort(), [`${X360} achievements 3`, `${X360} titleachievements 3`, '2000 achievements 4', '3000 achievements 4'].sort());
 
@@ -85,7 +87,7 @@ test('an Xbox account import brings Xbox 360 games beside One and PC ones', asyn
     assert.deepEqual(rarity.resolveGameRarityContext(game), { kind: 'xbox' });
     assert.deepEqual(core.listPollableTitles().sort(), ['2000', '3000']);
 
-    const again = await xboxPc.importLibrary({ auth: AUTH, includeConsoles: true, iconFetch });
+    const again = await xboxPc.importLibrary({ auth: AUTH, includeConsoles: true, discoverInstallations: noInstallations, iconFetch });
     assert.equal(again.unchanged, 3);
 
     seen.length = 0;
@@ -106,8 +108,8 @@ test('a picture that could not be fetched is asked for again by the next import'
     const offline = async () => {
       throw new Error('offline');
     };
-    await xboxPc.importLibrary({ auth: AUTH, includeConsoles: true, iconFetch: offline });
-    const again = await xboxPc.importLibrary({ auth: AUTH, includeConsoles: true, iconFetch });
+    await xboxPc.importLibrary({ auth: AUTH, includeConsoles: true, discoverInstallations: noInstallations, iconFetch: offline });
+    const again = await xboxPc.importLibrary({ auth: AUTH, includeConsoles: true, discoverInstallations: noInstallations, iconFetch });
     assert.deepEqual([again.updated, again.unchanged], [1, 2]);
     assert.match((await xboxPc.getGameData(X360)).achievement.list[0].icon, /^file:/);
   } finally {

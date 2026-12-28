@@ -10,6 +10,7 @@
   folder. listProfiles() takes an explicit root instead, which is what every other assertion here
   uses. Same reasoning ff7.test.js already follows for its own documentsRoot().
 */
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -25,7 +26,15 @@ function writeIni(name, content) {
   return file;
 }
 
-(async () => {
+test.after(() => {
+  try {
+    fs.rmSync(temp, { recursive: true, force: true });
+  } catch {
+    /* the OS will reclaim it */
+  }
+});
+
+test('MadnessPatch: resource schema and per-profile bitflags', async () => {
   assert.strictEqual(madnesspatch.parseUnlockFlag('UnlockFlag = 5\n'), 5n);
   assert.strictEqual(madnesspatch.parseUnlockFlag('UnlockFlag = 18446744073709551615\n'), 0xffffffffffffffffn, 'a full 64-bit flag is accepted');
   assert.strictEqual(madnesspatch.parseUnlockFlag('UnlockFlag = -1\n'), null, 'a negative value is refused');
@@ -85,17 +94,4 @@ function writeIni(name, content) {
   assert.strictEqual(madnesspatch.readProfileState(profiles.find((entry) => entry.profile === 'Profile2').file), 0b010n);
   assert.strictEqual(madnesspatch.readProfileState(path.join(temp, 'missing.txt')), null);
   assert.deepStrictEqual(madnesspatch.listProfiles(path.join(temp, 'no-such-root')), [], 'a checkpoint root that does not exist yet answers with nothing');
-
-  console.log('PASS: MadnessPatch resource schema and per-profile Achievements.txt bitflag decode correctly');
-})()
-  .catch((err) => {
-    console.error(err);
-    process.exitCode = 1;
-  })
-  .finally(() => {
-    try {
-      fs.rmSync(temp, { recursive: true, force: true });
-    } catch {
-      /* the OS will reclaim it */
-    }
-  });
+});

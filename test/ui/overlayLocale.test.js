@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -9,7 +10,7 @@ const { loadOverlayLocale } = require('../../app/util/overlayLocale.js');
 
 const repoLocaleDir = path.join(__dirname, '..', '..', 'app', 'locale', 'lang');
 
-async function run() {
+test('overlayLocale payload', async () => {
   const english = loadOverlayLocale({ localeDir: repoLocaleDir, lang: 'english' });
   assert.equal(english.lang, 'english');
   assert.equal(english.strings.icon, 'Icon');
@@ -109,11 +110,4 @@ async function run() {
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-
-  console.log('PASS: overlayLocale payload');
-}
-
-run().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });

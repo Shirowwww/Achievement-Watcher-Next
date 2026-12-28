@@ -1,16 +1,16 @@
 'use strict';
 
+const test = require('node:test');
+const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const crackFix = require(path.join(__dirname, '..', '..', 'app', 'parser', 'crackFix.js'));
 
-// Soft-assert harness: runs every check so one failure doesn't hide the rest, exits non-zero if any failed.
-let passed = 0;
+// Soft-assert harness: runs every check so one failure doesn't hide the rest, fails at the end if any did.
 const failures = [];
 function ok(cond, msg) {
-  if (cond) passed++;
-  else failures.push(msg);
+  if (!cond) failures.push(msg);
 }
 function eq(actual, expected, msg) {
   ok(actual === expected, `${msg} - got ${JSON.stringify(actual)}, want ${JSON.stringify(expected)}`);
@@ -291,7 +291,7 @@ eq(crackFix.pickBestFix({}), null, 'missing fixes array → null');
 }
 
 // fetchList's on-disk cache, then applyBestFix's reason paths (needs async).
-(async () => {
+test('CrakFiles (pixeldrain URL, findFixes, findBestMatch, pickBestFix, marker, fetchList cache, applyBestFix)', async () => {
   // fetchList returns a FRESH on-disk cache without touching the network (deterministic offline).
   {
     const cd = tmp('aw-crackfix-cache-');
@@ -453,13 +453,5 @@ eq(crackFix.pickBestFix({}), null, 'missing fixes array → null');
       fs.rmSync(d, { recursive: true, force: true });
     } catch {}
   }
-  if (failures.length) {
-    console.error(`FAIL: ${failures.length} assertion(s) failed (of ${passed + failures.length}):`);
-    for (const f of failures) console.error('  ✗ ' + f);
-    process.exit(1);
-  }
-  console.log(`PASS: CrakFiles - ${passed} assertions (pixeldrain URL, findFixes, findBestMatch, pickBestFix, marker, fetchList cache, applyBestFix)`);
-})().catch((e) => {
-  console.error(e);
-  process.exit(1);
+  assert.deepEqual(failures, []);
 });

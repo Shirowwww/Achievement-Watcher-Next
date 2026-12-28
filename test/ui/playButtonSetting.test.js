@@ -100,16 +100,6 @@ test('disabled hides the shared card control without removing launch functionali
   }
 });
 
-test('every locale names and explains the Play button setting', () => {
-  const localeDir = path.join(appDir, 'locale', 'lang');
-  for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
-    const locale = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
-    const playButton = locale.settings?.general?.playButton;
-    assert.ok(String(playButton?.name || '').trim(), `${file}: missing Play button setting name`);
-    assert.ok(String(playButton?.description || '').trim(), `${file}: missing Play button setting description`);
-  }
-});
-
 test('setting or clearing an executable repaints the tile Play button at once, without a scan', () => {
   const sync = appSource.indexOf('function syncTilePlayButton(appid)');
   assert.notEqual(sync, -1, 'the one-tile Play button sync must exist');

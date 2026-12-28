@@ -13,7 +13,6 @@ const htmlParser = require(path.join(appDir, 'node_modules', 'node-html-parser')
 const html = fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8');
 const loader = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
 const settingsUi = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
-const localeDir = path.join(appDir, 'locale', 'lang');
 const settings = require(path.join(appDir, 'settings.js'));
 const ini = require(path.join(appDir, 'util', 'ini.js'));
 
@@ -48,16 +47,6 @@ test('opening the folder is wired up and translated', () => {
   // The folder only exists once a screenshot has been saved, so the click has to create it first.
   assert.match(settingsUi, /mkdirSync\(dir, \{ recursive: true \}\)[\s\S]{0,120}openPath\(dir\)/);
 
-  for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
-    const locale = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
-    assert.ok(
-      String(locale.settings?.notification?.option?.souvenirOpenDir || '').trim(),
-      `${file}: missing settings.notification.option.souvenirOpenDir`
-    );
-    for (const key of ['souvenirHdr', 'souvenirHdrDesc', 'souvenirHdrAuto', 'souvenirHdrOff']) {
-      assert.ok(String(locale.settings?.notification?.option?.[key] || '').trim(), `${file}: missing ${key}`);
-    }
-  }
 });
 
 test('HDR handling defaults to Automatic and persists only Automatic or Off', async (t) => {

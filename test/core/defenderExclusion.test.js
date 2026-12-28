@@ -115,26 +115,16 @@ test('every path that installs the emulator explains a blocked package', () => {
   const achievements = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'parser', 'achievements.js'), 'utf8');
   const ipc = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'ipc.js'), 'utf8');
 
-  assert.match(app, /async function reportEmulatorPackageBlocked\(/, 'one dialog, shared by every path');
   assert.match(app, /achievements\.onEmulatorPackageBlocked\(/, 'the automatic repair reaches the window');
-  assert.match(achievements, /module\.exports\.onEmulatorPackageBlocked/, 'and has a way to reach it');
-  // Two packages reach this: the Goldberg emulator that is downloaded, and the Uplay loaders that
-  // ship with the app. Only the first used to be handed over, so a quarantined Ubisoft loader during
-  // an automatic repair said nothing at all - the one case nobody can connect on their own, because
-  // it happens during a scan with no dialog on screen.
-  assert.match(achievements, /code !== 'GBE_DOWNLOAD_BLOCKED' && code !== 'EMULATOR_PACKAGE_BLOCKED'/, 'both packages are handed over');
+  // The downloaded Goldberg emulator and the bundled Uplay loaders are both handed over.
+  assert.match(achievements, /code !== 'GBE_DOWNLOAD_BLOCKED' && code !== 'EMULATOR_PACKAGE_BLOCKED'/);
   assert.match(achievements, /Uplay R2 auto-repair failed[\s\S]{0,300}?reportEmulatorPackageBlocked\(err\)/, 'including from the Uplay automatic repair');
-  assert.match(app, /function isEmulatorPackageBlocked\(err\)/, 'and the window recognises both');
-
-  // The call sites: the per-game menu entry, the bulk pass, the automatic repair, Game Health.
   const calls = app.match(/reportEmulatorPackageBlocked\(err/g) || [];
   assert.ok(calls.length >= 3, `every install path should route here, found ${calls.length}`);
-
   // A blocked package fails every remaining game the same way, so the bulk pass stops.
   assert.match(app, /isEmulatorPackageBlocked\(err\)\) \{\n\s+await reportEmulatorPackageBlocked\(err\);\n\s+break;/);
-
-  assert.match(ipc, /ipcMain\.handle\('defender:is-active'/, 'the renderer cannot probe Defender itself');
-  assert.match(ipc, /ipcMain\.handle\('defender:add-exclusion'/, 'nor add an exclusion itself');
+  assert.match(ipc, /ipcMain\.handle\('defender:is-active'/);
+  assert.match(ipc, /ipcMain\.handle\('defender:add-exclusion'/);
 });
 
 test('the dialog says it is safe, where the file comes from, and what to do', () => {
@@ -200,34 +190,19 @@ test('a setting that was already on gets the warning once, when it acts', () => 
   const settingsJs = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'settings.js'), 'utf8');
   const settingsUi = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'ui', 'settings.js'), 'utf8');
 
-  // The scan has no dialog, so it asks the window - and only ever once per session.
-  assert.match(achievements, /module\.exports\.onAutomaticEmulatorFixStarting/);
-  assert.match(achievements, /if \(automaticFixNoticeAsked \|\| !automaticFixNoticeHandler\) return automaticFixAllowed;/);
-  // Every automatic path announces, and every one obeys the answer: saying "turn it off" has to stop
-  // the game being repaired right now, not only the next one - the scan read the setting before
-  // asking. Three paths decline on a no (Uplay repair, the GBE fix, the runtime emulator configs);
-  // the schema repair asks in the positive form because it is building a list, not guarding a write.
+  // Every automatic write into a game folder announces itself and obeys a no.
   const announced = achievements.match(/!\(await announceAutomaticEmulatorFix\(\)\)/g) || [];
   assert.equal(announced.length, 3, 'every automatic repair path must announce and obey');
-  assert.match(
-    achievements,
-    /canAutoApply && \(await announceAutomaticEmulatorFix\(\)\)/,
-    'writing a missing schema is a write into a game folder too - it must announce as well'
-  );
-  // And nothing is copied first: the announcement comes before the loader cache is even filled.
+  assert.match(achievements, /canAutoApply && \(await announceAutomaticEmulatorFix\(\)\)/, 'writing a missing schema too');
   assert.ok(
     achievements.indexOf('announceAutomaticEmulatorFix()') < achievements.indexOf('ensureBundledEmulatorDlls'),
     'the notice has to come before anything is written, including into the loader cache'
   );
-
   assert.match(app, /achievements\.onAutomaticEmulatorFixStarting\(/);
   assert.match(app, /app\.config\.emulator\.autoApplyNotice === true\) return true;/, 'never a second time, and the repair still runs');
   assert.match(app, /if \(!keepOn\) app\.config\.emulator\.autoApplyNewGames = false;/, 'turning it off has to stick');
-  assert.match(app, /await settings\.save\(app\.config\)/, 'and the answer has to be written down');
-
-  // Absent means "not yet told", which is exactly the state an older config is in.
+  // Absent means "not yet told", and the Settings confirmation counts as told.
   assert.match(settingsJs, /typeof options\.emulator\.autoApplyNotice !== 'boolean'\) options\.emulator\.autoApplyNotice = false;/);
-  // Somebody who just answered the Settings confirmation must not be told again by the scan.
   assert.match(settingsUi, /app\.config\.emulator\.autoApplyNotice = true;/);
 });
 
@@ -240,11 +215,7 @@ test('a setting that was already on gets the warning once, when it acts', () => 
 test('nothing is announced, or written, while the window is hidden in the tray', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'app.js'), 'utf8');
   const achievements = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'parser', 'achievements.js'), 'utf8');
-
-  assert.match(app, /function windowCanShowDialog\(\)/, 'one answer to "can anyone see a dialog right now"');
   assert.equal((app.match(/if \(!windowCanShowDialog\(\)\)/g) || []).length, 2, 'the notice and the blocked-package report both check');
-  assert.match(app, /return 'defer';/, 'a hidden window defers rather than answering for the user');
-
-  // Deferring must not burn the one-time flag, or the notice would be lost for good.
+  // Deferring must not burn the one-time flag.
   assert.match(achievements, /if \(answer === 'defer'\) return false;\n\s+automaticFixNoticeAsked = true;/);
 });

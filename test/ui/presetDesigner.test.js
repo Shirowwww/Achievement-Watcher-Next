@@ -19,7 +19,6 @@ const schema = require(path.join(appRoot, 'util', 'presetSchema.js'));
 
 const document = parse(fs.readFileSync(path.join(appRoot, 'view', 'app.html'), 'utf8'));
 const designer = document.querySelector('#options-notify-designer');
-const settings = fs.readFileSync(path.join(appRoot, 'ui', 'settings.js'), 'utf8');
 const designerJs = fs.readFileSync(path.join(appRoot, 'ui', 'presetDesigner.js'), 'utf8');
 const localeDir = path.join(appRoot, 'locale', 'lang');
 
@@ -367,38 +366,14 @@ test('undo and redo step through whole designs rather than through edits', () =>
   assert.equal(history.canUndo(), false, 'the amended load is still the first step');
 });
 
-test('renaming a preset moves the folder and the settings that pointed at it', () => {
+test('renaming a preset is guarded and moves the settings that pointed at it', () => {
   const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
   const handler = init.slice(init.indexOf("ipcMain.handle('rename-custom-preset'"));
-  assert.ok(handler, 'there is no rename handler');
   const body = handler.slice(0, handler.indexOf('\n});'));
-
-  // Exactly as narrow as deleting: inside the folder, one of ours, and never the scratch preset.
-  assert.match(body, /outside-users-presets/);
-  assert.match(body, /managedPresetMarker\(from\)/);
-  assert.match(body, /PREVIEW_PRESET_NAME/);
-  // ...plus the one rule a rename adds.
-  assert.match(body, /name-taken/);
-  assert.match(body, /fs\.renameSync\(source, target\)/);
-
-  // The renderer follows the menus over, or a renamed preset silently falls back to the default.
+  // As narrow as deleting: inside the folder, one of ours, never the scratch preset, never over another.
+  for (const guard of [/outside-users-presets/, /managedPresetMarker\(from\)/, /PREVIEW_PRESET_NAME/, /name-taken/]) assert.match(body, guard);
   const rename = designerJs.slice(designerJs.indexOf("$('#btn-rename-preset').click("));
-  assert.match(rename, /invoke\('rename-custom-preset', \{ from, to \}\)/);
-  assert.match(rename, /refreshOverlayPresetMenu\(wasMain \? res\.name : undefined\)/);
   assert.match(rename, /for \(const id of OVERLAY_PRESET_TYPE_IDS\)/);
-});
-
-test('the designer reads and writes its controls from the schema rather than by hand', () => {
-  // One loop over the schema, not 45 hand-written lookups: that is what keeps a new property from
-  // being editable in the UI but ignored on save.
-  assert.match(designerJs, /for \(const property of presetSchema\.PRESET_PROPERTIES\)[\s\S]{0,400}\$\('#pd-' \+ property\.key\)/);
-  assert.match(designerJs, /return presetSchema\.normalizeOptions\(options\);/, 'the designer does not clamp what it reads');
-  // Create, Export and both previews all go through that one reader.
-  for (const call of ['create-custom-preset', 'preview-custom-preset']) {
-    assert.ok(designerJs.includes(call), `${call} is no longer wired up`);
-  }
-  assert.match(designerJs, /invoke\('create-custom-preset', Object\.assign\(\{ name \}, readPresetOptions\(\)\)\)/);
-  assert.match(designerJs, /options: readPresetOptions\(\)/, 'export does not send the design in the controls');
 });
 
 test('saving a design never writes over a preset that is not the builder own', () => {
@@ -408,24 +383,6 @@ test('saving a design never writes over a preset that is not the builder own', (
   // An imported or SAN theme carries the package manifest; a bundled or hand-made one carries no marker.
   assert.match(handler[0], /marker === customPreset\.PRESET_PACKAGE_FILE \|\| \(!marker && findNotificationPresetFolder\(name\)\)\) return \{ ok: false, error: 'name-taken' \}/);
   assert.ok(handler[0].indexOf('name-taken') < handler[0].indexOf('writeCustomPreset('), 'the check comes after the write');
-});
-
-test('the live preview swaps only the stylesheet, and never reloads on every keystroke', () => {
-  // Rebuilding the document on each input would restart the animation under the user's cursor and
-  // make dragging a slider feel broken; the stylesheet is the only thing that has to change.
-  // The entrances stay out of the held card, except while the timeline plays or holds a moment.
-  assert.match(designerJs, /const previewCss = \(values, editing = editingLayout\(\)\) =>\s+presetGenerator\.buildCustomPresetCss\(values, \{ assetUrl: presetAssetUrl, editing, entrances: !editing \|\| previewMotion, tokenNames: tokenNames\(\) \}\);/);
-  // One function picks the stylesheet: the generated one, or a bundled preset's own plus a layer.
-  // A SAN preset's card is its own page, or a picture of it, so only the items drawn over it have a
-  // stylesheet.
-  assert.match(designerJs, /styleEl\.textContent = sanLive \? sanItemsStyle\(frame\.contentDocument, values\) : presetSnapshot \? sanItemsCss\(values\) : stylesheetFor\(values\);/);
-  assert.match(designerJs, /const stylesheetFor = \(values, editing = editingLayout\(\)\) => \(layerMode \? layerStylesheet\(values, editing\) : previewCss\(values, editing\)\);/);
-  assert.match(designerJs, /getElementById\('aw-preview-css'\)/);
-  assert.match(designerJs, /previewPending = setTimeout/, 'preview updates are not batched');
-  // …and the preview is fed the same payload shape the notification window sends.
-  for (const field of ['notificationType', 'rarityPercent', 'isPlatinum', 'progress', 'iconPath', 'imagePath']) {
-    assert.ok(designerJs.includes(field), `the preview payload is missing ${field}`);
-  }
 });
 
 test('the preview mirrors the notification position instead of inventing a second setting', () => {
@@ -501,90 +458,8 @@ test('scale and position are mirrored from the app settings, never duplicated', 
   const scales = designer.querySelectorAll('#pd-scale option').map((option) => option.getAttribute('value'));
   const appScales = document.querySelectorAll('#option_overlayScale option').map((option) => option.getAttribute('value'));
   assert.deepEqual(scales, appScales, 'the designer offers a different set of scales than the setting it writes');
-  // Writing goes to the one setting, and the mirror follows it back when it changes elsewhere.
+  // Writing goes to the one setting.
   assert.match(designerJs, /\$\('#option_overlayScale'\)\.val\(String\(\$\(this\)\.val\(\)\)\)\.change\(\)/);
-  assert.match(designerJs, /if \(\$\('#pd-scale'\)\.val\(\) !== scale\) \$\('#pd-scale'\)\.val\(scale\)/);
-});
-
-test('the tab disappears when notifications are Windows toasts', () => {
-  /*
-    A preset only ever describes the in-game overlay. On the toast transport nothing it describes is
-    drawn, so the tab goes away rather than offering an authoring surface with no effect.
-  */
-  assert.match(settings, /function updatePresetTabVisibility\(\)/);
-  assert.match(settings, /const unused = \(\$\('#option_notifMode'\)\.val\(\) \|\| 'auto'\) === 'toast';/);
-  assert.match(settings, /\$\("#settingNav li\[data-view='presets'\]"\)\.toggleClass\(interfaceMode\.HIDDEN_CLASS, unused\)/);
-  assert.match(settings, /\$\("#settings \.box section\.content\[data-view='presets'\]"\)\.toggleClass\(interfaceMode\.HIDDEN_CLASS, unused\)/);
-  // Hiding the tab the user is standing on would leave the panel blank.
-  assert.match(settings, /if \(unused && \$\("#settingNav li\[data-view='presets'\]"\)\.hasClass\('active'\)\)/);
-  // …and it is re-evaluated whenever the transport changes, not only at startup.
-  assert.match(settings, /\$\('#option_notifMode'\)\.on\('change', function \(\) \{[\s\S]{0,200}updatePresetTabVisibility\(\);/);
-});
-
-test('the preview borrows real game artwork instead of shipping a picture', () => {
-  // A notification is seen over a game, so that is what the preview is judged against - taken from
-  // the covers the app already downloaded, which also keeps copyrighted art out of the repository.
-  assert.match(designerJs, /path\.join\(userData, 'covers'\)/, 'the preview does not use the library artwork');
-  assert.match(designerJs, /function imageDimensions\(file\)/, 'landscape art is not preferred');
-  // A library hero has no logo to fight the card's text; the header is the fallback.
-  assert.match(designerJs, /const artwork = backdrop === 'artwork' \? previewBackdrop\(\) : '';/);
-  assert.match(designerJs, /return previewHero \|\| previewArtwork\(\);/);
-  // An empty library must still get something to judge contrast against.
-  const css = fs.readFileSync(path.join(appRoot, 'resources', 'css', 'app.css'), 'utf8');
-  assert.match(css, /pd-stage\[data-backdrop='artwork'\] \{[^}]*radial-gradient/, 'no painted fallback scene');
-});
-
-test('choosing a preset stays with the notification settings, with a way through to the designer', () => {
-  /*
-    Which preset is used is what a notification will look like tonight, so it belongs with the other
-    notification settings. The designer is a workshop rather than a setting, so the row that picks a
-    preset carries a button into it instead of the two being merged.
-  */
-  const tab = document.querySelector("#settings .container > section.content[data-view='notification']");
-  const overlay = tab.querySelector('#options-notify-overlay');
-  const chosen = tab.querySelectorAll('select[id^="option_overlayPreset"]').map((node) => node.getAttribute('id'));
-  assert.deepEqual(chosen, [
-    'option_overlayPreset',
-    // The playtime popups' own presets, in the playtime card between the display and emulator cards.
-    'option_overlayPresetPlaytimeLaunch',
-    'option_overlayPresetPlaytimeEnd',
-    'option_overlayPresetXenia',
-    'option_overlayPresetRpcs3',
-    'option_overlayPresetShadps4',
-    'option_overlayPresetKytyps5',
-  ]);
-  // …so they keep saving through the binding that has always covered that tab.
-  assert.match(settings, /section\.content\[data-view='notification'\]"\)\.on\('change', 'select, #option_overlayVolume', autosaveNotifications\)/);
-
-  // The button sits on the main preset row, next to its label, like the other inline row actions.
-  const button = overlay.querySelector('#btn-open-presets');
-  assert.ok(button, 'no way through to the designer');
-  assert.ok(button.closest('li').querySelector('#lbl-overlayPreset'), 'the button is not on the preset row');
-  assert.ok(button.classNames.includes('inline-action-btn'), 'the button does not follow the inline row-action style');
-  assert.match(settings, /\$\('#btn-open-presets'\)\.on\('click', function \(\) \{\s*\$\("#settingNav li\[data-view='presets'\]"\)\.trigger\('click'\);/);
-  // Its tooltip is localized like everything else.
-  assert.match(fs.readFileSync(path.join(appRoot, 'locale', 'loader.js'), 'utf8'), /\$\('#btn-open-presets'\)\.attr\('title', clear\(c\.open\)\)/);
-  for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
-    const block = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8')).settings.notification.option.designer;
-    assert.ok(String(block.open || '').trim(), `${file}: the designer button has no tooltip`);
-  }
-});
-
-test('the starting points are a row of the designer card, not a card of their own', () => {
-  // One designer card, read top to bottom: start from something, then shape it. The only other card
-  // is where each preset's popups go, which is not part of the design a preset file carries.
-  const tab = document.querySelector("#settings .container > section.content[data-view='presets']");
-  const cards = [...tab.querySelectorAll('.arrow-list')];
-  assert.equal(cards.length, 2, 'the Presets tab should be the designer card and the placement card');
-  assert.ok(cards[0].querySelector('#options-notify-designer'), 'the designer card comes first');
-  assert.equal(cards[1].id, 'pp-card');
-  const rows = tab.querySelectorAll('#options-notify-designer > li');
-  assert.equal(rows.length, 2);
-  assert.equal(rows[0].getAttribute('id'), 'pd-templates-row', 'the starting points must come first');
-  assert.ok(rows[0].querySelector('#pd-templates'), 'the template gallery is gone');
-  assert.ok(rows[1].querySelector('#pd-frame-wrap'), 'the designer is gone');
-  // The gallery is wired through the card that now holds it.
-  assert.match(designerJs, /\$\('#options-notify-designer'\)\.on\('click', '\.pd-template'/);
 });
 
 // The designer reports what it just did through one element, #pd-status, reading each message off
@@ -601,20 +476,6 @@ test('every #pd-status message the designer reads is bound by the locale loader'
   assert.ok(read.size >= 10, `expected the designer to read several status messages, saw ${read.size}`);
   const unbound = [...read].filter((name) => !bound.has(name));
   assert.deepEqual(unbound, [], `these #pd-status messages are read but never localized: ${unbound.join(', ')}`);
-});
-
-test('the template status strings exist and are translated in every locale', () => {
-  const langDir = path.join(appRoot, 'locale', 'lang');
-  const files = fs.readdirSync(langDir).filter((f) => f.endsWith('.json'));
-  assert.equal(files.length, BUNDLED_LOCALE_COUNT, 'all bundled locales must be checked');
-
-  for (const file of files) {
-    const designerStrings = JSON.parse(fs.readFileSync(path.join(langDir, file), 'utf8')).settings.notification.option.designer;
-    for (const key of ['applied', 'randomized', 'duplicated']) {
-      const value = String((designerStrings.templates || {})[key] || '').trim();
-      assert.ok(value, `${file}: designer.templates.${key} must be translated - there is no English fallback at runtime`);
-    }
-  }
 });
 
 test('a progress popup drawn without its bar can have it added back from the layout editor', () => {

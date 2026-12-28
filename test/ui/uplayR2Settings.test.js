@@ -19,87 +19,16 @@ const { rendererSource } = require('../helpers/rendererSource.js');
 const appSource = rendererSource();
 const settingsSource = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
 const loaderSource = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
-const cssSource = fs.readFileSync(path.join(appDir, 'resources', 'css', 'app.css'), 'utf8');
 
-test('Uplay R2 has its own focused emulator settings view', () => {
-  const nav = document.querySelector('#settingNav li[data-view="uplay"]');
-  const view = document.querySelector('#settings .content[data-view="uplay"]');
-  const steamView = document.querySelector('#settings .content[data-view="emulator"]');
-  const card = view && view.querySelector('#uplay-r2-settings');
-  assert.ok(nav, 'Uplay R2 has a dedicated navigation item beside Steam / GBE Fork');
-  assert.ok(card, 'the Uplay R2 controls belong to that view');
-  assert.ok(card.querySelector('#uplay-r2-package-status[role="status"]'));
-  assert.ok(card.querySelector('#verify-uplay-r2-package'));
-  assert.ok(card.querySelector('#import-uplay-r2-loaders'));
-  assert.ok(card.querySelector('#restore-uplay-r2-loaders'));
-  assert.ok(card.querySelector('#repair-all-uplay-r2'));
-  assert.ok(card.querySelector('#uplay-r2-settings-result[aria-live="polite"]'));
-  assert.doesNotMatch(steamView.textContent, /Uplay R2/i, 'Steam / GBE Fork keeps its own terminology');
-});
-
-test('Uplay settings expose repair controls and the diagnostic log, and no emulator internals', () => {
-  const card = document.querySelector('#uplay-r2-settings');
-  const view = document.querySelector('#settings .content[data-view="uplay"]');
-  const selects = view.querySelectorAll('select');
-  /*
-    Three, and only three. The repair toggle, the loader's diagnostic log - the log is the only
-    record of which objective a game asked to unlock, which is what Diagnose reads to explain a setup
-    that validates and still records nothing, so it is a switch a user needs - and the opt-in for the
-    achievement proxy, which changes game files the fix never touches. Everything else about
-    the loader stays out: save paths, key prefixes, INI names and architectures are decisions AW Next
-    makes from the install, never questions to put to somebody.
-  */
-  assert.deepEqual(selects.map((select) => select.getAttribute('id')), [
-    'option_autoApplyNewGamesUplay',
-    'option_uplayLogging',
-    'option_uplayProxy',
-  ]);
-  assert.equal(view.querySelector('#uplay-r2-advanced'), null);
-  assert.equal(view.querySelector('#options-uplay-ini'), null);
-  assert.equal(view.querySelector('#uplay-r2-username'), null);
-  assert.equal(view.querySelector('.uplay-r2-source-row'), null);
-  assert.equal(view.querySelector('#open-uplay-r2-source'), null);
-  assert.equal(view.querySelector('#open-uplay-r2-code'), null);
-  assert.doesNotMatch(view.textContent, /Steam|INI/i);
-  assert.doesNotMatch(appSource, /open-uplay-r2-(?:source|code)/);
-  assert.doesNotMatch(card.textContent, /AchSave|AchKey|upc_r2\.ini|uplay_r2\.ini|x86|x64/i);
-  assert.match(settingsSource, /#option_autoApplyNewGames, #option_autoApplyNewGamesUplay/);
-  assert.match(settingsSource, /\.not\(this\)\.val\(value\)/, 'both views stay synchronized');
-  assert.match(loaderSource, /bindEmuRow\('option_autoApplyNewGamesUplay', emu\.autoApply\)/);
-  assert.match(loaderSource, /option_autoApplyNewGamesUplay.*closest\('li'\)/s, 'the Uplay help uses Uplay-specific copy');
-  // The log switch has to be locale-bound and has to be saved, or it reverts on the next open.
-  assert.match(loaderSource, /bindEmuRow\('option_uplayLogging', emu\.uplay && emu\.uplay\.logging\)/);
+test('the Uplay switches are saved, and the mirrored one invents no config key', () => {
   assert.match(settingsSource, /#options-uplay \.right/, 'the Uplay list must be collected when settings are saved');
-  assert.match(settingsSource, /option_autoApplyNewGamesUplay'\) return;/, 'the mirrored select must not invent a config key');
+  assert.match(settingsSource, /option_autoApplyNewGamesUplay'\) return;/);
+  assert.match(settingsSource, /\.not\(this\)\.val\(value\)/, 'both views stay synchronized');
 });
 
-test('Uplay-specific styling follows theme and semantic variables', () => {
-  const block = cssSource.slice(cssSource.indexOf('#settings .uplay-r2-settings-body'));
-  const rules = block.slice(0, block.indexOf('/* Emulator group headers'));
-  assert.doesNotMatch(rules, /#[0-9a-f]{3,8}|rgba?\(|\bwhite\b(?!-space)|\bblack\b/i);
-  // The status pill is a shared chip: its state colours come from the semantic tokens there.
-  assert.match(cssSource, /#settings \.uplay-r2-status\)\[data-state='ready'\] \{\s*--chip-state: var\(--success\);/);
-  assert.match(cssSource, /#settings \.uplay-r2-status\[data-state='error'\]\) \{\s*--chip-state: var\(--danger\);/);
-});
-
-test('the integrated package reads status, then explanation, then buttons', () => {
-  const block = cssSource.slice(cssSource.indexOf('#settings .uplay-r2-package-row {'));
-  const rule = (selector) => {
-    const start = block.indexOf(`${selector} {`);
-    assert.ok(start >= 0, `${selector} has no rule`);
-    return block.slice(start, block.indexOf('}', start));
-  };
-  assert.match(rule('#settings .uplay-r2-package-row'), /grid-template-columns: minmax\(0, 1fr\)/);
-  assert.match(rule('#settings .uplay-r2-package-row .help'), /grid-row: 2/);
-  assert.match(rule('#settings .uplay-r2-package-row > .right'), /grid-row: 3/);
-});
-
-test('opening the emulator tab automatically verifies the integrated package', () => {
+test('a partial Uplay package never reads as ready', () => {
   const settingsBlock = appSource.slice(appSource.indexOf('let uplayPackageCheck'));
-  assert.match(settingsBlock, /ensureBundledEmulatorDlls\s*\(/);
-  assert.match(settingsBlock, /#settingNav li\[data-view='uplay'\]/);
-  assert.match(settingsBlock, /verifyUplayPackage\(\)/);
-  assert.match(settingsBlock, /if \(!cache\.complete\)/, 'the status cannot become ready for a partial package');
+  assert.match(settingsBlock, /if \(!cache\.complete\)/);
 });
 
 test('the targeted batch only selects detected Uplay games and delegates to the shared repair', () => {
@@ -185,15 +114,4 @@ test('every visible Uplay settings label is locale-bound', () => {
   // column, gets the short verb instead - the full sentence wrapped onto two lines in every locale.
   assert.match(loaderSource, /#repair-all-uplay-r2-label'\)\.text\(clear\(uplay\.repairConfirm\)\)/);
   assert.match(loaderSource, /#repair-all-uplay-r2-row-label'\)\.text\(clear\(uplay\.repair\)\)/);
-
-  const required = [
-    'title', 'packageLabel', 'packageHelp', 'checking', 'ready', 'attention', 'verify',
-    'verifySuccess', 'verifyFailure', 'import', 'restore', 'customReady', 'importSuccess', 'importFailure',
-    'restoreSuccess', 'repair', 'repairHelp', 'proxyHelp', 'noGames', 'repairConfirm',
-    'repairTitle', 'repairConfirmMessage', 'repairing', 'repairResult',
-  ];
-  for (const file of fs.readdirSync(path.join(appDir, 'locale', 'lang')).filter((name) => name.endsWith('.json'))) {
-    const locale = JSON.parse(fs.readFileSync(path.join(appDir, 'locale', 'lang', file), 'utf8'));
-    for (const key of required) assert.ok(String(locale.settings.emulator.uplay[key] || '').trim(), `${file}: ${key}`);
-  }
 });

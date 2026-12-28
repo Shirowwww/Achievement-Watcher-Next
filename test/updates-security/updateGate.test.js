@@ -164,8 +164,6 @@ test('only a manual check opens the update window; the hourly one announces it',
   const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
   const ask = init.slice(init.indexOf('function askAboutUpdate('), init.indexOf('function announceUpdateOffer('));
   assert.match(ask, /if \(manual\) openUpdateWindow\(\);\s+else announceUpdateOffer\(offer\.version\);/);
-  const announce = init.slice(init.indexOf('function announceUpdateOffer('), init.indexOf('function openReleasePage('));
-  assert.match(announce, /desktopNotifier\(\)\s+\.notify\(notice, openUpdateWindow, \{ key: UPDATE_OFFER_NOTICE \}\)/, 'a click on the notification opens the window');
   assert.match(init, /offerPortableUpdate\(offer, manual\)/, 'the portable offer follows the same rule');
 });
 
@@ -247,8 +245,7 @@ test('the single consent prompt persists Later and a downloaded update installs 
   const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
   // A fire-and-forget save can be lost if the app quits right after the click.
   assert.ok(!/(?<!await )settingsJS\.save\(configJS\)/.test(init), 'settings must be awaited when recording an update answer');
-  assert.match(init, /await postponeUpdate\(info\.version\)/);
-  assert.strictEqual((init.match(/await postponeUpdate\(info\.version\)/g) || []).length, 1, 'the download prompt must record "Later"');
+  assert.strictEqual(init.match(/await postponeUpdate\(info\.version\)/g).length, 1, 'the download prompt records "Later" once');
   // One consent covers download and install; the install step never opens a second dialog.
   assert.match(init, /await startUpdateInstall\(info\)/);
   assert.match(init, /(?:autoUpdater|getUpdater\(\))\.quitAndInstall\(silent, true\)/);

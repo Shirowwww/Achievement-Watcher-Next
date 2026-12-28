@@ -92,6 +92,9 @@ test('a refused metadata call no longer empties a game that has achievements', a
     game.achievement.list.map((a) => a.name),
     ['ACH_ONE', 'ACH_TWO']
   );
+  // The outage flags describe this lookup only: written down, they would outlive it.
+  const cached = JSON.parse(fs.readFileSync(schemaFile(4018950), 'utf8'));
+  for (const flag of ['networkError', 'metadataUnanswered', 'schemaUnanswered']) assert.equal(flag in cached, false, flag);
 });
 
 test('a named non-game keeps its empty list even when a lookup returns achievements', async () => {
@@ -164,20 +167,6 @@ test('an AppID Steam really answered about is still remembered as a miss', async
 
   const remembered = fs.existsSync(unresolvedFile) ? JSON.parse(fs.readFileSync(unresolvedFile, 'utf8')) : {};
   assert.ok('999000222' in remembered, 'a real miss is still worth remembering');
-});
-
-test('a transient outage flag never reaches the schema on disk', () => {
-  /*
-    networkError and metadataUnanswered describe one lookup, not the game. A name recovered from
-    another source makes a record carrying one of them worth caching, and writing the flag with it
-    would carry a moment's rate limiting into the cache for as long as that schema lives.
-  */
-  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'parser', 'steam.js'), 'utf8');
-  const write = source.slice(source.indexOf('if (needSaving) {'), source.indexOf('not caching a schema with no name'));
-
-  assert.match(write, /const \{ networkError: _networkError, metadataUnanswered: _metadataUnanswered, schemaUnanswered: _schemaUnanswered, \.\.\.record \} = result;/);
-  assert.match(write, /writeFileAtomicSync\(filePath, JSON\.stringify\(record, null, 2\)\)/);
-  assert.doesNotMatch(write, /JSON\.stringify\(result/, 'the raw result must not be the thing written');
 });
 
 test('a game keeps the achievements that were fetched even when nothing could name it', async () => {

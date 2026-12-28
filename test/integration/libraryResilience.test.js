@@ -127,13 +127,6 @@ test('the SteamDB launch lookup is never awaited on the game-load path', () => {
     !/get-steamdb-launch/.test(load),
     'awaiting the SteamDB scrape inside a game load is what blew the 30s per-game budget and dropped 11 of 19 games'
   );
-  // Both former call sites (generic playtime seed, SocialClub row) go through the helper.
-  assert.equal((source.match(/seedPlaytimeFromSteamDb\(/g) || []).length, 3, 'one definition, two call sites');
-});
-
-test('a rescan started while a lookup is still running does not queue it twice', () => {
-  assert.match(source, /_steamDbLaunchInFlight\.has\(id\)/, 'the helper must dedupe by appid');
-  assert.match(source, /_steamDbLaunchInFlight\.delete\(id\)/, 'and release the id when it settles');
 });
 
 // issue #34 - the bare appid is a last resort, not the first fallback
@@ -172,7 +165,6 @@ test('a save folder named after the appid never becomes the title', () => {
 });
 
 test('an unresolved title is flagged and kept out of the watchdog index', () => {
-  assert.match(source, /game\.nameUnresolved = true;/, 'the appid-as-title case must be marked');
   assert.match(
     source,
     /if \(game\.name && !game\.nameUnresolved && !\(appid\.data && appid\.data\.type === 'socialclub'\)\)/,

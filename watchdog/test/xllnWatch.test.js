@@ -75,8 +75,6 @@ try {
   assert.strictEqual(iconPathOf({ icon: 'file:///C:/cache/xlln/ABC/1.png' }), path.normalize('C:/cache/xlln/ABC/1.png'));
   assert.strictEqual(iconPathOf({ icon: 'https://example.invalid/1.png' }), '', 'only local files are passed to the toast');
   assert.strictEqual(iconPathOf({}), '');
-
-  console.log('PASS: the XLiveLessNess watcher covers the folders the library scans, profile tree or not');
 } finally {
   if (realLocalAppData === undefined) delete process.env.LOCALAPPDATA;
   else process.env.LOCALAPPDATA = realLocalAppData;

@@ -9,10 +9,13 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium');
+const { sharedBrowser } = require('../helpers/chromium');
 
 const appDir = path.join(__dirname, '..', '..', 'app');
 const generator = require(path.join(appDir, 'util', 'customPreset.js'));
+
+// The scrolling starts on the next painted frame, which a busy machine can hold back for seconds.
+const FRAME_WAIT_MS = 30000;
 
 // A 1x1 PNG, so artwork can be tested without reading a file the frame is not allowed to load.
 const SAMPLE_IMAGE =
@@ -134,15 +137,10 @@ async function renderPreset(page, options, state = 'normal', assetUrl = undefine
   });
 }
 
-test('a designed preset renders every property it was given', { concurrency: 1, timeout: 300000 }, async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser();
-  if (!browser) {
-    t.skip(skipReason(failures));
-    return;
-  }
+const inContext = sharedBrowser();
 
-  try {
-    const page = await browser.newPage();
+test('a designed preset renders every property it was given', { concurrency: 1, timeout: 300000 }, (t) => inContext(t, async (context) => {
+    const page = await context.newPage();
 
     await t.test('the default design paints the look the builder always had', async () => {
       const rendered = await renderPreset(page, {});
@@ -387,7 +385,7 @@ test('a designed preset renders every property it was given', { concurrency: 1, 
           scale: 1,
         });
       }, SAMPLE_IMAGE);
-      await new Promise((resolve) => setTimeout(resolve, 1800));
+      await page.waitForFunction(() => document.querySelector('.title').classList.contains('marquee'), { timeout: FRAME_WAIT_MS }).catch(() => {});
       const scrolled = await page.evaluate(() => {
         const wrap = document.querySelector('.text_wrap');
         const title = document.querySelector('.title');
@@ -418,9 +416,14 @@ test('a designed preset renders every property it was given', { concurrency: 1, 
         });
         return parseFloat(getComputedStyle(document.querySelector('.ach')).getPropertyValue('--ach-hold'));
       }, SAMPLE_IMAGE);
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await page.waitForFunction(() => document.querySelector('.detail').classList.contains('marquee'), { timeout: FRAME_WAIT_MS }).catch(() => {});
       const early = await page.evaluate(() => {
         const detail = document.querySelector('.detail');
+        // Held 2 s into its scroll, the time a reader needs, rather than waited for.
+        for (const animation of detail.getAnimations()) {
+          animation.pause();
+          animation.currentTime = 2000;
+        }
         return { marquee: detail.classList.contains('marquee'), transform: getComputedStyle(detail).transform };
       });
       assert.ok(longHold > shortHold + 3000, `the card is not kept up for the scroll (${shortHold}ms against ${longHold}ms)`);
@@ -510,7 +513,4 @@ test('a designed preset renders every property it was given', { concurrency: 1, 
       const played = generator.buildPresetPreviewHtml({ duration: 3000 }, { hold: false });
       assert.match(played, /<meta name="duration" content="3000"/);
     });
-  } finally {
-    await closeBrowser(browser, userDataDir);
-  }
-});
+}));

@@ -30,36 +30,74 @@ const SERIAL_TESTS = new Set([
   'uplaySteamTable.test.js',
 ]);
 
-/*
-  The files are handed to node in this order and it starts them in that order, so a long file that
-  begins last ends the run alone. These are the longest, slowest first; the other browser tests come
-  next, then the rest. A name that is no longer here costs nothing.
-*/
+// Known long files, slowest first. The rest follow, so none of these is left to end the run alone.
 const LONGEST_FIRST = [
-  'presetRenderer.browser.test.js',
-  'notificationPaint.browser.test.js',
-  'onboardingFlow.browser.test.js',
   'sanPreset.browser.test.js',
-  'portableSaveLocations.test.js',
-  'presetLayer.browser.test.js',
-  'themeRender.browser.test.js',
-  'obsBrowserSource.browser.test.js',
-  'emulatorLayouts.test.js',
-  'presetWorkspace.browser.test.js',
-  'presetActions.browser.test.js',
-  'exeDetect.test.js',
+  'previewIsolation.browser.test.js',
+  'galleryStates.browser.test.js',
+  'notificationHold.browser.test.js',
+  'onboardingFlow.browser.test.js',
+  'sanPackage.browser.test.js',
   'sortRenderer.browser.test.js',
+  'presetRenderer.browser.test.js',
+  'themeRender.browser.test.js',
+  'notificationPaint.browser.test.js',
   'genEmuIdleTimeout.test.js',
 ];
 
 function startOrder(file) {
   const listed = LONGEST_FIRST.indexOf(path.basename(file));
-  if (listed !== -1) return listed;
-  return file.includes(`${path.sep}browser${path.sep}`) ? LONGEST_FIRST.length : LONGEST_FIRST.length + 1;
+  return listed === -1 ? LONGEST_FIRST.length : listed;
 }
 
-// Browser tests each start a real Chromium and spend most of their time waiting on a page, so more of
-// them than cores can run at once; AW_TEST_CONCURRENCY overrides the default.
+/*
+  Starting a process (and, for the browser tests, a Chromium) per file cost more than the tests, so
+  files share processes through helpers/sharedProcess.js. That needs a node which waits for subtests
+  on its own (24); older ones run one process per file. AW_TEST_SHARE=0 does the same by hand.
+*/
+const SHARE = process.env.AW_TEST_SHARE !== '0' && Number(process.versions.node.split('.')[0]) >= 24;
+// The browser flag set a file asks for: files with the same one go together and use one browser.
+const FILE_ACCESS = '--allow-file-access-from-files';
+const PER_PROCESS = { plain: 14, browser: 9 };
+
+// A file that ends or moves its process, or runs as a bare script nobody can wait for, stays alone.
+function runsAlone(source) {
+  if (/\bprocess\.(exit|chdir)\(/.test(source)) return true;
+  return !/require\('node:test'\)/.test(source) && /\basync\b|\.then\(/.test(source);
+}
+
+// Deals the files over as many processes as needed, so the long ones at the head of the list end up apart.
+function deal(files, perProcess) {
+  const groups = Array.from({ length: Math.ceil(files.length / perProcess) }, () => []);
+  files.forEach((file, index) => groups[index % groups.length].push(file));
+  return groups;
+}
+
+// Answers what node is given to run: { file, members } where members are the test files behind it.
+function planProcesses(files) {
+  if (!SHARE) return files.map((file) => ({ file, members: [file] }));
+  const alone = [];
+  const kinds = { plain: [], browser: [], browserFileAccess: [] };
+  for (const file of files) {
+    const source = fs.readFileSync(file, 'utf8');
+    if (runsAlone(source)) alone.push(file);
+    else if (!file.includes(`${path.sep}browser${path.sep}`)) kinds.plain.push(file);
+    else kinds[source.includes(FILE_ACCESS) ? 'browserFileAccess' : 'browser'].push(file);
+  }
+  const groups = [...deal(kinds.browser, PER_PROCESS.browser), ...deal(kinds.browserFileAccess, PER_PROCESS.browser)];
+  return [...groups.map(shareProcess), ...alone.map((file) => ({ file, members: [file] })), ...deal(kinds.plain, PER_PROCESS.plain).map(shareProcess)];
+}
+
+let sharedCount = 0;
+
+function shareProcess(members) {
+  const file = path.join(REPORT_DIR, `shared-${sharedCount++}.test.js`);
+  const runner = path.join(__dirname, 'helpers', 'sharedProcess.js');
+  fs.writeFileSync(file, `require(${JSON.stringify(runner)})(${JSON.stringify(members)});\n`);
+  return { file, members };
+}
+
+// The suite is CPU-bound: more processes than cores is slower. AW_TEST_CONCURRENCY overrides it.
 const CPUS = Math.max(1, os.availableParallelism ? os.availableParallelism() : os.cpus().length);
 const PARALLEL = Number(process.env.AW_TEST_CONCURRENCY) || Math.max(2, Math.min(CPUS - 1, 8));
 // The Watchdog suite is short and runs beside the app suite's parallel group.
@@ -75,7 +113,8 @@ const SUITES = [
 
 // Windows holds handles on a freshly written tree; see helpers/tempRemovalRetry.js for why the
 // suite cannot rely on rm's zero-retry default once several test processes run at once.
-const PRELOAD = `--require ${JSON.stringify(path.join(__dirname, 'helpers', 'tempRemovalRetry.js'))}`;
+// helpers/wholeOutput.js keeps the end of each process's results.
+const PRELOAD = ['tempRemovalRetry.js', 'wholeOutput.js'].map((name) => `--require ${JSON.stringify(path.join(__dirname, 'helpers', name))}`).join(' ');
 
 // helpers/runReport.js writes the failed files and the counts of each run next to the usual output.
 const REPORTER = pathToFileURL(path.join(__dirname, 'helpers', 'runReport.js')).href;
@@ -86,9 +125,11 @@ let reportCount = 0;
 // the known ones). AW_TEST_RERUN=0 turns the second chance off.
 const RERUN_FAILED = process.env.AW_TEST_RERUN !== '0';
 const SLOWEST_SHOWN = Number(process.env.AW_TEST_SLOWEST) || 8;
+// No file comes near this, even on a loaded machine: a test that waits for good fails by name instead of freezing the run.
+const HUNG_AFTER_MS = 10 * 60 * 1000;
 
-// Windows caps a command line at 32767 characters; the app suite outgrew it as absolute paths, so
-// files are passed relative to the cwd and split into batches that stay well under the cap.
+// Windows caps a command line at 32767 characters; one process per file outgrew it as absolute paths,
+// so files are passed relative to the cwd and split into batches that stay well under the cap.
 const MAX_ARGV_CHARS = 24000;
 
 function batchFiles(files) {
@@ -139,6 +180,9 @@ function runBatch(relativeFiles, concurrency, cwd) {
   const args = [
     '--test',
     `--test-concurrency=${concurrency}`,
+    // Whatever a finished file leaves behind (a timer, a socket) must not hold its process.
+    '--test-force-exit',
+    `--test-timeout=${HUNG_AFTER_MS}`,
     '--test-reporter=spec',
     '--test-reporter-destination=stdout',
     `--test-reporter=${REPORTER}`,
@@ -151,7 +195,12 @@ function runBatch(relativeFiles, concurrency, cwd) {
     const child = spawn(process.execPath, args, { cwd, stdio: 'inherit', env });
     child.on('error', reject);
     child.on('close', (code) => {
-      fs.rmSync(batchRoot, { recursive: true, force: true, maxRetries: 3 });
+      try {
+        fs.rmSync(batchRoot, { recursive: true, force: true, maxRetries: 3 });
+      } catch (err) {
+        // The results matter more than what a test left in the temp folder.
+        console.warn(`Could not empty ${batchRoot}: ${err.message}`);
+      }
       resolve({ code, ...readReport(reportFile) });
     });
   });
@@ -162,12 +211,16 @@ function runBatch(relativeFiles, concurrency, cwd) {
 async function runGroup(label, files, concurrency, cwd) {
   const outcome = { passed: 0, failed: [], times: new Map() };
   if (files.length === 0) return outcome;
-  console.log(`\n--- ${label} (${files.length} files, concurrency ${concurrency}) ---`);
-  for (const batch of batchFiles(files.map((file) => path.relative(cwd, file)))) {
+  const processes = planProcesses(files);
+  console.log(`\n--- ${label} (${files.length} files in ${processes.length} processes, concurrency ${concurrency}) ---`);
+  const members = new Map(processes.map((entry) => [entry.file, entry.members]));
+  for (const batch of batchFiles(processes.map((entry) => path.relative(cwd, entry.file)))) {
     const result = await runBatch(batch, concurrency, cwd);
     outcome.passed += result.passed;
     for (const [file, ms] of result.times) outcome.times.set(file, ms);
-    for (const file of result.failedFiles) outcome.failed.push({ file, cwd });
+    // A shared process that died names itself: every file it held is run again.
+    const failed = new Set(result.failedFiles.flatMap((file) => members.get(path.resolve(cwd, file)) || [file]));
+    for (const file of failed) outcome.failed.push({ file, cwd });
     if (result.code !== 0 && result.failedFiles.length === 0) outcome.failed.push({ file: `${label} (the run itself failed)`, cwd, unrunnable: true });
   }
   return outcome;

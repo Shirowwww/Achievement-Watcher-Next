@@ -222,9 +222,12 @@ test('Import opens one menu of the three sources, above the button', (t) =>
 */
 test('the file actions are their own row under the design actions', (t) =>
   inContext(t, async (context) => {
-    for (const [language, viewport] of [['en', WIDE], ['de', WIDE], ['de', NARROW]]) {
+    // The card grows with the window, so the widest one has to keep the shape too.
+    const widest = { width: 2560, height: 1000 };
+    for (const [language, viewport] of [['en', WIDE], ['de', WIDE], ['de', NARROW], ['en', widest]]) {
       const m = await measure(context, language, viewport);
       const where = `${language} at ${viewport.width}`;
+      if (viewport === widest) assert.ok(m.card.width > 700, `the card should grow on a big screen, got ${Math.round(m.card.width)}px`);
 
       assert.ok(m.files.top >= m.primary.bottom - 1, `${where}: the file actions are not under the design actions`);
       assert.ok(m.files.left <= m.primary.left + 1, `${where}: the file actions are indented like a column that is not there`);
@@ -234,17 +237,4 @@ test('the file actions are their own row under the design actions', (t) =>
       assert.equal(m.filesBorder.left, '0px', `${where}: the group still carries the left rule of a column layout`);
       assert.notEqual(m.filesBorder.top, '0px', `${where}: nothing separates the two groups`);
     }
-  }));
-
-/*
-  The card now grows with the window, so "no room for two columns" no longer guarantees the row's
-  shape at the widest size; only this test does.
-*/
-test('the action row keeps its shape on the widest window there is', (t) =>
-  inContext(t, async (context) => {
-    const widest = await measure(context, 'en', { width: 2560, height: 1000 });
-    // Measured rather than assumed: the point is that the shape holds however wide the card gets.
-    assert.ok(widest.card.width > 700, `the card should grow on a big screen, got ${Math.round(widest.card.width)}px`);
-    assert.ok(widest.files.top >= widest.primary.bottom - 1, 'even at 2560px the file actions stay their own row');
-    assert.ok(widest.files.left <= widest.primary.left + 1, 'and start at the same edge, not indented like a column');
   }));

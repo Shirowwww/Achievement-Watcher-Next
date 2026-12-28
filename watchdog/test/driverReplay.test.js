@@ -124,9 +124,13 @@ test('the watcher hands back the single new replay once it stops growing, and co
   write(path.join(root, 'Game', 'Game old.DVR.mp4'));
   const observer = await files.observeReplayFolder(root, 'nvidia');
   t.after(() => observer.close());
-  const sentAt = require('node:perf_hooks').performance.now();
+  // Ten times faster: the file must stay unchanged 2 s, then 1 s more.
+  const { performance } = require('node:perf_hooks');
+  const now = performance.now.bind(performance);
+  t.mock.method(performance, 'now', () => now() * 10);
+  const sentAt = performance.now();
   const file = write(path.join(root, 'Game', 'Game new.DVR.mp4'), 4096);
-  const found = await observer.wait(sentAt, { probe: async () => ({ duration: 20 }), timeout: 15000 });
+  const found = await observer.wait(sentAt, { probe: async () => ({ duration: 20 }), timeout: 150000 });
   assert.equal(found.file.toLowerCase(), file.toLowerCase());
   assert.equal(await found.confirm(), true);
 });

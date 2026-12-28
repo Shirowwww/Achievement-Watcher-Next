@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -7,7 +8,7 @@ const path = require('node:path');
 
 const { computeFolderContentVersion } = require('../../app/util/contentVersion.js');
 
-(() => {
+test('contentVersion deterministic folder fingerprint', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-content-version-'));
   try {
     const a = path.join(tmp, 'a');
@@ -50,9 +51,7 @@ const { computeFolderContentVersion } = require('../../app/util/contentVersion.j
     // missing folder is reported, not thrown
     assert.equal(computeFolderContentVersion(path.join(tmp, 'nope')), 'content-missing');
     assert.equal(computeFolderContentVersion('', { prefix: 'x' }), 'x-missing');
-
-    console.log('PASS: contentVersion deterministic folder fingerprint');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-})();
+});

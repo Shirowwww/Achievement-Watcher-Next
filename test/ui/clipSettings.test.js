@@ -13,7 +13,6 @@ const htmlParser = require(path.join(appDir, 'node_modules', 'node-html-parser')
 const html = fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8');
 const loader = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
 const settingsUi = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
-const localeDir = path.join(appDir, 'locale', 'lang');
 const settings = require(path.join(appDir, 'settings.js'));
 const ini = require(path.join(appDir, 'util', 'ini.js'));
 
@@ -92,14 +91,6 @@ test('every clip label is translated and every control is saved', () => {
   assert.match(settingsUi, /\$\('#option_clipMic'\)\.val\(String\(cfgClip\.clipMic\)\)/, 'and shown again');
   assert.match(settingsUi, /\$\('#option_clipSeconds, #option_clipBefore'\)\.on\('change', autosaveNotifications\)/);
 
-  const keys = Object.keys(JSON.parse(fs.readFileSync(path.join(localeDir, 'english.json'), 'utf8')).settings.notification.option).filter((key) => key.startsWith('clip'));
-  assert.ok(keys.length >= 20);
-  for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
-    const option = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8')).settings?.notification?.option || {};
-    for (const key of keys) assert.ok(String(option[key] || '').trim(), `${file}: missing ${key}`);
-    assert.match(option.clipSecondsValue, /\{seconds\}/, `${file}: clipSecondsValue lost its placeholder`);
-    assert.match(option.clipEstimateValue, /\{size\}/, `${file}: clipEstimateValue lost its placeholder`);
-  }
 });
 
 test('the driver replay rows come last, on Windows only, off by default, bound and saved', () => {

@@ -7,17 +7,17 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium');
+const { sharedBrowser } = require('../helpers/chromium');
+
+const inContext = sharedBrowser(['--allow-file-access-from-files']);
 const { openStaticApp, showPanel, appDir } = require('../helpers/staticApp');
 
 // What Settings actually lets keep focus over it, read from its source so the two cannot drift.
 const EXEMPT = /exempt: '([^']+)'/.exec(fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8'))[1];
 
-test('the panels are named dialogs and every Settings tab can take focus', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
-  if (!browser) return t.skip(skipReason(failures));
-  try {
-    const page = await openStaticApp(browser);
+test('the panels are named dialogs and every Settings tab can take focus', (t) =>
+  inContext(t, async (context) => {
+    const page = await openStaticApp(context);
     const result = await page.evaluate(() => {
       const named = (box) => {
         const dialog = document.querySelector(box);
@@ -38,16 +38,11 @@ test('the panels are named dialogs and every Settings tab can take focus', async
     assert.equal(result.tabs.length, 15);
     assert.deepEqual([...new Set(result.tabs.map((tab) => tab.join()))], ['button,0'], 'each tab is a focusable button');
     assert.deepEqual([...new Set(result.groups)], [-1], 'the group captions are not tab stops');
-  } finally {
-    await closeBrowser(browser, userDataDir);
-  }
-});
+  }));
 
-test('focus that lands behind an open panel is sent back inside it', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
-  if (!browser) return t.skip(skipReason(failures));
-  try {
-    const page = await openStaticApp(browser);
+test('focus that lands behind an open panel is sent back inside it', (t) =>
+  inContext(t, async (context) => {
+    const page = await openStaticApp(context);
     // panelFocus.js is a CommonJS module; the page has no `module`, so give it one to write to.
     await page.evaluate(() => {
       window.module = { exports: {} };
@@ -108,7 +103,4 @@ test('focus that lands behind an open panel is sent back inside it', async (t) =
     assert.equal(outcome.gallery, null, 'so does the preset gallery');
     assert.ok(outcome.hiddenPreference, 'a preference that does not exist falls back to the first control');
     assert.equal(outcome.noPanel, null, 'with no panel open nothing is redirected');
-  } finally {
-    await closeBrowser(browser, userDataDir);
-  }
-});
+  }));

@@ -129,6 +129,7 @@ function saveRead(before, now, options, appid = 'save') {
     achievements: names.map((name) => ({ name, Achieved: now.includes(name) })),
     cache: names.map((name) => ({ name, Achieved: before.includes(name) })),
     rarityMap: new Map(),
+    ratesComplete: true,
     schemaIndex: index.buildSchemaIndex(list),
     platinumScope, psnTrophyLink, soloPlatinum, platinumLikeForGame, finalCollectAllName,
     requiredCount: index.requiredCount,

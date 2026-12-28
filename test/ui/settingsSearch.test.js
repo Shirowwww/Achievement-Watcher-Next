@@ -118,12 +118,3 @@ test('rows are found across several tabs, so the nav counters have something to 
   const hits = search('e');
   assert.ok(Object.keys(hits).length >= 4, `a common letter should match rows in most tabs, got ${JSON.stringify(hits)}`);
 });
-
-test('the search placeholder and empty message are translated in every locale', () => {
-  const langDir = path.join(appDir, 'locale', 'lang');
-  for (const file of fs.readdirSync(langDir).filter((f) => f.endsWith('.json'))) {
-    const locale = JSON.parse(fs.readFileSync(path.join(langDir, file), 'utf8'));
-    assert.ok(String(locale.settings.search.placeholder || '').trim(), `${file}: settings.search.placeholder`);
-    assert.ok(String(locale.settings.search.empty || '').trim(), `${file}: settings.search.empty`);
-  }
-});

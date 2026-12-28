@@ -5,7 +5,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium');
+const { sharedBrowser } = require('../helpers/chromium');
+
+const inContext = sharedBrowser();
 
 /*
   Runs the real filter over the real app.html in a real browser engine - the only layer that proves the
@@ -54,21 +56,12 @@ function buildHarness() {
   </body></html>`;
 }
 
-test('the settings filter behaves correctly in a real DOM', { concurrency: 1, timeout: 180000 }, async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser();
-  if (!browser) {
-    // Skipped, not failed: with no browser that will start, this test can say nothing at all about
-    // the filter. The reasons are printed so an environment fault stays visible instead of hiding
-    // behind a quiet skip.
-    t.skip(skipReason(failures));
-    return;
-  }
-
+test('the settings filter behaves correctly in a real DOM', { concurrency: 1, timeout: 180000 }, (t) => inContext(t, async (context) => {
   const harness = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aw-settings-')), 'harness.html');
   fs.writeFileSync(harness, buildHarness());
 
   try {
-    const page = await browser.newPage();
+    const page = await context.newPage();
     await page.goto('file://' + harness.replace(/\\/g, '/'));
 
     // Rows as the filter defines them: outermost matches per tab (see settingsSearch.ROW_SELECTOR),
@@ -173,23 +166,16 @@ test('the settings filter behaves correctly in a real DOM', { concurrency: 1, ti
     assert.strictEqual(await groupHits('linux'), 0);
     await page.evaluate(() => $('html').attr('data-platform', 'win32'));
   } finally {
-    await closeBrowser(browser, userDataDir);
     fs.rmSync(path.dirname(harness), { recursive: true, force: true });
   }
-});
+}));
 
-test('the Help filter behaves correctly in a real DOM', { concurrency: 1, timeout: 180000 }, async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser();
-  if (!browser) {
-    t.skip(skipReason(failures));
-    return;
-  }
-
+test('the Help filter behaves correctly in a real DOM', { concurrency: 1, timeout: 180000 }, (t) => inContext(t, async (context) => {
   const harness = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aw-help-')), 'harness.html');
   fs.writeFileSync(harness, buildHarness());
 
   try {
-    const page = await browser.newPage();
+    const page = await context.newPage();
     await page.goto('file://' + harness.replace(/\\/g, '/'));
     const initial = await page.evaluate(() => {
       const titles = {
@@ -236,7 +222,6 @@ test('the Help filter behaves correctly in a real DOM', { concurrency: 1, timeou
     assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.help-panel[hidden]').length), 0);
     assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.help-panel[open]').length), 1, 'clearing restores the original disclosure state');
   } finally {
-    await closeBrowser(browser, userDataDir);
     fs.rmSync(path.dirname(harness), { recursive: true, force: true });
   }
-});
+}));

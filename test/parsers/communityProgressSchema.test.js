@@ -3,6 +3,7 @@
 // games-infos-datas fills the stat table for a CODEX/RUNE save no Steam client ever cached. Every
 // read goes through util/gamesInfosDatas.js, which remembers a missing file and retries an outage.
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -22,7 +23,7 @@ const notFound = async () => {
   throw { code: 404 };
 };
 
-(async () => {
+test('a non-Steam id is never looked up', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-community-progress-'));
   try {
     const entries = await fetchCommunityProgressSchema('400', { cacheDir: tmp, getJson: async () => PORTAL });
@@ -73,12 +74,7 @@ const notFound = async () => {
     console.log('PASS: a BOM-prefixed file parses');
 
     assert.deepEqual(await fetchCommunityProgressSchema('local-1a2b', { cacheDir: tmp, getJson: async () => PORTAL }), []);
-    console.log('PASS: a non-Steam id is never looked up');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });
-

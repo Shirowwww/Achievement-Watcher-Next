@@ -52,8 +52,6 @@ try {
   writeTable(original, 4);
   assert.strictEqual(table.rows().length, before, 'removing the row is picked up just as fast');
   assert.strictEqual(table.find(PROBE_ID), null);
-
-  console.log('PASS: the uplay-steam table is re-read when it changes on disk');
 } finally {
   fs.writeFileSync(table.file, original);
   fs.utimesSync(table.file, originalTimes.atime, originalTimes.mtime);

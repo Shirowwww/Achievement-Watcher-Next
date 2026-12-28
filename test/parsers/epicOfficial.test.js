@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -10,7 +11,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-epic-official-'));
 const epicAuth = require('../../app/util/epicAuth.js');
 const epicOfficial = require('../../app/parser/epicOfficial.js');
 
-(async () => {
+test('epicOfficial auth + discovery (offline)', async () => {
   try {
     const token = { access_token: 'AT', refresh_token: 'RT', account_id: 'abcdef0123456789', displayName: 'Tester', expires_in: 3600 };
     const enc = epicAuth.encryptTokens(token, 'passphrase');
@@ -66,32 +67,9 @@ const epicOfficial = require('../../app/parser/epicOfficial.js');
     assert.equal(rl.namespace, '9773aa1aa54f4f7b80e44bef04986cea');
     assert.equal(rl.processName, 'RL.exe');
     assert.equal(rl.executablePath, path.join(tmp, 'RL.exe'));
-
-    console.log('PASS: epicOfficial auth + discovery (offline)');
-
-    // Live: public sandbox schema, no auth. Only the network call may be skipped: an answer that
-    // arrives is checked, so a broken parse fails the suite instead of reading as "offline".
-    epicOfficial.setUserDataPath(path.join(tmp, 'ud'));
-    let schema = null;
-    try {
-      schema = await epicOfficial._internal.resolveSchema('9773aa1aa54f4f7b80e44bef04986cea', 'french');
-    } catch (err) {
-      console.log(`SKIP(live): Epic public schema unreachable (${err && err.message ? err.message : err})`);
-    }
-    if (schema && schema.list.length) {
-      assert.ok(schema.list.length > 10, `expected many achievements, got ${schema.list.length}`);
-      assert.ok(schema.list.some((a) => a.rarity != null), 'expected rarity on at least one');
-      assert.ok(schema.list.every((a) => typeof a.name === 'string'), 'names present');
-      console.log(`PASS(live): Epic public schema returned ${schema.list.length} achievements (Rocket League, fr)`);
-    } else {
-      console.log('SKIP(live): Epic public schema returned nothing (offline or endpoint change)');
-    }
   } finally {
     try {
       fs.rmSync(tmp, { recursive: true, force: true });
     } catch {}
   }
-})().catch((err) => {
-  console.error(err);
-  process.exit(1);
 });

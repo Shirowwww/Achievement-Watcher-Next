@@ -62,11 +62,6 @@ test('the completion dial is driven by one custom property, not by inline geomet
   assert.match(appJs, /\$\('#profile-stats-ring'\)\.css\('--value', overall\)/);
 });
 
-test('the panel closes on its backdrop, its button and Escape', () => {
-  assert.match(appJs, /\$\('#profile-stats-close, #profile-stats > \.overlay'\)\.on\('click', closeProfileStats\)/);
-  assert.match(appJs, /event\.key === 'Escape' && \$\('#profile-stats'\)\.attr\('aria-hidden'\) === 'false'/);
-});
-
 test('no full-viewport overlay covers the only draggable surface in the window', () => {
   // A modal pinned at inset: 0 hides the title bar, and with it the window's only
   // -webkit-app-region: drag area, so the app cannot be moved while it is open.

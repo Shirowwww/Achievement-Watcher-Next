@@ -39,9 +39,7 @@ test('a rename searches a name-searched game art once, and a sort title never do
   assert.match(refresh, /scheduleLibraryCover\(game,/, 'the tile is repainted');
 });
 
-test('the right-click checks share one folder listing and count a picked platform', () => {
+test('the right-click checks count a platform picked by hand', () => {
   const menu = slice('const emulatorSourceForced = emulatorSourceOverride.get(appid);', 'const ubisoftTools =');
-  assert.match(menu, /contextMenuListings\.beginScope\(\);/);
-  assert.match(menu, /finally \{\s*contextMenuListings\.endScope\(\);/);
   assert.match(menu, /system: rawSystem \|\| platformChoiceFor\(ctxGame\),/);
 });

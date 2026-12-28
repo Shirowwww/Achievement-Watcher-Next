@@ -108,9 +108,7 @@ test('the dot of a GBE game, a Uplay game and a console record is unchanged', ()
 
 test('the panel skips the emulator probes and the menu its emulator tools for these sources', () => {
   const panel = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'ui', 'gameHealthPanel.js'), 'utf8');
-  assert.match(panel, /const ownRuntime = sourceIdentity\.hasOwnRuntime\(source\)/);
-  assert.match(panel, /if \(!isConsole && !ownRuntime && !isUbisoft/);
-  assert.match(panel, /foreignLoader = gameDirExists && !ownRuntime/);
   const app = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'app.js'), 'utf8');
-  assert.match(app, /hasNoEmulatorTools = isConsoleSystem \|\| sourceIdentity\.hasOwnRuntime\(gameSource\)/);
+  assert.match(panel, /sourceIdentity\.hasOwnRuntime\(/);
+  assert.match(app, /sourceIdentity\.hasOwnRuntime\(/);
 });

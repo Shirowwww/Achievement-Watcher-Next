@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -22,7 +23,7 @@ function fakePe(arch, text = '') {
   return buffer;
 }
 
-(async () => {
+test('a Uplay install is recognised from one directory listing', async () => {
   try {
     // derivePrefixedIds: a game whose Steam api-names all share one prefix+trailing-digits is supported.
     const consistent = uplayR2.derivePrefixedIds([
@@ -888,15 +889,10 @@ function fakePe(arch, text = '') {
     assert.strictEqual(uplayR2.looksLikeUplayInstall(path.join(plainDir, 'nope')), false, 'a missing folder is not an install');
     fs.writeFileSync(path.join(plainDir, 'uplay_r1.ini'), '[Uplay]\n');
     assert.strictEqual(uplayR2.looksLikeUplayInstall(plainDir), true);
-    console.log('PASS: a Uplay install is recognised from one directory listing');
-
 
   } finally {
     if (savedAppData === undefined) delete process.env.APPDATA;
     else process.env.APPDATA = savedAppData;
     fs.rmSync(temp, { recursive: true, force: true });
   }
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });

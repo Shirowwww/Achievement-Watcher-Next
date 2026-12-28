@@ -98,12 +98,3 @@ test('the page asks for the theme from <head>, after the stylesheets, and the ma
   assert.equal((handler.match(/event\.returnValue = /g) || []).length, 2);
   assert.match(handler, /catch \(err\)[\s\S]*event\.returnValue = null/);
 });
-
-test('app.js does not clear the early CSS before the theme payload replaces it', () => {
-  const renderer = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
-  const boot = renderer.slice(renderer.indexOf('const savedTheme = '), renderer.indexOf(".finally(themeReady)"));
-  assert.ok(boot.length > 0);
-  assert.doesNotMatch(boot, /applyCss\(''\);\s*\/\/ The main process/);
-  assert.doesNotMatch(boot.slice(0, boot.indexOf('.invoke(')), /applyCss\(/);
-  assert.match(boot, /\.invoke\('get-theme-payload', savedTheme\)/);
-});

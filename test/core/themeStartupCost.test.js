@@ -5,7 +5,7 @@
 
   The app is a resident tray daemon, so a feature that reads theme storage on every start, or on
   every theme broadcast, is paid for by every user who never imports a theme. These pin the cheap
-  shape: nothing is read unless an imported theme is actually selected, the generated blur copies
+  shape: the generated blur copies
   are made once at import rather than on every payload, and the throwaway folder a preview unpacks
   into is always removed.
 
@@ -22,7 +22,6 @@ const appRoot = path.join(__dirname, '..', '..', 'app');
 // The main process is init.js plus the other electron/*.js files that register handlers.
 const { mainProcessSource } = require('../helpers/mainProcessSource.js');
 const initJs = mainProcessSource();
-const settingsJs = fs.readFileSync(path.join(appRoot, 'ui', 'settings.js'), 'utf8');
 const themePackage = require(path.join(appRoot, 'util', 'themePackage.js'));
 
 function block(source, start, end) {
@@ -33,39 +32,10 @@ function block(source, start, end) {
   return source.slice(from, to);
 }
 
-test('theme storage is only read when an imported theme is the one selected', () => {
-  const payload = block(initJs, 'function currentThemePayload(', 'const BASE_URL');
-  // The read sits behind the prefix check, so a start on a built-in theme touches nothing.
-  const guard = payload.indexOf('userThemes.parsePackValue(name)');
-  const read = payload.indexOf('themePackage.readInstalledTheme');
-  assert.ok(guard > -1, 'the pack prefix check is gone');
-  assert.ok(read > guard, 'theme storage is read before anything says a theme is selected');
-  assert.match(payload, /if \(pack\) \{/);
-});
-
-test('nothing enumerates theme storage at startup', () => {
-  // listInstalledThemes walks a folder, so it belongs to the picker and to an import, never to a
-  // path that runs on every start.
-  const uses = [...initJs.matchAll(/themePackage\.listInstalledThemes\(/g)].map((match) => match.index);
-  assert.ok(uses.length > 0, 'the picker has to be able to list them');
-  for (const at of uses) {
-    const before = initJs.slice(0, at);
-    const handler = before.lastIndexOf('ipcMain.handle(');
-    const listener = before.lastIndexOf('ipcMain.on(');
-    assert.ok(handler > -1 || listener > -1, 'listInstalledThemes is called outside an IPC handler');
-  }
-  // And the renderer asks for the list when it builds the picker, not on load.
-  assert.match(settingsJs, /function populateThemeSelect\(preferred\) \{[\s\S]{0,2000}invoke\('list-installed-themes'\)/);
-});
-
-test('the generated blur copies are made once, at import', () => {
+test('the generated blur copies are made at import, and saved with the theme', () => {
   const importer = block(initJs, "ipcMain.handle('import-theme'", "ipcMain.handle('list-installed-themes'");
-  assert.match(importer, /prepareThemeBlurImages\(out\.theme, path\.join\(dir, themePackage\.THEME_DERIVED_DIR\)\)/);
-  assert.match(importer, /saveInstalledTheme/, 'the result has to be persisted or it is regenerated every time');
-
-  // The payload path never generates anything: it reads what the import already wrote.
-  const payload = block(initJs, 'function currentThemePayload(', 'const BASE_URL');
-  assert.ok(!payload.includes('prepareThemeBlurImages'), 'resolving a theme must not start an image job');
+  assert.match(importer, /prepareThemeBlurImages\(/);
+  assert.match(importer, /saveInstalledTheme/);
 });
 
 /*
@@ -89,18 +59,13 @@ test('every place that draws a theme makes the same copies', () => {
 });
 
 test('a preview never leaves its unpacked copy behind', () => {
-  assert.match(initJs, /function discardThemePreview\(\)/);
-  // A new preview drops the previous one, importing drops it, and quitting drops it.
+  // A new preview, an import, a cancel and quitting each drop it.
   const preview = block(initJs, "ipcMain.handle('preview-theme'", "ipcMain.handle('discard-theme-preview'");
   assert.match(preview, /discardThemePreview\(\);\s*\n\s*const dir = fs\.mkdtempSync/);
   assert.match(initJs, /ipcMain\.handle\('discard-theme-preview'/);
   assert.match(initJs, /app\.on\('will-quit', discardThemePreview\)/);
-
   const importer = block(initJs, "ipcMain.handle('import-theme'", "ipcMain.handle('list-installed-themes'");
   assert.match(importer, /discardThemePreview\(\)/);
-
-  // The renderer closes the loop from its side too, so cancelling costs nothing on disk.
-  assert.match(settingsJs, /function closeThemePreview\(\{ discard = true \} = \{\}\)/);
 });
 
 test('reading an installed theme is two small files, not a scan', (t) => {

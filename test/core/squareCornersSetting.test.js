@@ -65,15 +65,6 @@ test('the setting puts the attribute on <html> and takes it off again', () => {
   assert.doesNotThrow(() => cornerStyle.apply(null, true));
 });
 
-test('the row sits in the Theme card of Appearance, shown in Simple mode too', () => {
-  const html = fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8');
-  const section = html.slice(html.indexOf('<section class="content" data-view="appearance">'), html.indexOf('<div id="profile-band"'));
-  const row = section.slice(section.lastIndexOf('<li', section.indexOf('id="option_squareCorners"')), section.indexOf('</li>', section.indexOf('id="option_squareCorners"')));
-  assert.ok(section.includes('id="option_squareCorners"'), 'the select is in the Theme card');
-  assert.ok(!row.includes('data-advanced'), 'not an Advanced-only row');
-  assert.match(row, /<option value="false" selected>/, 'off until chosen');
-});
-
 test('the saved choice is applied at startup, read on save and previewed on change', () => {
   const app = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
   const ui = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');

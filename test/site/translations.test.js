@@ -120,8 +120,6 @@ test('the layout switches language and tells search engines about the copies', (
   const header = fs.readFileSync(path.join(DOCS, '_includes', 'site-header.html'), 'utf8');
   const head = fs.readFileSync(path.join(DOCS, '_includes', 'head-custom.html'), 'utf8');
   assert.match(layout, /site\.data\.ui\[lang\]/);
-  assert.match(layout, /id="aw-strings"/);
-  assert.match(header, /class="aw-lang"/);
   assert.match(head, /hreflang="x-default"/);
   // No wording of its own: a translated page must not say "Home" in English.
   assert.doesNotMatch(layout.replace(/\{%-?\s*comment[\s\S]*?endcomment\s*-?%\}/g, ''), />(Home|Guides|Skip to content|On this page|All guides)</);

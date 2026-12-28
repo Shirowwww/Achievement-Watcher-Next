@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -71,7 +72,7 @@ function buildGameplayDb(file, { retrieved = '1', mode = 'all_visible' } = {}) {
   }
 }
 
-(async () => {
+test('gogOfficial reads Galaxy catalog + gameplay achievements', async () => {
   try {
     // synthetic Galaxy layout: storage db + Applications/<clientId>/Gameplay/<userId>/gameplay.db
     const storageDb = path.join(tmp, 'galaxy-2.0.db');
@@ -171,8 +172,6 @@ function buildGameplayDb(file, { retrieved = '1', mode = 'all_visible' } = {}) {
     assert.equal(wRead[0].key, 'TheFool');
     assert.equal(wRead[0].earned, true);
     assert.equal(wRead[1].earned, false);
-
-    console.log('PASS: gogOfficial reads Galaxy catalog + gameplay achievements');
   } finally {
     try {
       fs.rmSync(tmp, { recursive: true, force: true });
@@ -180,7 +179,4 @@ function buildGameplayDb(file, { retrieved = '1', mode = 'all_visible' } = {}) {
       /* best-effort cleanup - never mask the real test failure */
     }
   }
-})().catch((err) => {
-  console.error(err);
-  process.exit(1);
 });

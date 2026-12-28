@@ -1,24 +1,12 @@
 'use strict';
 
-// Standalone test runner. Run with: node --test test/core/coverStore.test.js
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { fileURLToPath, pathToFileURL } = require('url');
 const coverStore = require('../../app/util/coverStore.js');
 const { makeTempDir } = require('../helpers/tempDir');
-
-let passed = 0;
-function test(name, fn) {
-  try {
-    fn();
-    console.log(`  ok   - ${name}`);
-    passed += 1;
-  } catch (e) {
-    console.error(`  FAIL - ${name}\n         ${e.stack || e.message || e}`);
-    process.exitCode = 1;
-  }
-}
 
 const tmpRoot = makeTempDir('aw-cover-');
 const tmpFile = path.join(tmpRoot, 'cfg', 'covers.db');
@@ -304,5 +292,3 @@ test('legacy covers are bound to the orientation their own artwork has', () => {
   // Running twice is a no-op: the migration has nothing left to classify.
   assert.deepStrictEqual(coverStore.splitLegacyByShape(), []);
 });
-
-console.log(`\n${passed} passed`);

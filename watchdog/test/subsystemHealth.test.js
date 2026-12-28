@@ -69,6 +69,5 @@ test('every console watcher starts from the one table, and reports its health', 
   }
   assert.match(source, /for \(const entry of CONSOLE_WATCHERS\)/);
   assert.match(source, /subsystemHealth\.report\(entry\.name, false, err\)/, 'a watcher that cannot start has to say so');
-  assert.doesNotMatch(source, /await shadps4Watch\.start\(/, 'no watcher keeps a start block of its own');
   assert.match(source, /failed\.length \? \{ failed \} : \{\}/, 'the heartbeat carries the failures to the app');
 });

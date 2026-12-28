@@ -687,18 +687,26 @@ test('a toast the app showed while Windows holds popups back is still recorded s
 */
 const SHOT = { souvenir: { screenshot: true, dir: 'shots', hdr: 'off' } };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Moves a mocked clock on, letting what was already pending run before and after.
+async function elapse(t, ms) {
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+  await flush();
+  t.mock.timers.tick(ms);
+  await flush();
+}
 const requestId = (args) => (args.find((arg) => String(arg).startsWith('--notifyId=')) || '').split('=')[1];
 
-test('a souvenir waits until the popup reports its text on screen', async () => {
+test('a souvenir waits until the popup reports its text on screen', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const { notify, calls } = loadToaster();
   await notify(unlock(), options('overlay', SHOT));
   assert.ok(calls.overlays[0].includes('--paintReport=1'), 'the popup must be asked to report when it is painted');
 
-  await sleep(1000);
+  await elapse(t, 1000);
   assert.equal(calls.shots.length, 0, 'an accepted popup that has not painted yet is not photographed');
 
   overlayAck.report(requestId(calls.overlays[0]), { stage: 'painted', ok: true, reason: 'preset:settled' });
-  await sleep(10);
+  await elapse(t, 10);
   assert.equal(calls.shots.length, 1);
   assert.equal(calls.shots[0].achievement, 'First blood');
 });
@@ -758,31 +766,34 @@ test('the paint report says when the popup never painted', async () => {
 });
 
 // Both plans its toast and authorizes no fallback, so the id here exists for the souvenir alone.
-test('with no popup coming, the souvenir gives the toast its head start, and adds no toast', async () => {
+test('with no popup coming, the souvenir gives the toast its head start, and adds no toast', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const { notify, calls } = loadToaster({ reply: REPLY.REJECT });
   const started = Date.now();
   await notify(unlock(), options('both', SHOT));
-  await sleep(1000);
+  await elapse(t, 1000);
   assert.ok(calls.overlays[0].includes('--paintReport=1'));
   assert.equal(calls.shots.length, 1);
   assert.ok(calls.shots[0].at - started >= 700, 'the toast shown instead needs a moment to slide in');
   assert.equal(calls.toasts.length, 1, 'an id asked for the souvenir must never authorize a second toast');
 });
 
-test('a souvenir beside a Windows notification alone keeps its short fixed delay', async () => {
+test('a souvenir beside a Windows notification alone keeps its short fixed delay', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const { notify, calls } = loadToaster();
   const started = Date.now();
   await notify(unlock(), options('toast', SHOT));
-  await sleep(1000);
+  await elapse(t, 1000);
   assert.equal(calls.shots.length, 1);
   assert.ok(calls.shots[0].at - started >= 700, 'the toast needs a moment to slide in');
   assert.equal(calls.overlays.length, 0);
 });
 
-test('progress and playtime notifications never ask for a paint report or a screenshot', async () => {
+test('progress and playtime notifications never ask for a paint report or a screenshot', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const { notify, calls } = loadToaster();
   await notify(unlock({ notificationType: 'playtime', silent: true }), options('overlay', SHOT));
-  await sleep(1000);
+  await elapse(t, 1000);
   assert.equal(calls.overlays[0].includes('--paintReport=1'), false);
   assert.equal(calls.shots.length, 0);
 });

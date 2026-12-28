@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -44,7 +45,7 @@ const FIXTURE = `
   </tbody></table>
 </div>`;
 
-(() => {
+test('steamdbLaunch parses and ranks the launch options of a SteamDB page', () => {
   const opts = s.parseLaunchOptionsFromHtml(FIXTURE);
   assert.equal(opts.length, 4);
   assert.equal(opts[0].Executable, 'game_win64.exe');
@@ -81,14 +82,12 @@ const FIXTURE = `
   assert.ok(realMeta.best_process_name.toLowerCase().includes('tf'), `expected a tf*.exe, got ${realMeta.best_process_name}`);
   assert.ok(realMeta.process_name.toLowerCase().includes('.exe'), 'real process names are windows exes');
   assert.ok(!realMeta.process_name.includes('.sh') && !realMeta.process_name.includes('_osx'), 'non-windows options filtered out of real data');
-
-  console.log('PASS: steamdbLaunch parses + ranks launch options (synthetic + real TF2 markup)');
-})();
+});
 
 // Steam's own product info is the preferred, browser-free source for the same launch options.
 // The fixture mirrors a real appinfo.config.launch section, checked live against appids 1913120
 // (Tears of Metal -> ToM.exe) and 4113940 (Sovereign Tower, whose Windows entry is a nested path).
-(() => {
+test('steamdbLaunch maps Steam appinfo launch options (browser-free source)', () => {
   const APPINFO_LAUNCH = {
     0: { executable: 'sovereign_tower_windows_build\\sovereign_tower.exe', type: 'default', config: { oslist: 'windows' } },
     1: { executable: 'sovereign_tower.x86_64', config: { oslist: 'linux' } },
@@ -124,6 +123,4 @@ const FIXTURE = `
     3: { executable: 'ToM.exe' },
   });
   assert.equal(mixed.best_process_name, 'ToM.exe', 'the one usable entry still wins');
-
-  console.log('PASS: steamdbLaunch maps Steam appinfo launch options (browser-free source)');
-})();
+});

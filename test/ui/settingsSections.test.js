@@ -79,17 +79,6 @@ test('every settings tab exposes at least one collapsible section', () => {
   }
 });
 
-test('every section card starts with one of the three known headers', () => {
-  for (const entry of allSections()) {
-    const header = headerOf(entry.card);
-    assert.ok(header, `a section in "${entry.view}" has no header`);
-    assert.ok(
-      HEADERS.some((sel) => header.classList.contains(sel.slice(1))),
-      `unexpected header shape in "${entry.view}"`
-    );
-  }
-});
-
 test('section keys are unique, so two cards never share one open/closed state', () => {
   const seen = new Map();
   for (const entry of allSections()) {

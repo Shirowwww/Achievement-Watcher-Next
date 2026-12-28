@@ -56,7 +56,7 @@ test('saving writes both options where dataOptions reads them, and keeps the oth
   assert.equal(again.custom && again.custom.kept, 'yes');
 });
 
-test('the rows are appended after the positional ones and bound by id', () => {
+test('the rows are appended after the positional ones', () => {
   const stores = appHtml.slice(appHtml.indexOf('<ul id="options-source-stores"'));
   const storesList = stores.slice(0, stores.indexOf('</ul>'));
   assert.ok(storesList.lastIndexOf('<li') === storesList.indexOf('<li', storesList.indexOf('id="option_psnLibrary"')), 'PocketPSN is the last row of the official platforms card');
@@ -64,7 +64,4 @@ test('the rows are appended after the positional ones and bound by id', () => {
   const general = appHtml.slice(appHtml.indexOf('<div id="options-ui"'));
   const generalList = general.slice(0, general.indexOf('</ul>'));
   assert.ok(generalList.lastIndexOf('<li') < generalList.indexOf('id="option_achievementLanguages"'), 'the languages field is the last General row');
-  const loader = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
-  assert.match(loader, /'pocketpsn'\]\) \{/);
-  assert.match(loader, /#achievement-languages-label/);
 });

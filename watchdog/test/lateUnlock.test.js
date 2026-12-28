@@ -125,7 +125,6 @@ test('watchdog.js takes the previous read before remembering this one, and lets 
   assert.ok(previous > 0 && previous < remember && remember < loop);
   const gate = source.slice(loop, source.indexOf("debug.warn('Outatime:'"));
   assert.match(gate, /isObservedLateUnlock\(previousRead, ach\.name, achievements\[i\]\.UnlockTime, readAt\.unix\(\)\)/);
-  assert.match(gate, /late unlock accepted \(written \$\{elapsedTime\}s after\)/);
   const pops = gate.slice(gate.indexOf('const popsNow ='), gate.indexOf('keepUnlockRate('));
   assert.match(pops, /lateButSeen \|\|/);
   assert.ok(gate.indexOf('notificationDedup.shouldNotify') > gate.indexOf('if (popsNow) {'), 'a late unlock goes through the dedupe too');

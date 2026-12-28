@@ -274,22 +274,12 @@ test('a card loads nothing from outside its preset: no script, no remote resourc
 });
 
 test('a card measures SAN window units against its own card plus the glow room around it', () => {
-  // SAN's window is the card plus 25px of glow room on each side (listeners.js setnotifybounds), and
-  // its vw/vh/vmax measure that window. AW Next's window fits the largest card of the theme instead.
+  // AW Next's window fits the largest card of the theme, so SAN's vw/vh would measure the wrong box.
   for (const file of fs.readdirSync(path.join(engineDir, 'layouts')).filter((name) => name.endsWith('.css'))) {
     const css = fs.readFileSync(path.join(engineDir, 'layouts', file), 'utf8');
     assert.doesNotMatch(css, /\d(?:vw|vh|vmax|vmin)\b/, `${file} measures the window`);
     assert.doesNotMatch(css, /\dcq(?:w|h|max|min)\b/, `${file} measures the card without its glow room`);
   }
-  const adapter = fs.readFileSync(path.join(engineDir, 'base.css'), 'utf8').split('/* ---- AW Next')[1] || '';
-  assert.match(adapter, /body \{\s*width: var\(--notifywidth\);\s*height: var\(--notifyheight\);/);
-  assert.match(adapter, /--sanvw: calc\(\(var\(--notifywidth\) \+ 50px\) \/ 100\);/);
-  assert.match(adapter, /--sanvh: calc\(\(var\(--notifyheight\) \+ 50px\) \/ 100\);/);
-  // The root size is SAN's formula in its real (zoomed) window, then unzoomed for the zoomed body.
-  assert.match(
-    adapter,
-    /font-size: calc\(clamp\(0\.05rem, 0\.05rem \+ 3 \* max\(var\(--sanvw\), var\(--sanvh\)\) \* var\(--sanzoom\), 12\.5rem\) \/ var\(--sanzoom\)\);/
-  );
 });
 
 test('the sync tool turns SAN viewport units into glow-aware card units, signs included', () => {

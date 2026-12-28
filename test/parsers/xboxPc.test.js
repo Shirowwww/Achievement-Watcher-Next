@@ -8,6 +8,9 @@ const path = require('path');
 const xboxPc = require('../../app/parser/xboxPc.js');
 const { makeTempDir } = require('../helpers/tempDir');
 
+// The real one scans this PC (drives, Get-AppxPackage): slow, and its games would change the counts.
+const noInstallations = async () => [];
+
 test('normalizeTitleId handles decimal and hex forms', () => {
   assert.equal(xboxPc.normalizeTitleId('2476'), '2476');
   assert.equal(xboxPc.normalizeTitleId('0x9AC'), '2476');
@@ -126,7 +129,7 @@ test('every Xbox Network request carries a contract version the service can read
   };
   try {
     xboxPc.setUserDataPath(dir);
-    await xboxPc.importLibrary({ auth });
+    await xboxPc.importLibrary({ auth, discoverInstallations: noInstallations });
   } finally {
     globalThis.fetch = realFetch;
     fs.rmSync(dir, { recursive: true, force: true });
@@ -170,7 +173,7 @@ test('Xbox titles import a few at a time, and a title that did not move is not f
   const progress = [];
   let net = fakeXbox(titles);
   try {
-    const first = await xboxPc.importLibrary({ auth: XBOX_AUTH, onProgress: (p) => progress.push(p.current) });
+    const first = await xboxPc.importLibrary({ auth: XBOX_AUTH, discoverInstallations: noInstallations, onProgress: (p) => progress.push(p.current) });
     assert.deepEqual([first.created, first.updated, first.unchanged, first.failed], [8, 0, 0, 0]);
     assert.deepEqual(progress, [1, 2, 3, 4, 5, 6, 7, 8]);
     assert.ok(net.stats.maxInFlight > 1 && net.stats.maxInFlight <= 4, `in flight: ${net.stats.maxInFlight}`);
@@ -178,18 +181,46 @@ test('Xbox titles import a few at a time, and a title that did not move is not f
 
     // One title unlocked something, one was played again: only those two are asked about.
     net = fakeXbox(titles.map((t, i) => (i === 0 ? pcTitle(t.titleId, 2) : i === 1 ? pcTitle(t.titleId, 1, '2026-10-02T10:00:00Z') : t)));
-    const second = await xboxPc.importLibrary({ auth: XBOX_AUTH });
+    const second = await xboxPc.importLibrary({ auth: XBOX_AUTH, discoverInstallations: noInstallations });
     assert.deepEqual([second.created, second.updated, second.unchanged], [0, 2, 6]);
     assert.deepEqual(net.stats.fetched.sort(), ['1000', '1001']);
     net.restore();
 
     net = fakeXbox(titles);
-    const forced = await xboxPc.importLibrary({ auth: XBOX_AUTH, force: true });
+    const forced = await xboxPc.importLibrary({ auth: XBOX_AUTH, discoverInstallations: noInstallations, force: true });
     assert.deepEqual([forced.updated, forced.unchanged], [8, 0]);
     assert.equal(net.stats.fetched.length, 8);
   } finally {
     net.restore();
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('an import that cannot read the saved unlocks of a title leaves them as they are', async () => {
+  const dir = makeTempDir('aw-xbox-locked-');
+  xboxPc.setUserDataPath(dir);
+  const net = fakeXbox([pcTitle(3000)]);
+  const importOnce = () => xboxPc.importLibrary({ auth: XBOX_AUTH, discoverInstallations: noInstallations, force: true });
+  const realRead = fs.readFileSync;
+  try {
+    await importOnce();
+    const state = fs.readdirSync(dir, { recursive: true }).map((name) => path.join(dir, name)).find((name) => path.basename(name) === 'state.json');
+    const saved = JSON.stringify({ 1: { earned: true, earned_time: 1700000000 } });
+    fs.writeFileSync(state, saved);
+
+    // Another program holds the file for the whole import, which awaits: the shared helper cannot span it.
+    fs.readFileSync = (file, ...rest) => {
+      if (path.resolve(String(file)) === path.resolve(state)) throw Object.assign(new Error('EBUSY: simulated'), { code: 'EBUSY' });
+      return realRead(file, ...rest);
+    };
+    const locked = await importOnce();
+    fs.readFileSync = realRead;
+
+    assert.equal(locked.failed, 1);
+    assert.equal(fs.readFileSync(state, 'utf8'), saved);
+  } finally {
+    fs.readFileSync = realRead;
+    net.restore();
   }
 });
 
@@ -199,8 +230,8 @@ test('a title whose history carries no achievement counters is always fetched', 
   const bare = [{ titleId: '2000', name: 'Bare', devices: ['PC'] }];
   const net = fakeXbox(bare);
   try {
-    await xboxPc.importLibrary({ auth: XBOX_AUTH });
-    const again = await xboxPc.importLibrary({ auth: XBOX_AUTH });
+    await xboxPc.importLibrary({ auth: XBOX_AUTH, discoverInstallations: noInstallations });
+    const again = await xboxPc.importLibrary({ auth: XBOX_AUTH, discoverInstallations: noInstallations });
     assert.deepEqual([again.updated, again.unchanged], [1, 0]);
   } finally {
     net.restore();

@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -46,7 +47,7 @@ function writeRockstarProfileFixture() {
   fs.writeFileSync(path.join(ROOT, 'settings', 'account_name.txt'), 'Player', 'utf8');
 }
 
-(async () => {
+test('socialclub parser', async () => {
   try {
     writeFixture();
     writeRockstarProfileFixture();
@@ -173,8 +174,6 @@ function writeRockstarProfileFixture() {
     const other = { appid: 271590, data: { type: 'gbe' } };
     assert.deepEqual(socialclub.dropRazorStandIns([standIn, other, emulated]), [other, emulated], 'the emulator entry takes over');
     assert.deepEqual(socialclub.dropRazorStandIns([standIn, other]), [standIn, other], 'alone, the Razor entry stays');
-
-    console.log('PASS: socialclub parser');
   } finally {
     process.env.APPDATA = originalAppData;
     try {
@@ -183,7 +182,4 @@ function writeRockstarProfileFixture() {
       /* best-effort cleanup */
     }
   }
-})().catch((err) => {
-  console.error(err);
-  process.exit(1);
 });

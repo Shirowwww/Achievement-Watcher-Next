@@ -109,12 +109,9 @@ test('the milestone row is appended to the common rows, after every positional b
 });
 
 test('live progress popups and previews resolve placement through the same helper', () => {
+  const resolved = /const placementRequest = \{\s*kind: notificationType[\s\S]*?notificationPlacement\.resolvePlacement\(placementRequest\)/;
   const init = read('app', 'electron', 'init.js');
-  assert.match(init, /const placementRequest = \{\s*kind: notificationType[\s\S]*?notificationPlacement\.resolvePlacement\(placementRequest\)/);
+  assert.match(init, resolved);
   assert.match(init, /progressPosition: ov\.notificationProgressPosition/);
-  assert.match(init, /writeOverlayBounds\(notificationPlacement\.anchorPatch\(readOverlayBounds\(\), data\.repositionAnchor, customPosition\)\)/);
-  assert.match(init, /notificationPlacement\.savedAnchor\(readOverlayBounds\(\), data\.customAnchor\)/);
-
-  const ui = read('app', 'ui', 'settings.js');
-  assert.match(ui, /const placementRequest = \{\s*kind: notificationType[\s\S]*?notificationPlacement\.resolvePlacement\(placementRequest\)/);
+  assert.match(read('app', 'ui', 'settings.js'), resolved);
 });

@@ -108,6 +108,8 @@ async function waitFor(condition, ms = 8000) {
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 300));
+// Past node-watch's 200 ms and the two 120 ms samples that call a file stable.
+const QUIET_MS = 800;
 
 test('both installs of the Desktop layout are found, every copy of a game included', () => {
   const layout = desktopLayout('discovery', { current: { appid: 'NPWR90001_00', unlocked: [] }, old: { appid: 'NPWR90001_00', unlocked: [1] } });
@@ -161,7 +163,7 @@ test('a trophy set with no TROPUSR.DAT at start notifies once RPCS3 writes it ag
     await settle();
     // RPCS3 regenerates the file locked when the game registers its trophies, then records an unlock.
     fs.writeFileSync(path.join(layout.currentSet, 'TROPUSR.DAT'), userData([]));
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await new Promise((resolve) => setTimeout(resolve, QUIET_MS));
     assert.equal(ctx.sent.length, 0, 'a freshly generated file announces nothing');
     fs.writeFileSync(path.join(layout.currentSet, 'TROPUSR.DAT'), userData([1]));
     await waitFor(() => ctx.sent.length > 0);
@@ -181,7 +183,7 @@ test('a set already on disk at start is not replayed on its first write', async 
   try {
     await settle();
     fs.writeFileSync(path.join(layout.currentSet, 'TROPUSR.DAT'), userData([1]));
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await new Promise((resolve) => setTimeout(resolve, QUIET_MS));
     assert.equal(ctx.sent.length, 0);
   } finally {
     rpcs3Watch.stop();
@@ -198,7 +200,7 @@ test('the same holds for an install saved through a link to its folder', async (
   try {
     await settle();
     fs.writeFileSync(path.join(layout.currentSet, 'TROPUSR.DAT'), userData([1]));
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await new Promise((resolve) => setTimeout(resolve, QUIET_MS));
     assert.equal(ctx.sent.length, 0, 'an old trophy is not announced');
     fs.writeFileSync(path.join(layout.currentSet, 'TROPUSR.DAT'), userData([0, 1]));
     await waitFor(() => ctx.sent.length > 0);

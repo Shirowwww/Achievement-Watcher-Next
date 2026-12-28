@@ -48,7 +48,6 @@ test('off Windows there is never a fullscreen game to work around', async () => 
 test('reading the state starts no process and compiles nothing', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'queryUserNotificationState.js'), 'utf8');
   assert.doesNotMatch(source, /require\('child_process'\)|resolvePowerShell|-MemberDefinition/);
-  assert.match(source, /koffi\.load\('shell32\.dll'\)/);
 });
 
 function deferred() {

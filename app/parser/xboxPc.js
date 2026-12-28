@@ -460,7 +460,7 @@ async function importLibrary(options = {}) {
   const auth = await ensureXboxDirectSession(options);
   const account = { xuid: auth.xuid, gamertag: auth.gamertag };
 
-  const installations = await discoverXboxPcInstallations();
+  const installations = await (options.discoverInstallations || discoverXboxPcInstallations)();
   const installedByTitleId = new Map(installations.filter((e) => e.titleId).map((e) => [e.titleId, e]));
   const installedTitleIds = new Set(installedByTitleId.keys());
   const history = await fetchXboxTitleHistory({ ...options, auth });

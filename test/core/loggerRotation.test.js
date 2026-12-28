@@ -26,14 +26,19 @@ test('a log that crosses its cap mid-session is rolled, not left to grow', async
     for (let i = 0; i < 200; i += 1) logger.log(`line ${i} ${'x'.repeat(100)}`);
 
     // The roll closes the old handle before renaming (Windows refuses otherwise), so it settles a
-    // few ticks after the write that triggered it.
+    // few ticks after the write that triggered it. The live log is missing between two rolls, so it
+    // is measured in the same call that finds it.
     const deadline = Date.now() + 5000;
-    while (Date.now() < deadline && !(fs.existsSync(`${file}.1`) && fs.existsSync(file))) {
+    const measure = () => (fs.existsSync(`${file}.1`) ? fs.statSync(file, { throwIfNoEntry: false }) : undefined);
+    let live = measure();
+    while (!live && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 25));
+      live = measure();
     }
 
     assert.ok(fs.existsSync(`${file}.1`), 'the previous log is kept as .1');
-    assert.ok(fs.statSync(file).size < 2000 * 3, 'the live log stays near its cap instead of growing without bound');
+    assert.ok(live, 'a live log is written again after the roll');
+    assert.ok(live.size < 2000 * 3, 'the live log stays near its cap instead of growing without bound');
   } finally {
     await flush(logger && logger.stream);
     fs.rmSync(dir, { recursive: true, force: true });

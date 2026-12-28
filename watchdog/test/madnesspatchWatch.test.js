@@ -67,8 +67,6 @@ try {
   assert.deepStrictEqual(bitsOf(0b101n), ['MADNESSPATCH_0', 'MADNESSPATCH_2']);
   assert.deepStrictEqual(bitsOf(0n), [], 'a flag with nothing set unlocks nothing');
   assert.deepStrictEqual(bitsOf(null), [], 'an unreadable profile is treated as no unlocks, not an error');
-
-  console.log('PASS: the MadnessPatch watcher covers the folders the library scans, CheckPoint or not yet, per profile');
 } finally {
   try {
     fs.rmSync(temp, { recursive: true, force: true });

@@ -6,6 +6,7 @@
   and that the moment the runtime deletes its list before renaming the new one in costs nothing.
 */
 const test = require('node:test');
+const { shortDelays } = require('../../test/helpers/shortDelays.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -19,6 +20,9 @@ const watcher = require('../console/x360RecompWatch.js');
 const { discover, watchSpec, handleChange } = watcher._internal;
 
 const TITLE = '5752084B';
+// The wait that tells a reset from a rewrite (1.5 s in the product), shortened.
+test.after(shortDelays({ 1500: 200 }));
+
 const FILETIME = '134337554689438302';
 const toml = (ids) => ids.map((id) => `[unlocked.${id}]\nfiletime = ${FILETIME}\n`).join('\n');
 
@@ -94,7 +98,7 @@ test('a first sight is silent, a new unlock toasts, the runtime rewrite is ignor
   // The runtime's own delete-then-rename: the list is back before the watcher looks again.
   fs.rmSync(file);
   const transient = handleChange(record, '', ctx);
-  setTimeout(() => fs.writeFileSync(file, toml([1, 2])), 100);
+  setTimeout(() => fs.writeFileSync(file, toml([1, 2])), 20);
   await transient;
   await handleChange(record, file, ctx);
   assert.equal(sent.length, 1, 'the gap between delete and rename did not reset the baseline');
@@ -350,7 +354,7 @@ test('an XEXRecomp game is found in a user folder and a record appended to its f
   // The runtime truncates the file before writing it again: that moment is not a reset.
   fs.writeFileSync(file, Buffer.alloc(0));
   const transient = handleChange(record, file, ctxFor(sent));
-  setTimeout(() => fs.writeFileSync(file, xexRecords([[37, 1796655472], [38, 1796659072], [39, 1796660000]])), 100);
+  setTimeout(() => fs.writeFileSync(file, xexRecords([[37, 1796655472], [38, 1796659072], [39, 1796660000]])), 20);
   await transient;
   assert.deepEqual(sent.map((event) => event.achievementDisplayName), ['Name 38', 'Name 39'], 'only the unlock written after the truncation toasts');
 

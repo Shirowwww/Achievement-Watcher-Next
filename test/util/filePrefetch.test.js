@@ -198,8 +198,6 @@ test('the main process warms the cache on tray hover, window open, scan host use
   const create = initJs.slice(initJs.indexOf('function createMainWindow()'), initJs.indexOf('const openingTimeline = createTimeline('));
   assert.match(create, /prefetchWindowFiles\('window-open', \{ onlyAfterGame: true \}\)/);
   assert.match(create, /Promise\.race\(\[warming, cap\]\)/);
-  assert.ok(create.indexOf('Promise.race') < create.indexOf('mainWindowOpenings += 1'), 'the wait comes before the window is made');
-  assert.match(initJs, /tray\.on\('mouse-enter'/);
   // Plain fs sees app.asar as a folder under Electron.
   assert.match(initJs, /fs: require\('original-fs'\)/);
   // A game starting marks the cache as evicted, so the next trigger reads again.

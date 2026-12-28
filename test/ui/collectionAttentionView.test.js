@@ -15,7 +15,6 @@ const test = require('node:test');
 const appDir = path.join(__dirname, '..', '..', 'app');
 const source = fs.readFileSync(path.join(appDir, 'ui', 'collections.js'), 'utf8');
 const collections = require(path.join(appDir, 'util', 'collections.js'));
-const REPAINT_WAIT_MS = 400;
 
 function fakeTile(appid) {
   const classes = new Set();
@@ -36,6 +35,7 @@ function load({ games, broken }) {
   const tiles = games.map((game) => fakeTile(String(game.appid)));
   const list = { children: tiles };
   const storage = new Map();
+  const timers = [];
   const context = {
     gameList: games,
     gameNeedsAttention: (game) => broken.has(String(game.appid)),
@@ -43,8 +43,10 @@ function load({ games, broken }) {
     localStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, String(value)), removeItem: (key) => storage.delete(key) },
     document: { querySelector: (selector) => (selector === '#game-list ul' ? list : null), getElementById: () => null },
     process: { argv: ['--userDataPath=unused'] },
-    setTimeout,
-    clearTimeout,
+    setTimeout: (callback) => timers.push(callback),
+    clearTimeout: (id) => {
+      timers[id - 1] = null;
+    },
     Buffer,
     require: (id) => {
       if (id === 'electron') return { ipcRenderer: { sendSync: () => 'unused' } };
@@ -59,7 +61,8 @@ function load({ games, broken }) {
   vm.createContext(context);
   vm.runInContext(source, context);
   const shown = () => tiles.filter((li) => !li.classList.contains('collection-hidden')).map((li) => li.querySelector('.game-box').getAttribute());
-  return { api: context.awCollections, storage, shown };
+  const repaint = () => timers.splice(0).forEach((callback) => callback?.());
+  return { api: context.awCollections, storage, shown, repaint };
 }
 
 const library = () => [{ appid: '10' }, { appid: '11' }, { appid: '12' }];
@@ -78,7 +81,7 @@ test('the view keeps only the games that need attention, and is not there when n
   assert.deepEqual(one.shown(), ['11']);
 });
 
-test('a repaired game leaves the view, and the last one brings back All games for good', async () => {
+test('a repaired game leaves the view, and the last one brings back All games for good', () => {
   const broken = new Set(['10', '12']);
   const view = load({ games: library(), broken });
   view.storage.set('collectionFilter', collections.ATTENTION_ID);
@@ -87,12 +90,12 @@ test('a repaired game leaves the view, and the last one brings back All games fo
 
   broken.delete('10');
   view.api.healthChanged({ appid: '10' });
-  await new Promise((resolve) => setTimeout(resolve, REPAINT_WAIT_MS));
+  view.repaint();
   assert.deepEqual(view.shown(), ['12']);
 
   broken.delete('12');
   view.api.healthChanged({ appid: '12' });
-  await new Promise((resolve) => setTimeout(resolve, REPAINT_WAIT_MS));
+  view.repaint();
   assert.deepEqual(view.shown(), ['10', '11', '12']);
   assert.equal(view.storage.has('collectionFilter'), false, 'forgotten, so a later problem never filters the library by surprise');
 });
@@ -122,7 +125,7 @@ test('a remembered view keeps the streaming library filtered until the first sca
   assert.equal(tile.classList.contains('collection-hidden'), true);
 });
 
-test('a scan that finds nothing yet keeps the remembered choice, and a later report opens the view', async () => {
+test('a scan that finds nothing yet keeps the remembered choice, and a later report opens the view', () => {
   const broken = new Set();
   const view = load({ games: library(), broken });
   view.storage.set('collectionFilter', collections.ATTENTION_ID);
@@ -132,6 +135,6 @@ test('a scan that finds nothing yet keeps the remembered choice, and a later rep
 
   broken.add('11');
   view.api.healthChanged({ appid: '11' });
-  await new Promise((resolve) => setTimeout(resolve, REPAINT_WAIT_MS));
+  view.repaint();
   assert.deepEqual(view.shown(), ['11']);
 });

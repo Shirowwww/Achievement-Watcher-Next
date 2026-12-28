@@ -55,8 +55,6 @@ assert.strictEqual(fuzzy.bestConfidentAppid('South.Park.The.Fractured.but.Whole.
 assert.strictEqual(fuzzy.cleanGameName('S.T.A.L.K.E.R. Shadow of Chernobyl').clean, 's t a l k e r shadow of chernobyl');
 assert.strictEqual(fuzzy.bestConfidentAppid('Portal 2', [{ appid: 620, name: 'Portal 2' }]), 620);
 
-console.log('PASS: fuzzy AppID resolution (clean + 3-tier, confident-only auto-commit)');
-
 /*
   A packaging word is not a title. The Little Nightmares II repack ships its second build in a folder
   named "EnhancedEdition"; glued into one token it sat inside "The Witcher: Enhanced Edition" and was

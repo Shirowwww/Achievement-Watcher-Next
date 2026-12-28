@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -7,7 +8,7 @@ const path = require('node:path');
 
 const { lookupSteamDbName } = require('../../app/util/gameNameCache.js');
 
-(() => {
+test('gameNameCache offline lookup + mtime/size revalidation', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-name-cache-'));
   try {
     const dump = path.join(tmp, 'appList.json');
@@ -46,9 +47,7 @@ const { lookupSteamDbName } = require('../../app/util/gameNameCache.js');
     fs.writeFileSync(dump, JSON.stringify([{ appid: 10, name: 'CS 2' }]));
     fs.utimesSync(dump, future, future); // force a distinct mtime even on coarse filesystems
     assert.equal(lookupSteamDbName(10, { runtimePath: dump }), 'CS 2');
-
-    console.log('PASS: gameNameCache offline lookup + mtime/size revalidation');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-})();
+});

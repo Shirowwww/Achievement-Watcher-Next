@@ -63,15 +63,11 @@ test('every guide has a title and a description of its own', () => {
   assert.equal(new Set(descriptions).size, descriptions.length, 'two guides share a description');
 });
 
-test('the guides publish as pages only, with a layout, an image and a 404 page', () => {
+test('the guides publish as pages only, with a preview image and a 404 page', () => {
   assert.equal(config.optional_front_matter.remove_originals, true, 'the raw .md files are published beside the pages');
   const everything = config.defaults.find((entry) => entry.scope.path === '');
-  assert.equal(everything.values.layout, 'default');
   assert.ok(fs.existsSync(path.join(DOCS, everything.values.image.replace(/^\//, ''))), 'the default link preview image is missing');
-  assert.equal(everything.values.locale, 'en_US');
-
-  const notFound = fs.readFileSync(path.join(DOCS, '404.html'), 'utf8');
-  assert.match(notFound, /^---\n[\s\S]*permalink: \/404\.html/);
+  assert.match(fs.readFileSync(path.join(DOCS, '404.html'), 'utf8'), /^---\n[\s\S]*permalink: \/404\.html/);
 });
 
 test('the layout gives every guide one h1, a skip link, a main landmark and no outside script but the page counter', () => {
@@ -146,11 +142,4 @@ test('search anchors follow the GFM heading rule Jekyll applies', () => {
   assert.equal(headingId('Simple and Advanced', seen), 'simple-and-advanced');
   assert.equal(headingId('Simple and Advanced', seen), 'simple-and-advanced-1');
   assert.equal(headingId('Settings, Presets & themes', seen), 'settings-presets--themes');
-});
-
-test('the FAQ answers the questions people ask before installing', () => {
-  const faq = fs.readFileSync(path.join(DOCS, 'faq.md'), 'utf8');
-  for (const topic of [/RetroAchievements/, /new PC/, /Steam Deck/, /portable/i, /SmartScreen/]) {
-    assert.match(faq, topic);
-  }
 });

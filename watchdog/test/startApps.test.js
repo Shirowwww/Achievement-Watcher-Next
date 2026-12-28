@@ -29,15 +29,30 @@ test('hasAumid does an exact Start Menu lookup and never throws', async () => {
   assert.equal(await startApps.hasAumid(''), false);
   assert.equal(await startApps.hasAumid(null), false);
 
-  // A pre-fetched list keeps this offline and deterministic; the same call without one shells out
-  // to Get-StartApps once for every candidate at start-up.
+  // A pre-fetched list keeps this offline and deterministic.
   const known = ['io.github.shirowwww.achievement.watcher', 'microsoft.xboxgamingoverlay_8wekyb3d8bbwe!app'];
   assert.equal(await startApps.hasAumid('io.github.shirowwww.achievement.watcher', known), true);
   assert.equal(await startApps.hasAumid('Microsoft.XboxGamingOverlay_8wekyb3d8bbwe!App', known), true, 'lookup is case-insensitive');
   assert.equal(await startApps.hasAumid('Microsoft.XboxApp_8wekyb3d8bbwe!Microsoft.XboxApp', known), false);
+});
 
-  assert.equal(typeof (await startApps.hasAumid('Definitely.Not.A.Real.App_12345678!App')), 'boolean');
-  assert.ok(Array.isArray(await startApps.listAumids()));
+// Without a list the lookup asks Get-StartApps. PowerShell is replaced: it takes seconds to start.
+test('without a list the Start Menu is asked, and a PowerShell failure reads as nothing registered', async (t) => {
+  const childProcess = require('node:child_process');
+  let failure = null;
+  // Assigned, not t.mock.method: that keeps execFile's own promisify, which would run the real one.
+  const realExecFile = childProcess.execFile;
+  childProcess.execFile = (file, args, options, callback) => callback(failure, { stdout: 'Some.Desktop.App\r\nMicrosoft.Thing_8wekyb3d8bbwe!App\r\n' });
+  t.after(() => (childProcess.execFile = realExecFile));
+  const modulePath = require.resolve('../util/startApps.js');
+  delete require.cache[modulePath];
+  t.after(() => delete require.cache[modulePath]);
+  const fresh = require(modulePath);
+
+  assert.deepEqual(await fresh.listAumids(), ['some.desktop.app', 'microsoft.thing_8wekyb3d8bbwe!app']);
+  assert.equal(await fresh.hasAumid('Some.Desktop.App'), true);
+  failure = new Error('powershell unavailable');
+  assert.equal(await fresh.hasAumid('Some.Desktop.App'), false);
 });
 
 // A shortcut's id sits in its property store as UTF-16, after a length that may leave it on an odd

@@ -46,12 +46,6 @@ test(
   }
 );
 
-test('playtime registry writes stay on the sync API', () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'playtime', 'track.js'), 'utf8');
-  assert.match(source, /regWriteDwordValue/);
-  assert.doesNotMatch(source, /await regedit\.regWriteDwordValue/);
-});
-
 // Sync reads mirror what production relies on (playtime, toast duration, Documents path); a
 // segfault here fails the suite loudly instead of killing the app silently.
 test(

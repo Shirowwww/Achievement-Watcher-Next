@@ -105,7 +105,6 @@ test('the main window renderer PID reaches the watchdog even when it does not ex
 
 test('the watchdog applies a late-arriving appPid instead of only trusting AW_APP_PIDS', () => {
   const watchdogSource = fs.readFileSync(path.join(__dirname, '..', '..', 'watchdog', 'watchdog.js'), 'utf8');
-  assert.match(watchdogSource, /require\('\.\/util\/sendKey\.js'\)/);
   assert.match(watchdogSource, /if \(msg\.appPid !== undefined\) \{/);
   assert.match(watchdogSource, /addExcludedPid\(msg\.appPid\)/);
 });

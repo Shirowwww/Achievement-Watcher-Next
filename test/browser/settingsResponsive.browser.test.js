@@ -96,16 +96,22 @@ test('settings keeps its two-column rows readable in every bundled locale', { co
 
     // 900x600 is the smallest window app/package.json allows, and the one the @media (max-height)
     // rules exist for; a row that only fits in a tall window is a row that does not fit.
+    // The stylesheet is parsed once; each locale only swaps the body.
+    await page.setContent(layoutHarness(JSON.parse(fs.readFileSync(path.join(localeDir, locales[0]), 'utf8'))), { waitUntil: 'load' });
+    const bodies = locales.map((file) => {
+      const harness = layoutHarness(JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8')));
+      return harness.slice(harness.lastIndexOf('<body>') + 6, harness.lastIndexOf('</body>'));
+    });
+
     for (const { width, height } of [
       { width: 900, height: 900 },
       { width: 1068, height: 900 },
       { width: 900, height: 600 },
     ]) {
       await page.setViewport({ width, height });
-      for (const file of locales) {
-        const locale = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
-        await page.setContent(layoutHarness(locale), { waitUntil: 'load' });
-        const layout = await page.evaluate(() => {
+      for (const [at, file] of locales.entries()) {
+        const layout = await page.evaluate((body) => {
+          document.body.innerHTML = body;
           const box = document.querySelector('#settings .box');
           const header = document.querySelector('#settings .header');
           const nav = document.querySelector('#settingNav');
@@ -131,7 +137,7 @@ test('settings keeps its two-column rows readable in every bundled locale', { co
               };
             }),
           };
-        });
+        }, bodies[at]);
 
         assert.equal(layout.boxOverflow, false, `${width}x${height} ${file}: the modal overflows horizontally`);
         assert.equal(layout.headerOverflow, false, `${width}x${height} ${file}: the header overflows horizontally`);

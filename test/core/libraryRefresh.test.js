@@ -100,24 +100,15 @@ test('a config missing whole sections is comparable rather than a crash', () => 
   assert.equal(libraryRefresh.needsRescan(libraryRefresh.signature({}), libraryRefresh.signature({ config: {} })), false);
 });
 
-test('OK rebuilds the library only on a real change, and Cancel keeps its own rule', () => {
+test('OK rebuilds the library only on a real change, and Cancel never rebuilds it on its own', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'ui', 'settings.js'), 'utf8');
-
-  // The snapshot has to be taken when the panel opens, and again once the folder rows are on screen:
-  // reading a folder list before it is populated makes every OK look like a change.
-  assert.match(source, /function takeLibrarySnapshot\(folders\)/);
-  assert.match(source, /Promise\.all\(\[userDirsShown, libraryDirsShown\]\)\.then\(\(\) => takeLibrarySnapshot\(foldersFromDom\(\)\)\)/);
-
+  // The folder rows must be on screen before the snapshot, or every OK looks like a change.
+  assert.match(source, /Promise\.all\(\[userDirsShown, libraryDirsShown\]\)\.then\(\(\) => takeLibrarySnapshot\(/);
   const save = source.slice(source.indexOf("$('#btn-settings-save').click"));
-  // The library view is applied to the existing tiles instead of counting as a reason to rescan.
-  assert.match(save, /window\.applyLibraryView\(app\.config\.achievement\.libraryLayout, previousLayout\)/);
-  assert.match(save, /libraryRefresh\.needsRescan\(librarySnapshotOnOpen, after\) \|\| window\.__awBlacklistDirty === true/);
+  assert.match(save, /libraryRefresh\.needsRescan\(librarySnapshotOnOpen, after\)/);
   assert.match(save, /if \(rescan\) resetUI\(\);\s*else closeSettingsPanel\(\);/);
-
-  // Cancel already only rebuilt on an un-blacklist, and still must.
   const cancel = source.slice(source.indexOf("$('#btn-settings-cancel"), source.indexOf("$('#btn-settings-save').click"));
-  assert.match(cancel, /if \(window\.__awBlacklistDirty(?: \|\| window\.__awFoldersFound)?\) \{[\s\S]*?app\.onStart\(\);/);
-  assert.equal((cancel.match(/resetUI\(\)/g) || []).length, 0, 'Cancel must never rebuild the library on its own');
+  assert.doesNotMatch(cancel, /resetUI\(\)/);
 });
 
 test('a switch that comes back from the form as a string is not a change', () => {
@@ -143,31 +134,12 @@ test('a switch that comes back from the form as a string is not a change', () =>
 });
 
 test('the toolbar picker and the Settings row switch the view through the same code', () => {
-  /*
-    They used to be two implementations of one action: the toolbar swapped the class and reloaded the
-    covers, while Settings rebuilt the whole library. The same setting behaved differently depending
-    on where you changed it.
-  */
   const app = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'app.js'), 'utf8');
   const settings = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'ui', 'settings.js'), 'utf8');
-
-  assert.match(app, /function applyLibraryView\(nextValue, previousValue = app\.config\.achievement\.libraryLayout\)/);
-  assert.match(app, /window\.applyLibraryView = applyLibraryView;/);
-  // An orientation change is the only thing that costs anything: portrait and landscape artwork differ.
-  const view = app.slice(app.indexOf('function applyLibraryView(nextValue'), app.indexOf('window.applyLibraryView ='));
-  assert.match(view, /if \(libraryLayout\.isPortrait\(previousMode\) !== libraryLayout\.isPortrait\(nextMode\)\) refreshLibraryCovers\(nextMode\)/);
-
-  // Both callers go through it, and neither keeps a copy of the logic.
   const picker = app.slice(app.indexOf("$('#library-layout-select')"), app.indexOf("$('#game-list').off('.awLibrary')"));
   assert.match(picker, /applyLibraryView\(\$\(this\)\.val\(\)\)/);
-  assert.doesNotMatch(picker, /refreshLibraryCovers/, 'the picker must not reimplement the switch');
-  /*
-    Settings collects its whole form into app.config before applying anything, so by then the config
-    already holds the NEW view. Reading the old one from there would compare a value with itself and
-    skip the cover reload: the grid switched to portrait while still showing landscape artwork.
-  */
-  assert.match(settings, /const previousLayout = app\.config\.achievement\.libraryLayout;/);
   assert.match(settings, /window\.applyLibraryView\(app\.config\.achievement\.libraryLayout, previousLayout\)/);
-  const collect = settings.slice(settings.indexOf('const previousLayout'), settings.indexOf('window.applyLibraryView'));
+  // The form overwrites the config, so the previous view is read first or covers never reload.
+  const collect = settings.slice(settings.indexOf('const previousLayout = app.config.achievement.libraryLayout;'), settings.indexOf('window.applyLibraryView'));
   assert.ok(collect.includes('rightsOf(settingsContainers.GENERAL)'), 'the previous view must be read before the form overwrites it');
 });

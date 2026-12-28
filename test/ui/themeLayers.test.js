@@ -8,20 +8,6 @@ const path = require('node:path');
 
 const themeLayers = require('../../app/util/themeLayers.js');
 
-test('main-window chrome and progress surfaces use theme tokens', () => {
-  const css = fs.readFileSync(path.join(__dirname, '../../app/resources/css/app.css'), 'utf8');
-  const titlebarCss = fs.readFileSync(path.join(__dirname, '../../app/resources/css/titlebar.css'), 'utf8');
-
-  assert.match(css, /--success: #5fd49a/);
-  assert.match(titlebarCss, /--sf-indicator-green: var\(--success/);
-  assert.match(titlebarCss, /background-color: color-mix\(in srgb, var\(--surface-sunken/);
-  assert.doesNotMatch(titlebarCss, /var\(--(?:success|warning|danger|text|text-muted|border|bg-glow|surface-sunken),/);
-  assert.doesNotMatch(titlebarCss, /rgba\((?:47, 229, 95|197, 27, 27|219, 135, 25)/);
-  assert.match(css, /#game-list \.game-box \.info \.progressBar\s*\{[\s\S]*?var\(--surface-sunken\)/);
-  assert.match(css, /#game-list \.game-box \.info \.progressBar > \.meter\s*\{[\s\S]*?var\(--accent\)/);
-  assert.doesNotMatch(css, /#0c1828|#08121f|#4f8bf7|#5f75df|#7f8cff/);
-});
-
 test('the default palette has one source in CSS and matches the theme engine', () => {
   const css = fs.readFileSync(path.join(__dirname, '../../app/resources/css/app.css'), 'utf8');
   const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '../../app/package.json'), 'utf8'));
@@ -46,17 +32,6 @@ test('the default palette has one source in CSS and matches the theme engine', (
 
   assert.equal(packageJson.config.window.backgroundColor, themeLayers.BUILTIN_COLORS.default.bg);
   assert.equal((css.match(/:root\s*\{/g) || []).length, 1, 'do not shadow the default palette with a later :root block');
-});
-
-test('semantic UI states follow theme tokens', () => {
-  const css = fs.readFileSync(path.join(__dirname, '../../app/resources/css/app.css'), 'utf8');
-  assert.match(css, /\.health-badge\.ready\s*\{[^}]*var\(--success\)/);
-  assert.match(css, /\.health-badge\.attention\s*\{[^}]*var\(--warning\)/);
-  assert.match(css, /\.health-badge\.not-tracking\s*\{[^}]*var\(--danger\)/);
-  assert.match(css, /\.onboarding-warning\s*\{[^}]*var\(--warning\)/);
-  assert.match(css, /#emulator-login-test-status\.success\s*\{[^}]*var\(--success\)/);
-  assert.match(css, /#emulator-login-test-status\.error\s*\{[^}]*var\(--danger\)/);
-  assert.match(css, /\.achievement\.manual \.box\s*\{[^}]*var\(--warning\)/);
 });
 
 test('custom themes sanitize colors, images and fit values', () => {

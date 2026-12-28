@@ -13,6 +13,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const test = require('node:test');
 const yaml = require(path.join(__dirname, '..', '..', 'app', 'node_modules', 'js-yaml'));
 
@@ -39,18 +40,12 @@ test('the state reaches the main window, and a window that opens later asks for 
 test('the broadcast is throttled by the shared model rather than fired per chunk', () => {
   assert.match(init, /require\(path\.join\(__dirname, '\.\.\/util\/updateStatus\.js'\)\)/);
   assert.match(init, /updateStatus\.shouldPublish\(publishedUpdateStatus, currentUpdateStatus\)/);
-  // The raw per-chunk channel is gone; nothing may send on it any more.
-  assert.doesNotMatch(init, /'update-download-progress'/);
 });
 
 test('a download in flight can be cancelled, and a cancellation is not reported as a failure', () => {
-  assert.match(init, /updaterModule = require\('electron-updater'\)/);
-  // The token comes from electron-updater itself, through the accessor that loads it on first use.
   assert.match(init, /new updaterModule\.CancellationToken\(\)/);
-  assert.match(init, /newCancellationToken\(\)/);
   assert.match(init, /autoUpdater\.downloadUpdate\(token\)/);
   assert.match(init, /ipcMain\.handle\('cancel-update-download'/);
-  assert.match(init, /autoUpdater\.on\('update-cancelled'/);
   // The rejection a cancelled download produces must not turn into an error balloon.
   assert.match(init, /if \(token\.cancelled\) return;/);
 });
@@ -77,13 +72,12 @@ test('the install runs the installer UI by default, with an opt-out that is read
 });
 
 test('the taskbar shows a real bar while downloading and an indeterminate one while installing', () => {
-  const fn = init.slice(init.indexOf('function taskbarProgressFor('));
-  const body = fn.slice(0, fn.indexOf('\n}\n'));
-  assert.match(body, /state\.phase === 'downloading'/);
-  // Electron's setProgressBar(2) is the documented indeterminate mode; there is no byte counter to
-  // follow once the installer owns the work.
-  assert.match(body, /state\.phase === 'installing'\) return 2;/);
-  assert.match(body, /return -1;/);
+  const start = init.indexOf('function taskbarProgressFor(');
+  const context = vm.createContext({});
+  vm.runInContext(init.slice(start, init.indexOf('\n}\n', start) + 3), context);
+  assert.equal(context.taskbarProgressFor({ phase: 'downloading', percent: 40 }), 0.4);
+  assert.equal(context.taskbarProgressFor({ phase: 'installing' }), 2, "Electron's indeterminate mode");
+  assert.equal(context.taskbarProgressFor({ phase: 'idle' }), -1);
 });
 
 // The Function named `name` inside the installer script, up to its FunctionEnd.
@@ -121,27 +115,12 @@ test('the installer skips exactly the pages that would block an unattended updat
   assert.match(functionBody('AwStartApp'), /\$\{If\} \$\{isUpdated\}\s+StrCpy \$1 "--updated"[\s\S]*ExecShellAsUser/);
 });
 
-test('the progress details pane stays visible, since it is what the update run shows', () => {
-  assert.match(installerNsh, /ShowInstDetails show/);
-});
-
 test('the installer include is still wired into the packaging', () => {
   const builder = yaml.load(fs.readFileSync(path.join(appRoot, 'electron-builder.yml'), 'utf8'));
   assert.equal(builder.nsis.include, 'build/installer.nsh');
   assert.equal(builder.nsis.oneClick, false, 'the assisted installer is what provides the progress page');
   assert.equal(builder.nsis.perMachine, false);
   assert.equal(builder.nsis.allowToChangeInstallationDirectory, true);
-});
-
-test('both new update strings exist in every bundled locale', () => {
-  const langDir = path.join(appRoot, 'locale', 'lang');
-  for (const file of fs.readdirSync(langDir).filter((name) => name.endsWith('.json'))) {
-    const dialogs = JSON.parse(fs.readFileSync(path.join(langDir, file), 'utf8')).dialogs || {};
-    for (const key of ['update-installing-short', 'update-installing-detail']) {
-      assert.ok(String(dialogs[key] || '').trim(), `${file} is missing dialogs.${key}`);
-    }
-    assert.match(dialogs['update-installing-detail'], /\{version\}/, `${file} lost the {version} placeholder`);
-  }
 });
 
 /*

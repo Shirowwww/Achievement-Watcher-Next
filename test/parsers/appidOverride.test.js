@@ -6,6 +6,7 @@
 // the folder-name fuzzy match runs: get() is keyed by game folder (case-insensitive, path-resolved),
 // persists across a fresh require of the module (simulating app restart), and an invalid/empty value
 // clears the override.
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -14,23 +15,11 @@ const path = require('path');
 const modulePath = path.join(__dirname, '..', '..', 'app', 'parser', 'appidOverride.js');
 const appidOverride = require(modulePath);
 
-let passed = 0;
-async function test(name, fn) {
-  try {
-    await fn();
-    console.log(`  ok   - ${name}`);
-    passed += 1;
-  } catch (e) {
-    console.error(`  FAIL - ${name}\n         ${e.message}`);
-    process.exitCode = 1;
-  }
-}
-
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-appidoverride-'));
 const gameDirA = path.join(temp, 'games', 'Some Game');
 const gameDirB = path.join(temp, 'games', 'Some Other Game');
 
-(async () => {
+test('appidOverride', async () => {
   appidOverride.setUserDataPath(temp);
   const storeFile = path.join(temp, 'cfg', 'appidOverride.json');
 
@@ -85,9 +74,7 @@ const gameDirB = path.join(temp, 'games', 'Some Other Game');
       assert.ok(fs.statSync(storeFile).isDirectory());
       fs.rmSync(storeFile, { recursive: true });
     });
-
-    console.log(`PASS: appidOverride (${passed} checks)`);
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
-})();
+});

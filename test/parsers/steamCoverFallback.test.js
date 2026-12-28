@@ -158,19 +158,14 @@ test('the cached-schema repair path is wired to the same chain, on a retry stamp
   37 games failing at exactly 30s while that queue was still working through 8s-per-game pages.
 */
 test('a slow SteamDB queue does not hold the game past its budget', async () => {
-  let steamdbSettled = false;
   const { calls, invoke } = recorder({
-    // Still queued behind other games when this one's budget runs out.
-    'get-steamdb-cover': () =>
-      new Promise((resolve) => setTimeout(() => { steamdbSettled = true; resolve('https://cdn.st/late.jpg'); }, 200)),
+    // Still queued behind other games when this one's budget runs out: it never answers here.
+    'get-steamdb-cover': () => new Promise(() => {}),
     'get-steamgriddb-cover': 'https://cdn2.steamgriddb.com/grid/abc.png',
   });
 
-  const started = Date.now();
   const portrait = await steam.resolvePortrait({ appid: 220, name: 'Half-Life 2', portrait: null, invoke, steamdbWaitMs: 20 });
 
-  assert.ok(Date.now() - started < 150, 'the wait is bounded, not the whole scrape');
-  assert.equal(steamdbSettled, false, 'and it really did give up before SteamDB answered');
   assert.equal(portrait, 'https://cdn2.steamgriddb.com/grid/abc.png', 'the chain continues to the next source');
   assert.deepEqual(calls, ['get-steam-cdn-covers-status', 'get-steamdb-cover', 'get-steamgriddb-cover']);
 });

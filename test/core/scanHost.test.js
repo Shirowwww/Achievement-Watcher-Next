@@ -292,14 +292,14 @@ test('with no host running, the folder check is answered here and starts none; a
 });
 
 test('an idle host is stopped, but never while the work a scan started is still running', async (t) => {
-  const { host } = hostFor(t, { idleMs: 150 });
+  const { host } = hostFor(t, { idleMs: 50 });
 
   const [busyPid] = await host.detectInstalledAppids({ busy: true });
-  await delay(600);
+  await delay(200);
   const [stillPid] = await host.detectInstalledAppids({ busy: false });
   assert.equal(stillPid, busyPid, 'a host with background work left was stopped');
 
-  await delay(600);
+  await delay(200);
   const [laterPid] = await host.detectInstalledAppids({});
   assert.notEqual(laterPid, busyPid, 'an idle host was kept');
 });

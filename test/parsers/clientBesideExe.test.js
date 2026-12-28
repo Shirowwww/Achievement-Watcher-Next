@@ -4,6 +4,7 @@
 // winmm.dll that loads it sit beside the game exe with steam_settings, while Valve's steam_api64.dll
 // stays untouched in the engine's own folder. That setup works, and nothing may be moved or replaced.
 
+const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -12,11 +13,9 @@ const gameHealth = require(path.join(__dirname, '..', '..', 'app', 'util', 'game
 const emulatorFixEligibility = require(path.join(__dirname, '..', '..', 'app', 'util', 'emulatorFixEligibility.js'));
 const gbeInstaller = require(path.join(__dirname, '..', '..', 'app', 'parser', 'gbeInstaller.js'));
 
-let passed = 0;
 const failures = [];
 function ok(cond, msg) {
-  if (cond) passed++;
-  else failures.push(msg);
+  if (!cond) failures.push(msg);
 }
 function eq(actual, expected, msg) {
   ok(actual === expected, `${msg} - got ${JSON.stringify(actual)}, want ${JSON.stringify(expected)}`);
@@ -139,9 +138,4 @@ for (const d of tmpDirs) {
     /* best-effort cleanup */
   }
 }
-if (failures.length) {
-  console.error(`FAIL: ${failures.length} assertion(s) failed (of ${passed + failures.length}):`);
-  for (const f of failures) console.error('  ✗ ' + f);
-  process.exit(1);
-}
-console.log(`PASS: clientBesideExe - ${passed} assertions`);
+assert.deepEqual(failures, []);

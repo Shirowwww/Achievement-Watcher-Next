@@ -46,11 +46,10 @@ function makeUserData(prefix) {
 }
 
 // scheduleLocateFlush coalesces on a 1s timer, so the file only exists after it fires.
-function flushed() {
-  return new Promise((resolve) => setTimeout(resolve, 1300));
-}
+const FLUSH_MS = 1000;
 
-test('a schema location is walked once and remembered across a relaunch', async () => {
+test('a schema location is walked once and remembered across a relaunch', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const userData = makeUserData('aw-locate-');
   const gameDir = makeTempDir('aw-install-');
   // The file sits deep enough that only the walk finds it, never the shallow probe.
@@ -61,7 +60,7 @@ test('a schema location is walked once and remembered across a relaunch', async 
   const first = launch(userData);
   const found = first._internal.findFileByName(gameDir, 'achievements.json');
   assert.equal(found, path.join(deep, 'achievements.json'), 'the walk has to find it at all');
-  await flushed();
+  t.mock.timers.tick(FLUSH_MS);
 
   const cacheFile = path.join(userData, 'steam_cache', 'schemaLocations.json');
   assert.ok(fs.existsSync(cacheFile), 'the answer must reach disk, or the next launch walks again');
@@ -85,14 +84,15 @@ test('a schema location is walked once and remembered across a relaunch', async 
   }
 });
 
-test('an install with no schema is remembered as a miss, so the walk is not repeated every launch', async () => {
+test('an install with no schema is remembered as a miss, so the walk is not repeated every launch', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const userData = makeUserData('aw-locate-miss-');
   const gameDir = makeTempDir('aw-empty-install-');
   fs.mkdirSync(path.join(gameDir, 'bin', 'x64'), { recursive: true });
 
   const first = launch(userData);
   assert.equal(first._internal.findFileByName(gameDir, 'achievements.json'), null);
-  await flushed();
+  t.mock.timers.tick(FLUSH_MS);
 
   const second = launch(userData);
   let walked = 0;

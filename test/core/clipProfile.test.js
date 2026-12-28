@@ -138,20 +138,16 @@ test('the screen rate is a third choice next to 30 and 60', () => {
   assert.ok(unlocked > sixty * 1.2 && unlocked < sixty * 1.4, `unlocked is estimated at twice the 30 FPS rate, got ${unlocked} against ${sixty}`);
 });
 
-test('the estimate steps the bitrate up with the frame rate the way the recorder does', () => {
-  assert.match(recorderSource, /bits \*= if fps > 60 \{\s*2\.0\s*\} else if fps > 30 \{\s*1\.5\s*\} else \{\s*1\.0\s*\};/);
-  const source = fs.readFileSync(profileFile, 'utf8');
-  assert.match(source, /if \(clip\.clipFps === 'unlocked'\) bits \*= 2;\s*else if \(clip\.clipFps > 30\) bits \*= 1\.5;/);
-});
-
-test('the estimate uses the bitrates the recorder encodes with', () => {
-  for (const [quality, bits] of [
-    ['low', '0.08'],
-    ['high', '0.22'],
-    ['_', '0.13'],
-  ]) {
-    assert.match(recorderSource, new RegExp(`"?${quality}"? => ${bits.replace('.', '\\.')},`), `${quality} must be ${bits} in video.rs`);
-  }
-  const source = fs.readFileSync(profileFile, 'utf8');
-  assert.match(source, /low: 0\.08, medium: 0\.13, high: 0\.22/);
+test('the estimate uses the bitrates and frame rate steps the recorder encodes with', () => {
+  // video.rs decides the real rate; the estimate on the Settings page mirrors it.
+  const rust = (pattern) => Number(recorderSource.match(pattern)[1]);
+  const bpp = { low: rust(/"low" => ([\d.]+),/), medium: rust(/_ => ([\d.]+),/), high: rust(/"high" => ([\d.]+),/) };
+  const [, over60, over30] = recorderSource.match(/if fps > 60 \{\s*([\d.]+)\s*\} else if fps > 30 \{\s*([\d.]+)/).map(Number);
+  const bits = (options) => (profile.estimateMegabytes({ clipSeconds: 10, ...options }) * 8e6) / 10;
+  const pixels = 1920 * 1080 * 30;
+  const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1, `${label}: ${actual} against ${expected}`);
+  near(bits({ clipQuality: 'medium' }) - bits({ clipQuality: 'low' }), pixels * (bpp.medium - bpp.low), 'low and medium');
+  near(bits({ clipQuality: 'high' }) - bits({ clipQuality: 'low' }), pixels * (bpp.high - bpp.low), 'low and high');
+  near(bits({ clipFps: 60 }) - bits({}), pixels * bpp.medium * (over30 - 1), '60 FPS');
+  near(bits({ clipFps: 'unlocked' }) - bits({}), pixels * bpp.medium * (over60 - 1), 'above 60 FPS');
 });

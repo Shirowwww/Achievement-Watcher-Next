@@ -14,7 +14,9 @@ const test = require('node:test');
 const { makeTempDir } = require('./tempDir');
 const dirFingerprint = require('../../app/util/dirFingerprint.js');
 
-const ENV_FOLDERS = { AW_USER_DATA: 'userData', APPDATA: 'AppData', LOCALAPPDATA: 'LocalAppData', PUBLIC: 'Public', PROGRAMDATA: 'ProgramData', USERPROFILE: '' };
+const ENV_FOLDERS = { AW_USER_DATA: 'userData', APPDATA: 'AppData', LOCALAPPDATA: 'LocalAppData', PUBLIC: 'Public', PROGRAMDATA: 'ProgramData', USERPROFILE: '', HOME: '' };
+// On Linux these name folders outside HOME, a Wine prefix with the machine's own games among them.
+const ENV_UNSET = ['WINEPREFIX', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'XDG_DATA_DIRS'];
 // Ubisoft's shared tables, which any scan refreshes whatever the library holds.
 const ANY_SCAN = new Set(['public-ubiservices.ubi.com', 'raw.githubusercontent.com']);
 const LOCAL = new Set(['127.0.0.1', 'localhost', '::1']);
@@ -24,6 +26,10 @@ function redirectProfile(temp) {
   for (const [key, folder] of Object.entries(ENV_FOLDERS)) {
     saved[key] = process.env[key];
     process.env[key] = path.join(temp, folder);
+  }
+  for (const key of ENV_UNSET) {
+    saved[key] = process.env[key];
+    delete process.env[key];
   }
   return () => {
     for (const [key, value] of Object.entries(saved)) {

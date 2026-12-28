@@ -5,77 +5,74 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { makeTempDir } = require('../helpers/tempDir');
+const { lift } = require('../helpers/liftSource.js');
 
-// init.js is the Electron main entry (it requires 'electron' on load), so the cache policy is
-// asserted on its source and then exercised through a faithful model, as watchdogReload.test.js does.
+// init.js is the Electron main entry: the two real functions are lifted out of it, over a fake
+// Steam and a fake browser.
 const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
+const HOUR = 60 * 60 * 1000;
 
-test('a SteamDB launch-metadata miss is remembered, not retried every scan', () => {
-  // Field logs showed appid 1913120 relaunching a doomed headless browser on every single rescan
-  // because only successes were ever written to disk.
-  assert.match(source, /const NEGATIVE_TTL = /, 'misses need their own, shorter TTL');
-  assert.match(source, /const rememberMiss = \(\) =>/, 'a miss must be persisted');
-  const fetchBody = source.slice(source.indexOf('async function fetchSteamDbLaunch'), source.indexOf("ipcMain.handle('get-steamdb-launch'"));
-  assert.match(fetchBody, /SteamDB launch metadata: no usable launch option found`\);\s*\n\s*rememberMiss\(\);/, 'the "no option" path must record the miss');
-  assert.match(fetchBody, /SteamDB launch metadata fetch failed[\s\S]{0,80}rememberMiss\(\);/, 'the thrown-error path must record the miss');
+function launchLookup({ appInfo = null, scraped = null, productInfo = async () => ({ apps: {} }), browserFails = false } = {}) {
+  const userData = makeTempDir('aw-steamdb-cache-');
+  const world = { launches: 0, file: path.join(userData, 'steam_cache', 'steamdb_launch', '480.json') };
+  const page = { setUserAgent: async () => {}, goto: async () => {}, waitForSelector: async () => {}, evaluate: async () => '', close: async () => {} };
+  const { fetchSteamDbLaunch } = lift(
+    source,
+    ['fetchSteamDbLaunch', 'launchMetadataFromAppInfo'],
+    {
+      fs,
+      path,
+      userData,
+      require: () => ({ launchMetadataFromAppInfo: () => appInfo, launchMetadataFromHtml: () => scraped }),
+      app: { getAppPath: () => userData },
+      clientLogOn: async () => {},
+      steamSession: { use: productInfo },
+      acquirePuppeteerSlot: async () => () => {},
+      startPuppeteer: async () => {
+        world.launches += 1;
+        if (browserFails) throw new Error('no browser');
+        return { context: { newPage: async () => page } };
+      },
+      blockHeavyResources: async () => {},
+      STEAM_APPINFO_LAUNCH_TIMEOUT_MS: 20,
+      debug: { log: () => {} },
+    },
+    ['steamdbLaunchInFlight']
+  );
+  world.ask = () => fetchSteamDbLaunch('480');
+  world.age = (ms) => fs.utimesSync(world.file, new Date(Date.now() - ms), new Date(Date.now() - ms));
+  return world;
+}
+
+const HIT = { best_process_name: 'game.exe', process_name: 'game.exe' };
+
+test('product info is asked before any browser, and its answer is kept like any other', async () => {
+  const world = launchLookup({ appInfo: HIT });
+  assert.deepEqual(await world.ask(), HIT);
+  world.age(7 * HOUR);
+  assert.deepEqual(await world.ask(), HIT, 'a hit outlives the TTL of a miss');
+  assert.equal(world.launches, 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(world.file, 'utf8')), HIT);
 });
 
-test('the cache honours a long TTL for hits and a short one for misses', () => {
-  const dir = makeTempDir('aw-steamdb-cache-');
-  const TTL = 30 * 24 * 60 * 60 * 1000;
-  const NEGATIVE_TTL = 6 * 60 * 60 * 1000;
-
-  // Faithful model of the cache-read branch in fetchSteamDbLaunch.
-  const readCache = (cacheFile, now) => {
-    if (!fs.existsSync(cacheFile)) return 'refetch';
-    const age = now - fs.statSync(cacheFile).mtimeMs;
-    const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
-    if (cached && cached.best_process_name) {
-      if (age < TTL) return cached;
-    } else if (age < NEGATIVE_TTL) {
-      return null; // known miss, still fresh -> no browser launch
-    }
-    return 'refetch';
-  };
-
-  const hit = path.join(dir, 'hit.json');
-  const miss = path.join(dir, 'miss.json');
-  fs.writeFileSync(hit, JSON.stringify({ best_process_name: 'game.exe', process_name: 'game.exe' }));
-  fs.writeFileSync(miss, JSON.stringify({ miss: true, at: new Date().toISOString() }));
-  // Anchor the clock on each file's own mtime: a filesystem timestamp can land slightly ahead of
-  // Date.now(), which would otherwise make the boundary cases flaky under a loaded test run.
-  const at = (file, offset) => fs.statSync(file).mtimeMs + offset;
-
-  assert.equal(readCache(hit, at(hit, 0)).best_process_name, 'game.exe', 'a fresh hit is served from disk');
-  assert.equal(readCache(miss, at(miss, 0)), null, 'a fresh miss short-circuits without refetching');
-
-  // A miss ages out far sooner than a hit, so a transient outage is retried the same day...
-  assert.equal(readCache(miss, at(miss, NEGATIVE_TTL)), 'refetch', 'a stale miss is retried');
-  // ...while a good answer is still trusted well past that point.
-  assert.notEqual(readCache(hit, at(hit, NEGATIVE_TTL)), 'refetch', 'a hit is not thrown away on the miss TTL');
-  assert.equal(readCache(hit, at(hit, TTL)), 'refetch', 'a hit does eventually expire');
-
-  assert.equal(readCache(path.join(dir, 'absent.json'), Date.now()), 'refetch', 'an unknown appid is fetched');
+// Field logs showed one appid relaunching a doomed headless browser on every rescan.
+test('a miss is remembered for a few hours, whether the page had nothing or never loaded', async () => {
+  for (const browserFails of [false, true]) {
+    const world = launchLookup({ browserFails });
+    assert.equal(await world.ask(), null);
+    assert.equal(await world.ask(), null);
+    assert.equal(world.launches, 1);
+    world.age(7 * HOUR);
+    await world.ask();
+    assert.equal(world.launches, 2, 'a stale miss is retried');
+  }
 });
 
-test('Steam product info is consulted before any browser is launched', () => {
-  const fetchBody = source.slice(source.indexOf('const pending = (async () => {', source.indexOf('async function fetchSteamDbLaunch')), source.indexOf("ipcMain.handle('get-steamdb-launch'"));
-  const appInfoAt = fetchBody.indexOf('await launchMetadataFromAppInfo(id)');
-  const puppeteerAt = fetchBody.indexOf('await startPuppeteer(');
-  assert.ok(appInfoAt !== -1, 'the product-info source must be attempted');
-  assert.ok(puppeteerAt !== -1, 'the scrape must remain as the last resort');
-  assert.ok(appInfoAt < puppeteerAt, 'product info must be tried BEFORE spending a browser launch');
-  assert.match(fetchBody.slice(appInfoAt, puppeteerAt), /return fromAppInfo;/, 'a product-info hit must short-circuit the scrape');
-  assert.match(fetchBody.slice(appInfoAt, puppeteerAt), /writeCache\(fromAppInfo\)/, 'and must be cached like any other hit');
-});
-
-test('the product-info attempt is bounded so a Steam outage cannot stall a scan', () => {
-  // clientLogOn() resolves only on 'loggedOn' - it neither rejects nor times out - and this runs on
-  // every library scan, so an unbounded await here would hang the scan instead of falling through.
-  assert.match(source, /const STEAM_APPINFO_LAUNCH_TIMEOUT_MS = \d+/, 'the bound must be named');
-  const helper = source.slice(source.indexOf('async function launchMetadataFromAppInfo'), source.indexOf('async function fetchSteamDbLaunch'));
-  assert.match(helper, /STEAM_APPINFO_LAUNCH_TIMEOUT_MS/, 'and actually applied to the attempt');
-  assert.match(helper, /Promise\.race\(/, 'the attempt must race against that bound');
-  assert.match(helper, /'timeout' \? null : result/, 'a timeout must fall through, not throw');
-  assert.match(helper, /catch \(err\)[\s\S]{0,160}return null;/, 'any failure must fall through to the scrape');
+// clientLogOn() and product info have no timeout of their own.
+test('a Steam that never answers, or fails, falls through to the browser', async () => {
+  for (const productInfo of [() => new Promise(() => {}), async () => Promise.reject(new Error('offline'))]) {
+    const world = launchLookup({ productInfo, scraped: HIT });
+    assert.deepEqual(await world.ask(), HIT);
+    assert.equal(world.launches, 1);
+  }
 });

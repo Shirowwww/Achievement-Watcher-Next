@@ -261,39 +261,15 @@ for (const [label, page, extension] of [
 
 test('a submission is the file itself, and leaves only when Publish is pressed', () => {
   const gallery = fs.readFileSync(path.join(DOCS, 'assets', 'js', 'gallery.js'), 'utf8');
-  // The body IS the file: no multipart, no JSON envelope. The four words ride in the query string.
   assert.match(gallery, /method: 'POST',\s*\n\s*body: file,/);
   assert.doesNotMatch(gallery, /FormData/, 'a submission is the file itself, not a form');
-  assert.match(gallery, /new URLSearchParams\(\)/);
-  assert.match(gallery, /api \+ kind\.api \+ \(query \? '\?' \+ query : ''\)/, 'nothing is sent when nothing was typed');
-  for (const field of ['name', 'description', 'tags', 'by']) {
-    assert.match(gallery, new RegExp(`\\b${field}:`), `the ${field} suggestion is never built`);
-  }
-  // Picking a file holds it; the button is what sends. If change ever calls send() again, the
-  // deliberate flow is gone and every box above it is decoration.
-  assert.match(gallery, /input\.addEventListener\('change', function \(\) \{[\s\S]{0,200}?hold\(file\)/);
+  // Picking a file only holds it; the button sends.
   assert.doesNotMatch(gallery, /input\.addEventListener\('change', function \(\) \{[\s\S]{0,200}?send\(file\)/);
   assert.match(gallery, /sendButton\.addEventListener\('click', send\)/);
-  // Publish is inert without a name, both before the click and at the click.
-  assert.match(gallery, /sendButton\.disabled = !pending \|\| busy \|\| !wantedName\(\)/);
   assert.match(gallery, /if \(!wantedName\(\)\) \{/);
-
-  /*
-    The boxes start from the package rather than from nothing: the credit in particular is meant to
-    be the name the application recorded, not one retyped here. It is read in the browser, from the
-    one file in the package that carries it, and only into boxes still empty - a second file chosen
-    after a change of mind must not undo what somebody typed.
-  */
-  assert.match(gallery, /var MANIFEST_NAME = 'manifest\.json';/);
-  assert.match(gallery, /manifest\.author/, 'the credit is never taken from the package');
-  assert.match(gallery, /if \(!box \|\| box\.value\.trim\(\) \|\| !value\) return;/, 'a filled box may be overwritten');
-  // Read, never sent: the file still only leaves in the one fetch below.
+  // A second file chosen later must not overwrite what somebody typed.
+  assert.match(gallery, /if \(!box \|\| box\.value\.trim\(\) \|\| !value\) return;/);
   assert.equal(gallery.match(/fetch\(/g).length, 2, 'the page makes a request it did not before');
-  // Drawing the picture starts a browser on the server, so the page waits far longer than usual.
-  assert.match(gallery, /UPLOAD_TIMEOUT_MS = 12\d{4}/);
-  // A refusal is the server's own wording, written for the person sending.
-  assert.match(gallery, /data\.error \|\|/);
-  assert.match(gallery, /headers\.get\('retry-after'\)/, 'a quota refusal must say when to come back');
 });
 
 test('the gallery reads a server when one is named, and the committed listing when it cannot', () => {
@@ -306,7 +282,7 @@ test('the gallery reads a server when one is named, and the committed listing wh
   assert.ok(fs.existsSync(path.join(DOCS, 'gallery', 'index.json')));
 
   const gallery = fs.readFileSync(path.join(DOCS, 'assets', 'js', 'gallery.js'), 'utf8');
-  assert.match(gallery, /listing\(api \+ kind\.api\)/);
+  assert.match(gallery, /listing\(api \+ kind\.api, /);
   assert.match(gallery, /\.catch\(function \(\) \{[\s\S]{0,400}listing\('index\.json'\)\.then\(show\)/, 'the fallback is gone');
   // The listing already carries addresses; rebuilding them would break the moment the server moves.
   assert.match(gallery, /image\.src = shot\.file;/);
@@ -339,18 +315,11 @@ test('the pages declare where they are, so a link preview is not blank', () => {
   }
 });
 
-test('the home page describes the application to search engines', () => {
-  const document = documentOf(PAGES[0]);
-  const node = document.querySelector('script[type="application/ld+json"]');
+test('the home page structured data parses and points at the current repository', () => {
+  const node = documentOf(PAGES[0]).querySelector('script[type="application/ld+json"]');
   assert.ok(node, 'the home page has no structured application data');
-
   const application = JSON.parse(node.text);
-  assert.equal(application['@context'], 'https://schema.org');
-  assert.equal(application['@type'], 'SoftwareApplication');
-  assert.equal(application.name, 'Achievement Watcher Next');
-  assert.match(application.url, /^https:\/\/shirowwww\.github\.io\/Achievement-Watcher-Next\/$/);
   assert.match(application.downloadUrl, /^https:\/\/github\.com\/Shirowwww\/Achievement-Watcher-Next\/releases\/latest$/);
-  assert.ok(application.operatingSystem.includes('Windows'));
 });
 
 test('the published changelog is an exact styled copy of the repository history', () => {

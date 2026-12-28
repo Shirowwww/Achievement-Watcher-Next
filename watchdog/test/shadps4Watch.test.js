@@ -1,24 +1,12 @@
 'use strict';
 
-// Standalone test runner. Run with: node watchdog/test/shadps4Watch.test.js
 // Verifies the dependency-free ShadPS4 TROP*.XML reader (schema + unlock state) used for live toasts.
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const shadps4Watch = require('../console/shadps4Watch.js');
 const { makeTempDir } = require('../../test/helpers/tempDir');
-
-let passed = 0;
-function test(name, fn) {
-  try {
-    fn();
-    console.log(`  ok   - ${name}`);
-    passed += 1;
-  } catch (e) {
-    console.error(`  FAIL - ${name}\n         ${e.stack || e.message || e}`);
-    process.exitCode = 1;
-  }
-}
 
 const XML = `<?xml version="1.0" encoding="UTF-8"?>
 <trophyconf>
@@ -89,5 +77,3 @@ test('discover finds a portable install in a saved folder', () => {
   assert.ok(target, 'the portable set is watched');
   assert.strictEqual(target.statePath, statePath);
 });
-
-console.log(`\n${passed} passed`);

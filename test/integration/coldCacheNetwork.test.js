@@ -3,12 +3,13 @@
 // A cold scan (empty cache) hits the network for everything at once - a real 215-game run showed
 // serialized SteamDB lookups re-paying an uncached miss every scan, a rate-limited store endpoint
 // whose refusals were parsed as schema and aborted resolution, and offline hosts retried with no
-// breaker. init.js cannot be required outside Electron, so these are assertions about its source.
+// breaker. init.js cannot be required outside Electron: its functions are lifted or read as text.
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { lift } = require('../helpers/liftSource.js');
 
 const initSource = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
 
@@ -32,56 +33,62 @@ test('a SteamDB cover page that lists nothing is cached as the answer it is', ()
   assert.ok(guard.includes('generation === artworkCacheGeneration'), 'but a cleared cache must still discard an in-flight result');
 });
 
-test('a cached miss expires sooner than a cached hit', () => {
-  assert.ok(initSource.includes('STEAMDB_COVERS_MISS_TTL'), 'misses need their own TTL');
-  const covers = sliceFunction('async function fetchSteamDbAssets');
-  assert.ok(
-    covers.includes('cached.urls.length ? STEAMDB_COVERS_TTL : STEAMDB_COVERS_MISS_TTL'),
-    'a game can gain a capsule later, so a miss must be re-checked before a hit is'
-  );
-});
-
 test('the SteamDB cover scrape has its own breaker and only a reached page writes a miss', () => {
   const covers = sliceFunction('async function fetchSteamDbAssets');
   const guardAt = covers.indexOf('steamdbCoversCircuit.unavailable()');
   const scrapeAt = covers.indexOf('const scrape =');
   assert.ok(guardAt !== -1 && guardAt < scrapeAt, 'an unreachable host must be answered from the breaker, not by opening a page per game');
-  assert.ok(covers.includes('steamdbCoversCircuit.recordSuccess()'), 'a page that loaded closes the breaker');
 
   const failure = covers.slice(covers.indexOf('} catch (err) {'));
   assert.ok(failure.includes('steamdbCoversCircuit.recordFailure(err)'), 'a failed navigation opens it');
   assert.ok(!failure.includes('writeFileSync'), 'and must never write a miss - a navigation that never landed proves nothing about the game');
 });
 
-test('a refused store lookup is not parsed as if it were a schema', () => {
-  const fetchStore = sliceFunction('async function fetchStoreAppDetails');
-  assert.ok(fetchStore.includes('!res.ok'), 'an HTTP error is not JSON');
-  assert.ok(/content-type/i.test(fetchStore), 'and neither is an HTML block page served under a 200');
-  assert.ok(fetchStore.includes('res.json().catch(() => null)'), 'a body that does not parse must not throw');
-  assert.ok(fetchStore.includes('if (!json)'), 'a throttled call answers with a bare null body - dereferencing it is the 162 TypeErrors');
-  assert.ok(fetchStore.includes('storeAppDetailsCircuit.unavailable()'), 'and once it starts refusing, stop asking for the rest of the scan');
+test('a refused store lookup is never parsed as a schema, and stops being asked', async () => {
+  let reply;
+  let asked = 0;
+  let failures = 0;
+  const { fetchStoreAppDetails } = lift(initSource, ['fetchStoreAppDetails'], {
+    storeAppDetailsCircuit: { unavailable: () => failures >= 3, recordFailure: () => void (failures += 1), recordSuccess: () => {} },
+    steamGates: { store: { run: (task) => task() } },
+    fetch: async () => ((asked += 1), reply),
+    STEAM_KEYLESS_TIMEOUT_MS: 1000,
+    STORE_APPDETAILS_COOLDOWN_MS: 60000,
+    debug: { log: () => {} },
+  });
+  const answer = (ok, type, json) => ({ ok, status: ok ? 200 : 429, headers: { get: () => type }, json });
+  const unanswered = { data: null, answered: false };
+  for (const refused of [
+    answer(false, 'application/json', async () => ({})),
+    answer(true, 'text/html', async () => ({})),
+    // A throttled call answers with a bare null body: dereferencing it was 162 TypeErrors.
+    answer(true, 'application/json', async () => null),
+  ]) {
+    reply = refused;
+    assert.deepEqual(await fetchStoreAppDetails(480), unanswered);
+  }
+  assert.equal(failures, 3, 'each refusal counts towards the breaker');
+  assert.deepEqual(await fetchStoreAppDetails(480), unanswered);
+  assert.equal(asked, 3, 'an open breaker stops the calls');
 });
 
-test('the store lookup is optional, so its failure cannot abort name resolution', () => {
-  const resolve = sliceFunction('async function resolveSteamData');
-  const storeAt = resolve.indexOf('fetchStoreAppDetails(appid)');
-  const productAt = resolve.indexOf('fetchSteamProductInfo(appid)');
-  assert.ok(storeAt !== -1 && productAt !== -1 && storeAt < productAt);
-  assert.ok(
-    !/await fetch\(storeURL/.test(resolve),
-    'the raw store fetch threw on a rate-limited response and skipped product info entirely - that is why the schema had no name and was never cached'
+test('concurrent identical metadata lookups share one answer, each caller with its own copy', async () => {
+  const asked = [];
+  const { getSteamData } = lift(
+    initSource,
+    ['getSteamData', 'copySteamData'],
+    { resolveSteamData: async (request) => (asked.push(request.type), { name: 'Game' }) },
+    ['COALESCED_STEAM_TYPES', 'steamDataInFlight']
   );
-});
-
-test('concurrent identical metadata lookups share one answer', () => {
-  assert.ok(initSource.includes('const steamDataInFlight = new Map()'));
-  const wrapper = sliceFunction('async function getSteamData(request)');
-  assert.ok(wrapper.includes('COALESCED_STEAM_TYPES.has(type)'), 'only the read-only lookups coalesce');
-  assert.ok(wrapper.includes('steamDataInFlight.delete(key)'), 'the entry lasts only as long as the request is in flight');
-  assert.ok(wrapper.includes('copySteamData(await pending)'), 'callers mutate what they receive, so each gets its own copy');
-
-  const coalesced = initSource.slice(initSource.indexOf('const COALESCED_STEAM_TYPES'));
-  assert.ok(!/COALESCED_STEAM_TYPES = new Set\(\[[^\]]*'user'/.test(coalesced), "'user' depends on which profile is asked - it must not share an answer");
+  const request = { type: 'name', appid: '480' };
+  const [first, second] = await Promise.all([getSteamData(request), getSteamData(request)]);
+  assert.deepEqual(asked, ['name']);
+  assert.notEqual(first, second, 'callers mutate what they receive');
+  await getSteamData(request);
+  assert.equal(asked.length, 2, 'the answer is shared only while in flight');
+  // 'user' depends on which profile is asked.
+  await Promise.all([getSteamData({ type: 'user', appid: '480' }), getSteamData({ type: 'user', appid: '480' })]);
+  assert.equal(asked.length, 4);
 });
 
 test('SteamGridDB gets the same breaker treatment as the Steam hosts', () => {
@@ -110,16 +117,21 @@ test('clearing caches retries every host immediately', () => {
   installs reduced to provisional tiles in one run, then stalled again on the next scan. Nothing on
   our side bounded that call.
 */
-test('product info cannot hold a scan worker indefinitely', () => {
-  const fetchProduct = sliceFunction('async function fetchSteamProductInfo');
-  assert.ok(fetchProduct.includes('STEAM_PRODUCT_INFO_TIMEOUT_MS'), 'the call needs a deadline of its own');
-  assert.ok(fetchProduct.includes('Promise.race('), 'steam-user offers no timeout for it');
-  assert.ok(fetchProduct.includes('clearTimeout(timer)'), 'and the loser of the race must not keep a timer alive');
-  assert.ok(
-    fetchProduct.includes('productInfoCircuit.unavailable()') && fetchProduct.includes('productInfoCircuit.recordFailure()'),
-    'one hung connection stalls every worker at once, so stop asking after it hangs twice'
-  );
-  assert.ok(fetchProduct.includes('return null'), 'a missing answer is not fatal - the store and the app list still name the game');
+test('product info cannot hold a scan worker indefinitely', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let failures = 0;
+  const { fetchSteamProductInfo } = lift(initSource, ['fetchSteamProductInfo'], {
+    productInfoCircuit: { unavailable: () => failures >= 1, recordFailure: () => void (failures += 1), recordSuccess: () => {} },
+    steamSession: { use: () => new Promise(() => {}) },
+    STEAM_PRODUCT_INFO_TIMEOUT_MS: 12000,
+    STEAM_PRODUCT_INFO_COOLDOWN_MS: 60000,
+    debug: { log: () => {} },
+  });
+  const pending = fetchSteamProductInfo(480);
+  t.mock.timers.tick(12000);
+  assert.equal(await pending, null, 'a connection that never answers ends on the deadline');
+  assert.equal(failures, 1);
+  assert.equal(await fetchSteamProductInfo(480), null, 'and is not asked again while the breaker is open');
 });
 
 test('the per-game deadline stays comfortably above the lookups it contains', () => {

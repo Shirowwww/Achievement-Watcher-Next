@@ -1,10 +1,11 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const ui = require('../../app/util/overlayUi.js');
 
-async function run() {
+test('overlayUi helpers', async () => {
   // HTML escaping keeps game-provided text from injecting markup into the overlay.
   assert.equal(ui.escapeHtml(`<b>"x" & 'y'</b>`), '&lt;b&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/b&gt;');
   assert.equal(ui.escapeHtml(null), '');
@@ -86,11 +87,4 @@ async function run() {
   ]);
   assert.deepEqual(stats, { total: 4, unlocked: 1, locked: 3, progress: 1, percent: 25 });
   assert.deepEqual(ui.buildStats([]), { total: 0, unlocked: 0, locked: 0, progress: 0, percent: 0 });
-
-  console.log('PASS: overlayUi helpers');
-}
-
-run().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });

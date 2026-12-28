@@ -121,7 +121,7 @@ test('gpu-screen-recorder shoots through the portal with the shared token and le
   });
   assert.ok((await shoot()).equals(png(800, 600)));
   assert.deepEqual(seen.slice(0, 6), ['-w', 'portal', '-restore-portal-session', 'yes', '-portal-session-token-filepath', '/cfg/portal-restore-token']);
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  for (let i = 0; i < 250 && fs.readdirSync(dir).length; i += 1) await new Promise((resolve) => setTimeout(resolve, 20));
   assert.deepEqual(fs.readdirSync(dir), []);
 });
 

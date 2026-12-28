@@ -24,13 +24,14 @@ const later = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(v
 
 test('a download that is slow does not hold the popup, and its icon is handed over later', async () => {
   const icon = file('icon.jpg');
-  const fetchIcon = (url) => (url === 'icon' ? later(150, icon) : Promise.resolve(file('game.png')));
-  const started = Date.now();
+  let land;
+  const slow = new Promise((resolve) => (land = () => resolve(icon)));
+  const fetchIcon = (url) => (url === 'icon' ? slow : Promise.resolve(file('game.png')));
   const art = await artwork.loadArtwork({ icon: 'icon', gameIcon: 'game' }, '1', { fetchIcon, fastWaitMs: 30 });
-  assert.ok(Date.now() - started < 120, 'the popup is released at the fast wait, not when the icon lands');
-  assert.equal(art.iconPath, '');
+  assert.equal(art.iconPath, '', 'the popup is released before the icon lands');
   assert.ok(art.gameIconPath.endsWith('game.png'));
   assert.ok(art.lateIcon, 'the pending icon is still followed');
+  land();
   assert.equal(await art.lateIcon.promise, icon);
   assert.equal(art.lateIcon.value, icon, 'a popup that waited in the queue can read it without waiting');
 });
@@ -90,7 +91,8 @@ function pageWith({ images = [], backgrounds = [] }) {
   };
   const getComputedStyle = (element) => ({ backgroundImage: element.background || 'none' });
   const run = new Function('document', 'getComputedStyle', 'setTimeout', `return ${artwork.swapSource('stand-in.png', 'file:///C:/art/real%20icon.jpg')}`);
-  return run(document, getComputedStyle, setTimeout);
+  // The page polls with timers; their delays are not under test.
+  return run(document, getComputedStyle, (callback) => setImmediate(callback));
 }
 
 test('the late icon replaces the stand-in wherever the preset drew it', async () => {
@@ -127,15 +129,13 @@ test('the popup asks the page to swap only once the late icon exists and the win
   assert.equal(sent.length, 1);
 });
 
-test('the main process shows the popup first and fetches nothing past the short wait', () => {
+test('the main process shows the popup first and swaps the late icon in afterwards', () => {
   const init = mainProcessSource();
-  assert.doesNotMatch(init, /NOTIFICATION_ART_WAIT_MS/, 'the 4 s wait on artwork is gone');
-  assert.match(init, /notificationArtwork\.loadArtwork\(/);
   assert.match(init, /data = notificationArtwork\.withIconFallback\(data\)/, 'every path ends on a paintable icon');
   assert.match(init, /notificationArtwork\.withArrivedIcon\(notifQueue\.shift\(\)\)/);
   const shown = init.indexOf("notif.webContents.send('show-notification'");
   const swap = init.indexOf('notificationArtwork.applyLateIcon(notif');
-  assert.ok(shown > 0 && swap > shown, 'the swap is armed after the popup is on screen, not before');
+  assert.ok(shown > 0 && swap > shown, 'the swap is armed after the popup is on screen');
 });
 
 test('a late achievement icon never replaces the library art of a playtime popup', () => {

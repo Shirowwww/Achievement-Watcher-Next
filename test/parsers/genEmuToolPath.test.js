@@ -5,6 +5,7 @@
   tree, so the path AW ends up spawning is decided by the archive's own contents. These are the
   refusals that keep it inside the folder AW extracted.
 */
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -13,7 +14,7 @@ const gen = require(path.join(__dirname, '..', '..', 'app', 'parser', 'genEmuCon
 
 const { resolveToolExe, findExe, TOOL_NAME } = gen._internal;
 
-(async () => {
+test('generate_emu_config only runs the generator inside its own runtime folder', async () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-genemu-path-'));
   try {
     const runtime = path.join(temp, 'runtime');
@@ -78,8 +79,6 @@ const { resolveToolExe, findExe, TOOL_NAME } = gen._internal;
       /outside its cached runtime/,
       'generate() re-checks the cached tool before spawning it'
     );
-
-    console.log('PASS: generate_emu_config only runs the generator inside its own runtime folder');
   } finally {
     try {
       fs.rmSync(temp, { recursive: true, force: true });
@@ -87,7 +86,4 @@ const { resolveToolExe, findExe, TOOL_NAME } = gen._internal;
       /* the OS will reclaim it */
     }
   }
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });

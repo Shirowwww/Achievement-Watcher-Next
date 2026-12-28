@@ -23,5 +23,3 @@ const payload = '"><script>require("child_process").exec("calc")</script>';
 const escaped = escapeHtml(payload);
 assert.ok(!/[<>]/.test(escaped), 'angle brackets must be escaped');
 assert.ok(!escaped.includes('"'), 'double quotes must be escaped');
-
-console.log('escapeHtml.test.js: all assertions passed');

@@ -4,6 +4,7 @@
 // Characterizes blacklist.get()'s merge/dedup of the built-in AppIDs and the user exclusion file.
 // The remote bogus list it used to merge is gone: DLC/demo/tool filtering happens at discovery from
 // Steam's own local catalogue, so this source must not reach the network at all.
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -19,21 +20,9 @@ const { crc32 } = require(path.join(__dirname, '..', '..', 'app', 'node_modules'
 
 const BUILTIN = [480, 753, 250820, 228980];
 
-let passed = 0;
-async function test(name, fn) {
-  try {
-    await fn();
-    console.log(`  ok   - ${name}`);
-    passed += 1;
-  } catch (e) {
-    console.error(`  FAIL - ${name}\n         ${e.message}`);
-    process.exitCode = 1;
-  }
-}
-
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-blacklist-'));
 
-(async () => {
+test('blacklist.get', async () => {
   fs.mkdirSync(path.join(temp, 'cfg'), { recursive: true });
   fs.mkdirSync(path.join(temp, 'logs'), { recursive: true });
   blacklist.initDebug({ isDev: false, userDataPath: temp });
@@ -230,10 +219,8 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-blacklist-'));
       assert.deepStrictEqual(await blacklist.getUserDetailed(), []);
       assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(temp, 'cfg', 'exclusion-names.json'), 'utf8')), {});
     });
-
-    console.log(`PASS: blacklist.get (${passed} checks)`);
   } finally {
     request.getJson = realGetJson;
     fs.rmSync(temp, { recursive: true, force: true });
   }
-})();
+});

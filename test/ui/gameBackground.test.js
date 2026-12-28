@@ -46,11 +46,6 @@ test('leaving a game clears the open-game marker immediately', () => {
 */
 test('every game page picture is painted under the same single veil', () => {
   const css = fs.readFileSync(path.join(appDir, 'resources', 'css', 'app.css'), 'utf8');
-  assert.match(css, /--game-backdrop-veil:/, 'app.css must define the veil');
-
-  const paints = [...appJs.matchAll(/paintBackdrop\(/g)];
-  assert.equal(paints.length, 2, 'the default picture and the fetched one must both go through paintBackdrop');
-  assert.match(appJs, /const paintBackdrop = \(url\) => \$\('body'\)\.fadeIn\(\)\.attr\('style', `--game-backdrop-image: \$\{url\}`\);/);
   assert.match(css, /background: var\(--game-backdrop-veil\), var\(--game-backdrop-image\)/, 'the layer must draw the veil over the picture');
   assert.doesNotMatch(appJs, /rgba\(0, 0, 0, 0\.74\)/, 'no second, source-specific veil');
 
@@ -63,15 +58,34 @@ test('every game page picture is painted under the same single veil', () => {
 // from: Steam's hero, SteamGridDB's (Dolphin Up has no library hero), the source's own background
 // unless it is Steam's blue-tinted page one, the cover (a Ubisoft title, Sovereign Tower), and that
 // blue page background last.
-test('every game page tries a hero first, whatever its source, and the blue Steam page last', () => {
-  assert.match(appJs, /return ipcRenderer\.invoke\('fetch-icon', 'library_hero\.jpg', appid\)\.catch\(\(\) => null\);/, 'a failed hero download falls through');
-  assert.match(appJs, /const coverArt = \(\) => fetchArt\(game\.img\.header\)\.then\(\(art\) => art \|\| fetchArt\(game\.img\.portrait\)\);/);
-  assert.match(appJs, /const steamPage = isSteamPageBackground\(game\.img\.background\);/);
-  assert.match(
-    appJs,
-    /const background = customBackground\n\s*\? Promise\.resolve\(customBackground\)\n\s*: bandHeroArt\(game, game\.appid\)\n\s*\.catch\(\(\) => null\)\n\s*\.then\(\(hero\) => hero \|\| \(steamPage \? null : ownBackground\(\)\)\)\n\s*\.then\(\(art\) => art \|\| coverArt\(\)\)\n\s*\.then\(\(art\) => art \|\| \(steamPage \? ownBackground\(\) : null\)\);/
+test('every game page tries a hero first, whatever its source, and the blue Steam page last', async () => {
+  const start = appJs.indexOf('const fetchArt = (url) =>');
+  const chain = appJs.slice(start, appJs.indexOf('background.then((localPath)', start));
+  assert.ok(start !== -1 && chain.includes('const background ='), 'the artwork chain moved - update these markers');
+  const pick = new Function(
+    'game', 'ipcRenderer', 'customBackground', 'bandHeroArt', 'isSteamPageBackground', 'stylizedArtwork', 'getUserDataPath',
+    `${chain}; return background;`
   );
-  assert.match(appJs, /if \(!localPath \|\| String\(/, 'nothing found keeps the generic picture');
+  const picked = (img, { hero = null, custom = null, missing = [] } = {}) =>
+    pick(
+      { appid: 480, img },
+      { invoke: async (channel, url) => (missing.includes(url) ? null : url) },
+      custom,
+      async () => hero,
+      (url) => url === 'steam-page',
+      { existingStylizedBackground: () => null },
+      () => ''
+    );
+
+  const all = { background: 'own', header: 'header', portrait: 'portrait' };
+  assert.equal(await picked(all, { hero: 'hero' }), 'hero');
+  assert.equal(await picked(all, { hero: 'hero', custom: 'mine' }), 'mine', 'the user pick wins');
+  assert.equal(await picked(all), 'own');
+  assert.equal(await picked(all, { missing: ['own'] }), 'header', 'a failed background leaves the cover');
+  assert.equal(await picked(all, { missing: ['own', 'header'] }), 'portrait');
+  const steam = { ...all, background: 'steam-page' };
+  assert.equal(await picked(steam), 'header', 'the blue Steam page comes after the cover');
+  assert.equal(await picked(steam, { missing: ['header', 'portrait'] }), 'steam-page');
 });
 
 test('every source that hands over raw artwork marks it for the veil', () => {

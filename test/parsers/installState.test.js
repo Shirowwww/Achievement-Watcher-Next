@@ -1,8 +1,7 @@
 'use strict';
 
-// Standalone unit test for the installed-state classifier.
-// Run: node test/parsers/installState.test.js
-
+const test = require('node:test');
+const assert = require('node:assert/strict');
 const path = require('path');
 const { isInstalled } = require(path.join(__dirname, '..', '..', 'app', 'parser', 'installState.js'));
 
@@ -31,13 +30,6 @@ const cases = [
   ['empty/unknown => phantom', {}, false],
 ];
 
-let fail = 0;
 for (const [label, input, expected] of cases) {
-  const got = isInstalled(input);
-  const ok = got === expected;
-  if (!ok) fail++;
-  console.log(`${ok ? 'PASS' : 'FAIL'}: ${label} -> ${got} (expected ${expected})`);
+  test(label, () => assert.equal(isInstalled(input), expected));
 }
-
-console.log(fail === 0 ? '\nPASS: all installState cases.' : `\n${fail} failure(s).`);
-process.exit(fail === 0 ? 0 : 1);

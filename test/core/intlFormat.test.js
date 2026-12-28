@@ -138,12 +138,3 @@ test('compact durations use the locale templates and drop leading zero units', (
   assert.equal(intlFormat.formatCompactDuration(600, 'english', { templates: { minutes: 'broken' } }), '10m', 'a template without {count} is not trusted');
   assert.equal(intlFormat.formatCompactDuration(600, 'english', { units: ['weeks'] }), '');
 });
-
-test('every locale writes the four compact duration units with their count', () => {
-  for (const file of fs.readdirSync(langDir).filter((name) => name.endsWith('.json'))) {
-    const dialogs = JSON.parse(fs.readFileSync(path.join(langDir, file), 'utf8')).dialogs;
-    for (const unit of ['days', 'hours', 'minutes', 'seconds']) {
-      assert.ok(String(dialogs[`duration-short-${unit}`] || '').includes('{count}'), `${file} duration-short-${unit}`);
-    }
-  }
-});

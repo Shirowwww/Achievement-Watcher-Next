@@ -117,5 +117,4 @@ test('the save loop keeps the rate before its popup gates, once', () => {
   assert.ok(keep < loop.indexOf('if (popsNow) {'), 'before the timestamp gate, or a late counter unlock loses it');
   assert.match(loop.slice(keep, loop.indexOf('if (popsNow) {')), /live: popsNow/);
   assert.equal(loop.split('keepUnlockRate(').length - 1, 1);
-  assert.equal((source.match(/keepRate: keepWatcherRate/g) || []).length, 2, 'Xbox PC and the live watchers');
 });

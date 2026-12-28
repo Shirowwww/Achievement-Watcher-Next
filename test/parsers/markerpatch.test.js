@@ -9,6 +9,7 @@
   not read as half a bitfield, and a folder missing any of the four required pieces is not claimed
   as an install.
 */
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -26,7 +27,17 @@ function writeIni(name, content) {
   return file;
 }
 
-(async () => {
+test.after(() => {
+  if (realLocalAppData === undefined) delete process.env.LOCALAPPDATA;
+  else process.env.LOCALAPPDATA = realLocalAppData;
+  try {
+    fs.rmSync(temp, { recursive: true, force: true });
+  } catch {
+    /* the OS will reclaim it */
+  }
+});
+
+test('MarkerPatch: resource schema and settings.txt bitflags', async () => {
   assert.strictEqual(markerpatch.parseSettingsFlag(settingsText(1, 0)), 1n, 'bit 0 comes from the low half');
   assert.strictEqual(markerpatch.parseSettingsFlag(settingsText(0, 1)), 1n << 32n, 'bit 32 comes from the high half');
   assert.strictEqual(markerpatch.parseSettingsFlag(settingsText('0x5', '0x0')), 5n, 'hex values are accepted');
@@ -118,19 +129,4 @@ function writeIni(name, content) {
 
   fs.writeFileSync(markerpatch.stateFilePath(), 'Controls.AcL.X = 1\n');
   assert.deepStrictEqual(markerpatch.getAchievements({ root: installDir, ini: path.join(installDir, 'MarkerPatch.ini') }), [], 'a half-written settings.txt is not read as a partial unlock');
-
-  console.log('PASS: MarkerPatch resource schema and settings.txt bitflag decode correctly');
-})()
-  .catch((err) => {
-    console.error(err);
-    process.exitCode = 1;
-  })
-  .finally(() => {
-    if (realLocalAppData === undefined) delete process.env.LOCALAPPDATA;
-    else process.env.LOCALAPPDATA = realLocalAppData;
-    try {
-      fs.rmSync(temp, { recursive: true, force: true });
-    } catch {
-      /* the OS will reclaim it */
-    }
-  });
+});

@@ -115,10 +115,11 @@ test('a theme with an image renders that image, and one without still renders', 
   const plain = path.join(dir, 'plain.awtheme');
   assert.equal(exportTheme({ theme: defaultCustomTheme(), name: 'Plain', destination: plain, appVersion }).ok, true);
 
-  const rendered = await renderOrSkip(t, { source: packedWithImage, output: path.join(dir, 'with-image.jpg') });
-  if (!rendered) return;
-  const bare = await renderOrSkip(t, { source: plain, output: path.join(dir, 'plain.jpg') });
-  if (!bare) return;
+  const [rendered, bare] = await Promise.all([
+    renderOrSkip(t, { source: packedWithImage, output: path.join(dir, 'with-image.jpg') }),
+    renderOrSkip(t, { source: plain, output: path.join(dir, 'plain.jpg') }),
+  ]);
+  if (!rendered || !bare) return;
 
   assert.ok(rendered.bytes > 0 && bare.bytes > 0);
   assert.notDeepEqual(
@@ -167,10 +168,11 @@ test('an effect is really applied, not left for the app to do later', { concurre
   const sharpPack = pack('sharp-theme', null);
   const blurredPack = pack('blurred-theme', {});
 
-  const sharpResult = await renderOrSkip(t, { source: sharpPack, output: path.join(dir, 'sharp.jpg') });
-  if (!sharpResult) return;
-  const blurredResult = await renderOrSkip(t, { source: blurredPack, output: path.join(dir, 'blurred.jpg') });
-  if (!blurredResult) return;
+  const [sharpResult, blurredResult] = await Promise.all([
+    renderOrSkip(t, { source: sharpPack, output: path.join(dir, 'sharp.jpg') }),
+    renderOrSkip(t, { source: blurredPack, output: path.join(dir, 'blurred.jpg') }),
+  ]);
+  if (!sharpResult || !blurredResult) return;
 
   const asSharp = fs.readFileSync(path.join(dir, 'sharp.jpg'));
   const asBlurred = fs.readFileSync(path.join(dir, 'blurred.jpg'));

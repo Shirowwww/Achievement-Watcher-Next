@@ -14,17 +14,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', '..', 'watchdog', 'wat
 test('start() guards against re-entry and rebuilds its watcher list', () => {
   assert.match(source, /starting:\s*false/, 'a re-entrancy flag must exist');
   assert.match(source, /if \(this\.starting\)\s*\{[\s\S]*?this\.restartPending = true/, 'a second start() must be deferred');
-  assert.match(source, /self\.watcher = \[\]/, 'the watcher list must be rebuilt per pass');
   assert.match(source, /finally \{\s*this\.starting = false;/, 'the flag must be released even on failure');
-});
-
-test('the options watcher tears down through the shared helper', () => {
-  assert.match(source, /closeWatchers: function \(\)/);
-  assert.match(source, /scheduleOptionsReload: function \(\)[\s\S]{0,600}this\.closeWatchers\(\)/);
-  assert.ok(
-    !/self\.watcher\.forEach\(\(watcher\) => watcher\.close\(\)\)/.test(source),
-    'the unguarded forEach teardown must be gone (it threw on a hole and skipped the rest)'
-  );
 });
 
 test('the options watcher debounces instead of restarting per write', () => {

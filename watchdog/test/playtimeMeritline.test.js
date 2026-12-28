@@ -31,7 +31,19 @@ fs.mkdirSync(process.env.AW_USER_DATA, { recursive: true });
 const tracked = [];
 const running = new Set();
 let poller = null;
+// Seconds the session clock is moved ahead, so a session lasts without the test waiting for it.
+const Timer = require('../playtime/timer.js');
+let ahead = 0;
+class AheadTimer extends Timer {
+  elapsed() {
+    return this.stopped ? this.played : super.elapsed() + ahead;
+  }
+}
+async function until(condition) {
+  for (const end = Date.now() + 5000; Date.now() < end && !condition(); ) await new Promise((resolve) => setTimeout(resolve, 20));
+}
 const stubs = {
+  './timer.js': AheadTimer,
   '../util/tasklist': {
     list: async () => [],
     getProcessPath: () => '',
@@ -169,11 +181,12 @@ test('a larp.exe already running when the Watchdog starts is one GTA VI session'
   assert.deepEqual(monitor.seedMeritlineSessions(processes, [], { resolvePath: () => exe, list: [], tracked: true }), []);
 });
 
+let emitter = null;
 test('a larp.exe started with Meritline accrues playtime to GTA VI; larp64.exe does not', async () => {
   modFolder(true);
   const exe = file(path.join(temp, 'Session', 'bin', 'larp.exe'));
   const other = file(path.join(temp, 'Session', 'bin', 'larp64.exe'));
-  const emitter = await monitor.init();
+  emitter = await monitor.init();
   const started = [];
   emitter.on('notify', ([game, played]) => {
     if (played === undefined) started.push(game.appid);
@@ -184,33 +197,40 @@ test('a larp.exe started with Meritline accrues playtime to GTA VI; larp64.exe d
   poller.emit('creation', ['larp64.exe', 100, other]);
   running.add(200);
   poller.emit('creation', ['larp.exe', 200, exe]);
-  await new Promise((resolve) => setTimeout(resolve, 1300));
+  await until(() => started.length > 0);
   assert.deepEqual(started, ['meritline-gta6']);
   assert.deepEqual(
     emitter.getActiveGames().map((game) => game.appid),
     ['meritline-gta6']
   );
 
+  ahead += 60;
   running.delete(200);
   poller.emit('deletion', ['larp.exe', 200]);
   poller.emit('deletion', ['larp64.exe', 100]);
-  await new Promise((resolve) => setTimeout(resolve, 200));
+  await until(() => tracked.length > 0);
   assert.equal(tracked.length, 1);
   assert.equal(tracked[0].appid, 'meritline-gta6');
-  assert.ok(tracked[0].seconds >= 1, `${tracked[0].seconds}s played`);
+  assert.ok(tracked[0].seconds >= 60, `${tracked[0].seconds}s played`);
 });
 
 test('vodka.exe started with Meritline in its mods folder accrues playtime to GTA VI', async () => {
+  assert.ok(emitter, 'the monitor of the test above');
   modFolder(true);
   const exe = file(path.join(temp, 'Launcher', 'vodka', 'vodka.exe'));
   meritlineDll(path.join(temp, 'Launcher', 'vodka', 'mods', 'Achievements.dll'));
   tracked.length = 0;
   running.add(300);
+  const seen = [];
+  emitter.on('notify', ([game, played]) => {
+    if (played === undefined) seen.push(game.appid);
+  });
   poller.emit('creation', ['vodka.exe', 300, exe]);
-  await new Promise((resolve) => setTimeout(resolve, 1300));
+  await until(() => seen.length > 0);
+  ahead += 60;
   running.delete(300);
   poller.emit('deletion', ['vodka.exe', 300]);
-  await new Promise((resolve) => setTimeout(resolve, 200));
+  await until(() => tracked.length > 0);
   assert.deepEqual(tracked.map((entry) => entry.appid), ['meritline-gta6']);
 });
 
@@ -228,8 +248,8 @@ test("a GTA VI launcher opens no session, its row healed, live or already runnin
   t.after(() => {
     stubs['../util/tasklist'].list = async () => [];
   });
-  const emitter = await monitor.init();
-  const active = () => emitter.getActiveGames().map((game) => game.binary);
+  const watching = await monitor.init();
+  const active = () => watching.getActiveGames().map((game) => game.binary);
   assert.deepEqual(active(), [], 'already running at startup');
   running.add(401).add(402);
   poller.emit('creation', ['vodka-launcher.exe', 401, launcher]);

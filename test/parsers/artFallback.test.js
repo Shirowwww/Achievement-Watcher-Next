@@ -1,11 +1,12 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const { fillArt } = require('../../app/util/artFallback.js');
 
 const SGDB = { landscape: 'sgdb/grid.jpg', portrait: 'sgdb/portrait.png', background: 'sgdb/hero.png', logo: 'sgdb/logo.png', icon: 'sgdb/icon.png' };
 
-(() => {
+test('artFallback fills the gaps of a game\'s pictures', () => {
   // A trophy icon put up as a header (shadPS4, Xenia) gives way to real landscape art.
   const standIn = fillArt({ header: 'TROP000.PNG', headerStandIn: true }, SGDB, 'shadps4');
   assert.equal(standIn.header, 'sgdb/grid.jpg');
@@ -41,6 +42,4 @@ const SGDB = { landscape: 'sgdb/grid.jpg', portrait: 'sgdb/portrait.png', backgr
   assert.equal(psn.portrait, 'psn/portrait.jpg');
   assert.equal(fillArt({ header: 'psn/hub.jpg' }, SGDB, 'psnLibrary').portrait, 'sgdb/portrait.png');
   assert.equal(fillArt({ header: 'TROP000.PNG', headerStandIn: true }, SGDB, 'psnLibrary').header, 'sgdb/grid.jpg');
-
-  console.log('PASS: artFallback fills the gaps of a game\'s pictures');
-})();
+});

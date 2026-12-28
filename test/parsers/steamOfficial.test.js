@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -22,7 +23,7 @@ function kvInt(key, val) {
   b.writeInt32LE(val);
   return Buffer.concat([Buffer.from([0x02]), cstr(key), b]);
 }
-(() => {
+test('steamOfficial binary KV schema + user stats + snapshot', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-steam-official-'));
   try {
     const T1 = 1598274099;
@@ -121,11 +122,9 @@ function kvInt(key, val) {
     assert.deepEqual(so.parseUserBinName('UserGameStats_274782616_1002300.bin'), { accountId: '274782616', appid: '1002300' });
     assert.equal(so.parseUserBinName('UserGameStatsSchema_1002300.bin'), null);
     assert.equal(so.listUserBins(tmp, '480').length, 1);
-
-    console.log('PASS: steamOfficial binary KV schema + user stats + snapshot');
   } finally {
     try {
       fs.rmSync(tmp, { recursive: true, force: true });
     } catch {}
   }
-})();
+});

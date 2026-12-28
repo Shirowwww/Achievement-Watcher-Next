@@ -11,13 +11,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 
-const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium');
+const { sharedBrowser, launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium');
 const { serveOnOpenPort } = require('../helpers/openPort');
 const { makeTempDir } = require('../helpers/tempDir');
 
 const root = path.join(__dirname, '..', '..');
 const { start } = require(path.join(root, 'tools', 'site', 'serve.js'));
 const { renderPreview, renderPreviews } = require(path.join(root, 'tools', 'gallery', 'render-preview.js'));
+
+const inContext = sharedBrowser();
 
 const API_HOST = 'aw-gallery.shirow.dedyn.io';
 const EXAMPLE = path.join(root, 'tools', 'gallery', 'examples', 'blueprint', 'preset');
@@ -40,7 +42,11 @@ test('several states of one preset come out of one call, under the names the lis
   const dir = makeTempDir('aw-states-');
   const output = path.join(dir, 'demo.png');
 
-  const result = await renderPreviews({ source: EXAMPLE, output, states: ['normal', 'gold', 'progress'], browser });
+  // Each call launches a browser of its own, so they run side by side.
+  const [result, single] = await Promise.all([
+    renderPreviews({ source: EXAMPLE, output, states: ['normal', 'gold', 'progress'], browser }),
+    renderPreview({ source: EXAMPLE, output: path.join(dir, 'single.png'), state: 'silver', browser }),
+  ]);
 
   assert.deepEqual(Object.keys(result), ['normal', 'gold', 'progress']);
   assert.equal(result.normal.path, output);
@@ -53,7 +59,6 @@ test('several states of one preset come out of one call, under the names the lis
   }
   assert.notDeepEqual(fs.readFileSync(result.gold.path), fs.readFileSync(result.normal.path), 'the gold popup is not the normal one');
 
-  const single = await renderPreview({ source: EXAMPLE, output: path.join(dir, 'single.png'), state: 'silver', browser });
   assert.deepEqual(Object.keys(single).sort(), ['bytes', 'height', 'path', 'width']);
   assert.notDeepEqual(fs.readFileSync(single.path), fs.readFileSync(result.gold.path), 'silver and gold are different popups');
 });
@@ -64,17 +69,11 @@ test('an unknown state is refused before anything is drawn', async () => {
   assert.deepEqual(fs.readdirSync(dir), []);
 });
 
-test('a card pages through its states with real buttons, and only fetches what it is about to show', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser();
-  if (!browser) return t.skip(skipReason(failures));
-
+test('a card pages through its states with real buttons, and only fetches what it is about to show', (t) => inContext(t, async (context) => {
   const server = await serveOnOpenPort(start, { port: 0 });
-  t.after(async () => {
-    await server.close();
-    await closeBrowser(browser, userDataDir);
-  });
+  t.after(() => server.close());
 
-  const page = await browser.newPage();
+  const page = await context.newPage();
   const errors = [];
   const pictures = [];
   page.on('pageerror', (err) => errors.push(String(err.message || err)));
@@ -87,7 +86,8 @@ test('a card pages through its states with real buttons, and only fetches what i
 
   await page.setViewport({ width: 1100, height: 900 });
   await page.goto(`${server.url}/gallery/?lang=en`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.awI18n && document.querySelectorAll('[data-gallery] .preset-card').length > 0, { timeout: 20000 });
+  // The language is applied last, and draws every card again under the button being clicked.
+  await page.waitForFunction(() => document.querySelector('.lang-picker') && document.querySelectorAll('[data-gallery] .preset-card').length > 0, { timeout: 20000 });
 
   const card = '[data-gallery] .preset-card:first-child';
   const read = () =>
@@ -178,26 +178,21 @@ test('a card pages through its states with real buttons, and only fetches what i
   assert.equal((await read()).label, shown.label);
 
   assert.deepEqual(errors, []);
-  await page.close();
-});
+}));
 
 // Each language shows its own names for the states and for the buttons, read from its dictionary.
-test('every site language names the states and the buttons of a card', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser();
-  if (!browser) return t.skip(skipReason(failures));
-
+test('every site language names the states and the buttons of a card', (t) => inContext(t, async (context) => {
   const server = await serveOnOpenPort(start, { port: 0 });
-  t.after(async () => {
-    await server.close();
-    await closeBrowser(browser, userDataDir);
-  });
+  t.after(() => server.close());
 
   const KEYS = ['presets.stateNormal', 'gallery.stateBronze', 'gallery.stateSilver', 'gallery.stateGold', 'presets.statePlatinum', 'presets.stateProgress'];
   const languages = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'assets', 'i18n', 'languages.json'), 'utf8'));
 
-  for (const { code } of languages) {
+  // All side by side: each in a context of its own, so none reads the choice another stored.
+  await Promise.all(languages.map(async ({ code }) => {
+    const own = await context.browser().createBrowserContext();
     const dictionary = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'assets', 'i18n', `${code}.json`), 'utf8'));
-    const page = await browser.newPage();
+    const page = await own.newPage();
     await page.setRequestInterception(true);
     page.on('request', (request) => (hostOf(request.url()) === API_HOST ? request.abort('failed') : request.continue()));
     await page.goto(`${server.url}/gallery/?lang=${code}`, { waitUntil: 'domcontentloaded' });
@@ -211,21 +206,15 @@ test('every site language names the states and the buttons of a card', async (t)
     assert.deepEqual(names, KEYS.map((key) => dictionary[key]), `${code}: the state names`);
     assert.equal(await page.evaluate(() => document.querySelector('.state-step-prev').getAttribute('aria-label')), dictionary['gallery.statePrev'], `${code}: previous`);
     assert.equal(await page.evaluate(() => document.querySelector('.state-step-next').getAttribute('aria-label')), dictionary['gallery.stateNext'], `${code}: next`);
-    await page.close();
-  }
-});
+    await own.close();
+  }));
+}));
 
-test('a card sits inside a phone screen with its buttons in reach, and a theme has none', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser();
-  if (!browser) return t.skip(skipReason(failures));
-
+test('a card sits inside a phone screen with its buttons in reach, and a theme has none', (t) => inContext(t, async (context) => {
   const server = await serveOnOpenPort(start, { port: 0 });
-  t.after(async () => {
-    await server.close();
-    await closeBrowser(browser, userDataDir);
-  });
+  t.after(() => server.close());
 
-  const page = await browser.newPage();
+  const page = await context.newPage();
   await page.setRequestInterception(true);
   page.on('request', (request) => (hostOf(request.url()) === API_HOST ? request.abort('failed') : request.continue()));
   await page.setViewport({ width: 375, height: 800, isMobile: true, hasTouch: true });
@@ -243,11 +232,10 @@ test('a card sits inside a phone screen with its buttons in reach, and a theme h
   }
   assert.ok(geometry.boxes.slice(0, 2).every((box) => box.width >= 32 && box.height >= 32), 'touch targets are at least 32px');
   assert.ok(geometry.scroll <= 375, 'the page does not scroll sideways');
-  await page.close();
 
-  const themes = await browser.newPage();
+  const themes = await context.newPage();
   await themes.goto(`${server.url}/gallery/themes/`, { waitUntil: 'domcontentloaded' });
   await themes.waitForFunction(() => document.querySelectorAll('[data-gallery] .preset-card').length > 0, { timeout: 20000 });
   assert.equal(await themes.evaluate(() => document.querySelectorAll('.state-step, .state-label').length), 0, 'a single picture looks as it always did');
   await themes.close();
-});
+}));

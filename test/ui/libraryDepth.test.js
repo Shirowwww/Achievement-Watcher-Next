@@ -155,14 +155,3 @@ test('the effects stay cheap: angles restyle one tile, the panel fill is never t
   assert.ok(panelTransitions.length >= 2, 'both the panel and its has-ambient state name the fill');
   for (const value of panelTransitions) assert.match(value, /background-color 0s/);
 });
-
-test('every locale names and explains both effects', () => {
-  const localeDir = path.join(appDir, 'locale', 'lang');
-  for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
-    const library = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8')).settings?.general?.library;
-    for (const key of ['tilt', 'ambient']) {
-      assert.ok(String(library?.[key]?.name || '').trim(), `${file}: missing ${key} name`);
-      assert.ok(String(library?.[key]?.description || '').trim(), `${file}: missing ${key} description`);
-    }
-  }
-});

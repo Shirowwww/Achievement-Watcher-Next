@@ -52,7 +52,8 @@ const nativeAvailable = (() => {
 const fallback = loadReg({ breakNative: true });
 
 // A key we control, so the assertions do not depend on what happens to be installed on the machine.
-const PROBE_KEY = 'Software\\AchievementWatcherRegTest';
+// One key per process: two test runs on the same machine must not delete each other's.
+const PROBE_KEY = `Software\\AchievementWatcherRegTest-${process.pid}`;
 const PROBE_UNICODE = 'C:\\Users\\pipié\\Jeux\\Ünïcødé';
 
 function seedProbeKey() {

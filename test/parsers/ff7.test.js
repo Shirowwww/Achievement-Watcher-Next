@@ -110,8 +110,6 @@ try {
   } finally {
     fs.rmSync(library, { recursive: true, force: true });
   }
-
-  console.log('PASS: FINAL FANTASY VII (2013) achievement.dat is decoded only where it belongs');
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

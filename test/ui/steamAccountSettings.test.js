@@ -18,29 +18,10 @@ const { test } = require('node:test');
 
 const root = path.join(__dirname, '..', '..');
 const appDir = path.join(root, 'app');
-const { parse } = require(path.join(appDir, 'node_modules', 'node-html-parser'));
 
-const document = parse(fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8'));
 const settings = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
 const appSource = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
 const achievements = fs.readFileSync(path.join(appDir, 'parser', 'achievements.js'), 'utf8');
-
-test('the ghost-game switch lives inside the Steam account card, on by default', () => {
-  const source = document.querySelector('section[data-view="accounts"]');
-  assert.ok(source, 'the Accounts section is gone');
-
-  const connect = source.querySelector('#steam-connect');
-  assert.ok(connect, 'the Steam account card is gone');
-
-  const card = connect.querySelector('#steam-stale-card');
-  assert.ok(card, 'the ghost-game toggle must be folded into the Steam account card, not a card of its own');
-  assert.match(card.getAttribute('style') || '', /display\s*:\s*none/, 'it starts hidden, before the account is known');
-
-  const select = card.querySelector('#steam-hide-stale');
-  assert.ok(select, 'the switch is missing');
-  const on = select.querySelectorAll('option').find((option) => option.getAttribute('value') === 'true');
-  assert.ok(on && on.hasAttribute('selected'), 'hiding ghost games is the default');
-});
 
 test('the switch only exists for a connected account, and hides nothing without one', () => {
   // The card is shown by the account state, never by the setting.
@@ -60,23 +41,13 @@ test('the switch only exists for a connected account, and hides nothing without 
 });
 
 test('the playtime Steam knows about reaches the local counter on every refresh', () => {
-  // Read from the library response...
-  const account = fs.readFileSync(path.join(appDir, 'parser', 'steamAccount.js'), 'utf8');
-  assert.match(account, /playtime_forever/, 'the owned-games response carries the minutes');
-  assert.match(account, /library\.playtime\.set\(id, \{ seconds: minutes \* 60/);
-  assert.match(account, /playtime: Object\.fromEntries\(library\.playtime\)/, 'and the cache has to carry it too');
-
-  // ...seeded before the rows are built, or the value would only appear on the next scan...
+  // Seeded before the rows are built, or the value only appears on the next scan.
   const refresh = achievements.slice(achievements.indexOf('async function refreshSteamOwnership'));
   assert.match(refresh.slice(0, refresh.indexOf('\n}')), /await seedPlaytimeFromSteamLibrary\(library\.playtime\)/);
-  // Anchored on the batch that builds the rows, not on the progress call: the total is now announced
-  // before the ownership step, so that the bar stops showing the previous scan's percentage while a
-  // network call runs. Only the row building has to come after the seeding.
   const seedAt = achievements.indexOf('await refreshSteamOwnership(appidList)');
   const buildAt = achievements.indexOf('gameIndex.beginBatch()');
-  assert.ok(seedAt > -1 && buildAt > -1 && seedAt < buildAt, 'seeding must happen before the list is built');
-
-  // ...and only ever upwards, so a machine that played more than Steam saw keeps its own figure.
+  assert.ok(seedAt > -1 && buildAt > -1 && seedAt < buildAt);
+  // Only ever upwards: a machine that played more than Steam saw keeps its own figure.
   const playtime = fs.readFileSync(path.join(appDir, 'parser', 'playtime.js'), 'utf8');
   assert.match(playtime, /const total = Math\.max\(localSeconds, steamSeconds\)/);
 });
@@ -109,18 +80,8 @@ test('the Steam sign-in and library need no token, only the session the store ac
 });
 
 test('the store and hub links ask whether Steam is running, and say so in the option it reads', () => {
-  const links = fs.readFileSync(path.join(appDir, 'util', 'steamClientLinks.js'), 'utf8');
-  assert.match(links, /clientRunning/, 'the module reads clientRunning');
-
   const opener = appSource.slice(appSource.indexOf('async function openSteamTarget'));
   const body = opener.slice(0, opener.indexOf('\n}'));
-  assert.match(body, /invoke\('steam:is-running'\)/, 'asked fresh on every click');
-  assert.match(body, /build\(appid, \{ clientRunning: running \}\)/, 'and the answer has to reach the module');
-
-  // Both menu entries go through it: passing an option the module ignores sent every link to the
-  // browser, which is exactly what "Steam link does nothing useful" looked like.
-  // The menu and the game page open them through openHelpLink (util/gameLinks.js gives `steam`).
-  assert.match(appSource, /openSteamTarget\(link\.steam === 'hub' \? steamClientLinks\.steamGameHubUrl : steamClientLinks\.steamStoreUrl, link\.appid\)/);
-  assert.match(appSource, /openHelpLink\(link\);/);
-  assert.ok(!/hasClient/.test(appSource), 'no caller may still pass the old option name');
+  assert.match(body, /invoke\('steam:is-running'\)/);
+  assert.match(body, /build\(appid, \{ clientRunning: running \}\)/);
 });

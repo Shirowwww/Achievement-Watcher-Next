@@ -87,5 +87,4 @@ try {
   assert.ok(/quarantined by security software/.test(source), 'and the message has to say it in words');
   // The generic path must still surface untouched: not every extraction failure is an antivirus.
   assert.ok(/reject\(err\);/.test(source), 'any other failure is reported as itself');
-  console.log('PASS: a package the antivirus quarantined says so, instead of naming a temp file');
 }

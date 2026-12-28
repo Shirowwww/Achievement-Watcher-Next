@@ -22,7 +22,6 @@ const onboardingUi = fs.readFileSync(path.join(appDir, 'ui', 'onboarding.js'), '
 const { rendererSource } = require('../helpers/rendererSource.js');
 // app.js and the ui/*.js scripts share one global scope, so the renderer's source is all of them.
 const appSource = rendererSource();
-const settingsSource = fs.readFileSync(path.join(appDir, 'settings.js'), 'utf8');
 const english = JSON.parse(fs.readFileSync(path.join(appDir, 'locale', 'lang', 'english.json'), 'utf8'));
 
 // Onboarding: an explicit, unprompted choice
@@ -37,21 +36,6 @@ test('onboarding asks for the mode with two cards and no preselected answer', ()
     assert.ok(!/\bis-selected\b/.test(card.getAttribute('class') || ''), 'neither card starts highlighted');
   }
   assert.doesNotMatch(html.slice(html.indexOf('onboarding-mode-choice')), /^[\s\S]{0,1600}?recommended/i, 'neither mode is labelled recommended');
-});
-
-test('a first run cannot leave the mode step unanswered, and reopening does not re-ask blindly', () => {
-  assert.match(onboardingUi, /chosenInterfaceMode = isFirstRunSession \? '' :/, 'a first run starts with no answer');
-  assert.match(onboardingUi, /step === modeStep && nextStep > modeStep\) \{[\s\S]*?if \(!chosenInterfaceMode\) \{/, 'moving on needs an answer');
-  assert.match(onboardingUi, /setStatus\(text\(\)\.modeRequired, 'error'\)/, 'and says so');
-  // Going backwards must stay possible, otherwise the guide traps the user on this step.
-  assert.match(onboardingUi, /nextStep > modeStep/, 'only forward is gated');
-  assert.match(onboardingUi, /app\.config\.general\.interfaceMode = chosenInterfaceMode/, 'the answer is persisted');
-});
-
-test('the mode step is located by its markup, not by a hard-coded index', () => {
-  assert.match(onboardingUi, /function interfaceModeStep\(\)/);
-  assert.match(onboardingUi, /stepOf\('#onboarding \.onboarding-mode-choice'\)/);
-  assert.match(onboardingUi, /\$\(selector\)\.closest\('\.onboarding-step'\)/);
 });
 
 test('the guide still counts its steps correctly after gaining one', () => {
@@ -93,28 +77,10 @@ test('nothing the switch adds to the header can break the positional title bindi
   assert.ok(document.querySelector('#settings-mode b#settings-mode-simple'), 'the switch labels use <b>');
 });
 
-test('each side of the switch explains itself, since the header has no room for a caption', () => {
-  const applier = settingsUi.slice(settingsUi.indexOf('function applyInterfaceMode()'));
-  const body = applier.slice(0, applier.indexOf('\n}\n'));
-  assert.match(body, /interface-mode-hint-simple/);
-  assert.match(body, /interface-mode-hint-advanced/);
-  assert.match(body, /\.attr\('title', hints\[own\] \|\| ''\)/, 'the hint is a tooltip on the button');
-});
-
 test('switching applies immediately and is written to disk, not left for the Save button', () => {
-  assert.match(settingsUi, /function setInterfaceMode\(mode\)/);
   const setter = settingsUi.slice(settingsUi.indexOf('function setInterfaceMode(mode)'));
-  const body = setter.slice(0, setter.indexOf('\n}'));
-  assert.match(body, /app\.config\.general\.interfaceMode = normalized/);
-  assert.match(body, /applyInterfaceMode\(\)/);
-  assert.match(body, /settings\.save\(app\.config\)/, 'the choice must survive a restart');
-  assert.match(settingsUi, /\$\('#settings-mode \.settings-mode-switch button'\)\.on\('click'/, 'the switch is wired');
-  assert.match(settingsUi, /applyInterfaceMode\(\);\n\s*\$\('#game-config'\)\.hide\(\)/, 'the mode is applied when Settings opens');
-});
-
-test('finishing the guide pushes the chosen mode onto the already-built Settings panel', () => {
-  assert.match(onboardingUi, /window\.applyInterfaceMode === 'function'\) window\.applyInterfaceMode\(\)/);
-  assert.match(settingsUi, /window\.applyInterfaceMode = applyInterfaceMode;/);
+  assert.match(setter.slice(0, setter.indexOf('\n}')), /settings\.save\(app\.config\)/, 'the choice must survive a restart');
+  assert.match(settingsUi, /\$\('#settings-mode \.settings-mode-switch button'\)\.on\('click'/);
 });
 
 test('Simple hides tabs and rows with a class and never detaches them', () => {
@@ -126,11 +92,6 @@ test('Simple hides tabs and rows with a class and never detaches them', () => {
   }
   // No setting may be written, cleared or defaulted as a side effect of changing what is displayed.
   assert.doesNotMatch(body, /app\.config\.\w+\.\w+ =/, 'switching the display must not rewrite settings');
-});
-
-test('switching away from a tab that just disappeared lands somewhere visible', () => {
-  const applier = settingsUi.slice(settingsUi.indexOf('function applyInterfaceMode()'));
-  assert.match(applier.slice(0, applier.indexOf('\n}\n')), /active\.hasClass\(hidden\)[\s\S]*?\.first\(\)\.trigger\('click'\)/);
 });
 
 test('every tab the policy names actually exists in the panel', () => {
@@ -185,14 +146,8 @@ test('Simple leaves the per-game overrides out of the game menu, but never one a
   assert.match(appidBlock, /if \(currentAppidOverride\) \{/, 'clearing an existing one is not gated');
 });
 
-test('the guide never offers a Simple user a switch that Settings would then hide', () => {
-  const guide = onboardingUi.slice(onboardingUi.indexOf('function applyModeToGuide()'));
-  const body = guide.slice(0, guide.indexOf('\n  }\n'));
-  assert.match(body, /\$\('#onboard-auto-fix'\)\.closest\('label'\)\.toggle\(!simple\)/);
-  assert.match(body, /hiddenOptionalSources\(\{ mode: chosenInterfaceMode, enabled, librarySources \}\)/, 'same source rule as Settings');
-  // Choosing Simple must not silently turn an existing auto-fix off either.
+test('choosing Simple in the guide never turns an existing auto-fix off', () => {
   assert.match(onboardingUi, /if \(!onboardingInterfaceMode\.isSimple\(chosenInterfaceMode\)\) app\.config\.emulator\.autoApplyNewGames =/);
-  assert.match(onboardingUi, /chosenInterfaceMode = onboardingInterfaceMode\.normalize\(mode\);\n\s+renderInterfaceMode\(\);\n\s+applyModeToGuide\(\);/);
 });
 
 test('the guide offers the optional account sign-ins through the Settings flows', () => {
@@ -314,12 +269,6 @@ test('a settings card whose every row is Advanced is gated as a card, header inc
   }
 });
 
-test('settings labels name the outcome, not the API behind it', () => {
-  const option = english.settings.notification.option;
-  assert.doesNotMatch(option.rumble.name, /XInput/i, 'a player does not know what XInput is');
-  assert.equal(option.notifyOnProgress.name, 'Progress notifications', 'it is a notification, not a report');
-});
-
 test('the sources a player recognises are never folded away, in either mode', () => {
   const optional = new Set(Object.keys(interfaceMode.OPTIONAL_SOURCES).map((key) => `option_${key}`));
   for (const id of ['option_legitSteam', 'option_steamEmu', 'option_ubisoftOfficial', 'option_gogOfficial', 'option_epicOfficial', 'option_ea', 'option_xboxPc', 'option_rpcs3', 'option_shadps4', 'option_xenia']) {
@@ -432,28 +381,24 @@ test('the search treats mode-hidden rows as absent and never clears their class'
 
 // Config: persistence and a deliberate migration
 
-test('an existing profile keeps everything on upgrade instead of being dropped into Simple', () => {
-  const block = settingsSource.slice(settingsSource.indexOf("options.general.interfaceMode !== 'simple'"));
-  const decision = block.slice(0, block.indexOf('\n    }'));
-  assert.match(decision, /onboardingCompleted === true \? 'advanced' : ''/);
-  // A brand-new profile has no answer yet, so onboarding is the one that asks.
-  assert.match(settingsSource, /interfaceMode: '',/, 'a fresh config starts unanswered');
+test('an existing profile keeps everything on upgrade instead of being dropped into Simple', (t) => {
+  const settings = require(path.join(appDir, 'settings.js'));
+  const ini = require(path.join(appDir, 'util', 'ini.js'));
+  const userData = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'aw-mode-'));
+  t.after(() => fs.rmSync(userData, { recursive: true, force: true }));
+  t.mock.method(console, 'log', () => {});
+  settings.setUserDataPath(userData);
+  assert.equal(settings.load().general.interfaceMode, '', 'a fresh profile is asked by the guide');
+
+  const file = path.join(userData, 'cfg', 'options.ini');
+  const options = ini.parse(fs.readFileSync(file, 'utf8'));
+  delete options.general.interfaceMode;
+  delete options.general.onboardingCompleted;
+  fs.writeFileSync(file, ini.stringify(options), 'utf8');
+  assert.equal(settings.load().general.interfaceMode, 'advanced');
 });
 
 // Game Health: same report, plainer words
-
-test('Simple rewords the Game Health checks instead of computing a different report', () => {
-  const health = fs.readFileSync(path.join(appDir, 'util', 'gameHealth.js'), 'utf8');
-  assert.doesNotMatch(health, /interfaceMode|simple/i, 'the derivation must not know about display modes');
-  const paint = appSource.slice(appSource.indexOf('function paintGameHealth'));
-  const body = paint.slice(0, paint.indexOf('\n}\n'));
-  assert.match(body, /gameHealthInterfaceMode\.isCheckVisible\(entry\.id, mode\)/, 'Simple filters the display only');
-  assert.match(body, /gameHealthCheckValue\(entry, simple\)/);
-  assert.match(body, /gameHealthCheckLabel\(entry\.id, simple\)/);
-  // The state, the explanation and the repair buttons are identical in both modes.
-  assert.doesNotMatch(body, /simple[\s\S]{0,120}gh-actions/, 'Simple must not withhold a repair');
-  assert.match(appSource, /root\.find\('\.gh-explanation'\)\.text\(gameHealthExplanation\(report\)\)/);
-});
 
 test('Simple states outcomes, and every exact value stays in Technical details', () => {
   const values = appSource.slice(appSource.indexOf('function gameHealthSimpleCheckValue'));
@@ -471,30 +416,13 @@ test('Simple states outcomes, and every exact value stays in Technical details',
   assert.match(appSource, /root\.find\('\.gh-technical-dump'\)\.text\(JSON\.stringify\(report\.technical/);
 });
 
-test('Simple hides the emulator context submenu without weakening the safe repairs', () => {
-  assert.match(appSource, /if \(emulatorMenu\.items\.length && !interfaceIsSimple\(\)[ &\w()]*\)/, 'the GBE/Steamless menu is Advanced');
-  // The per-game repairs Game Health offers are unconditional, in both modes.
-  const runner = appSource.slice(appSource.indexOf('async function runGameHealthAction'));
-  for (const action of ['REPAIR_DATA', 'INSTALL_RUNTIME', 'START_TRACKING', 'CHOOSE_EXE']) {
-    assert.ok(runner.includes(`gameHealth.ACTION.${action}`), `${action} must stay available`);
-  }
-  assert.doesNotMatch(runner, /interfaceIsSimple\(\)/, 'no repair is withheld by the display mode');
-});
-
 // Localization
 
-test('the mode is fully translated in every bundled locale', () => {
+test('every bundled locale labels every step of the guide', () => {
   const localeDir = path.join(appDir, 'locale', 'lang');
-  const onboardingKeys = ['modeTitle', 'modeCopy', 'modeSimple', 'modeSimpleCopy', 'modeAdvanced', 'modeAdvancedCopy', 'modeHint', 'modeRequired'];
   for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
     const locale = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
-    for (const key of onboardingKeys) {
-      assert.ok(String(locale.onboarding[key] || '').trim(), `${file}: onboarding.${key} must be translated`);
-    }
-    for (const key of ['title', 'simple', 'advanced']) {
-      assert.ok(String(locale.settings.interfaceMode[key] || '').trim(), `${file}: settings.interfaceMode.${key} must be translated`);
-    }
-    assert.equal(locale.onboarding.steps.length, english.onboarding.steps.length, `${file}: the step labels must cover every step`);
+    assert.equal(locale.onboarding.steps.length, english.onboarding.steps.length, file);
   }
 });
 

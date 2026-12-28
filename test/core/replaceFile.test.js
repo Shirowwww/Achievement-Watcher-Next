@@ -12,9 +12,11 @@ const windows = process.platform === 'win32';
 function scratch() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-replace-file-'));
   test.after(() => {
-    for (const entry of fs.readdirSync(dir)) {
+    // Files only: a folder without its x bit can no longer be emptied on Linux.
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.isFile()) continue;
       try {
-        fs.chmodSync(path.join(dir, entry), 0o666);
+        fs.chmodSync(path.join(dir, entry.name), 0o666);
       } catch {
         /* already writable */
       }

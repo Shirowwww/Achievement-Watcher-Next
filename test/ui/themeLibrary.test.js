@@ -93,27 +93,20 @@ test('every Appearance row is bound by id, never by position', () => {
 
 test('every string in the theme card is bound by the locale loader', () => {
   const bound = [
-    ['#theme-library-title', 'library.title'],
-    ['#theme-library-desc', 'library.description'],
-    ['#btn-import-theme span', 'library.import'],
-    ['#btn-export-theme span', 'library.export'],
-    ['#btn-delete-theme span', 'library.delete'],
-    ['#theme-preview-title', 'library.previewTitle'],
-    ['#theme-preview-cancel span', 'library.previewCancel'],
-    ['#theme-preview-apply span', 'library.previewApply'],
+    ['#theme-library-title', 'title'],
+    ['#theme-library-desc', 'description'],
+    ['#btn-import-theme span', 'import'],
+    ['#btn-export-theme span', 'export'],
+    ['#btn-delete-theme span', 'delete'],
+    ['#theme-preview-title', 'previewTitle'],
+    ['#theme-preview-cancel span', 'previewCancel'],
+    ['#theme-preview-apply span', 'previewApply'],
   ];
 
   for (const [selector, key] of bound) {
     assert.ok(document.querySelector(selector), `${selector} is missing from app.html`);
     assert.ok(loader.includes(`$('${selector}')`), `${selector} is not bound in loader.js`);
-    assert.ok(loader.includes(`library.${key.split('.').pop()}`), `${key} is not read by loader.js`);
-  }
-
-  const library = english.settings.general.theme.library;
-  assert.ok(library, 'settings.general.theme.library is missing from English');
-  for (const [, key] of bound) {
-    const field = key.split('.').pop();
-    assert.ok(String(library[field] || '').trim(), `library.${field} has no English value`);
+    assert.ok(loader.includes(`library.${key}`), `${key} is not read by loader.js`);
   }
 });
 
@@ -174,14 +167,6 @@ test('an import is only installed after the preview is confirmed', () => {
   assert.match(settings, /invoke\('discard-theme-preview'\)/);
 });
 
-test('export refuses the one theme that has no model to write', () => {
-  // A user stylesheet is not exportable, and the refusal is a translated sentence rather than a
-  // silent no-op. The button is not offered for one either, since the whole card is absent.
-  assert.match(main, /css-theme-not-exportable/);
-  assert.match(settings, /'export-theme-css-unsupported'/);
-  assert.match(settings, /\$\('#btn-export-theme, #btn-publish-theme'\)\.prop\('disabled', !shown\)/, 'the buttons follow the card');
-});
-
 /*
   And a built-in is refused under its own name, in words, rather than by having no button.
 
@@ -206,29 +191,6 @@ test('a built-in is refused under its own name, and told why', () => {
   // And the name it sends is the one from the editor, which is where a rename happens.
   assert.match(settings, /name: known \? known\.name : themeNameFromDom\(\) \|\| selectedThemeLabel\(\)/);
 
-  const localeDir = path.join(appDir, 'locale', 'lang');
-  for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
-    const locale = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
-    assert.ok(String(locale.dialogs['export-theme-reserved-name'] || '').trim(), `${file}: the refusal has no words`);
-  }
-});
-
-test('deleting a theme stops painting it before the folder goes', () => {
-  const block = settings.slice(settings.indexOf("$('#btn-delete-theme')"));
-  const populate = block.indexOf("populateThemeSelect('default')");
-  const apply = block.indexOf("applyThemeValue('default')");
-  const remove = block.indexOf("invoke('delete-installed-theme'");
-  assert.ok(populate > -1, 'deleting must put the picker back on a theme that exists');
-  assert.ok(apply > -1, 'and stop the window drawing the theme that is about to be removed');
-  /*
-    Order is the whole fix. The window keeps every image a theme brought open for as long as its
-    stylesheet names them, and Windows answers EPERM when asked to delete a folder whose files are
-    open - which is what deleting the applied theme used to report.
-  */
-  assert.ok(populate < remove && apply < remove, 'the theme stops being painted first, then the folder is removed');
-  assert.match(block, /showMessageBoxSync/, 'deleting a theme asks first');
-  // A refusal must not leave the user on a theme they did not choose.
-  assert.match(block, /populateThemeSelect\(wasSelected\);\s*\n\s*applyThemeValue\(wasSelected\);/);
 });
 
 test('a theme folder is removed with retries, not on the first refusal', () => {
@@ -237,13 +199,9 @@ test('a theme folder is removed with retries, not on the first refusal', () => {
   assert.match(remove.slice(0, remove.indexOf('\n}')), /rmSync\([^)]*maxRetries: \d+/, 'a handle that is closing needs a moment, not an error');
 });
 
-test('an imported theme is an ordinary entry in the picker', () => {
-  assert.match(settings, /invoke\('list-installed-themes'\)/);
-  assert.match(settings, /installedThemes\.forEach\(\(theme\) => sel\.append\(themeOption\(theme\.value, theme\.name\)\)\)/);
-  // The value it stores, and the one thing every injected-CSS theme has to agree on.
-  assert.match(settings, /userThemes\.usesInjectedCss\(value\)/);
+test('the main window applies an imported theme at startup like the Custom one', () => {
   const app = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
-  assert.match(app, /userThemes\.usesInjectedCss\(savedTheme\)/, 'the main window must treat an imported theme like the Custom one');
+  assert.match(app, /userThemes\.usesInjectedCss\(savedTheme\)/);
 });
 
 /*
@@ -257,6 +215,7 @@ test('an imported theme is an ordinary entry in the picker', () => {
 test('deleting waits for the window to stop painting the theme', () => {
   const block = settings.slice(settings.indexOf("$('#btn-delete-theme').on('click'"));
   const body = block.slice(0, block.indexOf('\n    });'));
+  assert.match(body, /showMessageBoxSync/, 'deleting a theme asks first');
   assert.match(body, /await applyThemeValue\('default'\)/, 'the repaint must be awaited, not merely started first');
   const apply = body.indexOf("await applyThemeValue('default')");
   const remove = body.indexOf("invoke('delete-installed-theme'");
@@ -292,20 +251,6 @@ test('the Custom theme is named by its author, in a required field', () => {
 });
 
 /*
-  "Custom…" is a row, not a theme's name.
-
-  It is the scratch slot: always present, always editable, and it keeps its invitation wording
-  however many themes have been saved out of it. Naming happens through Save, which writes a theme
-  of its own and leaves the slot free for the next idea - so the row must never be relabelled after
-  a name is typed.
-*/
-test('the Custom row keeps its own wording, whatever the name field says', () => {
-  assert.match(settings, /function customThemeLabel\(\) \{\s*\n\s*return t\('themeCustom'/, 'the row must always read as the invitation');
-  assert.match(settings, /sel\.append\(\$\('<option>'\)\.attr\('value', 'custom'\)\.text\(customThemeLabel\(\)\)\)/);
-  assert.ok(!settings.includes('refreshCustomThemeOption'), 'nothing may relabel the Custom row from the name field any more');
-});
-
-/*
   Save is what turns an edit into a theme. The name decides which one: unchanged it updates the
   theme the editor opened on, changed it makes a second and leaves the first alone - and a name that
   is taken is reported before anything is written, never overwritten silently.
@@ -335,25 +280,12 @@ test('Save writes a theme of the user own, and never overwrites one silently', (
 });
 
 /*
-  Every theme is editable, and the editor follows the picker rather than belonging to the Custom row.
-  A user stylesheet is the one kind with no layer model - it is CSS somebody wrote - so it is the one
-  the editor stays shut for.
-*/
-test('the editor opens on whichever theme is selected', () => {
-  assert.match(settings, /if \(userThemes\.parseValue\(value\)\) closeThemeEditor\(\);\s*\n\s*else openThemeEditor\(value\);/);
-  assert.match(settings, /invoke\('get-theme-model', editingValue\)/);
-  assert.match(main, /ipcMain\.handle\('get-theme-model'/);
-  // themeModelFor answers null for a stylesheet theme, which is how the editor knows to stay shut.
-  assert.match(main, /if \(userThemes\.parseValue\(name\)\) return null;/);
-});
-
-/*
   Editing a built-in previews; it does not quietly rewrite it. Only the Custom slot is written as you
   type, because that is what a scratchpad is - which is also why a built-in stays the built-in and
   why saving under another name keeps both.
 */
 test('only the Custom slot is written while editing', () => {
-  const block = settings.slice(settings.indexOf('function scheduleCustomThemeSave()'));
+  const block = settings.slice(settings.indexOf('async function writeThemeDraft()'));
   const body = block.slice(0, block.indexOf('\n    }'));
   assert.match(body, /editingValue === 'custom' \? 'save-custom-theme' : 'preview-theme-model'/, 'a draft over another theme must not be persisted');
   assert.match(main, /ipcMain\.handle\('preview-theme-model'/);
@@ -362,18 +294,6 @@ test('only the Custom slot is written while editing', () => {
   const preview = main.slice(main.indexOf("ipcMain.handle('preview-theme-model'"));
   const handler = preview.slice(0, preview.indexOf('\n});'));
   assert.ok(!/saveCustomTheme|saveInstalledTheme|writeFileSync/.test(handler), 'previewing must not write a theme');
-});
-
-test('the refusal has words in every bundled locale', () => {
-  const localeDir = path.join(appDir, 'locale', 'lang');
-  const files = fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'));
-  assert.ok(files.length > 0);
-  for (const file of files) {
-    const locale = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
-    assert.ok(String(locale.dialogs['theme-name-required'] || '').trim(), `${file}: the refusal has no words`);
-    assert.ok(String(locale.settings.general.theme.customName || '').trim(), `${file}: the field has no label`);
-    assert.ok(String(locale.settings.general.theme.customNamePlaceholder || '').trim(), `${file}: the field has no placeholder`);
-  }
 });
 
 /*

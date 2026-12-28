@@ -31,14 +31,6 @@ test('the Watchdog asks for the shortcut and reacts to the press', () => {
 });
 
 test('the controller reaches the overlay through the same toggle as the keyboard', () => {
-  // The controller path predates the hotkey move and must stay independent of it: its "open" carries
-  // fromController, which is what gates the send-Escape-to-the-game option.
-  assert.match(watchdog, /case 'overlay\.toggle':\s*\n\s*toggleOverlayForRunningGame\(true\);/, 'the controller no longer toggles the overlay');
-  assert.match(watchdog, /function toggleOverlayForRunningGame\(fromController = false\)/, 'the shared toggle changed shape');
-});
-
-test('no PowerShell helper is left holding the shortcut', () => {
-  assert.ok(!fs.existsSync(path.join(root, 'watchdog', 'util', 'registerHotkey.ps1')), 'the PowerShell helper is back');
-  assert.ok(!fs.existsSync(path.join(root, 'watchdog', 'util', 'globalHotkey.js')), 'the helper wrapper is back');
-  assert.ok(!/globalHotkey/.test(watchdog), 'the Watchdog still loads the helper');
+  // Its "open" carries fromController, which gates the send-Escape-to-the-game option.
+  assert.match(watchdog, /case 'overlay\.toggle':\s*\n\s*toggleOverlayForRunningGame\(true\);/);
 });

@@ -5,6 +5,7 @@
 // read that folder as an unconfigured GBE game: Game Health went red and a scan wrote a GBE setup
 // nothing ever loads.
 
+const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -14,11 +15,9 @@ const gameHealth = require(path.join(__dirname, '..', '..', 'app', 'util', 'game
 const goldberg = require(path.join(__dirname, '..', '..', 'app', 'parser', 'goldberg.js'));
 const userDir = require(path.join(__dirname, '..', '..', 'app', 'parser', 'userDir.js'));
 
-let passed = 0;
 const failures = [];
 function ok(cond, msg) {
-  if (cond) passed++;
-  else failures.push(msg);
+  if (!cond) failures.push(msg);
 }
 function eq(actual, expected, msg) {
   ok(actual === expected, `${msg} - got ${JSON.stringify(actual)}, want ${JSON.stringify(expected)}`);
@@ -98,9 +97,4 @@ for (const d of tmpDirs) {
     /* best-effort cleanup */
   }
 }
-if (failures.length) {
-  console.error(`FAIL: ${failures.length} assertion(s) failed (of ${passed + failures.length}):`);
-  for (const f of failures) console.error('  ✗ ' + f);
-  process.exit(1);
-}
-console.log(`PASS: runeSteamclientLayout - ${passed} assertions`);
+assert.deepEqual(failures, []);

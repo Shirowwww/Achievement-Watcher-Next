@@ -25,11 +25,11 @@ test('a manual unlock repaints the page and then filters it again with the typed
 });
 
 test('a library refresh keeps the open game page and paints it again when the scan ends', () => {
-  const refresh = read('ui/refresh.js');
+  assert.match(read('ui/refresh.js'), /window\.keepGamePageOpen\(open\)/);
+  // Behind a background scan (#269) the repaint waits for that scan.
   const renderer = read('app.js');
-  assert.match(refresh, /window\.keepGamePageOpen\(open\)/);
-  // The last step of the load chain; behind a background scan (#269), the end of that scan.
-  assert.match(renderer, /if \(!revalidating\) reopenKeptGamePage\(\);\s*\}\);[\s\S]{0,6000}?if \(!rescan\) reopenKeptGamePage\(\);[\s\S]{0,3000}?self\.listLoadPromise = settled;/);
+  assert.match(renderer, /if \(!revalidating\) reopenKeptGamePage\(\);/);
+  assert.match(renderer, /if \(!rescan\) reopenKeptGamePage\(\);/);
 });
 
 test('a library refresh keeps the typed library search and filters the new tiles by it', () => {

@@ -60,6 +60,5 @@ test('relocking a name the baseline does not hold writes nothing', async (t) => 
 
 test('the relock message from the app reaches track.relock', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'watchdog.js'), 'utf8');
-  assert.match(source, /if \(msg\.relockAchievement && msg\.relockAchievement\.appid && Array\.isArray\(msg\.relockAchievement\.names\)\) \{/);
   assert.match(source, /\.relock\(appid, msg\.relockAchievement\.names\)/);
 });

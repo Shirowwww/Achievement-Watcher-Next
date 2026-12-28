@@ -4,6 +4,7 @@
 // Shadow of the Tomb Raider on the Epic store). games-infos-datas is read as the last resort, in the
 // user's language, and its icons are only used when the entry actually ships them.
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const gamesInfosDatas = require('../../app/util/gamesInfosDatas.js');
@@ -24,7 +25,7 @@ const LIST = [
   },
 ];
 
-(async () => {
+test('an edition suffix is dropped for a second title search', async () => {
   const shipsImages = new Set(['890d9cf3']);
   gamesInfosDatas.readJson = async (relPath) => (relPath === 'epic-games-index.json' ? INDEX : LIST);
   gamesInfosDatas.exists = async (relPath) => [...shipsImages].some((id) => relPath.includes(`/${id}/`));
@@ -75,9 +76,4 @@ const LIST = [
   INDEX.push({ Name: 'Rise of the Tomb Raider: 20 Year Celebration', Namespace: 'rise', ApplicationId: 'x' });
   await epicOfficial._internal.borrowSteamRarity('rise', ['ARR_ACHIEVEMENT_01']);
   assert.deepEqual(asked, ['Rise of the Tomb Raider: 20 Year Celebration', 'Rise of the Tomb Raider']);
-  console.log('PASS: an edition suffix is dropped for a second title search');
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });
-

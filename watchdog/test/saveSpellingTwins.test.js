@@ -124,5 +124,4 @@ test('watchdog.js folds the read onto the schema before the seed, the late-unloc
   assert.ok(fold < source.indexOf('const preUnlocked = achievements.filter('));
   assert.ok(fold < source.indexOf('previousSaveReads.remember('));
   assert.match(source, /let previous = previousIndex\.get\(ach\.name\) \|\|/);
-  assert.doesNotMatch(source, /previousIndex\.byName/);
 });

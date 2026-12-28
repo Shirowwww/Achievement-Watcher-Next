@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -8,7 +9,7 @@ const path = require('node:path');
 const monitor = require('../../watchdog/monitor.js');
 const { mapStatProgressEntries } = require('../../app/parser/statProgress.js');
 
-(async () => {
+test('watchdog maps GBE stats.json through rich achievement schema', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-watchdog-stat-'));
   try {
     const file = path.join(tmp, 'stats.json');
@@ -23,11 +24,7 @@ const { mapStatProgressEntries } = require('../../app/parser/statProgress.js');
     assert.equal(parsed.some((entry) => entry.name === 'real_stat_hash'), false, 'mapped raw stat hash should not be notified');
     const achieved = parsed.find((entry) => entry.name === 'ACH_DONE');
     assert.ok(achieved && achieved.Achieved === true, 'watchdog should map full stat progress to an unlock');
-    console.log('PASS: watchdog maps GBE stats.json through rich achievement schema');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });

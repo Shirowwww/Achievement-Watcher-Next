@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -7,7 +8,7 @@ const path = require('node:path');
 
 const steamAssets = require('../../app/util/steamAssets.js');
 
-(() => {
+test('steamAssets resolves local product-info covers', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-steam-assets-'));
   try {
     // fixture mirroring a GBE steam_settings/steam_misc/app_info/app_product_info.json dump
@@ -71,9 +72,7 @@ const steamAssets = require('../../app/util/steamAssets.js');
     assert.deepEqual(collected, []);
     assert.deepEqual(steamAssets.buildSteamAssetUrls(42, ['']), []);
     assert.deepEqual(steamAssets.buildSteamAssetUrls('not-an-appid', ['header.jpg']), []);
-
-    console.log('PASS: steamAssets resolves local product-info covers');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-})();
+});

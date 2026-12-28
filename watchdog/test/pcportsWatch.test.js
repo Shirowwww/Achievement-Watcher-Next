@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { shortDelays } = require('../../test/helpers/shortDelays.js');
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-pcportswatch-'));
 const realUserData = process.env.AW_USER_DATA;
@@ -24,6 +25,9 @@ const { makeInstall, writeUnlocks, unlockText } = require(path.join(__dirname, '
 const { watchedFolders, discoverGame, handleChange, seedBaseline, resolveWatchTarget } = pcportsWatch._internal;
 const userDirFile = path.join(process.env.AW_USER_DATA, 'cfg', 'userdir.db');
 const baselineFile = path.join(process.env.AW_USER_DATA, 'steam_cache', 'console', 'pcports-pcports-ladxhd.json');
+
+// The wait that tells a reset from a rewrite (1 s in the product), shortened.
+test.after(shortDelays({ 1000: 100 }));
 
 test.after(() => {
   pcportsWatch.stop();

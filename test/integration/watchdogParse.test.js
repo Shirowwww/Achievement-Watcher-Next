@@ -5,13 +5,14 @@
 // `convert`, never assigned back to `local`). Both threw on every matching save before the fix.
 // Run: node test/integration/watchdogParse.test.js
 
+const test = require('node:test');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const assert = require('assert');
 const monitor = require(path.join(__dirname, '..', '..', 'watchdog', 'monitor.js'));
 
-(async () => {
+test('watchdogParse behaves as documented', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-parse-'));
 
   // TENOKE (user_stats.ini): [ACHIEVEMENTS] key={unlocked=…, time=…}
@@ -36,8 +37,4 @@ const monitor = require(path.join(__dirname, '..', '..', 'watchdog', 'monitor.js
   console.log(`3DM: ok (${d.length} entries)`);
 
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log('watchdogParse.test.js: all assertions passed');
-})().catch((e) => {
-  console.error('FAILED:', e);
-  process.exit(1);
 });

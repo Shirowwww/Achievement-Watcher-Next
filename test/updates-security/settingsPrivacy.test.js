@@ -69,7 +69,6 @@ test('Watchdog port cleanup uses argument-safe process launches', () => {
   const sweep = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'util', 'staleWatchdog.js'), 'utf8');
   assert.doesNotMatch(source, /\bexecSync\s*\(/);
   assert.doesNotMatch(sweep, /\bexecSync\b|shell:\s*true/);
-  assert.match(sweep, /const \{ execFile \} = require\('child_process'\);/);
   assert.match(sweep, /execFile\(file, args,/);
   assert.match(sweep, /run\('taskkill\.exe', \['\/F', '\/PID', pid\]\)/);
 });

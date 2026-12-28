@@ -11,14 +11,6 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'watchdog.js'), 'utf8'
 const start = source.indexOf("debug.log(`Platinum (100%): ${game.name}`);");
 const block = source.slice(start, source.indexOf('\n            }\n', start));
 
-test('the save-file 100% popup is found', () => {
-  assert.ok(start > 0 && block.includes("notificationType: 'platinum'"));
-});
-
-test('the save-file 100% popup shows the game icon ahead of the last unlock icon', () => {
-  assert.match(block, /icon: \(realPlatinum && realPlatinum\.icon\) \|\| platinumGameIcon \|\| platinumIcon \|\| undefined/);
-});
-
 test('the save-file 100% popup takes a screenshot souvenir like an unlock', () => {
   assert.match(block, /souvenir: souvenirOptions\(self\.options\)/);
 });

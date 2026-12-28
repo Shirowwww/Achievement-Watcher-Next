@@ -162,8 +162,6 @@ try {
   for (const exe of realExes) {
     if (!pe.readImportNames(exe).some((name) => /^(kernel32|user32)\.dll$/i.test(name))) throw new Error(`readImportNames missed the system DLLs of ${exe}`);
   }
-
-  console.log('PASS: pe util (exeArch machine type + SteamStub .bind detection)');
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

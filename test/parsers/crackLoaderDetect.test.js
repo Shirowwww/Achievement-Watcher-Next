@@ -1,16 +1,15 @@
 'use strict';
 
+const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const crackLoaderDetect = require(path.join(__dirname, '..', '..', 'app', 'util', 'crackLoaderDetect.js'));
 
 // Soft-assert harness, mirrors crackFix.test.js.
-let passed = 0;
 const failures = [];
 function ok(cond, msg) {
-  if (cond) passed++;
-  else failures.push(msg);
+  if (!cond) failures.push(msg);
 }
 function eq(actual, expected, msg) {
   ok(actual === expected, `${msg} - got ${JSON.stringify(actual)}, want ${JSON.stringify(expected)}`);
@@ -253,9 +252,4 @@ for (const d of tmpDirs) {
     /* best-effort cleanup */
   }
 }
-if (failures.length) {
-  console.error(`FAIL: ${failures.length} assertion(s) failed (of ${passed + failures.length}):`);
-  for (const f of failures) console.error('  ✗ ' + f);
-  process.exit(1);
-}
-console.log(`PASS: crackLoaderDetect - ${passed} assertions`);
+assert.deepEqual(failures, []);

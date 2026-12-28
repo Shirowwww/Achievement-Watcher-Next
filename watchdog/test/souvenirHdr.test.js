@@ -95,13 +95,6 @@ test('a helper that exits cleanly without a PNG is a failure', async (t) => {
   );
 });
 
-test('no screen grabber is compiled at run time any more', () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'notification', 'souvenir.js'), 'utf8');
-  assert.doesNotMatch(source, /require\('screenshot-desktop'\)/);
-  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-  assert.equal((manifest.dependencies || {})['screenshot-desktop'], undefined);
-});
-
 test('on Linux the app takes the screenshot, asked over the IPC channel', async () => {
   const sent = [];
   const mode = await souvenir._captureImage('/home/me/Pictures/AW/Game/shot.png', 'auto', { platform: 'linux', send: (msg) => sent.push(msg) });

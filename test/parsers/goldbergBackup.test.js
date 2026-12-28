@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -9,7 +10,7 @@ const goldberg = require(path.join(__dirname, '..', '..', 'app', 'parser', 'gold
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-gbe-backup-'));
 // GBE also reads a global settings folder under APPDATA: this machine's must not answer for the game.
 process.env.APPDATA = path.join(temp, 'appdata');
-(async () => {
+test('repair writes/merges DLC + user config (preserving steamid)', async () => {
   try {
     const gameDir = path.join(temp, 'My Game');
     const dllDir = path.join(gameDir, 'Binaries', 'Win64');
@@ -156,11 +157,7 @@ process.env.APPDATA = path.join(temp, 'appdata');
     await goldberg.writeDlcConfig({ steamSettings, dlcs: [{ appid: 333, name: 'DLC Three' }] });
     const appIni2 = fs.readFileSync(path.join(steamSettings, 'configs.app.ini'), 'utf8');
     assert.ok(/\n111=DLC One\b/.test(appIni2) && /\n333=DLC Three\b/.test(appIni2), 'writeDlcConfig should union with existing DLC entries');
-    console.log('PASS: repair writes/merges DLC + user config (preserving steamid)');
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
 });

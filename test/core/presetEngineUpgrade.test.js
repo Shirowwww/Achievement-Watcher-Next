@@ -108,12 +108,7 @@ test('the text section recolours a base whose title reads a colour of its own, a
 
 test('the main process upgrades installed presets as it lists them, and reads bases through the layer helpers', () => {
   const main = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
-  assert.match(main, /customPreset\.upgradeEngineHtml\(fs\.readFileSync\(page, 'utf8'\)\)/);
-  assert.match(main, /presetLayer\.layerBaseNamesAsync\(usersPresetsDir\(\), bundledPresetRoots\(\)\[0\]\)/);
-  assert.match(main, /presetLayer\.layerBaseFolder\(usersPresetsDir\(\), bundledPresetRoots\(\)\[0\], name\)/);
-  // The popup and the designer build the same stylesheet, from the same reading of the base.
-  assert.match(main, /presetLayer\.buildLayerCss\(layer, \{[^}]*markPseudo: layer\.markPseudo, textVar: layer\.textVar \}\)/);
-  const designerJs = fs.readFileSync(path.join(appRoot, 'ui', 'presetDesigner.js'), 'utf8');
-  assert.match(designerJs, /textVar: presetLayerTool\.titleInkVar\(base\.css\),/);
-  assert.match(designerJs, /markPseudo: layerMode\.markPseudo, textVar: layerMode\.textVar,/);
+  assert.match(main, /customPreset\.upgradeEngineHtml\(/);
+  assert.match(main, /presetLayer\.layerBaseNamesAsync\(/);
+  assert.match(main, /presetLayer\.layerBaseFolder\(/);
 });

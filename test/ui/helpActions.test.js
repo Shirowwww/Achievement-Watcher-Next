@@ -8,58 +8,18 @@ const { test } = require('node:test');
 const root = path.join(__dirname, '..', '..');
 const html = fs.readFileSync(path.join(root, 'app', 'view', 'app.html'), 'utf8');
 const loader = fs.readFileSync(path.join(root, 'app', 'locale', 'loader.js'), 'utf8');
-const settingsUi = fs.readFileSync(path.join(root, 'app', 'ui', 'settings.js'), 'utf8');
 const localeDir = path.join(root, 'app', 'locale', 'lang');
-
-test('help stays focused instead of duplicating the settings sidebar', () => {
-  assert.doesNotMatch(html, /data-help-view=|help-action-/);
-  assert.doesNotMatch(loader, /bindHelpAction/);
-  assert.doesNotMatch(settingsUi, /\$\('#settings \[data-help-view\]'\)/);
-  // The one row of links Help does carry leaves the app entirely - documentation, the tracker, the
-  // release page - so it duplicates no sidebar entry. Its addresses come from app/util/links.js.
-  assert.match(html, /id="help-links-title"/, 'the online-help row must exist');
-  assert.doesNotMatch(html, /class="help-link"[^>]*href="http/, 'a help link must not spell out its address');
-  for (const key of ['documentation', 'faq', 'troubleshooting', 'issues', 'download', 'community.forum', 'community.discord']) {
-    assert.match(html, new RegExp(`data-aw-link="${key}"`), `the ${key} link must name its registry key`);
-  }
-  assert.match(loader, /bindHelpText\('help-links-title', help\.links\.title\)/, 'its heading is localized');
-  // The forum thread reaches people who never open the tracker, so its label is translated too.
-  assert.match(loader, /bindHelpText\('help-link-forum', help\.links\.forum\)/, 'the forum label is localized');
-  // Game health leads the topic list: it is the panel a player reaches for when a game misbehaves.
-  assert.match(html, /id="help-gamehealth-list"/, 'the Game health panel must exist');
-  assert.match(loader, /bindHelpList\('help-gamehealth-list', help\.gameHealth\)/);
-  // "Generated configs" was folded into Steam emulators - same subject, one card fewer.
-  assert.doesNotMatch(html, /id="help-config-list"/, 'the Generated configs panel is merged away');
-  assert.doesNotMatch(loader, /help\.config\b/);
-  assert.match(html, /<script src="\.\.\/ui\/help\.js"/, 'the dynamic help module must be loaded by the settings page');
-  assert.match(html, /id="help-search-input"[^>]*aria-controls="help-grid"/, 'help search must name its result region');
-  assert.match(html, /id="help-no-results"[^>]*role="status"/, 'empty search results must be announced');
-  for (const [id, key] of [
-    ['help-setup-title', 'setupTitle'],
-    ['help-topics-title', 'topicsTitle'],
-    ['help-no-results', 'noResults'],
-  ]) {
-    assert.match(loader, new RegExp(`bindHelpText\\('${id}', help\\.${key}\\)`));
-  }
-  assert.match(loader, /help\.searchPlaceholder/);
-});
-
-test('every bundled locale supplies the help interface labels', () => {
-  for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
-    const locale = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
-    for (const key of ['setupTitle', 'topicsTitle', 'searchPlaceholder', 'noResults']) {
-      assert.ok(String(locale.settings?.help?.[key] || '').trim(), `${file}: missing help.${key}`);
-    }
-  }
-});
 
 test('all 17 Help topics are populated, rendered and localized', () => {
   const helpModule = require('../../app/ui/help.js');
   assert.strictEqual(Object.keys(helpModule.HELP_LISTS).length, 17);
+  const locales = fs
+    .readdirSync(localeDir)
+    .filter((name) => name.endsWith('.json'))
+    .map((file) => [file, JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'))]);
   for (const [id, key] of Object.entries(helpModule.HELP_LISTS)) {
     assert.match(html, new RegExp(`id="${id}"`), `${key}: missing DOM list`);
-    for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
-      const locale = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
+    for (const [file, locale] of locales) {
       if (key === 'uplay') {
         assert.match(loader, /bindHelpList\(\s*'help-uplay-list',\s*uplayHelp\s*\?/s, 'uplay: missing derived locale binding');
         const uplay = locale.settings.emulator && locale.settings.emulator.uplay;

@@ -1,32 +1,17 @@
 'use strict';
 
 // Covers the synchronous Epic cache lookup.
+const test = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const epic = require(path.join(__dirname, '..', '..', 'app', 'parser', 'epic.js'));
 
-let passed = 0;
-function test(name, fn) {
-  try {
-    fn();
-    console.log(`  ok   - ${name}`);
-    passed += 1;
-  } catch (e) {
-    console.error(`  FAIL - ${name}\n         ${e.message}`);
-    process.exitCode = 1;
-  }
-}
-
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-epic-'));
-try {
-  epic.setUserDataPath(temp);
+test.after(() => fs.rmSync(temp, { recursive: true, force: true }));
 
-  test('uncached appid with no cache file yet → not exclusive', () => {
-    assert.strictEqual(epic.isExclusive('E-none'), false);
-  });
-
+function writeCache() {
   const cacheDir = path.join(temp, 'steam_cache');
   fs.mkdirSync(cacheDir, { recursive: true });
   fs.writeFileSync(
@@ -36,21 +21,23 @@ try {
       { epicid: 'BOTH', steamid: '12345' }, // also on Steam
     ])
   );
-
-  test('cached Epic-only title (no steamid) → exclusive', () => {
-    assert.strictEqual(epic.isExclusive('EPIC-ONLY'), true);
-  });
-  test('cached title that also has a steamid → not exclusive', () => {
-    assert.strictEqual(epic.isExclusive('BOTH'), false);
-  });
-  test('lookup by the steam id of a dual title → not exclusive', () => {
-    assert.strictEqual(epic.isExclusive('12345'), false);
-  });
-  test('an appid absent from the cache is not assumed exclusive', () => {
-    assert.strictEqual(epic.isExclusive('NOPE'), false);
-  });
-
-  console.log(`PASS: epic.isExclusive (${passed} checks)`);
-} finally {
-  fs.rmSync(temp, { recursive: true, force: true });
 }
+
+test('uncached appid with no cache file yet → not exclusive', () => {
+  epic.setUserDataPath(temp);
+  assert.strictEqual(epic.isExclusive('E-none'), false);
+});
+
+test('cached Epic-only title (no steamid) → exclusive', () => {
+  writeCache();
+  assert.strictEqual(epic.isExclusive('EPIC-ONLY'), true);
+});
+test('cached title that also has a steamid → not exclusive', () => {
+  assert.strictEqual(epic.isExclusive('BOTH'), false);
+});
+test('lookup by the steam id of a dual title → not exclusive', () => {
+  assert.strictEqual(epic.isExclusive('12345'), false);
+});
+test('an appid absent from the cache is not assumed exclusive', () => {
+  assert.strictEqual(epic.isExclusive('NOPE'), false);
+});

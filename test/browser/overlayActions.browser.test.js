@@ -9,7 +9,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium');
+const { sharedBrowser } = require('../helpers/chromium');
+
+const inContext = sharedBrowser(['--allow-file-access-from-files']);
 const { appDir, withoutScripts } = require('../helpers/staticApp');
 
 const GAME = {
@@ -42,14 +44,14 @@ const SCRIPTS = [
   'view/overlay.js',
 ];
 
-async function openOverlay(browser, directory) {
+async function openOverlay(context, directory) {
   const html = withoutScripts(fs.readFileSync(path.join(appDir, 'view', 'overlay.html'), 'utf8')).replace(
     '<head>',
     `<head><base href="file:///${path.join(appDir, 'view').replace(/\\/g, '/')}/">`
   );
   const file = path.join(directory, 'overlay.html');
   fs.writeFileSync(file, html);
-  const page = await browser.newPage();
+  const page = await context.newPage();
   await page.setViewport({ width: 460, height: 800 });
   await page.goto('file:///' + file.replace(/\\/g, '/'));
   await page.evaluate(() => {
@@ -104,12 +106,10 @@ async function openOverlay(browser, directory) {
 
 const rowNames = (page) => page.evaluate(() => [...document.querySelectorAll('#overlayRows > *')].map((el) => (el.matches('.overlay-group-head') ? `#${el.dataset.group || 'base'}` : el.dataset.name)));
 
-test('overlay DLC groups fold in the storage the main window reads', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
-  if (!browser) return t.skip(skipReason(failures));
+test('overlay DLC groups fold in the storage the main window reads', (t) => inContext(t, async (context) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-overlay-groups-'));
   try {
-    const page = await openOverlay(browser, directory);
+    const page = await openOverlay(context, directory);
     const start = await rowNames(page);
     assert.equal(start[0], '#base', 'the base game heading comes first');
     assert.ok(start.includes('#Artorias of the Abyss') && start.includes('DLC_ONE'));
@@ -121,17 +121,14 @@ test('overlay DLC groups fold in the storage the main window reads', async (t) =
     const expanded = await page.evaluate(() => document.querySelector('.overlay-group-head[data-group="Artorias of the Abyss"]').getAttribute('aria-expanded'));
     assert.equal(expanded, 'false');
   } finally {
-    await closeBrowser(browser, userDataDir);
     fs.rmSync(directory, { recursive: true, force: true });
   }
-});
+}));
 
-test('picked overlay achievements are marked unlocked at a chosen date, and a re-lock in game is refused', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
-  if (!browser) return t.skip(skipReason(failures));
+test('picked overlay achievements are marked unlocked at a chosen date, and a re-lock in game is refused', (t) => inContext(t, async (context) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-overlay-actions-'));
   try {
-    const page = await openOverlay(browser, directory);
+    const page = await openOverlay(context, directory);
     await page.click('.overlay-row[data-name="ALPHA"]');
     await page.keyboard.down('Control');
     await page.click('.overlay-row[data-name="BRAVO"]');
@@ -180,17 +177,14 @@ test('picked overlay achievements are marked unlocked at a chosen date, and a re
     await page.keyboard.press('Escape');
     assert.equal(await page.$eval('#overlayAchievementNotice', (el) => el.hidden), true, 'Escape closes the notice first');
   } finally {
-    await closeBrowser(browser, userDataDir);
     fs.rmSync(directory, { recursive: true, force: true });
   }
-});
+}));
 
-test('the held controller mode walks the overlay, picks with A and opens the menu with X', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
-  if (!browser) return t.skip(skipReason(failures));
+test('the held controller mode walks the overlay, picks with A and opens the menu with X', (t) => inContext(t, async (context) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-overlay-nav-'));
   try {
-    const page = await openOverlay(browser, directory);
+    const page = await openOverlay(context, directory);
     await page.evaluate(() => window.__controlMode({ active: true }));
     const hint = await page.evaluate(() => ({
       hidden: document.getElementById('overlay-nav-hint').hidden,
@@ -222,17 +216,14 @@ test('the held controller mode walks the overlay, picks with A and opens the men
     await page.evaluate(() => window.__controlMode({ active: false }));
     assert.equal(await page.evaluate(() => document.querySelectorAll('.overlay-nav-focus').length), 0);
   } finally {
-    await closeBrowser(browser, userDataDir);
     fs.rmSync(directory, { recursive: true, force: true });
   }
-});
+}));
 
-test('the overlay edge handles start, move and end a resize at the overlay zoom', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
-  if (!browser) return t.skip(skipReason(failures));
+test('the overlay edge handles start, move and end a resize at the overlay zoom', (t) => inContext(t, async (context) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-overlay-resize-'));
   try {
-    const page = await openOverlay(browser, directory);
+    const page = await openOverlay(context, directory);
     const handles = await page.$$eval('.overlay-resize', (els) => els.map((el) => el.className.replace('overlay-resize ', '')).sort());
     assert.deepEqual(handles, ['overlay-resize-e', 'overlay-resize-n', 'overlay-resize-ne', 'overlay-resize-nw', 'overlay-resize-s', 'overlay-resize-se', 'overlay-resize-sw', 'overlay-resize-w']);
     const box = await page.$eval('.overlay-resize-se', (el) => {
@@ -251,7 +242,6 @@ test('the overlay edge handles start, move and end a resize at the overlay zoom'
     assert.ok(calls.some(([name, token]) => name === 'resize-move' && token === 7));
     assert.deepEqual(calls.at(-1), ['resize-end', 7]);
   } finally {
-    await closeBrowser(browser, userDataDir);
     fs.rmSync(directory, { recursive: true, force: true });
   }
-});
+}));

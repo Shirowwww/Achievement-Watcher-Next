@@ -269,8 +269,8 @@ test('the guide reports what it found: launchers by their own files, folders by 
     await answerBasics(page);
     await page.click('#onboarding-next');
     await page.click('#onboarding-next');
-    await page.waitForFunction(() => /Games found/.test($('#onboard-detect-total').text()), { timeout: 8000 });
-    await settle(page, 400);
+    // The launchers are counted first, the save folders join once scanned: 7 is the finished report.
+    await page.waitForFunction(() => $('#onboard-detect-total').text() === 'Games found: 7', { timeout: 8000 });
     const found = await page.evaluate(() => ({
       total: $('#onboard-detect-total').text(),
       rows: $('#onboard-detect-list li')

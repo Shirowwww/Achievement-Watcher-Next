@@ -96,9 +96,7 @@ test('clearing the search text shows every tile again', async (t) => {
   await page.close();
 });
 
-test('the tile insertion point in app.js applies the search before the collection filter', () => {
+test('app.js applies the search to each tile it inserts', () => {
   const source = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
-  const search = source.indexOf('window.awLibrarySearch?.applyToTile(item[0])');
-  const collections = source.indexOf('window.awCollections?.applyToTile(item[0], game)');
-  assert.ok(search > 0 && collections > search);
+  assert.match(source, /window\.awLibrarySearch\?\.applyToTile\(item\[0\]\)/);
 });

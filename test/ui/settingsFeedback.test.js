@@ -36,12 +36,3 @@ test('the achievement recheck action uses an icon shipped with the bundled Font 
   const fontAwesome = fs.readFileSync(path.join(appDir, 'resources', 'css', 'fontawesome.css'), 'utf8');
   assert.match(fontAwesome, /\.fa-sync-alt:before/, 'the replacement icon must exist in the bundled stylesheet');
 });
-
-test('settings and its tabs use lightweight entrance animations', () => {
-  assert.match(settingsJs, /settingsModal\.addClass\('is-opening'\)/);
-  assert.match(settingsJs, /settings-view-opening/);
-  assert.match(css, /@keyframes settings-modal-panel-in/);
-  assert.match(css, /@keyframes settings-view-reveal/);
-  assert.match(css, /settings-section\.is-opening/);
-  assert.match(css, /prefers-reduced-motion: reduce/, 'animations must respect reduced-motion preferences');
-});

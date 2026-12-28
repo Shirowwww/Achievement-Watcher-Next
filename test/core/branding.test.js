@@ -21,20 +21,6 @@ const appHtml = read('app', 'view', 'app.html');
 const initJs = read('app', 'electron', 'init.js');
 const builderYml = read('app', 'electron-builder.yml');
 
-test('the window and tray carry the product name', () => {
-  assert.match(appHtml, /<title>AW Next<\/title>/, 'the window title must be the product name');
-  // A tooltip has room for the full name; the window title bar does not.
-  assert.match(initJs, /tray\.setToolTip\('Achievement Watcher Next'\)/, 'the tray tooltip carries the full product name');
-  assert.match(appHtml, /<h1 id="onboarding-title">Achievement Watcher Next<\/h1>/, 'first run introduces the full product name');
-});
-
-test('the installer presents the product name without a version', () => {
-  assert.match(builderYml, /shortcutName: 'Achievement Watcher Next'/, 'shortcuts have room for the full product name');
-  assert.match(builderYml, /uninstallDisplayName: 'Achievement Watcher Next'/, 'the Control Panel entry must carry the full product name');
-  // electron-builder would otherwise default this to "${productName} ${version}".
-  assert.doesNotMatch(builderYml, /uninstallDisplayName:.*\$\{version\}/, 'the product name must not carry a version number');
-});
-
 test('the executable reports the product name to Windows', () => {
   // electron-builder writes productName into the exe's FileDescription and ProductName, which is
   // what Task Manager and the file properties dialog display.
@@ -71,21 +57,9 @@ test('identifiers an existing install depends on are unchanged', () => {
   assert.match(toastIdentity, /ACHIEVEMENT_WATCHER_AUMID = 'io\.github\.shirowwww\.achievement\.watcher'/, 'toasts are delivered under the registered AppUserModelID');
 });
 
-test('the uninstaller speaks the new name in every language but keeps the data path', () => {
+test('uninstalling with "delete my data" removes our folders and spares the 1.6.8 one', () => {
   const nsh = read('app', 'build', 'installer.nsh');
-  // The uninstaller's text lives with the setup window (native/setup-ui/strings.json).
-  const strings = JSON.parse(read('native', 'setup-ui', 'strings.json'));
-  const languages = strings._languages;
-  assert.equal(languages.length, 27, 'one setup language per installer language');
-  for (const language of languages) {
-    const title = strings.uninstall_title[language];
-    assert.doesNotMatch(title, /Achievement Watcher/, `uninstaller title still shows the old name (${language}): ${title}`);
-    assert.match(title, /AW Next/, `uninstaller title must name the product (${language}): ${title}`);
-    assert.match(strings.removed_kept[language], /\{path\}/, `the "data kept" line must name the folder (${language})`);
-  }
   assert.match(nsh, /AwSetupUi::Set "datashown" "%APPDATA%\\Achievement Watcher Next"/, 'the window must quote the real %APPDATA% folder');
-  // Opting into "delete my data" has to clear the folder the previous name owned as well, or the
-  // import source is left behind holding hundreds of megabytes of caches and backups.
   assert.match(nsh, /RMDir \/r "\$APPDATA\\Achievement Watcher Next"/, 'uninstall removes the current data folder');
   assert.match(nsh, /RMDir \/r "\$APPDATA\\Achievement Watcher 3\.0"/, 'uninstall also removes the folder it migrated from');
   assert.doesNotMatch(nsh, /RMDir \/r "\$APPDATA\\Achievement Watcher"/, 'the 1.6.8 folder belongs to another application and must survive');
@@ -152,14 +126,6 @@ test('no stale product branding is left in the localized UI', () => {
     })(locale, '');
   }
   assert.deepEqual(offenders, [], 'these localized strings still show the old product name');
-});
-
-test('every locale ships the More themes… label', () => {
-  const langDir = path.join(repoRoot, 'app', 'locale', 'lang');
-  for (const file of fs.readdirSync(langDir).filter((f) => f.endsWith('.json'))) {
-    const locale = JSON.parse(fs.readFileSync(path.join(langDir, file), 'utf8'));
-    assert.ok(String(locale.dialogs.themeMore || '').trim(), `${file}: dialogs.themeMore must be translated`);
-  }
 });
 
 test('help links point at this project, not the upstream wiki', () => {

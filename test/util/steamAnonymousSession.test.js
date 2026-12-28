@@ -200,22 +200,22 @@ test('a steam-user that fails to load leaves nothing listening for requests', as
 
 // Real steam-user in a child process: the ESM loader keeps a module for good, so it must not belong to
 // steam-user's graph, or the whole graph (about 30 MB of protocol definitions) never goes.
-const { spawnSync } = require('node:child_process');
+const { execFile } = require('node:child_process');
 const path = require('node:path');
-const helper = (name, ...args) => {
-  const run = spawnSync(process.execPath, ['--no-warnings', path.join(__dirname, '..', 'helpers', name), ...args], { encoding: 'utf8', timeout: 60000 });
-  assert.equal(run.status, 0, run.stderr);
-  return run.stdout;
+const { promisify } = require('node:util');
+// Rejects with the child's stderr when it exits with an error.
+const helper = async (name, ...args) => {
+  const { stdout } = await promisify(execFile)(process.execPath, ['--no-warnings', path.join(__dirname, '..', 'helpers', name), ...args], { encoding: 'utf8', timeout: 60000 });
+  return JSON.parse(stdout);
 };
 
-test('a released session leaves no steam-user module alive, even after an ES module imported one it shares', () => {
-  assert.deepEqual(JSON.parse(helper('steamSessionRelease.js')), { alive: 0, debugCached: true });
+test('a released session leaves no steam-user module alive, even after an ES module imported one it shares', async () => {
+  assert.deepEqual(await helper('steamSessionRelease.js'), { alive: 0, debugCached: true });
 });
 
-test('every package steam-user shares with puppeteer is loaded ahead of it', () => {
-  const steam = JSON.parse(helper('steamSharedPackages.js', 'steam-user'));
-  const puppeteer = new Set(JSON.parse(helper('steamSharedPackages.js', 'puppeteer')));
-  const preloaded = new Set(JSON.parse(helper('steamSharedPackages.js', 'shared')));
+test('every package steam-user shares with puppeteer is loaded ahead of it', async () => {
+  const [steam, ...sets] = await Promise.all(['steam-user', 'puppeteer', 'shared'].map((which) => helper('steamSharedPackages.js', which)));
+  const [puppeteer, preloaded] = sets.map((names) => new Set(names));
   const missing = steam.filter((name) => puppeteer.has(name) && !preloaded.has(name));
   assert.deepEqual(missing, [], 'add the package that brings these to SHARED_PACKAGES');
 });

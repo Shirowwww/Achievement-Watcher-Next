@@ -127,4 +127,3 @@ function entry(name, extraction) {
 // from the renderer, which must go through the IPC round-trip instead. This just pins that it exists
 // with the expected shape.
 assert.strictEqual(typeof bypass.extractDllsFromRarDirect, 'function', 'extractDllsFromRarDirect is exported for the main-process IPC handler');
-console.log('PASS: apiCheckBypass (extractDllsFromRarDirect export)');

@@ -32,9 +32,6 @@ const harness = `<!doctype html><html><head><meta charset="utf-8"></head><body s
   </script>
 </body></html>`;
 
-// Past the rest at the start of a cycle, so a marquee that runs has visibly moved.
-const SETTLE_MS = 1600;
-
 const offsetOf = (page, read) => page.evaluate(read);
 
 test('cut text scrolls on hover wherever it is, and text that fits stays still', async (t) => {
@@ -51,7 +48,7 @@ test('cut text scrolls on hover wherever it is, and text that fits stays still',
     await page.setContent(harness, { waitUntil: 'load' });
     await page.addScriptTag({ content: marquee });
 
-    const hoverAndRead = async (selector, read) => {
+    const hover = async (selector) => {
       await page.mouse.move(0, 0);
       const box = await page.evaluate((sel) => {
         const el = sel === '#inner' ? document.querySelector('#host').shadowRoot.querySelector('#inner') : document.querySelector(sel);
@@ -59,17 +56,19 @@ test('cut text scrolls on hover wherever it is, and text that fits stays still',
         return { x: rect.x + 10, y: rect.y + rect.height / 2 };
       }, selector);
       await page.mouse.move(box.x, box.y);
-      await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
-      return offsetOf(page, read);
+    };
+    // A cycle rests before it scrolls, so wait for the line to move.
+    const scrolls = async (selector, read, message) => {
+      await hover(selector);
+      await page.waitForFunction(read, { timeout: 10000 }).catch(() => assert.fail(message));
     };
 
-    assert.ok((await hoverAndRead('#cut', () => document.querySelector('#cut').scrollLeft)) > 0, 'a cut span scrolls');
-    assert.equal(await hoverAndRead('#fits', () => document.querySelector('#fits').scrollLeft), 0, 'text that fits stays still');
-    assert.match(await hoverAndRead('#select', () => document.querySelector('#select').style.textIndent), /^-\d+px$/, 'a cut select value shifts');
-    assert.ok(
-      (await hoverAndRead('#inner', () => document.querySelector('#host').shadowRoot.querySelector('#inner').scrollLeft)) > 0,
-      'cut text inside a shadow root scrolls'
-    );
+    await scrolls('#cut', () => document.querySelector('#cut').scrollLeft > 0, 'a cut span scrolls');
+    // A marquee is started as the pointer arrives, so its absence shows at once.
+    await hover('#fits');
+    assert.equal(await offsetOf(page, () => document.querySelectorAll('.text-marquee').length), 0, 'text that fits stays still');
+    await scrolls('#select', () => /^-\d+px$/.test(document.querySelector('#select').style.textIndent), 'a cut select value shifts');
+    await scrolls('#inner', () => document.querySelector('#host').shadowRoot.querySelector('#inner').scrollLeft > 0, 'cut text inside a shadow root scrolls');
 
     // Moving to a neighbour inside the same shadow root: the document hears nothing of it.
     const beside = await page.evaluate(() => {
@@ -77,7 +76,6 @@ test('cut text scrolls on hover wherever it is, and text that fits stays still',
       return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
     });
     await page.mouse.move(beside.x, beside.y);
-    await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(await offsetOf(page, () => document.querySelector('#host').shadowRoot.querySelector('#inner').scrollLeft), 0, 'leaving puts it back');
   } finally {
     await closeBrowser(browser, userDataDir);

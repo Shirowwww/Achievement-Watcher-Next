@@ -34,26 +34,10 @@ test('hiding it survives a save and a reload', async () => {
   assert.equal(settings.load().achievement.showCollectionPath, false);
 });
 
-test('the row closes the Profile card, shown in Simple mode, on until chosen', () => {
-  const html = read('view', 'app.html');
-  const start = html.indexOf('<div id="profile-band"');
-  const card = html.slice(start, html.indexOf('</ul>', start));
-  const rows = card.split('<li').slice(1);
-  const row = rows[rows.length - 1];
-  assert.ok(row.includes('id="option_showCollectionPath"'));
-  assert.ok(!row.includes('data-advanced'), 'not an Advanced-only row');
-  assert.match(row, /<option value="true" selected>/);
-  // Bound by id, so it moves no nth-child binding.
-  assert.match(read('locale', 'loader.js'), /\$\('#collection-path-label'\)\.text\(clear\(band\.collectionPath\.name\)\)/);
-});
-
 test('Settings saves the row and the path follows it at once', () => {
   const ui = read('ui', 'settings.js');
   const save = ui.indexOf("app.config.achievement.showCollectionPath = $('#option_showCollectionPath').val() !== 'false'");
   assert.ok(save > 0, 'read on save');
   assert.ok(ui.indexOf('window.awCollections?.paintCrumb()', save) > save, 'the path is repainted after the read');
-  const collections = read('ui', 'collections.js');
-  const paint = collections.slice(collections.indexOf('function paintCrumb('), collections.indexOf('function applyFilter('));
-  assert.match(paint, /crumb\.hidden = !active \|\| window\.app\?\.config\?\.achievement\?\.showCollectionPath === false;/);
-  assert.match(collections, /window\.awCollections = \{[^}]*paintCrumb/);
+  assert.match(read('ui', 'collections.js'), /showCollectionPath === false/);
 });

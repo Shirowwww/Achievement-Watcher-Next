@@ -11,7 +11,9 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const path = require('node:path');
 
-const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium');
+const { sharedBrowser } = require('../helpers/chromium');
+
+const inContext = sharedBrowser();
 const { serveOnOpenPort } = require('../helpers/openPort');
 const { start } = require(path.join(__dirname, '..', '..', 'tools', 'site', 'serve.js'));
 
@@ -28,8 +30,8 @@ function hostOf(url) {
   }
 }
 
-async function openGallery(browser, url) {
-  const page = await browser.newPage();
+async function openGallery(context, url) {
+  const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (err) => errors.push(String(err.message || err)));
   page.on('console', (message) => {
@@ -50,18 +52,12 @@ async function openGallery(browser, url) {
   return { page, errors };
 }
 
-test('both galleries paint their own listing, with the facts their kind carries', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser();
-  if (!browser) return t.skip(skipReason(failures));
-
+test('both galleries paint their own listing, with the facts their kind carries', (t) => inContext(t, async (context) => {
   const server = await serveOnOpenPort(start, { port: 0 });
-  t.after(async () => {
-    await server.close();
-    await closeBrowser(browser, userDataDir);
-  });
+  t.after(() => server.close());
 
   {
-    const { page, errors } = await openGallery(browser, `${server.url}/gallery/`);
+    const { page, errors } = await openGallery(context, `${server.url}/gallery/`);
     const cards = await page.evaluate(() => {
       return Array.prototype.map.call(document.querySelectorAll('[data-gallery] .preset-card'), (card) => ({
         name: card.querySelector('h3').textContent,
@@ -87,7 +83,7 @@ test('both galleries paint their own listing, with the facts their kind carries'
   }
 
   {
-    const { page, errors } = await openGallery(browser, `${server.url}/gallery/themes/`);
+    const { page, errors } = await openGallery(context, `${server.url}/gallery/themes/`);
     const cards = await page.evaluate(() => {
       return Array.prototype.map.call(document.querySelectorAll('[data-gallery] .preset-card'), (card) => ({
         name: card.querySelector('h3').textContent,
@@ -113,19 +109,13 @@ test('both galleries paint their own listing, with the facts their kind carries'
     }
     await page.close();
   }
-});
+}));
 
-test('a preview opens at its own size, and closes again', async (t) => {
-  const { browser, userDataDir, failures } = await launchBrowser();
-  if (!browser) return t.skip(skipReason(failures));
-
+test('a preview opens at its own size, and closes again', (t) => inContext(t, async (context) => {
   const server = await serveOnOpenPort(start, { port: 0 });
-  t.after(async () => {
-    await server.close();
-    await closeBrowser(browser, userDataDir);
-  });
+  t.after(() => server.close());
 
-  const { page, errors } = await openGallery(browser, `${server.url}/gallery/themes/`);
+  const { page, errors } = await openGallery(context, `${server.url}/gallery/themes/`);
 
   const before = await page.evaluate(() => !!document.querySelector('dialog.lightbox[open]'));
   assert.equal(before, false, 'nothing is open before a click');
@@ -155,4 +145,4 @@ test('a preview opens at its own size, and closes again', async (t) => {
 
   assert.deepEqual(errors, [], 'opening and closing must not raise anything');
   await page.close();
-});
+}));

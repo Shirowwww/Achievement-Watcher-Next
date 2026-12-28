@@ -1,106 +1,117 @@
 'use strict';
 
 /*
-  A run that says nothing must end on the idle budget, not on the hard one. The real symptom this
-  guards: generate_emu_config -anon reaches a Steam CM, then sits there forever - the game box used
-  to stay on "Advanced data (generate_emu_config)..." for the full five minutes with nothing logged.
-  A run that keeps talking must survive past that same idle budget instead.
+  A run that says nothing must end on the idle budget, not on the hard one: generate_emu_config -anon
+  reaches a Steam CM, then can sit there for good, and the game box stayed on "Advanced data" for the
+  full five minutes. A run that keeps talking survives past that same budget.
 */
-const assert = require('assert');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const gen = require(path.join(__dirname, '..', '..', 'app', 'parser', 'genEmuConfig.js'));
+const { test, mock } = require('node:test');
+const assert = require('node:assert/strict');
+const childProcess = require('node:child_process');
+const { EventEmitter } = require('node:events');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { makeTempDir } = require('../helpers/tempDir');
 
-const shimPath = (dir, name, body) => {
-  const file = path.join(dir, name);
-  fs.writeFileSync(file, body);
-  return file;
-};
+const MODULE = path.join(__dirname, '..', '..', 'app', 'parser', 'genEmuConfig.js');
 
-(async () => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-genemu-idle-'));
-  try {
-    // generate() only runs a generator named like the real one that lives inside the tool folder, so the shims
-    // are driven by a copy of this Node binary carrying that name. cmd.exe cannot stand in here: it
-    // reads its own file name and stops parsing /c once renamed.
-    const cmd = path.join(temp, gen._internal.TOOL_NAME);
-    // A hard link is the same file under the required name, without copying the whole runtime for
-    // every run. Links only work within one volume, so the copy stays as the fallback.
-    try {
-      fs.linkSync(process.execPath, cmd);
-    } catch {
-      fs.copyFileSync(process.execPath, cmd);
+// The module with a tool that never really starts: each run hands its fake process to the test.
+function loadGenerator(t) {
+  const started = [];
+  const killed = [];
+  t.mock.method(childProcess, 'spawn', (exe, args) => {
+    if (exe === 'taskkill') return killed.push(args[1]);
+    const child = Object.assign(new EventEmitter(), {
+      pid: 1000 + started.length,
+      stdin: { end() {} },
+      stdout: new EventEmitter(),
+      stderr: new EventEmitter(),
+      kill: () => killed.push(String(child.pid)),
+    });
+    started.push(child);
+    return child;
+  });
+  const cached = require.cache[MODULE];
+  delete require.cache[MODULE];
+  const gen = require(MODULE);
+  if (cached) require.cache[MODULE] = cached;
+  else delete require.cache[MODULE];
+
+  const dir = makeTempDir('aw-genemu-idle-');
+  const exe = path.join(dir, gen._internal.TOOL_NAME);
+  fs.writeFileSync(exe, '');
+  const work = path.join(dir, 'temp');
+  fs.mkdirSync(work);
+  t.mock.method(os, 'tmpdir', () => work);
+  const start = async (options) => {
+    const outcome = gen.generate({ tool: { exe, dir, tag: 'test' }, appid: '480', timeout: 60000, ...options }).then(
+      () => 'done',
+      (err) => err.message
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+    return { outcome, child: started.at(-1) };
+  };
+  return { start, killed, workFolders: () => fs.readdirSync(work) };
+}
+
+// Only while the clock is moved by hand: the clean-up afterwards runs on the real one.
+function withClock(run) {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  return Promise.resolve(run()).finally(() => mock.timers.reset());
+}
+
+test('generate_emu_config ends a silent run early', async (t) => {
+  const { start, killed, workFolders } = loadGenerator(t);
+  const { outcome, child } = await withClock(async () => {
+    const run = await start({ idleTimeout: 20000 });
+    run.child.stdout.emit('data', 'connecting');
+    mock.timers.tick(19999);
+    assert.deepEqual(killed, []);
+    mock.timers.tick(1);
+    return run;
+  });
+  assert.match(await outcome, /no output for 20s/);
+  assert.deepEqual(killed, [String(child.pid)], 'the tool does not stay behind');
+  assert.deepEqual(workFolders(), [], 'nor does its work folder');
+});
+
+test('generate_emu_config lets a run that keeps talking go past the idle budget', async (t) => {
+  const { start, killed, workFolders } = loadGenerator(t);
+  const { outcome } = await withClock(async () => {
+    const run = await start({ idleTimeout: 10000 });
+    for (let i = 0; i < 5; i += 1) {
+      mock.timers.tick(9000);
+      run.child.stdout.emit('data', `working ${i}`);
     }
+    run.child.emit('close', 0);
+    return run;
+  });
+  assert.match(await outcome, /produced no steam_settings/);
+  assert.deepEqual(killed, []);
+  assert.deepEqual(workFolders(), []);
+});
 
-    // Silent: one line, then nothing for far longer than the idle budget. Every budget below is
-    // the smallest one still several times a process spawn, so a loaded machine cannot turn either
-    // case into the other.
-    const silent = shimPath(temp, 'silent.js', "console.log('connecting');\nsetTimeout(() => {}, 30000);\n");
-    const startedAt = Date.now();
-    await assert.rejects(
-      gen.generate({
-        tool: { exe: cmd, args: [silent], dir: temp, tag: 'test' },
-        appid: '480',
-        idleTimeout: 1000,
-        timeout: 60000,
-      }),
-      /no output for 1s/,
-      'a silent run must be reported as stuck, naming the idle budget'
-    );
-    const elapsed = Date.now() - startedAt;
-    assert.ok(elapsed < 10000, `the idle budget must end the run early, took ${elapsed}ms`);
-
-    // A failed run hands no workDir to its caller, so it must not leave one in %TEMP%.
-    const ownTemp = fs.mkdtempSync(path.join(temp, 'tmp-'));
-    const savedTemp = { TEMP: process.env.TEMP, TMP: process.env.TMP };
-    process.env.TEMP = process.env.TMP = ownTemp;
-    try {
-      await assert.rejects(gen.generate({ tool: { exe: cmd, args: [silent], dir: temp, tag: 'test' }, appid: '480', idleTimeout: 1000, timeout: 60000 }));
-    } finally {
-      for (const [key, value] of Object.entries(savedTemp)) {
-        if (value === undefined) delete process.env[key];
-        else process.env[key] = value;
-      }
+test('generate_emu_config ends a run that talks for longer than the whole budget', async (t) => {
+  const { start, killed } = loadGenerator(t);
+  const { outcome } = await withClock(async () => {
+    const run = await start({ idleTimeout: 10000 });
+    for (let i = 0; i < 10; i += 1) {
+      run.child.stdout.emit('data', `working ${i}`);
+      mock.timers.tick(6000);
     }
-    assert.deepEqual(fs.readdirSync(ownTemp), [], 'the failed run cleaned up its work folder');
+    return run;
+  });
+  assert.match(await outcome, /timed out after 60s/);
+  assert.equal(killed.length, 1);
+});
 
-    // Chatty: keeps printing across the idle budget, so only the hard budget may stop it. It never
-    // writes a steam_settings folder, so the expected rejection is the "produced no" one. Its budget
-    // leaves room for a slow start under a loaded suite: the idle clock runs from the spawn.
-    const chatty = shimPath(
-      temp,
-      'chatty.js',
-      "let i = 0;\nconst t = setInterval(() => {\n  console.log(`working ${++i}`);\n  if (i >= 15) clearInterval(t);\n}, 300);\n"
-    );
-    await assert.rejects(
-      gen.generate({
-        tool: { exe: cmd, args: [chatty], dir: temp, tag: 'test' },
-        appid: '480',
-        idleTimeout: 3000,
-        timeout: 60000,
-      }),
-      /produced no steam_settings/,
-      'a run that keeps reporting progress must not be killed by the idle budget'
-    );
-
-    // Steam answers a refused password with nothing, which the tool turns into a Python traceback.
-    const refused = shimPath(temp, 'refused.js', "console.log(\"steam.webauth.WebAuthException: (KeyError('client_id'), {'response': {}})\");\nprocess.exitCode = 1;\n");
-    await assert.rejects(
-      gen.generate({ tool: { exe: cmd, args: [refused], dir: temp, tag: 'test' }, appid: '480', login: { username: 'u', password: 'p' }, timeout: 60000 }),
-      (err) => /Steam refused the sign-in/.test(err.message) && !/KeyError/.test(err.message)
-    );
-
-    console.log('PASS: generate_emu_config ends a silent run early and lets a talking one continue');
-  } finally {
-    try {
-      fs.rmSync(temp, { recursive: true, force: true });
-    } catch {
-      // Windows can still hold the copied runner open just after it exits; leaving the temp folder
-      // behind must never replace a real assertion failure with an EPERM.
-    }
-  }
-})().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
+// Steam answers a refused password with nothing, which the tool turns into a Python traceback.
+test('a sign-in Steam refused is said in words', async (t) => {
+  const { start } = loadGenerator(t);
+  const { outcome, child } = await start({ login: { username: 'u', password: 'p' } });
+  child.stderr.emit('data', "steam.webauth.WebAuthException: (KeyError('client_id'), {'response': {}})");
+  child.emit('close', 1);
+  assert.match(await outcome, /^Steam refused the sign-in/);
+  assert.doesNotMatch(await outcome, /KeyError/);
 });

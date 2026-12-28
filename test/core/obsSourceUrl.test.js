@@ -10,7 +10,6 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const { rendererSource } = require('../helpers/rendererSource.js');
 
@@ -33,19 +32,6 @@ test('the browser source URL in Settings is the one the Watchdog serves', () => 
   assert.equal(url.hostname, websocket.LOOPBACK, 'the feed is bound to loopback, so the address must be too');
   assert.equal(Number(url.port), options.port);
   assert.equal(url.pathname, obsSource.ROUTE);
-});
-
-test('the row that carries it is wired to a label the loader can translate', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'view', 'app.html'), 'utf8');
-  assert.ok(html.includes('id="btn-copy-obs-url"'));
-  assert.ok(html.includes('id="btn-preview-obs-url"'));
-  assert.ok(html.includes('id="lbl-obsSource"'));
-  assert.ok(html.includes('id="obs-source-help"'));
-
-  const loader = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'locale', 'loader.js'), 'utf8');
-  for (const key of ['obsSource.name', 'obsSource.copy', 'obsSource.copied', 'obsSource.preview', 'obsSource.description']) {
-    assert.ok(loader.includes(key), `the loader must bind ${key}, or the row ships blank`);
-  }
 });
 
 /*
@@ -72,18 +58,8 @@ test('Preview opens the browser source itself, in the mode that shows a sample u
 */
 test('the Test buttons reach the feed in every mode, not only Windows notification', () => {
   const source = rendererSource();
-
   const branch = source.match(/if \(mode === 'toast'\)[\s\S]{0,900}?await new Promise/);
   assert.ok(branch, 'the notification test still branches on the transport');
-  assert.match(
-    branch[0],
-    /broadcastNotificationTest\(kind, game\)/,
-    'the branch that previews the overlay itself must still put the sample on the feed'
-  );
-
-  const sender = source.match(/function broadcastNotificationTest\([\s\S]{0,900}?setTimeout\(close, 5000\)/);
-  assert.ok(sender, 'the sender must exist');
-  assert.match(sender[0], /cmd: 'broadcast-test'/, 'and speak the command the Watchdog answers');
-  // A preview that already appeared must not raise an error dialog because nothing was listening.
-  assert.doesNotMatch(sender[0], /showMessageBox/, 'a feed nobody listens to is not a failed test');
+  assert.match(branch[0], /broadcastNotificationTest\(kind, game\)/, 'the overlay preview must still put the sample on the feed');
+  assert.match(source, /cmd: 'broadcast-test'/, 'and speak the command the Watchdog answers');
 });

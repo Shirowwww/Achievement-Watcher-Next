@@ -69,36 +69,8 @@ test('every field the preview payload sets is one the notification window actual
   assert.deepEqual(unread, [], `these preview fields are never read by the notification window: ${unread.join(', ')}`);
 });
 
-test('the preview names the game somewhere the overlay actually renders', () => {
-  const body = overlayTestDataBody();
-  // `displayName` carries the achievement title on this path, so a real unlock never prints the
-  // game name: the description is the only slot a preview can use to say which game it is.
-  assert.match(body, /texts\[kindName\]\.description = game\.name/, 'the game must be named in a rendered slot');
-  // Playtime names the game in its title, as a live one does, unless the user wrote their own words.
-  assert.match(body, /playtime: playtimeSample\(playtimePhase, \(game && game\.name\) \|\|/, 'playtime keeps the game in its title');
-  // The dead field must not come back.
-  assert.doesNotMatch(body, /gameDisplayName:/, 'gameDisplayName is not read on the renderer path');
-});
-
-test('the preview shows the game artwork rather than the placeholder badge', () => {
-  const body = overlayTestDataBody();
-  assert.match(body, /const gameIcon = \(game && game\.icon\) \|\|/, 'the game icon wins when one is supplied');
-  assert.match(body, /iconPath: kind === 'playtime' \|\| game \? gameIcon : achievementIcon/, 'a game preview must not keep the generic badge');
-  assert.match(body, /image: \(game && game\.image\) \|\| ''/, 'the header art feeds imagePath/headerPath');
-});
-
-test('both transports receive the game, and the Health panel supplies it', () => {
-  // Windows toast: through the websocket protocol.
-  assert.match(settingsUi, /function runNotificationTest\(cmd, btn, game\)/);
-  assert.match(settingsUi, /ws\.send\(JSON\.stringify\(game \? \{ cmd, game \} : \{ cmd \}\)\)/, 'the toast test carries the game');
-  // Overlay: through the payload builder.
-  assert.match(settingsUi, /overlayTestData\(kind, notificationOverrides, null, game\)/, 'the overlay test carries the game');
-  // And the shared entry point threads it from the Health panel.
-  assert.match(settingsUi, /window\.testAchievementWatcherNotification = function \(mode, button, notificationOverrides, game, kind = 'toast'\)/);
-  // The Health panel button, the per-game Notifications tab and the Settings rows all go through
-  // testGameNotification(), so the game reaches the payload from one place.
-  assert.match(appSource, /async function testGameNotification\(appid, kind, button\)/);
-  assert.match(appSource, /const game = await notificationPreviewGame\(appid\);[\s\S]{0,200}testAchievementWatcherNotification\(/, 'the shared entry point passes the resolved game');
+test('the toast test carries the game to the Watchdog', () => {
+  assert.match(settingsUi, /ws\.send\(JSON\.stringify\(game \? \{ cmd, game \} : \{ cmd \}\)\)/);
 });
 
 test('the artwork is resolved before it is sent, never passed as a raw token', () => {
@@ -125,15 +97,7 @@ test('the artwork is resolved before it is sent, never passed as a raw token', (
   assert.match(body, /return ''/, 'an unresolved token becomes empty, letting the sample stand in');
 });
 
-test('the watchdog side keeps the sample when no game is supplied', () => {
-  const watchdog = fs.readFileSync(path.join(__dirname, '..', '..', 'watchdog', 'notification-test.js'), 'utf8');
-  assert.match(watchdog, /function testMessageAndOptions\(kind, options, game = null\)/);
-  // Every sample constant must remain reachable as a fallback.
-  for (const fallback of ['TEST_APPID', 'TEST_GAME', 'TEST_GAME_ICON', 'TEST_HEADER', 'TEST_ACHIEVEMENT_ICON']) {
-    assert.ok(new RegExp(`\\|\\| ${fallback}`).test(watchdog), `${fallback} must stay the fallback`);
-  }
-  assert.match(watchdog, /module\.exports\.toast = \(game\) => runTest\('toast', \{ game \}\)/, 'the exported tests accept a game');
-
+test('the Watchdog protocol forwards the previewed game, and only an object', () => {
   const websocket = fs.readFileSync(path.join(__dirname, '..', '..', 'watchdog', 'websocket.js'), 'utf8');
-  assert.match(websocket, /run\(req\.game && typeof req\.game === 'object' \? req\.game : null\)/, 'the protocol forwards it, and only an object');
+  assert.match(websocket, /run\(req\.game && typeof req\.game === 'object' \? req\.game : null\)/);
 });

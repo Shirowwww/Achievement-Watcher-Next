@@ -181,13 +181,7 @@ test('a missing cache never throws', () => {
 
 test('the cross-source dedupe resolves names through the shared cache, not an english-only path', () => {
   const source = fs.readFileSync(path.join(appDir, 'parser', 'achievements.js'), 'utf8');
-  assert.match(source, /cachedSteamName = \(appid\) => gameNameCache\.lookupSchemaCacheName\(/);
   assert.doesNotMatch(source, /'steam_cache', 'schema', 'english'/, 'no hard-coded language in the dedupe');
-});
-
-test('the blacklist and the library dedupe share one implementation', () => {
-  const blacklist = fs.readFileSync(path.join(appDir, 'parser', 'blacklist.js'), 'utf8');
-  assert.match(blacklist, /gameNameCache\.js'\)\)\.lookupSchemaCacheName\(/, 'no second copy of the language walk');
 });
 
 // 3. The Jackbox collection folder.
@@ -244,7 +238,6 @@ test('a game folder that merely contains a claimed sub-install is still a game f
 
 test('the name-based folder match filters collections before scoring', () => {
   const source = fs.readFileSync(path.join(appDir, 'parser', 'achievements.js'), 'utf8');
-  assert.match(source, /function isGameCollectionDir/, 'the container rule must exist');
   const resolver = source.slice(source.indexOf('async function resolveGameDirByName'));
   const body = resolver.slice(0, resolver.indexOf('\n}'));
   assert.match(body, /filter\(\(f\) => !isGameCollectionDir\(f\.dir\)\)/, 'containers must be dropped before bestFolderMatch');

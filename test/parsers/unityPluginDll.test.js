@@ -4,16 +4,15 @@
 // Valve (or unknown) dll left in Plugins is never loaded, yet it made the diagnosis say "Setup
 // looks valid" while nothing was ever saved (Probably Stolen, Discord help forum).
 
+const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const goldberg = require(path.join(__dirname, '..', '..', 'app', 'parser', 'goldberg.js'));
 
-let passed = 0;
 const failures = [];
 function ok(cond, msg) {
-  if (cond) passed++;
-  else failures.push(msg);
+  if (!cond) failures.push(msg);
 }
 
 const tmpDirs = [];
@@ -140,9 +139,4 @@ for (const d of tmpDirs) {
     /* best-effort cleanup */
   }
 }
-if (failures.length) {
-  console.error(`FAIL: ${failures.length} assertion(s) failed (of ${passed + failures.length}):`);
-  for (const f of failures) console.error('  ✗ ' + f);
-  process.exit(1);
-}
-console.log(`PASS: unityPluginDll - ${passed} assertions`);
+assert.deepEqual(failures, []);

@@ -1,5 +1,6 @@
 'use strict';
 
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -15,7 +16,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-userdata-path-'));
 const previousRoot = process.env[ROOT_VAR];
 const previousAw = process.env.AW_USER_DATA;
 
-(async () => {
+test('userDataPath helpers', async () => {
   try {
     process.env[ROOT_VAR] = tmp;
     delete process.env.AW_USER_DATA;
@@ -36,8 +37,6 @@ const previousAw = process.env.AW_USER_DATA;
     process.env.AW_USER_DATA = path.join(tmp, 'Other Dir');
     watchdogPaths.resetCache();
     assert.equal(appPaths.userDataDir(), path.join(tmp, 'Other Dir'));
-
-    console.log('PASS: userDataPath helpers');
   } finally {
     if (previousAw === undefined) delete process.env.AW_USER_DATA;
     else process.env.AW_USER_DATA = previousAw;
@@ -49,7 +48,4 @@ const previousAw = process.env.AW_USER_DATA;
       /* best-effort cleanup */
     }
   }
-})().catch((err) => {
-  console.error(err);
-  process.exit(1);
 });

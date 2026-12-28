@@ -62,7 +62,6 @@ test('a folder the automatic fix turns away gets no restore point', async () => 
 
 test('what the automatic pass writes comes from the health diagnosis', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'parser', 'achievements.js'), 'utf8');
-  assert.match(src, /autoFixPlan\.plan\(/, 'the scan must consult the plan rather than its own two flags');
   assert.match(src, /repairableCodes: autoFixPlan\.repairableCodesFor\(option\)/, 'the repairable set must follow the settings');
   // configs.user.ini is only completed when a user-config finding is what is being repaired, so a
   // scan never stamps an identity into a game nobody asked it to touch.

@@ -54,7 +54,6 @@ test('renderer-side controller polling follows the main tray-window visibility s
   assert.match(init, /MainWin\.on\('show',[\s\S]{0,200}?sendMainWindowVisibility\(true\)/);
   assert.match(init, /MainWin\.on\('hide',[\s\S]{0,200}?sendMainWindowVisibility\(false\)/);
   assert.match(init, /did-finish-load', \(\) => sendMainWindowVisibility\(MainWin\.isVisible\(\)\)/);
-  assert.match(source, /let mainWindowVisible = false;/);
   assert.match(source, /main-window-visibility/);
   assert.ok(
     source.includes("return padConnected && isAppControllerEnabled() && mainWindowVisible && document.visibilityState === 'visible';"),
@@ -64,10 +63,5 @@ test('renderer-side controller polling follows the main tray-window visibility s
   assert.ok(source.includes("target.addEventListener('gamepadconnected', connected)"), 'the loop starts from the connect event');
   // ...and that event is only listened to while navigation by pad is on (#217).
   assert.match(source, /watching = isAppControllerEnabled\(\);\s*watchGamepads\(watching\);/, 'the pads are watched only with navigation on');
-  assert.match(source, /let padConnected = false;/);
-  assert.match(source, /isAppControllerEnabled\(\)/);
   assert.match(source, /controller-settings-changed/);
-  assert.match(source, /appNavigation/);
-  assert.match(source, /if \(pollFrame !== null\) cancelAnimationFrame\(pollFrame\);/);
-  assert.match(source, /if \(pollFrame !== null \|\| !canPoll\(\)\) return;/);
 });

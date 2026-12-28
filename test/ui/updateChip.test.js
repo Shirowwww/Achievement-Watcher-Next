@@ -1,10 +1,8 @@
 'use strict';
 
 /*
-  The update chip has to be right across three files that nothing else compares: titleBar.js ships
-  the markup the first paint uses, app.js decides what each phase looks like, and titlebar.css
-  decides what is visible. A phase app.js can produce but the CSS has no rule for renders as an
-  empty box; a phase the CSS styles but app.js never produces is dead weight.
+  The wiring of the update chip: every phase has a label and an icon, and the title bar, the window
+  and Settings share one state. Layout and paint are test/browser/updateChip.browser.test.js.
 */
 
 const assert = require('node:assert/strict');
@@ -15,21 +13,8 @@ const test = require('node:test');
 const appDir = path.join(__dirname, '..', '..', 'app');
 const appJs = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
 const titleBarJs = fs.readFileSync(path.join(appDir, 'components/titleBar/titleBar.js'), 'utf8');
-const titleBarCss = fs.readFileSync(path.join(appDir, 'resources/css/titlebar.css'), 'utf8');
 const settingsJs = fs.readFileSync(path.join(appDir, 'ui/settings.js'), 'utf8');
 const updateStatus = require(path.join(appDir, 'util', 'updateStatus.js'));
-
-test('the chip ships hidden, so an idle app pays nothing for it', () => {
-  assert.match(titleBarJs, /<span id="update-status" hidden>/);
-  assert.match(titleBarCss, /#update-status\[hidden\] \{\s*display: none;/);
-});
-
-test('the chip lives in the title-bar row instead of floating over the window controls', () => {
-  // The bar is 30px tall and the window controls own its right-hand 180px; an absolutely positioned
-  // badge here would sit on top of them as soon as the window narrows.
-  assert.match(titleBarJs, /<span id="start-watchdog"><\/span><span id="update-status"/);
-  assert.doesNotMatch(titleBarCss.slice(titleBarCss.indexOf('#update-status {')), /^\s*position: absolute;/m);
-});
 
 test('every phase the renderer can show has a label and a distinct icon', () => {
   const fn = appJs.slice(appJs.indexOf('function updateChipPresentation('));
@@ -58,16 +43,7 @@ test('every icon the chip can show exists in the bundled Font Awesome', () => {
   for (const icon of new Set(used)) assert.ok(fontAwesome.includes(`.${icon}:before`), `${icon} has no glyph in fontawesome.css`);
 });
 
-test('the progress bar is only drawn for the phase that has a percentage', () => {
-  assert.match(titleBarCss, /#update-status\[data-phase='downloading'\] \.update-track \{\s*display: inline-block;/);
-  assert.match(titleBarCss, /#update-status \.update-track \{[^}]*display: none;/);
-});
-
-test('Cancel is shown only while there is a transfer to stop', () => {
-  const chipView = fs.readFileSync(path.join(appDir, 'util/updateChipView.js'), 'utf8');
-  assert.match(titleBarCss, /#update-cancel \{[^}]*display: none;/);
-  assert.match(titleBarCss, /#update-status\[data-cancellable='true'\] #update-cancel \{\s*display: inline-flex;/);
-  assert.match(chipView, /chip\.setAttribute\('data-cancellable', String\(!!state\.cancellable\)\)/);
+test('Cancel asks the main process to stop the download', () => {
   assert.match(titleBarJs, /invoke\('cancel-update-download'\)/);
 });
 
@@ -112,9 +88,6 @@ test('the Settings labels handle every phase, so a finished download cannot stay
 });
 
 test('a manual check hands the Settings labels back instead of restoring what it found', () => {
-  // The old code captured label.text() and repainted it 4.5s later, so every retry put the stale
-  // "downloading 0%" straight back - which is why clearing the cache and re-checking never helped.
-  assert.doesNotMatch(settingsJs, /previousText/);
   assert.match(settingsJs, /manualCheckOwnsLabels = true;/);
   assert.match(settingsJs, /manualCheckOwnsLabels = false;\s*renderSettingsUpdateStatus\(\);/);
 });
