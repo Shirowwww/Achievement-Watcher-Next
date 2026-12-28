@@ -131,6 +131,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **The right stick scrolls the overlay again.** Holding the Move & scroll buttons and pushing the right stick
+  did nothing; it now scrolls the achievement list.
 - **PlayStation trophies for more games.** A game whose name writes its number another way than PlayStation
   does (Season Two, Season 2, Part II) now finds its trophies and its platinum.
 - **The locked platinum stays on top** when a game's achievements are sorted by percentage.

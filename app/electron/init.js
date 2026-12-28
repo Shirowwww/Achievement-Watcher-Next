@@ -4961,10 +4961,10 @@ function cycleOverlaySnapPreset() {
 function scrollOverlayPage(direction) {
   if (!overlayVisible || !overlayWindow || overlayWindow.isDestroyed()) return;
   const sign = direction === 'up' ? -1 : 1;
-  // The overlay content scrolls inside .scroll-container; nudge it by ~55% of the viewport per repeat.
+  // The list scrolls inside #overlayBody, not the page; nudge it by ~55% of the viewport per repeat.
   overlayWindow.webContents
     .executeJavaScript(
-      `(() => { const el = document.querySelector('.scroll-container') || document.scrollingElement || document.body;` +
+      `(() => { const el = document.querySelector('#overlayBody');` +
         ` if (el) el.scrollBy({ top: ${sign} * Math.round(window.innerHeight * 0.55), behavior: 'smooth' }); })();`,
       true
     )

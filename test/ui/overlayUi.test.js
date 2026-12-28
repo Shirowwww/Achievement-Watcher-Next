@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const ui = require('../../app/util/overlayUi.js');
 
@@ -97,4 +99,13 @@ test('a row wears its own trophy grade before its unlock rate', () => {
   assert.deepEqual(ui.rowTier({}, 60, rare), { own: false, tier: 'common' });
   assert.deepEqual(ui.rowTier({}, null, rare), { own: false, tier: null });
   assert.deepEqual(ui.rowTier({}, null, { mode: 'trophy' }), { own: false, tier: 'bronze' });
+});
+
+test('the right stick scrolls the list the overlay page really has', () => {
+  const app = path.join(__dirname, '../../app');
+  const main = fs.readFileSync(path.join(app, 'electron/init.js'), 'utf8');
+  const start = main.indexOf('function scrollOverlayPage(');
+  const target = /querySelector\('#([\w-]+)'\)/.exec(main.slice(start, main.indexOf('\n}', start)));
+  assert.ok(target, 'the scroll aims at an element by its id');
+  assert.match(fs.readFileSync(path.join(app, 'view/overlay.html'), 'utf8'), new RegExp(`class="overlay-body" id="${target[1]}"`));
 });
