@@ -21,6 +21,7 @@ const { once } = require('events');
 const { finished } = require('stream/promises');
 const { replaceFileSync, unlinkForce } = require('./replaceFile.js');
 const inventory = require('./profileInventory.js');
+const { STORE_ACCOUNTS } = require('./storeAccounts.js');
 
 const FORMAT = 'aw-profile-backup';
 const FORMAT_VERSION = 1;
@@ -30,8 +31,8 @@ const HEADER_BYTES = 16;
 const TRAILER_BYTES = 4 + 32 + END_MAGIC.length;
 const MAX_MANIFEST_BYTES = 64 * 1024 * 1024;
 const SHA256 = /^[0-9a-f]{64}$/;
-// The accounts a restore asks to sign in to again: profileBackup.js SIGN_IN_FILES, plus the emulator login.
-const ACCOUNT_KEYS = new Set(['epic', 'steam', 'xbox', 'retroachievements', 'psn', 'rockstar', 'ea', 'ubisoft', 'gog', 'emulator']);
+// The accounts a restore asks to sign in to again, plus the login of the emulator tools.
+const ACCOUNT_KEYS = new Set([...STORE_ACCOUNTS.map(({ id }) => id), 'emulator']);
 
 class BackupError extends Error {
   constructor(code, message, detail) {

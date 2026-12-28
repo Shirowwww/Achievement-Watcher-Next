@@ -38,6 +38,7 @@ function fakeApp() {
   window.require = (name) => {
     if (modules[name]) return modules[name];
     if (name.endsWith('/t.js')) return { t: (key, english) => english || key, localeText: () => '' };
+    if (name.endsWith('/storeAccounts.js')) return { STORE_ACCOUNTS: [] };
     return { formatDate: () => '', formatDateTime: () => '' };
   };
 }

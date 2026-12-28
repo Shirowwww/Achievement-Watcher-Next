@@ -7,9 +7,7 @@
   turns them into a token (electron/rockstarAccount.js); nothing here touches Electron.
 */
 
-const fs = require('fs');
-const path = require('path');
-const { writeFileAtomicSync } = require('./replaceFile.js');
+const { authStore, bareDomain, cookiesOfDomain } = require('./storeAuth.js');
 
 // The Social Club entry point: the only one whose token can be renewed (refreshaccess).
 const SIGN_IN_URL = 'https://signin.rockstargames.com/connect/authorize/socialclub?lang=en-US&returnUrl=%2F';
@@ -21,65 +19,14 @@ const COOKIE_DOMAIN = 'rockstargames.com';
 
 const JWT_RE = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/;
 const ROCKSTAR_ID_RE = /^\d{1,20}$/;
-const MAX_COOKIES = 100;
-const MAX_COOKIE_VALUE = 8192;
 // The titles the achievements API knows, and the platforms they are kept under.
 const TITLE_RE = /^[a-z0-9]{2,20}$/;
 const PLATFORMS = new Set(['pc', 'pcalt']);
 const MAX_AWARDED = 1000;
 
-const authFile = (userDataDir) => path.join(userDataDir, 'cfg', 'rockstar-auth.json');
+const store = authStore({ id: 'rockstar', isValid: (state) => Array.isArray(state.cookies) && state.cookies.length > 0 });
 
-function settings(options = {}) {
-  return {
-    file: authFile(options.userDataDir || require('./userDataPath.js').userDataDir()),
-    cipher: options.cipher || require('./aes.js'),
-  };
-}
-
-function readState(options) {
-  const { file, cipher } = settings(options);
-  try {
-    const state = JSON.parse(cipher.decrypt(fs.readFileSync(file, 'utf8')));
-    return state && Array.isArray(state.cookies) && state.cookies.length ? state : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeState(options, state) {
-  const { file, cipher } = settings(options);
-  writeFileAtomicSync(file, cipher.encrypt(JSON.stringify(state)));
-}
-
-function clear(options) {
-  fs.rmSync(settings(options).file, { force: true });
-}
-
-const bareDomain = (domain) => String(domain || '').replace(/^\./, '').toLowerCase();
-const isRockstarDomain = (domain) => {
-  const bare = bareDomain(domain);
-  return bare === COOKIE_DOMAIN || bare.endsWith(`.${COOKIE_DOMAIN}`);
-};
-
-/*
-  The cookies worth keeping, from an Electron cookie list: Rockstar's own, with only the fields
-  needed to put them back. Anything else the sign-in pages set (analytics, captcha) is dropped.
-*/
-function keepCookies(cookies) {
-  return (Array.isArray(cookies) ? cookies : [])
-    .filter((c) => c && typeof c.name === 'string' && c.name && typeof c.value === 'string' && c.value.length <= MAX_COOKIE_VALUE && isRockstarDomain(c.domain))
-    .slice(0, MAX_COOKIES)
-    .map((c) => ({
-      name: c.name,
-      value: c.value,
-      domain: String(c.domain),
-      path: String(c.path || '/'),
-      secure: c.secure !== false,
-      httpOnly: !!c.httpOnly,
-      ...(Number.isFinite(c.expirationDate) ? { expirationDate: c.expirationDate } : {}),
-    }));
-}
+const keepCookies = (cookies) => cookiesOfDomain(cookies, COOKIE_DOMAIN);
 
 // The current bearer token among the cookies, or '' when the sign-in has not minted one.
 function bearerFromCookies(cookies) {
@@ -134,25 +81,15 @@ function parseAwarded(body) {
   return out;
 }
 
-function status(options) {
-  const state = readState(options);
-  if (!state) return { connected: false };
-  return { connected: true, displayName: state.displayName || '', needsReconnect: !!state.needsReconnect };
-}
-
 module.exports = {
   SIGN_IN_URL,
   REFRESH_URL,
   SCAPI,
-  authFile,
-  readState,
-  writeState,
-  clear,
+  ...store,
   keepCookies,
   bearerFromCookies,
   jwtExpiry,
   profileFromBasic,
   awardedUrl,
   parseAwarded,
-  status,
 };

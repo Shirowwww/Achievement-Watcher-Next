@@ -67,8 +67,8 @@ test('a connected account without a steamid repairs itself instead of going quie
 */
 test('the Steam sign-in and library need no token, only the session the store accepts', () => {
   const init = mainProcessSource();
-  const login = init.slice(init.indexOf("ipcMain.handle('steam:login'"));
-  const loginBody = login.slice(0, login.indexOf('\n});'));
+  const login = init.slice(init.indexOf('async function captureSteamSignIn('));
+  const loginBody = login.slice(0, login.indexOf('// Xbox PC connection'));
   assert.match(loginBody, /await steamSessionProbe\(steamAuth, steamSession, steamid\)/, 'the sign-in counts once the store takes the cookie');
   assert.doesNotMatch(loginBody, /webapi_token|fetchWebApiToken/);
 

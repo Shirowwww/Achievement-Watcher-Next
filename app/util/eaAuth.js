@@ -8,9 +8,7 @@
   (electron/eaAccount.js); nothing here touches Electron, and every request takes its fetch.
 */
 
-const fs = require('fs');
-const path = require('path');
-const { writeFileAtomicSync } = require('./replaceFile.js');
+const { authStore, cookiesOfDomain } = require('./storeAuth.js');
 
 const SIGN_IN_URL = 'https://www.ea.com/login';
 // The implicit grant of EA's own web SDK client: a public client, not a user secret.
@@ -22,68 +20,13 @@ const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 
 const TOKEN_RE = /^[A-Za-z0-9._~+/=-]{1,4096}$/;
 const PSD_RE = /^\d{1,20}$/;
-const MAX_COOKIES = 100;
-const MAX_COOKIE_VALUE = 8192;
 const REQUEST_TIMEOUT_MS = 20000;
 // Used when EA does not say how long a token lives: short, so a dead token is never reused for long.
 const DEFAULT_TOKEN_LIFETIME_MS = 30 * 60 * 1000;
 
-const authFile = (userDataDir) => path.join(userDataDir, 'cfg', 'ea-auth.json');
+const store = authStore({ id: 'ea', isValid: (state) => Array.isArray(state.cookies) && state.cookies.length > 0 && PSD_RE.test(String(state.psd || '')) });
 
-function settings(options = {}) {
-  return {
-    file: authFile(options.userDataDir || require('./userDataPath.js').userDataDir()),
-    cipher: options.cipher || require('./aes.js'),
-  };
-}
-
-function readState(options) {
-  const { file, cipher } = settings(options);
-  try {
-    const state = JSON.parse(cipher.decrypt(fs.readFileSync(file, 'utf8')));
-    return state && Array.isArray(state.cookies) && state.cookies.length && PSD_RE.test(String(state.psd || '')) ? state : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeState(options, state) {
-  const { file, cipher } = settings(options);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  writeFileAtomicSync(file, cipher.encrypt(JSON.stringify(state)));
-}
-
-function clear(options) {
-  fs.rmSync(settings(options).file, { force: true });
-}
-
-function status(options) {
-  const state = readState(options);
-  if (!state) return { connected: false };
-  return { connected: true, displayName: state.displayName || '', needsReconnect: !!state.needsReconnect };
-}
-
-const bareDomain = (domain) => String(domain || '').replace(/^\./, '').toLowerCase();
-const isEaDomain = (domain) => {
-  const bare = bareDomain(domain);
-  return bare === COOKIE_DOMAIN || bare.endsWith(`.${COOKIE_DOMAIN}`);
-};
-
-// The cookies worth keeping, from an Electron cookie list: EA's own, with the fields needed to put them back.
-function keepCookies(cookies) {
-  return (Array.isArray(cookies) ? cookies : [])
-    .filter((c) => c && typeof c.name === 'string' && c.name && typeof c.value === 'string' && c.value.length <= MAX_COOKIE_VALUE && isEaDomain(c.domain))
-    .slice(0, MAX_COOKIES)
-    .map((c) => ({
-      name: c.name,
-      value: c.value,
-      domain: String(c.domain),
-      path: String(c.path || '/'),
-      secure: c.secure !== false,
-      httpOnly: !!c.httpOnly,
-      ...(Number.isFinite(c.expirationDate) ? { expirationDate: c.expirationDate } : {}),
-    }));
-}
+const keepCookies = (cookies) => cookiesOfDomain(cookies, COOKIE_DOMAIN);
 
 // { token, expiresAt } from the token address's answer, or { error } when it gave none.
 function parseTokenAnswer(body, now = Date.now()) {
@@ -158,11 +101,7 @@ module.exports = {
   TOKEN_URL,
   GRAPHQL_URL,
   DEFAULT_TOKEN_LIFETIME_MS,
-  authFile,
-  readState,
-  writeState,
-  clear,
-  status,
+  ...store,
   keepCookies,
   parseTokenAnswer,
   mintToken,

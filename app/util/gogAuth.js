@@ -8,9 +8,7 @@
   touches Electron; every request takes its fetch.
 */
 
-const fs = require('fs');
-const path = require('path');
-const { writeFileAtomicSync } = require('./replaceFile.js');
+const { authStore, cleanName } = require('./storeAuth.js');
 
 // GOG Galaxy's own client: public values every Galaxy install, gogdl and lgogdownloader ship.
 const GALAXY_CLIENT_ID = '46899977096215655';
@@ -29,27 +27,12 @@ const MAX_PASTE = 8192;
 const USER_ID_RE = /^\d{1,20}$/;
 const CLIENT_ID_RE = /^\d{1,20}$/;
 const CLIENT_SECRET_RE = /^[0-9a-f]{16,128}$/i;
-const MAX_NAME = 64;
 const REQUEST_TIMEOUT_MS = 20000;
 // A token this close to its end is renewed first, so a request never leaves with a dying one.
 const EXPIRY_MARGIN_MS = 2 * 60 * 1000;
 const MAX_LIFETIME_S = 30 * 24 * 3600;
 
-const authFile = (userDataDir) => path.join(userDataDir, 'cfg', 'gog-auth.json');
-
-function settings(options = {}) {
-  return {
-    file: authFile(options.userDataDir || require('./userDataPath.js').userDataDir()),
-    cipher: options.cipher || require('./aes.js'),
-  };
-}
-
-const cleanName = (value) =>
-  Array.from(String(value || ''))
-    .filter((ch) => ch.charCodeAt(0) >= 32 && ch.charCodeAt(0) !== 127)
-    .join('')
-    .trim()
-    .slice(0, MAX_NAME);
+const store = authStore({ id: 'gog', isValid: (state) => USER_ID_RE.test(String(state.userId || '')) && (state.kind === 'aw' || state.kind === 'heroic'), unsealedError: 'gog-no-keyring' });
 
 // The `code` GOG's sign-in hands to its redirect, { error } when the user refused, or null.
 function codeFromRedirect(rawUrl) {
@@ -94,38 +77,6 @@ function parseToken(body, now = Date.now()) {
 }
 
 const isUsable = (token, now = Date.now()) => !!(token && TOKEN_RE.test(String(token.accessToken || '')) && Number(token.expiresAt) - EXPIRY_MARGIN_MS > now);
-
-function readState(options) {
-  const { file, cipher } = settings(options);
-  try {
-    const state = JSON.parse(cipher.decrypt(fs.readFileSync(file, 'utf8')));
-    return state && USER_ID_RE.test(String(state.userId || '')) && (state.kind === 'aw' || state.kind === 'heroic') ? state : null;
-  } catch {
-    return null;
-  }
-}
-
-/*
-  Refuses to write what the installation key did not seal: the legacy format's key is public, and a
-  session readable by anybody holding the file is worse than signing in again (no keyring on Linux).
-*/
-function writeState(options, state) {
-  const { file, cipher } = settings(options);
-  const sealed = cipher.encrypt(JSON.stringify(state));
-  if (!String(sealed).startsWith('v2:')) throw Object.assign(new Error('gog-no-keyring'), { code: 'gog-no-keyring' });
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  writeFileAtomicSync(file, sealed);
-}
-
-function clear(options) {
-  fs.rmSync(settings(options).file, { force: true });
-}
-
-function status(options) {
-  const state = readState(options);
-  if (!state) return { connected: false };
-  return { connected: true, kind: state.kind, displayName: state.displayName || '', needsReconnect: !!state.needsReconnect };
-}
 
 function allowedApiUrl(url) {
   try {
@@ -221,6 +172,7 @@ async function gameToken(fetchImpl, refreshToken, clientId, clientSecret) {
 }
 
 module.exports = {
+  ...store,
   API_HOSTS,
   CLIENT_ID_RE,
   CLIENT_SECRET_RE,
@@ -232,15 +184,16 @@ module.exports = {
   allowedApiUrl,
   apiRequest,
   cleanName,
-  clear,
   codeFromRedirect,
   codeFromPasted,
   exchangeCode,
   gameToken,
   isUsable,
   parseToken,
-  readState,
   refreshSession,
-  status,
-  writeState,
+  // Heroic's sign-in or AW's own: the card words it differently.
+  status: (options) => {
+    const state = store.readState(options);
+    return state ? { ...store.status(options), kind: state.kind } : { connected: false };
+  },
 };

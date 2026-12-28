@@ -7,7 +7,7 @@
   and gets counts back, and the games land in the EA cache that parser/ea.js reads.
 */
 
-const { app, ipcMain, BrowserWindow, session } = require('electron');
+const { app, ipcMain, session } = require('electron');
 const path = require('path');
 
 const PARTITION = 'ea-login';
@@ -27,7 +27,8 @@ let getMainWindow = () => null;
 const eaAuth = () => require(path.join(app.getAppPath(), 'util/eaAuth.js'));
 const authOptions = () => ({ userDataDir: userData });
 const { chromeUserAgent } = require('./chromeUserAgent.js');
-const { loadSignInPage, TRADE_RETRY_MS } = require('./signInWindow.js');
+const { createCookieSession } = require('./cookieSession.js');
+const { createSignIn, errorCode, TRADE_RETRY_MS } = require('./signInWindow.js');
 const { isDue } = require('../util/accountStamp.js');
 
 /*
@@ -45,70 +46,39 @@ function loginSession() {
 }
 const sessionFetch = (url, init) => loginSession().fetch(url, init);
 const webPreferences = () => ({ nodeIntegration: false, contextIsolation: true, sandbox: true, partition: PARTITION });
-const errorCode = (err) => String((err && (err.code || err.message)) || err);
 
 function register(context) {
   ({ userData, debug, t, getMainWindow } = context);
   if (typeof context.getConfig === 'function') getConfig = context.getConfig;
 }
 
-function parentWindow() {
-  const win = getMainWindow();
-  return win && !win.isDestroyed() ? win : undefined;
-}
-
-// The saved cookies back into the in-memory session, once per run.
-let seeded = false;
-async function seedSession(state) {
-  if (seeded) return;
-  seeded = true;
-  const jar = loginSession().cookies;
-  for (const cookie of state.cookies) {
-    const host = cookie.domain.replace(/^\./, '');
-    // A cookie Chromium refuses (expired, malformed) is simply not there: the renewal says if it mattered.
-    await jar
-      .set({ url: `https://${host}${cookie.path || '/'}`, ...cookie, domain: cookie.domain.startsWith('.') ? cookie.domain : undefined })
-      .catch(() => {});
-  }
-}
-
-// A sign-out, or another account, while a request ran for this one: what it got is not written back.
-const stillSignedIn = (state) => eaAuth().readState(authOptions())?.psd === state.psd;
+const cookieSession = createCookieSession({ loginSession, auth: eaAuth, authOptions, idKey: 'psd' });
+const { stillSignedIn } = cookieSession;
 const notConnected = () => Object.assign(new Error('ea-not-connected'), { code: 'ea-not-connected' });
 
-// EA rotates its session cookie on nearly every token: the jar as it is now is what gets saved.
-async function saveSession(state, extra = {}) {
-  const cookies = eaAuth().keepCookies(await loginSession().cookies.get({}).catch(() => []));
-  if (state.cookies && !stillSignedIn(state)) return;
-  if (cookies.length) eaAuth().writeState(authOptions(), { ...state, ...extra, cookies, needsReconnect: false });
-}
-
 let live = null; // { token, expiresAt }, in this process only
-let renewing = null;
 
 async function renewToken(state) {
   if (!stillSignedIn(state)) return '';
-  await seedSession(state);
+  await cookieSession.seed(state);
   const minted = await eaAuth().mintToken(sessionFetch);
   if (!stillSignedIn(state)) return '';
   if (minted.token) {
     live = minted;
-    await saveSession(state);
+    await cookieSession.save(state);
     return minted.token;
   }
   if (minted.error === 'ea-reconnect') {
-    eaAuth().writeState(authOptions(), { ...state, needsReconnect: true });
+    cookieSession.markReconnect(state);
     debug.log('[ea-account] the saved sign-in no longer gives a token: reconnect needed');
   } else debug.log(`[ea-account] no token: ${minted.error}`);
   return '';
 }
 
-// One renewal at a time: an import asks for several things at once.
 function ensureToken(state, { force = false } = {}) {
   if (!force && live && live.expiresAt - EXPIRY_MARGIN_MS > Date.now()) return Promise.resolve(live.token);
   live = null;
-  if (!renewing) renewing = renewToken(state).finally(() => (renewing = null));
-  return renewing;
+  return cookieSession.renewOnce(() => renewToken(state));
 }
 
 // The authenticated GraphQL request the import runs on. A refused token is minted again once.
@@ -122,7 +92,7 @@ function accountQuery(state) {
       if (res.ok || res.error !== 'ea-reconnect') return res;
     }
     if (!stillSignedIn(state)) return { ok: false, error: 'ea-not-connected' };
-    eaAuth().writeState(authOptions(), { ...state, needsReconnect: true });
+    cookieSession.markReconnect(state);
     return { ok: false, error: 'ea-reconnect' };
   };
 }
@@ -199,10 +169,8 @@ ipcMain.handle('ea:status', () => {
 ipcMain.handle('ea:logout', async () => {
   try {
     claimLibrary();
-    eaAuth().clear(authOptions());
     live = null;
-    seeded = false;
-    await loginSession().clearStorageData();
+    await cookieSession.signOut();
     debug.log('[ea-account] account disconnected');
     return { ok: true };
   } catch (err) {
@@ -219,101 +187,50 @@ ipcMain.handle('ea:import', async (event) => {
   }
 });
 
-let loginWindow = null;
-// Set before the first await: two clicks can ask at once.
-let loginOpening = false;
-ipcMain.handle('ea:login', async () => {
-  if (loginOpening || (loginWindow && !loginWindow.isDestroyed())) {
-    if (loginWindow && !loginWindow.isDestroyed()) loginWindow.focus();
-    return { ok: false, error: 'login-already-open' };
-  }
-  loginOpening = true;
-  // A reconnect starts from a clean session, so an old sign-in is not taken for the new one.
-  await loginSession().clearStorageData().catch(() => {});
-  live = null;
-  seeded = true;
-  return new Promise((resolve) => {
-    let settled = false;
-    let capturing = false;
-    let exchanging = false;
-    let pollTimer = null;
-    const finish = (result) => {
-      if (settled) return;
-      settled = true;
-      loginOpening = false;
-      clearInterval(pollTimer);
-      if (loginWindow && !loginWindow.isDestroyed()) loginWindow.destroy();
-      loginWindow = null;
-      // A cancelled reconnect emptied the session: the saved one goes back in at the next need.
-      if (!result.ok) seeded = false;
-      resolve(result);
-    };
-    // Signed in once EA mints a token from the window's cookies and names the player behind it.
-    // EA is only asked again once its cookies changed, or a little after it could not be reached.
-    let lastJar = '';
-    let retryAt = Infinity;
-    const tryCapture = async () => {
-      if (settled || capturing) return;
-      capturing = true;
-      try {
-        const jar = JSON.stringify(eaAuth().keepCookies(await loginSession().cookies.get({}).catch(() => [])).map((c) => [c.name, c.value]));
-        if (jar === '[]' || (jar === lastJar && Date.now() < retryAt)) return;
-        lastJar = jar;
-        retryAt = Infinity;
-        const minted = await eaAuth().mintToken(sessionFetch);
-        if (minted.error === 'ea-unreachable') retryAt = Date.now() + TRADE_RETRY_MS;
-        if (settled || !minted.token) return;
-        exchanging = true;
-        const res = await eaAuth().graphql(fetch, minted.token, 'query { me { player { psd displayName } } }');
-        if (res.error === 'ea-unreachable') retryAt = Date.now() + TRADE_RETRY_MS;
-        const identity = res.ok ? eaAuth().identityFromAnswer({ data: res.data }) : null;
-        if (!identity) return;
-        live = minted;
-        claimLibrary();
-        await saveSession({}, identity);
-        importing = null; // an import still running is the previous account's
-        debug.log('[ea-account] account connected');
-        finish({ ok: true, displayName: identity.displayName });
-      } catch (err) {
-        debug.log(`[ea-account] sign-in not complete yet: ${errorCode(err)}`);
-      } finally {
-        capturing = false;
-        exchanging = false;
-        if (!loginWindow || loginWindow.isDestroyed()) finish({ ok: false, error: 'window-closed' });
-      }
-    };
+const signIn = createSignIn(() => getMainWindow());
 
-    loginWindow = new BrowserWindow({
-      width: 560,
-      height: 780,
-      title: t('ea-connect', 'Connect EA account', 'Connecter le compte EA'),
-      parent: parentWindow(),
-      autoHideMenuBar: true,
-      show: false,
-      webPreferences: webPreferences(),
-    });
-    // The sign-in page sets its own title (EA's reads "CONNEXION"): keep the one that names the account.
-    loginWindow.on('page-title-updated', (event) => event.preventDefault());
-    loginWindow.once('ready-to-show', () => {
-      if (loginWindow && !loginWindow.isDestroyed()) {
-        loginWindow.show();
-        loginWindow.focus();
-      }
-    });
-    // A popup EA opens (social sign-in) stays in the same session.
-    loginWindow.webContents.setWindowOpenHandler(() => ({
-      action: 'allow',
-      overrideBrowserWindowOptions: { parent: loginWindow, autoHideMenuBar: true, webPreferences: webPreferences() },
-    }));
-    loginWindow.webContents.on('did-navigate', tryCapture);
-    loginWindow.webContents.on('did-navigate-in-page', tryCapture);
-    pollTimer = setInterval(tryCapture, POLL_MS);
-    // Once the sign-in is being traded the account connects whatever the window does: its result is the answer.
-    loginWindow.on('closed', () => {
-      if (!exchanging) finish({ ok: false, error: 'window-closed' });
-    });
-    loadSignInPage(loginWindow, eaAuth().SIGN_IN_URL, () => exchanging && !settled, (err) => finish({ ok: false, error: errorCode(err) }));
-  });
-});
+// Signed in once EA mints a token from the window's cookies and names the player behind it.
+function captureSignIn() {
+  // EA is only asked again once its cookies changed, or a little after it could not be reached.
+  let lastJar = '';
+  let retryAt = Infinity;
+  return async ({ trade, over }) => {
+    const jar = JSON.stringify(eaAuth().keepCookies(await cookieSession.cookies()).map((c) => [c.name, c.value]));
+    if (jar === '[]' || (jar === lastJar && Date.now() < retryAt)) return undefined;
+    lastJar = jar;
+    retryAt = Infinity;
+    const minted = await eaAuth().mintToken(sessionFetch);
+    if (minted.error === 'ea-unreachable') retryAt = Date.now() + TRADE_RETRY_MS;
+    if (over() || !minted.token) return undefined;
+    trade();
+    const res = await eaAuth().graphql(fetch, minted.token, 'query { me { player { psd displayName } } }');
+    if (res.error === 'ea-unreachable') retryAt = Date.now() + TRADE_RETRY_MS;
+    const identity = res.ok ? eaAuth().identityFromAnswer({ data: res.data }) : null;
+    if (!identity) return undefined;
+    live = minted;
+    claimLibrary();
+    await cookieSession.save({}, identity);
+    importing = null; // an import still running is the previous account's
+    debug.log('[ea-account] account connected');
+    return { ok: true, displayName: identity.displayName };
+  };
+}
+
+ipcMain.handle('ea:login', () =>
+  signIn(() => ({
+    url: eaAuth().SIGN_IN_URL,
+    title: t('ea-connect', 'Connect EA account', 'Connecter le compte EA'),
+    size: [560, 780],
+    webPreferences,
+    pollMs: POLL_MS,
+    async prepare() {
+      await cookieSession.startSignIn();
+      live = null;
+    },
+    capture: captureSignIn(),
+    onCaptureError: (err) => debug.log(`[ea-account] sign-in not complete yet: ${errorCode(err)}`),
+    onEnd: cookieSession.endSignIn,
+  }))
+);
 
 module.exports = { register, refreshInBackground };

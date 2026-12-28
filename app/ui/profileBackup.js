@@ -23,7 +23,8 @@
     busy: 'profile-backup-error-busy',
     'destination-inside-profile': 'profile-backup-error-inside',
   };
-  const ACCOUNT_NAMES = { epic: 'Epic Games', steam: 'Steam', xbox: 'Xbox', retroachievements: 'RetroAchievements', psn: 'PlayStation', rockstar: 'Rockstar Games', ea: 'EA', ubisoft: 'Ubisoft', gog: 'GOG' };
+  const { STORE_ACCOUNTS } = require(path.join(remote.app.getAppPath(), 'util/storeAccounts.js'));
+  const ACCOUNT_NAMES = Object.fromEntries(STORE_ACCOUNTS.map(({ id, name }) => [id, name]));
 
   function describeError(res) {
     const key = ERROR_KEYS[res && res.error];

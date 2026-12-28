@@ -11,12 +11,14 @@
   getters; the rest is fixed for the life of the process.
 */
 
-const { app, ipcMain, BrowserWindow, session } = require('electron');
+const { app, ipcMain, session } = require('electron');
 const path = require('path');
-// Its handlers register with this file's; its auth modules load only when one runs.
-const ubisoftAccount = require('./ubisoftAccount.js');
-const gogAccount = require('./gogAccount.js');
-const { loadSignInPage } = require('./signInWindow.js');
+const { STORE_ACCOUNTS } = require('../util/storeAccounts.js');
+const { createSignIn, errorCode, errorMessage } = require('./signInWindow.js');
+
+// The stores with a file of their own: their handlers register with this file's, their auth modules
+// load only when one runs.
+const storeModules = STORE_ACCOUNTS.filter(({ main }) => main).map(({ id, main }) => [id, require(`./${main}`)]);
 
 let userData = '';
 let debug = null;
@@ -25,19 +27,11 @@ let appSecret = () => '';
 let getConfig = () => null;
 let getMainWindow = () => null;
 
-// Reads as `MainWin` did in init.js: a parent for the sign-in window, or undefined when the app is
-// running as a tray daemon with no window open.
-function parentWindow() {
-  const win = getMainWindow();
-  return win && !win.isDestroyed() ? win : undefined;
-}
-
 // Called once from init.js. The handlers below are registered when this file is required and read
 // the bindings above through their closure, so they always see what init.js holds now.
 function register(context) {
   ({ userData, debug, t, appSecret, getConfig, getMainWindow } = context);
-  ubisoftAccount.register({ userData, debug, t, getConfig, getMainWindow });
-  gogAccount.register({ userData, debug, t, getConfig, getMainWindow });
+  for (const [, account] of storeModules) account.register({ userData, debug, t, getConfig, getMainWindow });
 }
 
 /*
@@ -271,7 +265,15 @@ ipcMain.handle('psn:link-games', (_event, games, request) => {
   return { ok: true, started: true };
 });
 
-module.exports = { register, refreshPsnInBackground, refreshXboxInBackground, refreshRetroAchievementsInBackground, answerEpicAccount };
+// The libraries the refresh pass follows, as [name, job].
+const backgroundRefreshes = () => [
+  ['psn', refreshPsnInBackground],
+  ['xbox', refreshXboxInBackground],
+  ['retroachievements', refreshRetroAchievementsInBackground],
+  ...storeModules.filter(([, account]) => account.refreshInBackground).map(([id, account]) => [id, account.refreshInBackground]),
+];
+
+module.exports = { register, backgroundRefreshes, answerEpicAccount };
 
 // Is Steam running? Steam records its pid (ActiveProcess on Windows, steam.pid on Linux), so this is
 // a cheap read plus a liveness check (EPERM still counts as alive). Never cached: Steam toggles.
@@ -374,99 +376,36 @@ ipcMain.handle('epic:logout', async () => {
   }
 });
 
-let epicLoginWindow = null;
-let epicExchanging = false;
-ipcMain.handle('epic:login', async () => {
+const epicSignIn = createSignIn(() => getMainWindow());
+const epicWebPreferences = () => ({ nodeIntegration: false, contextIsolation: true, partition: EPIC_LOGIN_PARTITION });
+
+// Epic's redirect endpoint gives a code once the page is signed in: asked after each navigation.
+async function captureEpicSignIn({ contents, trade, over }) {
   const epicAuth = require(path.join(app.getAppPath(), 'util/epicAuth.js'));
-  if (epicExchanging || (epicLoginWindow && !epicLoginWindow.isDestroyed())) {
-    if (epicLoginWindow && !epicLoginWindow.isDestroyed()) epicLoginWindow.focus();
-    return { ok: false, error: 'login-already-open' };
-  }
-  const loginUrl = epicAuth.buildEpicLoginUrl();
-  const redirectUrl = epicAuth.buildEpicAuthCodeUrl();
+  // Fetched through the window's session so cookies behave like the page's own fetch, without
+  // splicing the URL into an injected script.
+  const res = await contents.session.fetch(epicAuth.buildEpicAuthCodeUrl(), { credentials: 'include' });
+  const json = await res.json().catch(() => ({}));
+  const code = (json && (json.authorizationCode || json.code)) || '';
+  if (!code || over() || !trade()) return undefined;
+  const token = await epicAuth.authenticateEpicWithCode(code, { userDataDir: userData, tokenSecret: appSecret() });
+  debug.log('[epic] account connected');
+  return { ok: true, accountId: epicAuth.normalizeEpicAccountId(token && token.account_id), displayName: (token && token.displayName) || '' };
+}
 
-  return new Promise((resolve) => {
-    let settled = false;
-    const finish = (result) => {
-      if (settled) return;
-      settled = true;
-      epicExchanging = false;
-      if (epicLoginWindow && !epicLoginWindow.isDestroyed()) epicLoginWindow.destroy();
-      epicLoginWindow = null;
-      resolve(result);
-    };
-
-    epicLoginWindow = new BrowserWindow({
-      width: 520,
-      height: 760,
-      title: t('connect-epic-games-account', 'Connect Epic Games account', 'Connecter le compte Epic Games'),
-      parent: parentWindow(), // keep it above the app window
-      autoHideMenuBar: true,
-      show: false, // shown on ready-to-show so it never flashes an empty frame or opens behind
-      webPreferences: { nodeIntegration: false, contextIsolation: true, partition: EPIC_LOGIN_PARTITION },
-    });
-    // The sign-in page sets its own title (EA's reads "CONNEXION"): keep the one that names the account.
-    epicLoginWindow.on('page-title-updated', (event) => event.preventDefault());
-    epicLoginWindow.once('ready-to-show', () => {
-      if (epicLoginWindow && !epicLoginWindow.isDestroyed()) {
-        epicLoginWindow.show();
-        epicLoginWindow.focus();
-      }
-    });
-
-    // Allow SSO popups from the Epic login window and capture their redirects.
-    const attachCapture = (contents) => {
-      const grab = () => tryCapture(contents);
-      contents.on('did-navigate', grab);
-      contents.on('did-navigate-in-page', grab);
-    };
-    epicLoginWindow.webContents.setWindowOpenHandler(() => ({
-      action: 'allow',
-      overrideBrowserWindowOptions: {
-        parent: epicLoginWindow,
-        width: 520,
-        height: 760,
-        autoHideMenuBar: true,
-        webPreferences: { nodeIntegration: false, contextIsolation: true, partition: EPIC_LOGIN_PARTITION },
-      },
-    }));
-    epicLoginWindow.webContents.on('did-create-window', (childWindow) => {
-      attachCapture(childWindow.webContents);
-    });
-
-    // Poll the redirect endpoint after each navigation settles.
-    const tryCapture = async (contents) => {
-      const wc = contents && !contents.isDestroyed() ? contents : epicLoginWindow && !epicLoginWindow.isDestroyed() ? epicLoginWindow.webContents : null;
-      if (settled || !wc) return;
-      let exchanging = false;
-      try {
-        // Fetch the redirect endpoint through the login window's session so cookies behave like
-        // the page's own fetch, without splicing the URL into an injected script.
-        const res = await wc.session.fetch(redirectUrl, { credentials: 'include' });
-        const json = await res.json().catch(() => ({}));
-        const code = (json && (json.authorizationCode || json.code)) || '';
-        if (code && !settled && !epicExchanging) {
-          epicExchanging = exchanging = true;
-          const token = await epicAuth.authenticateEpicWithCode(code, { userDataDir: userData, tokenSecret: appSecret() });
-          debug.log('[epic] account connected');
-          finish({ ok: true, accountId: epicAuth.normalizeEpicAccountId(token && token.account_id), displayName: (token && token.displayName) || '' });
-        }
-      } catch (err) {
-        debug.log(`[epic] auth code capture failed: ${err.message || err}`);
-        if (!exchanging) return;
-        epicExchanging = false;
-        if (!epicLoginWindow || epicLoginWindow.isDestroyed()) finish({ ok: false, error: 'window-closed' });
-      }
-    };
-
-    attachCapture(epicLoginWindow.webContents);
-    // Once the code is being traded the account connects whatever the window does: its result is the answer.
-    epicLoginWindow.on('closed', () => {
-      if (!epicExchanging) finish({ ok: false, error: 'window-closed' });
-    });
-    loadSignInPage(epicLoginWindow, loginUrl, () => epicExchanging && !settled, (err) => finish({ ok: false, error: String(err && err.message ? err.message : err) }));
-  });
-});
+ipcMain.handle('epic:login', () =>
+  epicSignIn(() => ({
+    url: require(path.join(app.getAppPath(), 'util/epicAuth.js')).buildEpicLoginUrl(),
+    title: t('connect-epic-games-account', 'Connect Epic Games account', 'Connecter le compte Epic Games'),
+    size: [520, 760],
+    webPreferences: epicWebPreferences,
+    popup: { width: 520, height: 760 },
+    capturePopups: true,
+    capture: captureEpicSignIn,
+    onCaptureError: (err) => debug.log(`[epic] auth code capture failed: ${err.message || err}`),
+    describeError: errorMessage,
+  }))
+);
 
 // Optional Steam connection
 function steamAuthOptions() {
@@ -595,93 +534,49 @@ ipcMain.handle('steam:library', async () => {
   }
 });
 
-let steamLoginWindow = null;
-let steamExchanging = false;
-ipcMain.handle('steam:login', async () => {
-  const { steamAuth, sessionFile, tokenSecret } = steamAuthOptions();
-  if (steamExchanging || (steamLoginWindow && !steamLoginWindow.isDestroyed())) {
-    if (steamLoginWindow && !steamLoginWindow.isDestroyed()) steamLoginWindow.focus();
-    return { ok: false, error: 'login-already-open' };
-  }
-  const steamSession = session.fromPartition(steamAuth.STEAM_SESSION_PARTITION);
-  return await new Promise((resolve) => {
-    let settled = false;
-    const finish = (result) => {
-      if (settled) return;
-      settled = true;
-      try {
-        if (steamLoginWindow && !steamLoginWindow.isDestroyed()) steamLoginWindow.close();
-      } catch {
-        /* window already gone */
-      }
-      resolve(result);
-    };
+const steamSignIn = createSignIn(() => getMainWindow());
 
-    steamLoginWindow = new BrowserWindow({
-      width: 900,
-      height: 800,
+/*
+  Valve's own login page, AW injects no script. The session cookie appears before the store accepts
+  it, so a call has to go through first; until then only closing the window cancels.
+*/
+async function captureSteamSignIn({ steamAuth, sessionFile, tokenSecret, steamSession }, { trade, over }) {
+  const cookies = await steamSession.cookies.get({ name: steamAuth.STEAM_LOGIN_COOKIE });
+  const steamid = steamAuth.steamIdFromLoginCookie(cookies[0] && cookies[0].value);
+  if (over() || !steamid) return undefined;
+  trade();
+  // Every call is signed with these cookies, so the sign-in only counts once the store takes them.
+  await steamSessionProbe(steamAuth, steamSession, steamid);
+  const persona = await steamAuth.fetchPersona('', steamid, { session: steamSession });
+  // The refresh token is what keeps the account connected past the day: Steam gives it
+  // months, the sign-in cookie a single day.
+  const { refreshToken } = await steamAuth.readRefreshSession(steamSession);
+  await steamAuth.saveSessionEncrypted(sessionFile, { steamid, persona, refresh_token: refreshToken }, tokenSecret);
+  debug.log('[steam] account connected');
+  return { ok: true, steamid };
+}
+
+ipcMain.handle('steam:login', () =>
+  steamSignIn(() => {
+    const options = steamAuthOptions();
+    const steamSession = session.fromPartition(options.steamAuth.STEAM_SESSION_PARTITION);
+    return {
+      url: options.steamAuth.STEAM_LOGIN_URL,
       title: t('connect-steam-account', 'Connect Steam account', 'Connecter le compte Steam'),
-      parent: parentWindow(),
-      autoHideMenuBar: true,
-      webPreferences: {
-        session: steamSession,
-        nodeIntegration: false,
-        contextIsolation: true,
-      },
-    });
-    // The sign-in page sets its own title (EA's reads "CONNEXION"): keep the one that names the account.
-    steamLoginWindow.on('page-title-updated', (event) => event.preventDefault());
-    steamLoginWindow.on('closed', () => {
-      steamLoginWindow = null;
-      // Past the point where the store knows the account, it connects: its own result is the answer.
-      if (!steamExchanging) finish({ ok: false, error: 'login-cancelled' });
-    });
-
-    // Valve's own login page, AW injects no script. The session cookie appears before the store
-    // accepts it, so wait for a call to go through rather than failing early; only closing the
-    // window cancels.
-    let capturing = false;
-    const tryCapture = async () => {
-      if (settled || capturing) return;
-      capturing = true;
-      try {
-        const cookies = await steamSession.cookies.get({ name: steamAuth.STEAM_LOGIN_COOKIE });
-        const steamid = steamAuth.steamIdFromLoginCookie(cookies[0] && cookies[0].value);
-        if (settled || !steamid) return;
-        steamExchanging = true;
-        // Every call is signed with these cookies, so the sign-in only counts once the store takes them.
-        await steamSessionProbe(steamAuth, steamSession, steamid);
-        const persona = await steamAuth.fetchPersona('', steamid, { session: steamSession });
-        // The refresh token is what keeps the account connected past the day: Steam gives it
-        // months, the sign-in cookie a single day.
-        const { refreshToken } = await steamAuth.readRefreshSession(steamSession);
-        await steamAuth.saveSessionEncrypted(sessionFile, { steamid, persona, refresh_token: refreshToken }, tokenSecret);
-        debug.log('[steam] account connected');
-        finish({ ok: true, steamid });
-      } catch (err) {
-        // Not ready yet: the next navigation or tick will retry.
-        debug.log(`[steam] sign-in not complete yet: ${err && err.message ? err.message : err}`);
-      } finally {
-        capturing = false;
-        steamExchanging = false;
-        if (!steamLoginWindow) finish({ ok: false, error: 'login-cancelled' });
-      }
+      size: [900, 800],
+      webPreferences: () => ({ session: steamSession, nodeIntegration: false, contextIsolation: true }),
+      popup: null,
+      showAtOnce: true,
+      // The last step is often an internal redirect that emits no navigation event any more.
+      pollMs: 2000,
+      capture: (look) => captureSteamSignIn({ ...options, steamSession }, look),
+      onCaptureError: (err) => debug.log(`[steam] sign-in not complete yet: ${errorMessage(err)}`),
+      closedError: 'login-cancelled',
     };
-
-    // The final step of Steam login is often an internal redirect that emits no navigation event
-    // any more, so a plain timer backs up the events instead of relying on them.
-    const poll = setInterval(tryCapture, 2000);
-    steamLoginWindow.on('closed', () => clearInterval(poll));
-
-    steamLoginWindow.webContents.on('did-navigate', tryCapture);
-    steamLoginWindow.webContents.on('did-navigate-in-page', tryCapture);
-    loadSignInPage(steamLoginWindow, steamAuth.STEAM_LOGIN_URL, () => steamExchanging && !settled, (err) => finish({ ok: false, error: errorCode(err) }));
-  });
-});
+  })
+);
 
 // Xbox PC connection and library import
-let xboxLoginWindow = null;
-let xboxExchanging = false;
 ipcMain.handle('xbox-pc:status', async () => {
   try {
     const xboxPc = require(path.join(__dirname, '../parser/xboxPc.js'));
@@ -703,126 +598,51 @@ ipcMain.handle('xbox-pc:disconnect', async () => {
   }
 });
 
-ipcMain.handle('xbox-pc:login', async () => {
-  const xboxPc = require(path.join(__dirname, '../parser/xboxPc.js'));
-  xboxPc.setUserDataPath(userData);
-  if (xboxExchanging || (xboxLoginWindow && !xboxLoginWindow.isDestroyed())) {
-    if (xboxLoginWindow && !xboxLoginWindow.isDestroyed()) xboxLoginWindow.focus();
-    return { ok: false, error: 'login-already-open' };
+const xboxSignIn = createSignIn(() => getMainWindow());
+
+async function captureXboxSignIn(xboxPc, state, { contents, url, trade }) {
+  // A navigation about to happen carries the address; a blocked localhost load only shows in getURL().
+  const result = xboxPc.extractXboxDirectAuthResult(url || contents.getURL(), state);
+  // The code works once: the poll and the other navigation events report the same one.
+  if (!result || !trade()) return undefined;
+  if (result.error) return { ok: false, error: result.error };
+  try {
+    const auth = await xboxPc.completeXboxDirectAuthentication(result);
+    xboxImport = null; // an import still running is the previous account's: the next one starts afresh
+    return { ok: true, gamertag: auth.gamertag || '', xuid: auth.xuid || '' };
+  } catch (err) {
+    return { ok: false, error: errorMessage(err) };
   }
-  return new Promise((resolve) => {
-    let settled = false;
-    let pollTimer = null;
-    const finish = (result) => {
-      if (settled) return;
-      settled = true;
-      xboxExchanging = false;
-      if (pollTimer) clearInterval(pollTimer);
-      if (xboxLoginWindow && !xboxLoginWindow.isDestroyed()) xboxLoginWindow.destroy();
-      xboxLoginWindow = null;
-      resolve(result);
-    };
+}
+
+ipcMain.handle('xbox-pc:login', () =>
+  xboxSignIn(() => {
+    const xboxPc = require(path.join(__dirname, '../parser/xboxPc.js'));
+    xboxPc.setUserDataPath(userData);
     // OAuth CSRF token: it is only worth anything if it cannot be guessed, and Math.random() is a
     // predictable PRNG - a few of its outputs give away the rest of the sequence.
     const state = require('crypto').randomBytes(16).toString('hex');
-    let loginUrl;
-    try {
-      loginUrl = xboxPc.buildXboxDirectAuthorizeUrl(xboxPc.XBOX_PC_CLIENT_ID, state);
-    } catch (err) {
-      return finish({ ok: false, error: String(err && err.message ? err.message : err) });
-    }
-    // Track the login window and any consent/SSO popup that can carry the redirect.
-    const trackedContents = new Set();
-    const tryCapture = (contents, url) => {
-      const wc =
-        contents && !contents.isDestroyed()
-          ? contents
-          : xboxLoginWindow && !xboxLoginWindow.isDestroyed()
-            ? xboxLoginWindow.webContents
-            : null;
-      if (settled || xboxExchanging || !wc) return;
-      // Navigation events carry the redirect URL before it commits; fall back to the current URL
-      // for flows that never surface a navigation event (blocked localhost load).
-      const result = xboxPc.extractXboxDirectAuthResult(url || wc.getURL(), state);
-      if (!result) return;
-      if (result.error) {
-        finish({ ok: false, error: result.error });
-        return;
-      }
-      // The code works once: the poll and the other navigation events report the same one.
-      xboxExchanging = true;
-      xboxPc
-        .completeXboxDirectAuthentication(result)
-        .then((auth) => {
-          xboxImport = null; // an import still running is the previous account's: the next one starts afresh
-          return finish({ ok: true, gamertag: auth.gamertag || '', xuid: auth.xuid || '' });
-        })
-        .catch((err) => finish({ ok: false, error: String(err && err.message ? err.message : err) }));
-    };
-    xboxLoginWindow = new BrowserWindow({
-      width: 560,
-      height: 760,
+    return {
+      url: xboxPc.buildXboxDirectAuthorizeUrl(xboxPc.XBOX_PC_CLIENT_ID, state),
       title: t('connect-microsoft-xbox-network', 'Connect Microsoft / Xbox Network', 'Connecter Microsoft / Xbox Network'),
-      parent: parentWindow(),
-      autoHideMenuBar: true,
-      show: false,
-      webPreferences: { nodeIntegration: false, contextIsolation: true },
-    });
-    // The sign-in page sets its own title (EA's reads "CONNEXION"): keep the one that names the account.
-    xboxLoginWindow.on('page-title-updated', (event) => event.preventDefault());
-    xboxLoginWindow.once('ready-to-show', () => {
-      if (xboxLoginWindow && !xboxLoginWindow.isDestroyed()) {
-        xboxLoginWindow.show();
-        xboxLoginWindow.focus();
-      }
-    });
-    const attach = (contents) => {
-      contents.on('will-navigate', (event, url) => {
-        // Do NOT prevent the navigation: the callback URL must commit (even as a failed localhost
-        // load) so getURL() exposes the code to the poll fallback.
-        tryCapture(contents, url);
-      });
-      contents.on('will-redirect', (event, url) => {
-        tryCapture(contents, url);
-      });
-      contents.on('did-navigate', () => tryCapture(contents));
-      contents.on('did-navigate-in-page', () => tryCapture(contents));
-      trackedContents.add(contents);
-      contents.on('destroyed', () => trackedContents.delete(contents));
+      size: [560, 760],
+      webPreferences: () => ({ nodeIntegration: false, contextIsolation: true }),
+      capturePopups: true,
+      watchRedirects: true,
+      // Some flows end on a redirect the navigation events never surface (blocked localhost load).
+      pollMs: 400,
+      capture: (look) => captureXboxSignIn(xboxPc, state, look),
+      onCaptureError: (err) => debug.log(`[xbox-pc] sign-in not complete yet: ${errorMessage(err)}`),
+      describeError: errorMessage,
     };
-    xboxLoginWindow.webContents.setWindowOpenHandler(() => ({
-      action: 'allow',
-      overrideBrowserWindowOptions: {
-        parent: xboxLoginWindow,
-        autoHideMenuBar: true,
-        webPreferences: { nodeIntegration: false, contextIsolation: true },
-      },
-    }));
-    xboxLoginWindow.webContents.on('did-create-window', (childWindow) => attach(childWindow.webContents));
-    attach(xboxLoginWindow.webContents);
-    // Once the code is being traded the account connects whatever the window does: its result is the answer.
-    xboxLoginWindow.on('closed', () => {
-      if (!xboxExchanging) finish({ ok: false, error: 'window-closed' });
-    });
-    // Safety net: some flows end on a redirect the navigation events never surface (blocked
-    // localhost load); poll the current URL until the user closes the window.
-    pollTimer = setInterval(() => {
-      for (const wc of trackedContents) tryCapture(wc);
-    }, 400);
-    // An account already signed in lands on the localhost callback at once: that load fails by design.
-    loadSignInPage(xboxLoginWindow, loginUrl, () => xboxExchanging && !settled, (err) => finish({ ok: false, error: String(err && err.message ? err.message : err) }));
-  });
-});
+  }).catch((err) => ({ ok: false, error: errorMessage(err) }))
+);
 
 // RetroAchievements: a username and a Web API key, checked against the API before they are kept.
 function retroAchievementsModule() {
   const retroAchievements = require(path.join(__dirname, '../parser/retroAchievements.js'));
   retroAchievements.setUserDataPath(userData);
   return retroAchievements;
-}
-
-function errorCode(err) {
-  return String((err && (err.code || err.message)) || err);
 }
 
 ipcMain.handle('retroachievements:status', async () => {
@@ -1280,73 +1100,28 @@ ipcMain.handle('psn:login-npsso', async (_event, input) => {
   return psnSignIn(npsso);
 });
 
-let psnLoginWindow = null;
-let psnExchanging = false;
-ipcMain.handle('psn:login', async () => {
-  if (psnExchanging || (psnLoginWindow && !psnLoginWindow.isDestroyed())) {
-    if (psnLoginWindow && !psnLoginWindow.isDestroyed()) psnLoginWindow.focus();
-    return { ok: false, error: 'login-already-open' };
-  }
-  const loginSession = session.fromPartition(PSN_LOGIN_PARTITION);
-  loginSession.setUserAgent(require('./chromeUserAgent.js').chromeUserAgent());
-  return new Promise((resolve) => {
-    let settled = false;
-    let pollTimer = null;
-    const finish = (result) => {
-      if (settled) return;
-      settled = true;
-      psnExchanging = false;
-      clearInterval(pollTimer);
-      if (psnLoginWindow && !psnLoginWindow.isDestroyed()) psnLoginWindow.destroy();
-      psnLoginWindow = null;
-      loginSession.clearStorageData().catch(() => {});
-      resolve(result);
-    };
-    const tryCapture = async () => {
-      if (settled || psnExchanging) return;
-      const npsso = psnAuth().npssoFromCookies(await loginSession.cookies.get({ name: 'npsso' }).catch(() => []));
-      if (settled || psnExchanging || !npsso) return;
-      psnExchanging = true;
-      finish(await psnSignIn(npsso));
-    };
+const psnLogin = createSignIn(() => getMainWindow());
 
-    psnLoginWindow = new BrowserWindow({
-      width: 560,
-      height: 780,
+ipcMain.handle('psn:login', () =>
+  psnLogin(() => {
+    const loginSession = session.fromPartition(PSN_LOGIN_PARTITION);
+    loginSession.setUserAgent(require('./chromeUserAgent.js').chromeUserAgent());
+    return {
+      url: psnAuth().SIGN_IN_URL,
       title: t('connect-playstation-account', 'Connect PlayStation account', 'Connecter le compte PlayStation'),
-      parent: parentWindow(),
-      autoHideMenuBar: true,
-      show: false,
-      webPreferences: psnWebPreferences(),
-    });
-    // The sign-in page sets its own title (EA's reads "CONNEXION"): keep the one that names the account.
-    psnLoginWindow.on('page-title-updated', (event) => event.preventDefault());
-    psnLoginWindow.once('ready-to-show', () => {
-      if (psnLoginWindow && !psnLoginWindow.isDestroyed()) {
-        psnLoginWindow.show();
-        psnLoginWindow.focus();
-      }
-    });
-    // Sony's sign-in opens in the same window; a popup it asks for stays in the same session.
-    psnLoginWindow.webContents.setWindowOpenHandler(() => ({
-      action: 'allow',
-      overrideBrowserWindowOptions: {
-        parent: psnLoginWindow,
-        autoHideMenuBar: true,
-        webPreferences: psnWebPreferences(),
+      size: [560, 780],
+      webPreferences: psnWebPreferences,
+      // The sign-in can finish in a request that moves no page, so the cookie jar is also looked at.
+      pollMs: PSN_POLL_MS,
+      async capture({ trade, over }) {
+        const npsso = psnAuth().npssoFromCookies(await loginSession.cookies.get({ name: 'npsso' }).catch(() => []));
+        return !over() && npsso && trade() ? psnSignIn(npsso) : undefined;
       },
-    }));
-    psnLoginWindow.webContents.on('did-navigate', tryCapture);
-    psnLoginWindow.webContents.on('did-navigate-in-page', tryCapture);
-    // The sign-in can finish in a request that moves no page, so the cookie jar is also looked at.
-    pollTimer = setInterval(tryCapture, PSN_POLL_MS);
-    // Once the code is being traded the account connects whatever the window does: its result is the answer.
-    psnLoginWindow.on('closed', () => {
-      if (!psnExchanging) finish({ ok: false, error: 'window-closed' });
-    });
-    loadSignInPage(psnLoginWindow, psnAuth().SIGN_IN_URL, () => psnExchanging && !settled, (err) => finish({ ok: false, error: errorCode(err) }));
-  });
-});
+      onCaptureError: (err) => debug.log(`[psn] sign-in not complete yet: ${errorCode(err)}`),
+      onEnd: () => loginSession.clearStorageData().catch(() => {}),
+    };
+  })
+);
 
 ipcMain.handle('xbox-pc:import', async (event) => {
   try {

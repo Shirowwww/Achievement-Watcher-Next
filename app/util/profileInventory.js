@@ -18,6 +18,7 @@ const { BASELINE_DIR } = require('../parser/watchdog.js');
 const { USER_DIR_FILE } = require('../parser/userDirEntries.js');
 const { NOTIFICATION_HEALTH_FILE } = require('../parser/notificationHealth.js');
 const { INDEX_FILE: CAPTURE_INDEX_FILE } = require('./captureIndex.js');
+const { STORE_ACCOUNTS } = require('./storeAccounts.js');
 
 // The one folder a user may leave out: it grows with every emulator fix and achievement reset.
 const RESTORE_POINTS_DIR = 'backups';
@@ -49,13 +50,8 @@ const RULES = [
   { path: `${TOOL_CACHE_DIRS.gbeFork}/custom`, include: true, mode: 'replace', why: 'user-imported emulator dll, no download source' },
 
   // Excluded because it is a secret or tied to this Windows account or machine.
-  { path: 'epic_tokens.enc', include: false, why: 'secret: Epic sign-in (DPAPI, machine-bound)' },
-  { path: 'steam_session.enc', include: false, why: 'secret: Steam sign-in' },
+  ...STORE_ACCOUNTS.map(({ file, secret }) => ({ path: file, include: false, why: `secret: ${secret}` })),
   { path: 'cfg/secret.key', include: false, why: 'secret: DPAPI-held key of this Windows account' },
-  { path: 'cfg/xbox-auth.json', include: false, why: 'secret: Xbox session' },
-  { path: 'cfg/retroachievements-auth.json', include: false, why: 'secret: RetroAchievements API key' },
-  { path: 'cfg/psn-auth.json', include: false, why: 'secret: PlayStation session' },
-  { path: 'cfg/ubisoft-auth.json', include: false, why: 'secret: Ubisoft session' },
   { path: '.updaterId', include: false, why: 'machine identity' },
   { path: 'cfg/mainWindowState.json', include: false, why: 'window bounds of this monitor layout' },
   { path: 'cfg/overlayBounds.json', include: false, why: 'overlay bounds of this monitor layout' },

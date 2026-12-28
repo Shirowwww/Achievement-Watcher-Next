@@ -2893,8 +2893,6 @@ require('./translations.js').register({
   reloadConfig: () => startEngines(),
   getMainWindow: () => MainWin,
 });
-require('./rockstarAccount.js').register({ userData, debug, t, getMainWindow: () => MainWin });
-require('./eaAccount.js').register({ userData, debug, t, getConfig: () => configJS, getMainWindow: () => MainWin });
 
 // A crash of this app can leave its Watchdog running, holding WS port 8082 and the instance lock,
 // so look for one once before the first launch. Asynchronous: the renderer's synchronous IPC waits
@@ -3739,13 +3737,7 @@ async function runPassJobs(jobs) {
 
 // Each import keeps its own six-hour stamp, so a catch-up pass costs nothing for a recent one.
 function refreshAccountLibraries() {
-  const accounts = require('./accounts.js');
-  return runPassJobs([
-    ['psn', accounts.refreshPsnInBackground],
-    ['xbox', accounts.refreshXboxInBackground],
-    ['retroachievements', accounts.refreshRetroAchievementsInBackground],
-    ['ea', require('./eaAccount.js').refreshInBackground],
-  ]);
+  return runPassJobs(require('./accounts.js').backgroundRefreshes());
 }
 
 function refreshToolReleases() {

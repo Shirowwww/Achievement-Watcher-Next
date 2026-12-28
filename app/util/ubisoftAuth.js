@@ -7,9 +7,7 @@
   renewed through Ubisoft's sessions service. Nothing here touches Electron; every request takes its fetch.
 */
 
-const fs = require('fs');
-const path = require('path');
-const { writeFileAtomicSync } = require('./replaceFile.js');
+const { authStore, cleanName } = require('./storeAuth.js');
 
 // The Ubisoft Connect desktop client's application: the entitlements service only accepts its tickets.
 const APP_ID = 'f68a4bb5-608a-4ff2-8123-be8ef797e0a6';
@@ -24,26 +22,11 @@ const WEB_ORIGIN = 'https://connect.ubisoft.com';
 
 const TICKET_RE = /^[A-Za-z0-9._~+/=-]{20,8192}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_NAME = 64;
 const REQUEST_TIMEOUT_MS = 20000;
 // A ticket this close to its end is renewed first, so a request never leaves with a dying one.
 const EXPIRY_MARGIN_MS = 2 * 60 * 1000;
 
-const authFile = (userDataDir) => path.join(userDataDir, 'cfg', 'ubisoft-auth.json');
-
-function settings(options = {}) {
-  return {
-    file: authFile(options.userDataDir || require('./userDataPath.js').userDataDir()),
-    cipher: options.cipher || require('./aes.js'),
-  };
-}
-
-const cleanName = (value) =>
-  Array.from(String(value || ''))
-    .filter((ch) => ch.charCodeAt(0) >= 32 && ch.charCodeAt(0) !== 127)
-    .join('')
-    .trim()
-    .slice(0, MAX_NAME);
+const store = authStore({ id: 'ubisoft', isValid: (state) => UUID_RE.test(String(state.userId || '')), unsealedError: 'ubisoft-no-keyring' });
 
 /*
   A session record (the page's PRODloginData, its PRODrememberMe, or a sessions answer) to
@@ -82,38 +65,6 @@ function sessionFromStorage(values) {
 }
 
 const isUsable = (state, now = Date.now()) => !!(state && TICKET_RE.test(String(state.ticket || '')) && Number(state.expiresAt) - EXPIRY_MARGIN_MS > now);
-
-function readState(options) {
-  const { file, cipher } = settings(options);
-  try {
-    const state = JSON.parse(cipher.decrypt(fs.readFileSync(file, 'utf8')));
-    return state && UUID_RE.test(String(state.userId || '')) ? state : null;
-  } catch {
-    return null;
-  }
-}
-
-/*
-  Refuses to write what the installation key did not seal: the legacy format's key is public, and a
-  session readable by anybody holding the file is worse than signing in again (no keyring on Linux).
-*/
-function writeState(options, state) {
-  const { file, cipher } = settings(options);
-  const sealed = cipher.encrypt(JSON.stringify(state));
-  if (!String(sealed).startsWith('v2:')) throw Object.assign(new Error('ubisoft-no-keyring'), { code: 'ubisoft-no-keyring' });
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  writeFileAtomicSync(file, sealed);
-}
-
-function clear(options) {
-  fs.rmSync(settings(options).file, { force: true });
-}
-
-function status(options) {
-  const state = readState(options);
-  if (!state) return { connected: false };
-  return { connected: true, displayName: state.displayName || '', needsReconnect: !!state.needsReconnect };
-}
 
 // The headers every ubiservices call carries. `session` is { ticket, sessionId }.
 function apiHeaders(session, extra = {}) {
@@ -221,17 +172,14 @@ async function openSession(fetchImpl, state, { now = Date.now() } = {}) {
 }
 
 module.exports = {
+  ...store,
   APP_ID,
   API_HOSTS,
   SIGN_IN_URL,
   apiHeaders,
   apiRequest,
-  clear,
   isUsable,
   openSession,
   parseSession,
-  readState,
   sessionFromStorage,
-  status,
-  writeState,
 };

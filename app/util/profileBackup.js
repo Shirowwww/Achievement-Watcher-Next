@@ -12,20 +12,10 @@ const inventory = require('./profileInventory.js');
 const archive = require('./profileArchive.js');
 const playtimeFile = require('./playtimeFile.js');
 const { PLAYTIME_REGISTRY_ROOT } = require('./dataLayout.js');
+const { STORE_ACCOUNTS } = require('./storeAccounts.js');
 
 const PLAYTIME_KEY = PLAYTIME_REGISTRY_ROOT;
 const OPTIONS_REL = 'cfg/options.ini';
-const SIGN_IN_FILES = [
-  ['epic', 'epic_tokens.enc'],
-  ['steam', 'steam_session.enc'],
-  ['xbox', 'cfg/xbox-auth.json'],
-  ['retroachievements', 'cfg/retroachievements-auth.json'],
-  ['psn', 'cfg/psn-auth.json'],
-  ['rockstar', 'cfg/rockstar-auth.json'],
-  ['ea', 'cfg/ea-auth.json'],
-  ['ubisoft', 'cfg/ubisoft-auth.json'],
-  ['gog', 'cfg/gog-auth.json'],
-];
 
 // Playtime counters behind an object so tests never touch the real hive. Without a registry (Linux)
 // they live in cfg/playtime.json, which is then carried in the manifest rather than as a file.
@@ -81,7 +71,7 @@ function scrubOptionsIni(text) {
 }
 
 function signedOutAccounts(userDataDir, hadEmulatorPassword) {
-  const accounts = SIGN_IN_FILES.filter(([, rel]) => fs.existsSync(path.join(userDataDir, ...rel.split('/')))).map(([key]) => key);
+  const accounts = STORE_ACCOUNTS.filter(({ file }) => fs.existsSync(path.join(userDataDir, ...file.split('/')))).map(({ id }) => id);
   return hadEmulatorPassword ? [...accounts, 'emulator'] : accounts;
 }
 
