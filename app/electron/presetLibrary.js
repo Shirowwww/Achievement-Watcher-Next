@@ -298,7 +298,7 @@ ipcMain.handle('import-san-theme', async (event, opts = {}) => {
 ipcMain.handle('import-san-package', async (event, opts = {}) => {
   try {
     const file = typeof opts.file === 'string' ? opts.file : '';
-    const groups = Array.isArray(opts.groups) ? opts.groups.filter((id) => typeof id === 'string').slice(0, 64) : [];
+    const groups = Array.isArray(opts.groups) ? opts.groups.filter((id) => typeof id === 'string') : [];
     if (!file || !groups.length) return { ok: false, error: 'nothing-to-import' };
     const out = sanPackage.installPackage({
       file,

@@ -703,6 +703,18 @@ test('a theme using SAN custom files brings the card and pictures SAN draws it w
   assert.ok(!out.report.assets.some((asset) => asset.code === 'asset-missing'), 'nothing is reported missing');
 });
 
+test('a SAN custom card keeps the pictures its own stylesheet names', (t) => {
+  const dirs = workspace(t);
+  const custom = sanCustomFiles(dirs.root);
+  fs.appendFileSync(path.join(custom, 'notify', 'presets', 'ps5', 'styles.css'), '\n#outerwrapper { background: url("../../../img/pack_logo.png"); }');
+
+  const out = install(dirs, customFilesTheme(dirs), { sanCustomFilesDir: custom });
+
+  assert.equal(out.ok, true, out.error);
+  assert.deepEqual(out.report.brought, ['ps5']);
+  assert.ok(fs.existsSync(path.join(dirs.presets, out.name, 'assets', 'san-layout-pack_logo.png')));
+});
+
 test('without SAN custom files on this machine the theme keeps the stock card', (t) => {
   const dirs = workspace(t);
 

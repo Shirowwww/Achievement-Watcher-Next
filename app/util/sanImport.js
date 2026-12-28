@@ -94,6 +94,15 @@ function readSanTheme(file) {
   return path.basename(file).toLowerCase() === SAN_MANIFEST ? readThemeFolder(file) : readThemeZip(file);
 }
 
+// A damaged entry fails with the code of an archive that does not open, not with the zip library's own words.
+function entryData(entry) {
+  try {
+    return entry.getData();
+  } catch {
+    throw new Error('unreadable-theme');
+  }
+}
+
 function readThemeZip(file) {
   let entries;
   try {
@@ -130,7 +139,7 @@ function readThemeZip(file) {
     if (!clean || clean !== raw) return fail('unsafe-path', { path: raw });
     if (sanRuntime.isRuntimeEntry(clean)) {
       // Kept aside for the custom runtime, which checks each file itself before anything is written.
-      runtimeFiles.set(clean, { name: clean.slice(clean.lastIndexOf('/') + 1), size: entry.header.size, read: () => entry.getData() });
+      runtimeFiles.set(clean, { name: clean.slice(clean.lastIndexOf('/') + 1), size: entry.header.size, read: () => entryData(entry) });
       continue;
     }
     const parts = clean.split('/');
@@ -139,7 +148,7 @@ function readThemeZip(file) {
       rejected.push({ name: raw, code: 'asset-rejected' });
       continue;
     }
-    const record = { name, size: entry.header.size, read: () => entry.getData() };
+    const record = { name, size: entry.header.size, read: () => entryData(entry) };
     if (parts.length === 3) {
       // assets/<sound folder>/<file>: what SAN exports for "play a random sound from a folder".
       const folder = parts[1].toLowerCase();
@@ -151,7 +160,12 @@ function readThemeZip(file) {
   }
 
   if (!manifestEntry) return fail('missing-theme-manifest');
-  const parsed = parseUserTheme(manifestEntry.getData().toString('utf8'));
+  let parsed;
+  try {
+    parsed = parseUserTheme(entryData(manifestEntry).toString('utf8'));
+  } catch (err) {
+    return fail(err.message);
+  }
   if (!parsed.ok) return parsed;
   return { ok: true, theme: parsed.theme, files, folders, rejected, runtimeFiles, source: 'package' };
 }
@@ -469,24 +483,28 @@ function nextFreeName(presetsDir, name, taken) {
   return free || '';
 }
 
-function madeFromSanTheme(dir, label) {
-  if (!sanEngine.isSanPreset(dir)) return false;
+// The package module a preset was made from when it comes from the SAN theme `label`: '' when it names
+// none, null when the preset is anything else.
+function sanModuleOf(dir, label) {
+  if (!sanEngine.isSanPreset(dir)) return null;
   try {
     const origin = JSON.parse(fs.readFileSync(path.join(dir, PRESET_PACKAGE_FILE), 'utf8')).origin || {};
-    return origin.app === SAN_ORIGIN_APP && origin.name === label;
+    return origin.app === SAN_ORIGIN_APP && origin.name === label ? text(origin.module) : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
 /*
   Where an 'auto' import goes: over the preset an earlier import made from the same SAN theme, so a
   second run refreshes rather than piles up copies, else the first free name. Anything else, the
-  user's own presets included, is never replaced.
+  user's own presets included, is never replaced. Two modules of a package may each have a theme of
+  that name: `module` tells them apart, and a preset that names no module may be either.
 */
-function autoTarget(presetsDir, name, taken, label) {
+function autoTarget(presetsDir, name, taken, label, module = '') {
   const usable = nameCandidates(name).filter((candidate) => candidate && !taken.has(candidate.toLowerCase()));
-  const earlier = usable.find((candidate) => madeFromSanTheme(path.join(presetsDir, candidate), label));
+  const made = usable.map((candidate) => ({ candidate, from: sanModuleOf(path.join(presetsDir, candidate), label) })).filter((entry) => entry.from !== null);
+  const earlier = (made.find((entry) => entry.from === module) || made.find((entry) => !entry.from || !module) || {}).candidate;
   if (earlier) return { name: earlier, replace: true };
   const free = usable.find((candidate) => !fs.existsSync(path.join(presetsDir, candidate)));
   return free ? { name: free, replace: false } : null;
@@ -571,7 +589,7 @@ function installPreset({
   const existed = installedHere || taken.has(name.toLowerCase());
   let replacing = false;
   if (duplicate === 'auto') {
-    const target = autoTarget(presetsDir, name, taken, text(origin.name));
+    const target = autoTarget(presetsDir, name, taken, text(origin.name), text(origin.module));
     if (!target) return fail('duplicate', { name });
     name = target.name;
     replacing = target.replace;
@@ -591,12 +609,14 @@ function installPreset({
 
   const report = { types: [], kept: 0, unknown: [], missing: [], assets: [...rejected], layouts: [], label: text(origin.name), sanVersion: text(origin.version) };
 
-  const collector = assetCollector((value, kind) => lookupFile(value, kind));
+  let reading = '';
+  const collector = assetCollector((value, kind) => lookupFile(value, kind, reading));
   // Cards the theme's package brought (sanPackage.js): `block` is the theme's `sanLayouts`.
   const cards = Object.keys((layouts && layouts.block) || {});
   const cleanTypes = {};
   for (const type of engine.TYPES) {
     if (!themes[type]) continue;
+    reading = type;
     const cleaned = sanTheme.cleanCustomisation(themes[type], { resolveAsset: collector.resolve, layouts: cards });
     cleanTypes[type] = cleaned.customisation;
     report.types.push(type);
@@ -638,7 +658,7 @@ function installPreset({
     const sounds = {};
     for (const type of Object.keys(cleanTypes)) {
       const raw = themes[type] || {};
-      sounds[type] = installSounds(raw, { soundsDir, lookupFile: (value) => lookupFile(value, 'sound'), lookupFolder, created: createdSounds, report });
+      sounds[type] = installSounds(raw, { soundsDir, lookupFile: (value) => lookupFile(value, 'sound', type), lookupFolder, created: createdSounds, report });
     }
 
     const theme = {
@@ -664,7 +684,7 @@ function installPreset({
       tags: ['imported', 'san'],
       createdAt: new Date().toISOString(),
       app: { createdWith: String(appVersion || '').slice(0, 32), minVersion: '' },
-      origin: { app: SAN_ORIGIN_APP, format: SAN_ORIGIN_FORMAT, version: theme.sanVersion, name: theme.label },
+      origin: { app: SAN_ORIGIN_APP, format: SAN_ORIGIN_FORMAT, version: theme.sanVersion, name: theme.label, ...(origin.module ? { module: text(origin.module).slice(0, 80) } : {}) },
       // The preset's own sound for an ordinary unlock; `sanSounds` keeps what each state plays.
       sound: mainSound,
       sanSounds: sounds,
@@ -828,6 +848,7 @@ function installSanSetup({ configFile, presetsDir, soundsDir, appVersion = '', d
 }
 
 module.exports = {
+  entryData,
   SAN_ORIGIN_APP,
   SAN_ORIGIN_FORMAT,
   SAN_LIMITS,

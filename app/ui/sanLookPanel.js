@@ -157,10 +157,17 @@ function fill(text, values) {
   return String(interpolate(String(text), values));
 }
 
-// #rrggbbaa keeps its alpha: the colour input only edits the #rrggbb part.
+// The colour input only takes and edits #rrggbb: any other way of writing a colour is read by the
+// browser, black when it is none, and its transparency kept apart as #rrggbbaa writes it.
 function colorParts(value) {
-  const raw = typeof value === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value) ? value : '#000000';
-  return { rgb: raw.slice(0, 7), alpha: raw.slice(7) };
+  if (/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value)) return { rgb: value.slice(0, 7), alpha: value.slice(7) };
+  const pen = document.createElement('canvas').getContext('2d');
+  pen.fillStyle = String(value || '');
+  const seeThrough = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(pen.fillStyle);
+  if (!seeThrough) return { rgb: pen.fillStyle, alpha: '' };
+  const hex = (number) => Math.round(number).toString(16).padStart(2, '0');
+  const [, red, green, blue, alpha] = seeThrough;
+  return { rgb: `#${hex(red)}${hex(green)}${hex(blue)}`, alpha: hex(alpha * 255) };
 }
 
 /**
@@ -471,6 +478,14 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
    */
   function render(nextLook, nextView) {
     if (Object.keys(pending).length) flush();
+    // A first save only brings the way back to the theme: the field being typed in stays as it is.
+    const head = root.querySelector('.pd-san-top');
+    const onlyEdited = head && look && nextLook && nextLook.values === look.values && nextLook.edited !== look.edited;
+    if (onlyEdited && JSON.stringify(nextView) === JSON.stringify(view)) {
+      look = nextLook;
+      head.replaceWith(headRow());
+      return;
+    }
     // Values read again from the theme (another theme, a restore) start a history of their own.
     if (!nextLook || !look || nextLook.values !== look.values) {
       history = [];

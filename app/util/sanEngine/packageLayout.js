@@ -138,6 +138,22 @@ function baseOf(value) {
   return raw.slice(raw.lastIndexOf('/') + 1);
 }
 
+// The file names a url() may mean: as written, without what follows `?` or `#`, and with its `%20` read.
+function namesOf(value) {
+  const base = baseOf(value);
+  const bare = base.replace(/[?#].*$/, '');
+  try {
+    return [...new Set([base, bare, decodeURIComponent(bare)])];
+  } catch {
+    return [base, bare];
+  }
+}
+
+// Between quotes, a name may hold brackets and the other quote.
+const PACKAGE_URL_RE = /url\(\s*(?:"([^"\n]*)"|'([^'\n]*)'|([^'"()]*))\s*\)/i;
+const EVERY_PACKAGE_URL_RE = new RegExp(PACKAGE_URL_RE.source, 'gi');
+const urlValue = (match) => (match[1] ?? match[2] ?? match[3]).trim();
+
 const SVG_DATA_URL_RE = /url\(\s*(["'])(data:image\/svg\+xml(?!;base64)[,;][\s\S]*?)\1\s*\)/gi;
 const UNSAFE_SVG_RE = /<script|<foreignobject|<!entity|<style|\son[a-z]+\s*=|javascript:|href\s*=\s*["']?(?:https?:|\/\/)/i;
 const BLANK_SVG_URL = 'url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2F%3E")';
@@ -174,24 +190,29 @@ function adaptPackageCss(text, fileFor) {
   if (typeof text !== 'string' || Buffer.byteLength(text, 'utf8') > LIMITS.cssBytes) return { css: '', files: [] };
   const files = new Set();
   const local = (value, kind) => {
-    const name = fileFor(baseOf(value), kind);
-    if (name) files.add(name);
-    return name ? `assets/${name}` : '';
+    const known = kind === 'font' ? FONT_EXT_RE : IMAGE_EXT_RE;
+    for (const base of namesOf(value)) {
+      const name = known.test(base) ? fileFor(base, kind) : '';
+      if (!name) continue;
+      files.add(name);
+      return `assets/${name}`;
+    }
+    return '';
   };
   let css = encodedSvgUrls(withoutComments(text));
   css = css.replace(/@font-face\s*\{([^}]*)\}\s*/g, (whole, body) => {
-    const src = /url\(\s*(['"]?)([^'"()]*)\1\s*\)/i.exec(body);
+    const src = PACKAGE_URL_RE.exec(body);
     const family = /font-family\s*:\s*(["'][\w .-]{1,60}["'])\s*;?/i.exec(body);
-    const target = src && family && FONT_EXT_RE.test(baseOf(src[2])) ? local(src[2], 'font') : '';
+    const target = src && family ? local(urlValue(src), 'font') : '';
     if (!target) return '';
     const weight = /font-weight\s*:\s*([\w ]{1,20});?/i.exec(body);
     const style = /font-style\s*:\s*([a-z]{1,20});?/i.exec(body);
     const extra = `${weight ? ` font-weight: ${weight[1].trim()};` : ''}${style ? ` font-style: ${style[1]};` : ''}`;
     return `@font-face { font-family: ${family[1]}; src: url("${target}");${extra} }\n`;
   });
-  css = css.replace(/url\(\s*(['"]?)([^'"()]*)\1\s*\)/gi, (whole, quote, value) => {
-    const target = value.trim();
-    if (target.startsWith('assets/') || /^(?:#|data:)/i.test(target) || !IMAGE_EXT_RE.test(baseOf(target))) return whole;
+  css = css.replace(EVERY_PACKAGE_URL_RE, (whole, ...parts) => {
+    const target = urlValue([whole, ...parts]);
+    if (target.startsWith('assets/') || /^(?:#|data:)/i.test(target)) return whole;
     const name = local(target, 'image');
     return name ? `url("${name}")` : whole;
   });

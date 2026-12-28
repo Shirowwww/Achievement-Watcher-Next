@@ -85,7 +85,7 @@ function zipList(file) {
     return fail(/duplicate entry/i.test(err.message || '') ? 'duplicate-entry' : 'unreadable-theme');
   }
   if (entries.length > SAN_LIMITS.entries) return fail('too-many-files');
-  const list = entries.filter((entry) => !entry.isDirectory).map((entry) => ({ path: entry.entryName, size: entry.header.size, read: () => entry.getData() }));
+  const list = entries.filter((entry) => !entry.isDirectory).map((entry) => ({ path: entry.entryName, size: entry.header.size, read: () => sanImport.entryData(entry) }));
   return collect(list);
 }
 
@@ -154,10 +154,15 @@ function readNestedSan(entry) {
     }
     const clean = safePackagePath(raw);
     const name = clean ? clean.slice(clean.lastIndexOf('/') + 1) : '';
-    if (clean && clean.startsWith('assets/') && sanImport.isCarriedFile(name)) files.push({ name, size: one.header.size, read: () => one.getData() });
+    if (clean && clean.startsWith('assets/') && sanImport.isCarriedFile(name)) files.push({ name, size: one.header.size, read: () => sanImport.entryData(one) });
   }
   if (!manifest) return fail('missing-theme-manifest');
-  const parsed = sanImport.parseUserTheme(manifest.getData().toString('utf8'));
+  let parsed;
+  try {
+    parsed = sanImport.parseUserTheme(sanImport.entryData(manifest).toString('utf8'));
+  } catch (err) {
+    return fail(err.message);
+  }
   return parsed.ok ? { ok: true, theme: parsed.theme, files } : parsed;
 }
 
@@ -177,7 +182,7 @@ function presetIdOf(customisation) {
 /*
   The package read into its parts: themes grouped by module and label (one AW Next preset each,
   its states from the files' type suffixes), the cards by id, and every picture, font and sound by
-  lower-case name. `only` keeps the module a picked card file sits in.
+  lower-case name, each with where it lies. `only` keeps the module a picked card file sits in.
 */
 function parsePackage(listed, { only = '' } = {}) {
   const files = new Map();
@@ -186,6 +191,7 @@ function parsePackage(listed, { only = '' } = {}) {
   const groups = new Map();
   const refused = [];
   const sans = [];
+  const keep = (map, key, record) => map.set(key, [...(map.get(key) || []), record]);
   for (const entry of listed.entries) {
     const parts = entry.path.split('/');
     const name = parts[parts.length - 1];
@@ -203,13 +209,9 @@ function parsePackage(listed, { only = '' } = {}) {
       continue;
     }
     if (!sanImport.isCarriedFile(name)) continue;
-    const record = { name, size: entry.size, read: entry.read };
-    if (!files.has(name.toLowerCase())) files.set(name.toLowerCase(), record);
-    if (parts.length > 1 && sanTheme.assetAccepts('sound', name)) {
-      const folder = parts[parts.length - 2].toLowerCase();
-      if (!folders.has(folder)) folders.set(folder, []);
-      folders.get(folder).push(record);
-    }
+    const record = { name, path: entry.path, size: entry.size, read: entry.read };
+    keep(files, name.toLowerCase(), record);
+    if (parts.length > 1 && sanTheme.assetAccepts('sound', name)) keep(folders, parts[parts.length - 2].toLowerCase(), record);
   }
   for (const entry of sans) {
     const parts = entry.path.split('/');
@@ -220,15 +222,37 @@ function parsePackage(listed, { only = '' } = {}) {
       refused.push({ name: entry.path, code: nested.error });
       continue;
     }
-    for (const record of nested.files) if (!files.has(record.name.toLowerCase())) files.set(record.name.toLowerCase(), record);
+    for (const record of nested.files) keep(files, record.name.toLowerCase(), { ...record, path: `${entry.path}/${record.name}` });
     const label = text(nested.theme.label).trim().slice(0, 80) || parts[parts.length - 1].replace(/_(main|semi|rare|plat)\.san$/i, '');
     const id = `${module}/${label}`;
-    if (!groups.has(id)) groups.set(id, { id, module, label, themes: {}, version: text(nested.theme.version) });
+    if (!groups.has(id)) groups.set(id, { id, module, label, root: parts.slice(0, -2).join('/'), themes: {}, sources: {}, version: text(nested.theme.version) });
     const group = groups.get(id);
     const type = typeOf(nested.theme, parts[parts.length - 1]);
-    if (!group.themes[type]) group.themes[type] = nested.theme;
+    if (group.themes[type]) continue;
+    group.themes[type] = nested.theme;
+    group.sources[type] = entry.path;
   }
   return { files, folders, layouts, groups, refused, scripts: listed.scripts, skipped: listed.skipped };
+}
+
+const isUnder = (record, folder) => record.path.startsWith(`${folder}/`);
+
+// The file a group means by a name: what its state's own .san holds, else its other states, else its
+// module's shared files, else any file of that name.
+function fileOf(parsed, group, name, type) {
+  const found = parsed.files.get(name.toLowerCase()) || [];
+  const homes = [group.sources[type], ...Object.values(group.sources), group.root].filter(Boolean);
+  for (const home of homes) {
+    const own = found.find((record) => isUnder(record, home));
+    if (own) return own;
+  }
+  return found[0] || null;
+}
+
+function soundFolderOf(parsed, group, name) {
+  const found = parsed.folders.get(name.toLowerCase()) || [];
+  const own = group.root ? found.filter((record) => isUnder(record, group.root)) : [];
+  return own.length ? own : found;
 }
 
 // The card files for an id: the module's own first, else any module's.
@@ -266,9 +290,11 @@ function readSource(file) {
     const presetDir = path.dirname(path.resolve(file));
     const moduleDir = path.dirname(path.dirname(presetDir));
     if (path.basename(path.dirname(presetDir)).toLowerCase() !== 'presets') return fail('not-a-package');
-    const root = path.dirname(moduleDir);
-    const listed = folderList(root);
-    return listed.ok ? { ok: true, listed, only: path.basename(moduleDir) } : listed;
+    const listed = folderList(path.dirname(moduleDir));
+    if (listed.ok) return { ok: true, listed, only: path.basename(moduleDir) };
+    // Cards at the top of the package: the folder above is the user's own, and may hold anything.
+    const alone = folderList(moduleDir);
+    return alone.ok ? { ok: true, listed: alone, only: '' } : listed;
   }
   const listed = zipList(file);
   return listed.ok ? { ok: true, listed, only: '' } : listed;
@@ -305,20 +331,27 @@ function listPackage(file) {
   A picture or font a card's stylesheet names, checked by its bytes and stored under a name of its
   own in the preset. Answers the stored name, or '' when it is missing or not what it claims.
 */
-function cardFileStore(parsed, report) {
+function cardFileStore(find, report) {
   const stored = new Map();
   const files = [];
+  // Letters a file name or a checked url() cannot keep become "_", so two names can end up alike.
+  const freeName = (name) => {
+    const ext = path.extname(name);
+    let free = name;
+    for (let i = 2; files.some((file) => file.name.toLowerCase() === free.toLowerCase()); i += 1) free = `${name.slice(0, -ext.length)}-${i}${ext}`;
+    return free;
+  };
   const fileFor = (base, kind) => {
     const key = `${kind}:${base.toLowerCase()}`;
     if (stored.has(key)) return stored.get(key);
-    const record = parsed.files.get(base.toLowerCase());
+    const record = find(base);
     let name = '';
     if (record && record.size <= SAN_LIMITS.fileBytes && sanTheme.assetAccepts(kind, record.name)) {
       const data = record.read();
       const ext = sanTheme.extensionOf(record.name);
       const valid = kind === 'font' ? Boolean(fontKind(data)) : ext === '.svg' ? sanTheme.isSafeSvg(data) : imageMatches(imageKind(data), ext);
       if (valid) {
-        name = `${LAYOUT_FILE_PREFIX}${sanImport.safeFileName(record.name)}`;
+        name = freeName(`${LAYOUT_FILE_PREFIX}${sanImport.safeFileName(record.name).replace(/[()]/g, '_')}`);
         files.push({ name, data });
       } else report.push({ name: record.name, code: 'asset-rejected' });
     }
@@ -334,9 +367,9 @@ function imageMatches(kind, ext) {
 }
 
 // The Xbox Series X adapter's laurels: the package's own when they are GIFs, else AW Next's copies.
-function laurels(parsed, files) {
+function laurels(find, files) {
   const pick = (packageName, bundledName, key) => {
-    const record = parsed.files.get(packageName);
+    const record = find(packageName);
     let data = record && record.size <= sanRuntime.LIMITS.assetBytes ? record.read() : null;
     if (!data || imageKind(data) !== 'gif') data = sanRuntime.bundledRecord(bundledName).read();
     const name = `${LAYOUT_FILE_PREFIX}${key}.gif`;
@@ -352,7 +385,8 @@ function laurels(parsed, files) {
   or its default one, draws instead.
 */
 function cardsToInstall(parsed, group, skip, report) {
-  const store = cardFileStore(parsed, report);
+  const find = (name) => fileOf(parsed, group, name);
+  const store = cardFileStore(find, report);
   const block = {};
   const files = [];
   for (const id of cardsOf(group)) {
@@ -371,7 +405,7 @@ function cardsToInstall(parsed, group, skip, report) {
     const xbox = id === sanRuntime.XBOX_PRESET;
     const dims = xbox ? sanRuntime.XBOX_DIMENSIONS : html.dims || DEFAULT_DIMS;
     block[id] = { html: `assets/${htmlName}`, styles: `assets/${cssName}`, width: dims.width, height: dims.height, offset: dims.offset };
-    if (xbox) Object.assign(block[id], { adapter: sanRuntime.XBOX_ADAPTER, paintPadding: sanRuntime.XBOX_PAINT_PADDING, assets: laurels(parsed, files) });
+    if (xbox) Object.assign(block[id], { adapter: sanRuntime.XBOX_ADAPTER, paintPadding: sanRuntime.XBOX_PAINT_PADDING, assets: laurels(find, files) });
   }
   if (!Object.keys(block).length) return null;
   const needed = new Set(files.map((file) => file.name));
@@ -380,11 +414,11 @@ function cardsToInstall(parsed, group, skip, report) {
 
 function installGroup(parsed, group, opts) {
   const main = group.themes.main || Object.values(group.themes)[0];
-  const lookupFile = (value) => {
+  const lookupFile = (value, kind, type) => {
     const base = sanTheme.baseName(value);
-    return parsed.files.get(base.toLowerCase()) || (opts.sanImagesDir && base ? sanImport.diskRecord(path.join(opts.sanImagesDir, base)) : null);
+    return fileOf(parsed, group, base, type) || (opts.sanImagesDir && base ? sanImport.diskRecord(path.join(opts.sanImagesDir, base)) : null);
   };
-  const lookupFolder = (value) => parsed.folders.get(sanTheme.baseName(value).toLowerCase()) || [];
+  const lookupFolder = (value) => soundFolderOf(parsed, group, sanTheme.baseName(value));
   // The original Xbox Series X theme keeps the runtime AW Next already has for it.
   const inspected = sanRuntime.inspect({ theme: main, manifest: null, files: new Map(), lookupFile });
   const runtime = inspected.status === 'ready' ? inspected : null;
@@ -396,7 +430,7 @@ function installGroup(parsed, group, opts) {
     name: group.label,
     themes,
     settings: sanImport.SAN_DEFAULT_SETTINGS,
-    origin: { name: group.label, version: group.version },
+    origin: { name: group.label, version: group.version, module: group.module },
     lookupFile,
     lookupFolder,
     rejected: refused,
@@ -428,7 +462,12 @@ function installPackage({ file, groups = [], presetsDir, soundsDir, appVersion =
   const installed = [];
   const failed = [];
   for (const group of picked) {
-    const out = installGroup(parsed, group, { presetsDir, soundsDir, appVersion, reservedNames, takenNames, sanImagesDir });
+    let out;
+    try {
+      out = installGroup(parsed, group, { presetsDir, soundsDir, appVersion, reservedNames, takenNames, sanImagesDir });
+    } catch (err) {
+      out = fail(String(err.message || err));
+    }
     if (out.ok) installed.push(out);
     else failed.push({ name: group.label, error: out.error });
   }
@@ -500,7 +539,7 @@ function customFilesAssets(customFilesDir) {
     }
     for (const name of names.slice(0, CUSTOM_FILES_LIMIT)) {
       const record = sanImport.diskRecord(path.join(customFilesDir, folder, name));
-      if (record && !files.has(name.toLowerCase())) files.set(name.toLowerCase(), record);
+      if (record && !files.has(name.toLowerCase())) files.set(name.toLowerCase(), [record]);
     }
   }
   return files;
@@ -538,7 +577,7 @@ function customFilesLayouts(customFilesDir, ids, report = []) {
   if (!layouts.size) return null;
   const parsed = { files: customFilesAssets(customFilesDir), layouts };
   const themes = Object.fromEntries([...layouts.values()].map((entry) => [entry.id, { customisation: { preset: entry.id } }]));
-  return cardsToInstall(parsed, { module: '', themes }, '', report);
+  return cardsToInstall(parsed, { module: '', themes, sources: {} }, '', report);
 }
 
 module.exports = {

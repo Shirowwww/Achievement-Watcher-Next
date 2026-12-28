@@ -9,6 +9,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const Module = require('node:module');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
@@ -105,6 +106,26 @@ test('an imported package theme keeps its own card, cleaned, with the files it n
   assert.ok(!fs.readdirSync(path.join(dir, 'assets')).some((name) => /\.(js|ps1)$/.test(name)), 'no script is ever copied');
   const page = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   assert.match(page, /<template id="aw-san-layout-glow">[\s\S]*glow-frame/);
+});
+
+test('a card keeps a picture whose name holds a space, brackets, an apostrophe or a query', (t) => {
+  const picture = fs.readFileSync(path.join(FIXTURE, 'Asset', 'img', 'glow_bg.png'));
+  const names = { '"../img/bg (1).png"': 'bg (1).png', '"../img/player\'s bg.png"': "player's bg.png", '"../img/bg%20(2).png"': 'bg (2).png', "'../img/bg.png?v=2'": 'bg.png' };
+  for (const [written, name] of Object.entries(names)) {
+    const dirs = workspace(t);
+    const entries = fixtureEntries().map((entry) =>
+      entry.name === 'Glow/presets/glow/styles.css' ? { name: entry.name, data: entry.data.toString('utf8').replace('"../../../img/glow_bg.png"', written) } : entry
+    );
+    const file = path.join(dirs.root, 'patcher.san');
+    fs.writeFileSync(file, rawZip([...entries, { name: `Asset/img/${name}`, data: picture }]));
+
+    const [one] = install(dirs, file).installed;
+
+    assert.deepEqual(one.report.brought, ['glow'], `${written} lost the card`);
+    const dir = path.join(dirs.presets, 'GLOW');
+    const drawn = /background: var\(--primarycolor\) url\("(assets\/[^"]+)"\)/.exec(fs.readFileSync(path.join(dir, 'layout-glow.css'), 'utf8'));
+    assert.ok(drawn && fs.existsSync(path.join(dir, drawn[1])), `${written} is not drawn`);
+  }
 });
 
 test('a package entry that leaves the package, or is too large, refuses the whole import', (t) => {
@@ -233,4 +254,155 @@ test('newer SAN text variables fill custom text, and {percent} replaces the prin
   assert.equal(lines.unlockmsg, 'Rare - 3.1%');
   assert.equal(lines.desc, 'All done in Quake', 'an unknown count leaves no double space');
   assert.equal(engine.textLines({ usecustomtext: true, customtexttitle: '{nope}' }, { type: 'main', title: 'Ace' }, strings).title, '{nope}');
+});
+
+// One byte of the stored data changed: the archive still opens, the entry no longer matches its checksum.
+function damaged(san) {
+  const bytes = Buffer.from(san);
+  bytes[40 + bytes.readUInt16LE(26)] ^= 0xff;
+  return bytes;
+}
+
+test('a damaged theme in a package leaves the others importable', (t) => {
+  const dirs = workspace(t);
+  const good = sanOf(path.join(FIXTURE, 'Glow', 'themes', 'Glow_main.json'));
+  const file = fixturePackage(dirs, [{ name: 'Glow/themes/Broken_main.san', data: damaged(good) }]);
+
+  const listed = sanPackage.listPackage(file);
+
+  assert.deepEqual(listed.groups.map((group) => group.id), ['Glow/GLOW']);
+  assert.deepEqual(listed.refused, [{ name: 'Glow/themes/Broken_main.san', code: 'unreadable-theme' }]);
+  assert.equal(install(dirs, file).ok, true);
+});
+
+test('a damaged .san fails with the same code as one that does not open', (t) => {
+  const dirs = workspace(t);
+  const file = path.join(dirs.root, 'broken.san');
+  fs.writeFileSync(file, damaged(sanOf(path.join(FIXTURE, 'Glow', 'themes', 'Glow_main.json'))));
+
+  const out = sanImport.installSanTheme({ file, presetsDir: dirs.presets, soundsDir: dirs.sounds, sanImagesDir: '', sanCustomFilesDir: '' });
+
+  assert.deepEqual(out, { ok: false, error: 'unreadable-theme' });
+});
+
+const pngOf = (mark) => Buffer.concat([Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'), Buffer.from([mark, mark, mark, mark])]);
+
+function themeFile(label, customisation, assets = {}) {
+  const zip = new AdmZip();
+  zip.addFile('usertheme.json', Buffer.from(JSON.stringify({ label, customisation })));
+  for (const [name, data] of Object.entries(assets)) zip.addFile(`assets/${name}`, data);
+  return zip.toBuffer();
+}
+
+function packageOf(dirs, entries) {
+  const file = path.join(dirs.root, 'pack.san');
+  fs.writeFileSync(file, rawZip(Object.entries(entries).map(([name, data]) => ({ name, data: Buffer.from(data) }))));
+  return { file, groups: sanPackage.listPackage(file).groups.map((group) => group.id) };
+}
+
+// The last byte of each picture a preset holds: which of the pictures above it was given.
+function pictures(dirs, preset) {
+  const dir = path.join(dirs.presets, preset, 'assets');
+  return fs.readdirSync(dir).filter((name) => name.endsWith('.png')).sort().map((name) => fs.readFileSync(path.join(dir, name)).at(-1));
+}
+
+test('two themes that name their picture alike each keep their own', (t) => {
+  const dirs = workspace(t);
+  const { file, groups } = packageOf(dirs, {
+    'M/themes/One_main.san': themeFile('One', { preset: 'default', bgimg: 'bg.png' }, { 'bg.png': pngOf(1) }),
+    'M/themes/Two_main.san': themeFile('Two', { preset: 'default', bgimg: 'bg.png' }, { 'bg.png': pngOf(2) }),
+    'M/themes/Two_rare.san': themeFile('Two', { preset: 'default', bgimg: 'bg.png' }, { 'bg.png': pngOf(3) }),
+  });
+  assert.equal(install(dirs, file, groups).ok, true);
+  assert.deepEqual(pictures(dirs, 'One'), [1]);
+  assert.deepEqual(pictures(dirs, 'Two'), [3, 2], 'its rare state has another one');
+});
+
+test('the shared files of a module are its own before those of another module', (t) => {
+  const dirs = workspace(t);
+  const { file, groups } = packageOf(dirs, {
+    'A/assets/bg.png': pngOf(1),
+    'A/themes/One_main.san': themeFile('One', { preset: 'default', bgimg: 'bg.png', soundmode: 'folder', sounddir: 'sounds' }),
+    'A/sounds/a.wav': Buffer.from('RIFFa'),
+    'B/assets/bg.png': pngOf(2),
+    'B/themes/Two_main.san': themeFile('Two', { preset: 'default', bgimg: 'bg.png', soundmode: 'folder', sounddir: 'sounds' }),
+    'B/sounds/b.wav': Buffer.from('RIFFb'),
+  });
+  const out = install(dirs, file, groups);
+  assert.deepEqual([pictures(dirs, 'One'), pictures(dirs, 'Two')], [[1], [2]]);
+  const sounds = out.installed.map((one) => one.report.assets.filter((asset) => asset.kind === 'sound').map((asset) => asset.name));
+  assert.deepEqual(sounds, [['a.wav'], ['b.wav']]);
+});
+
+test('themes of the same name from two modules are two presets, each refreshed by a second import', (t) => {
+  const dirs = workspace(t);
+  const { file, groups } = packageOf(dirs, {
+    'A/themes/Dark_main.san': themeFile('Dark', { preset: 'default', bgimg: 'bg.png' }, { 'bg.png': pngOf(1) }),
+    'B/themes/Dark_main.san': themeFile('Dark', { preset: 'default', bgimg: 'bg.png' }, { 'bg.png': pngOf(2) }),
+  });
+  for (const round of ['first', 'second']) {
+    assert.deepEqual(install(dirs, file, groups).installed.map((one) => one.name), ['Dark', 'Dark (2)'], round);
+    assert.deepEqual([pictures(dirs, 'Dark'), pictures(dirs, 'Dark (2)')], [[1], [2]]);
+  }
+});
+
+test('card pictures whose names have no Latin letter stay apart', (t) => {
+  const dirs = workspace(t);
+  const { file, groups } = packageOf(dirs, {
+    'M/presets/mycard/index.html': '<div id="c"><span>x</span></div>',
+    'M/presets/mycard/styles.css': '.a{background:url("../../assets/背景.png")}\n.b{background:url("../../assets/边框.png")}',
+    'M/assets/背景.png': pngOf(3),
+    'M/assets/边框.png': pngOf(4),
+    'M/themes/T_main.san': themeFile('T', { preset: 'mycard' }),
+  });
+  assert.equal(install(dirs, file, groups).ok, true);
+  assert.deepEqual(pictures(dirs, 'T').sort(), [3, 4]);
+  const css = fs.readFileSync(path.join(dirs.presets, 'T', 'assets', 'san-layout-mycard.css'), 'utf8');
+  assert.equal(new Set(css.match(/san-layout-[^"')]*\.png/g)).size, 2);
+});
+
+test('an unpacked package with its cards at the top is read alone, whatever lies beside it', (t) => {
+  const dirs = workspace(t);
+  const pack = path.join(dirs.root, 'Downloads', 'Pack');
+  for (const dir of ['presets/mycard', 'themes']) fs.mkdirSync(path.join(pack, dir), { recursive: true });
+  fs.writeFileSync(path.join(pack, 'presets', 'mycard', 'index.html'), '<div>x</div>');
+  fs.writeFileSync(path.join(pack, 'presets', 'mycard', 'styles.css'), '.a{}');
+  fs.writeFileSync(path.join(pack, 'themes', 'T_main.san'), themeFile('T', { preset: 'mycard' }));
+  for (let i = 0; i <= sanImport.SAN_LIMITS.entries; i += 1) fs.writeFileSync(path.join(dirs.root, 'Downloads', `${i}.txt`), 'x');
+  const listed = sanPackage.listPackage(path.join(pack, 'presets', 'mycard', 'index.html'));
+  assert.equal(listed.ok, true, listed.error);
+  assert.deepEqual(listed.groups.map((group) => [group.label, group.brought]), [['T', ['mycard']]]);
+});
+
+// The main process's import, with a stand-in for Electron: the picker ticks every theme by default.
+function importHandler(dirs) {
+  const handlers = new Map();
+  const file = path.join(appRoot, 'electron', 'presetLibrary.js');
+  const load = Module._load;
+  const cached = require.cache[file];
+  delete require.cache[file];
+  Module._load = (request, ...rest) =>
+    request === 'electron' ? { app: { getVersion: () => '0', on() {}, getPath: () => dirs.root }, ipcMain: { handle: (channel, run) => handlers.set(channel, run), on() {} }, dialog: {} } : load(request, ...rest);
+  try {
+    require(file).register({
+      debug: { log() {} },
+      usersPresetsDir: () => dirs.presets,
+      userSoundsDir: () => dirs.sounds,
+      bundledPresetRoots: () => [],
+      invalidateNotificationPresetFolders() {},
+    });
+  } finally {
+    Module._load = load;
+    delete require.cache[file];
+    if (cached) require.cache[file] = cached;
+  }
+  return (opts) => handlers.get('import-san-package')({}, opts);
+}
+
+test('every theme picked from a large package is imported', async (t) => {
+  const dirs = workspace(t);
+  const names = Array.from({ length: 70 }, (_, i) => `Theme ${i}`);
+  const { file, groups } = packageOf(dirs, Object.fromEntries(names.map((name) => [`M/themes/${name}_main.san`, themeFile(name, { preset: 'default' })])));
+  const out = await importHandler(dirs)({ file, groups });
+  assert.deepEqual([out.ok, out.installed.length, out.failed], [true, 70, []]);
 });
