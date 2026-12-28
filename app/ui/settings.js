@@ -5755,6 +5755,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const words = settingsPlaytimeText.resolvePlaytimeText({ phase, texts, game, duration, defaultTitle: game, defaultText });
       return { displayName: words.title, description: words.text };
     }
+    const TIER_TESTS = ['bronze', 'silver', 'gold'];
     function overlayTestData(requestedKind, notificationOverrides, label, game, rarePercent) {
       // One preset renders every kind of unlock: a rare unlock and a 100% completion are states the
       // preset itself paints. Playtime may have a preset of its own; 'playtime-launch' is its first popup.
@@ -5808,11 +5809,13 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const soundChoice = Object.prototype.hasOwnProperty.call(overrides, 'sound')
         ? overrides.sound
         : globalSound;
-      const notificationType = kind === 'toast' || kind === 'rare' ? 'achievement' : kind;
-      const rarePct = kind === 'rare' ? rarePercent || randomRareRarity() : null;
+      const isTier = TIER_TESTS.includes(kind);
+      const notificationType = kind === 'toast' || kind === 'rare' || isTier ? 'achievement' : kind;
       // Graded with the saved settings, as the main process grades the popup.
       const { mode, thresholds } = settingsRarityTiers.gradingFrom(app.config && app.config.achievement);
-      const tier = settingsRarityTiers.notificationTier({ percent: rarePct, type: notificationType, mode, thresholds });
+      const tierSample = isTier ? settingsRarityTiers.sampleUnlock(kind, { mode, thresholds }) : {};
+      const rarePct = kind === 'rare' ? rarePercent || randomRareRarity() : (tierSample.rarityPercent ?? null);
+      const tier = settingsRarityTiers.notificationTier({ percent: rarePct, type: notificationType, mode, thresholds, grade: tierSample.trophyGrade });
       const soundContext = { notificationType, rarityPercent: rarePct, tier };
       // The tests play the sound those popups would, unless the game picked its own.
       // The progress sound wins over a game's own sound, as it does live, but not over a muted game.
@@ -5841,15 +5844,17 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         },
       };
       const placement = notificationPlacement.resolvePlacement(placementRequest);
+      const toastDescription = t('test-toast-desc', 'Notification test - {preset} preset', 'Test de notification - preset {preset}', { preset: presetLabel });
       const texts = {
         toast: {
           displayName: t('test-toast-name', 'Achievement Unlocked', 'Succès débloqué'),
-          description: t('test-toast-desc', 'Notification test - {preset} preset', 'Test de notification - preset {preset}', { preset: presetLabel }),
+          description: toastDescription,
         },
         rare: {
           displayName: t('test-rare-name', 'Rare Achievement', 'Succès rare'),
           description: t('test-rare-desc', 'Rare · {percent}% of players', 'Rare · {percent} % des joueurs', { percent: rarePct }),
         },
+        ...Object.fromEntries(TIER_TESTS.map((name) => [name, { displayName: window.trophyLabels()[name], description: toastDescription }])),
         progress: {
           displayName: t('test-progress-name', 'Progress', 'Progression'),
           description: t('test-progress-desc', '3 / 10', '3 / 10'),
@@ -5867,7 +5872,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // the game in the description is the only way a preview can say which game it is.
       const gameIcon = (game && game.icon) || path.join(appPath, 'resources/icon/icon.png');
       if (game && game.name) {
-        for (const kindName of ['toast', 'rare', 'progress', 'platinum']) texts[kindName].description = game.name;
+        for (const kindName of ['toast', ...TIER_TESTS, 'rare', 'progress', 'platinum']) texts[kindName].description = game.name;
       }
       return Object.assign(
         {
@@ -5893,6 +5898,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           gameName: (game && game.name) || t('preset-sample-game', 'Sample Game', 'Jeu d’exemple'),
           // A rare unlock is a normal achievement notification carrying a rarityPercent.
           notificationType,
+          ...tierSample,
           rarityPercent: rarePct,
           position: placement.position,
           scale: placement.scale,
@@ -5966,12 +5972,17 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // 'auto' previews the overlay: with the app in the foreground and no game covering the screen,
       // that is exactly what Automatic selects at this moment, so the preview stays truthful.
       const transport = ['auto', 'toast', 'overlay', 'both'].includes(mode) ? mode : 'auto';
-      const notificationKind = ['toast', 'rare', 'progress', 'playtime', 'platinum'].includes(kind) ? kind : 'toast';
+      const notificationKind = ['toast', ...TIER_TESTS, 'rare', 'progress', 'playtime', 'platinum'].includes(kind) ? kind : 'toast';
       return fireNotificationTest(notificationKind, button, transport, notificationOverrides, game);
     };
     $('#notify_test').click(function () {
       fireNotificationTest('toast', this);
     });
+    for (const tier of TIER_TESTS) {
+      $(`#notify_${tier}_test`).click(function () {
+        fireNotificationTest(tier, this);
+      });
+    }
     $('#notify_rare_test').click(function () {
       fireNotificationTest('rare', this);
     });

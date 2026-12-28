@@ -164,6 +164,12 @@
     return Math.round((band[0] + (band[1] - band[0]) * 0.4) * 10) / 10;
   }
 
+  // The fields a test unlock of this tier carries, as a live one would: `rarityPercent` stops at the rare cut-off.
+  function sampleUnlock(tier, { mode, thresholds } = {}) {
+    const unlockRate = sampleRate(tier, mode, thresholds);
+    return { trophyGrade: tier, unlockRate, rarityPercent: unlockRate <= normalizeRareBounds(thresholds).rareMax ? unlockRate : null };
+  }
+
   return {
     MODE_RARE,
     MODE_TROPHY,
@@ -183,5 +189,6 @@
     trophyGrade,
     notificationTier,
     sampleRate,
+    sampleUnlock,
   };
 });

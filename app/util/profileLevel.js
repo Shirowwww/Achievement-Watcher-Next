@@ -61,4 +61,4 @@ function levelFor(points) {
   return { level: MAX_LEVEL, progress: 1, missing: 0 };
 }
 
-module.exports = { POINTS, MAX_LEVEL, pointsForUnlock, pointsForPopup, levelFor, rankFor };
+module.exports = { POINTS, GOLD_MAX_PERCENT, SILVER_MAX_PERCENT, MAX_LEVEL, pointsForUnlock, pointsForPopup, levelFor, rankFor };

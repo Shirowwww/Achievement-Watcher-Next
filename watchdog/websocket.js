@@ -19,7 +19,7 @@ let bridge = null;
 // The test notifications the commands run (notification-test.js), handed over at start: they broadcast through this module.
 let tests = null;
 // The kinds of test, each run by `<kind>-test` and put on the feed alone by `broadcast-test`.
-const TEST_KINDS = ['toast', 'rare', 'progress', 'playtime', 'platinum'];
+const TEST_KINDS = ['toast', 'bronze', 'silver', 'gold', 'rare', 'progress', 'playtime', 'platinum'];
 
 /*
   Explicit loopback, not an omitted host: `host: null` binds the unspecified address, making the

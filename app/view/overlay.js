@@ -773,10 +773,9 @@
       // "common" tier keeps non-rare rows readable (dark gray) while rare tiers stay
       // gold/silver/bronze. The shared rarityTier helper is intentionally untouched.
       const grading = currentGame.rarityGrading || {};
-      const trophyMode = grading.mode === 'trophy';
-      const tier = ui.rarityTier(rarity, grading.mode, grading.thresholds) || (rarity !== null && rarity !== undefined ? 'common' : null);
+      const { tier, own } = ui.rowTier(achievement, rarity, grading);
       // Trophy mode grades every row; one with no known rate is bronze and shows the grade alone.
-      const badgeText = trophyMode
+      const badgeText = own || grading.mode === 'trophy'
         ? [trophyLabels[tier] || tier, rarity === null || rarity === undefined ? '' : `${rarity.toFixed(1)}%`].filter(Boolean).join(' ')
         : rarity === null || rarity === undefined ? '' : `${rarity.toFixed(1)}%`;
       const rarityHtml = tier ? `<span class="rarity-badge ${tier}">★ ${ui.escapeHtml(badgeText)}</span>` : '';

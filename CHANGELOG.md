@@ -26,6 +26,14 @@ renamed in 3.9.0 and the history is kept under one file.
   Both sit next to your trophies, with the points left to the next one in Library stats. A popup can show
   them: a text of the preset editor takes `{level}`, `{rank}` and `{xp}`, the points of that unlock. Off by
   default.
+- **See what your level is made of.** With Profile level on, a bar beside your rank shows how far the next one
+  is. Hover the level or the rank, or open Library stats, to see what a bronze, silver, gold and platinum are
+  worth. Each game's page shows the points it has given you, out of all it can give.
+- **Bronze, silver and gold for RecompLauncher games.** Their achievements take a tier from the points
+  RecompLauncher gives them: 5 or 10 is bronze, 25 silver, 50 gold. The library, the overlay, the popups and
+  their sounds, the captures and your level all follow it. A list without points stays as it was.
+- **Test a bronze, silver or gold popup.** Settings > Notification has a test button for each, with the colour,
+  sound and volume you picked for that tier.
 - **Repair game data, without touching the crack (#295).** Settings > Advanced > Setup & maintenance now
   completes the achievement lists, icons and emulator settings of every game in Needs attention, and never
   replaces a crack or emulator DLL. It also turns off an emulator's offline mode that keeps unlocks from

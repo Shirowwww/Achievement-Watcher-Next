@@ -3103,15 +3103,20 @@ body.is-resizing #game-list {
 }
 
 /* RetroAchievements games only: points earned and the game's status, in the same chips. */
+#achievement .wrapper > .header .levelPoints,
 #achievement .wrapper > .header .raPoints,
 #achievement .wrapper > .header .raStatus {
   display: inline-block;
   margin-left: 10px;
   vertical-align: middle;
 }
+#achievement .wrapper > .header .levelPoints[hidden],
 #achievement .wrapper > .header .raPoints[hidden],
 #achievement .wrapper > .header .raStatus[hidden] {
   display: none;
+}
+#achievement .wrapper > .header .levelPoints i {
+  color: var(--accent-strong);
 }
 #achievement .wrapper > .header .raStatus[data-status='mastered'] i {
   color: var(--trophy-gold);
@@ -3228,6 +3233,7 @@ body.is-resizing #game-list {
 #achievement .wrapper > .header .trophy,
 #achievement .wrapper > .header .playtime,
 #achievement .wrapper > .header .lastplayed,
+#achievement .wrapper > .header .levelPoints,
 #achievement .wrapper > .header .raPoints,
 #achievement .wrapper > .header .raStatus {
   box-sizing: border-box;
@@ -10653,6 +10659,7 @@ body {
 #achievement .wrapper > .header .trophy,
 #achievement .wrapper > .header .playtime,
 #achievement .wrapper > .header .lastplayed,
+#achievement .wrapper > .header .levelPoints,
 #achievement .wrapper > .header .raPoints,
 #achievement .wrapper > .header .raStatus {
   background: color-mix(in srgb, var(--surface-sunken) 90%, transparent);
@@ -11790,15 +11797,15 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   margin: 0;
 }
 
-/* Test buttons are pills, not settings rows: no dividers, no full-width bleed. Five of them on a
-   6-column grid: 3 + 2 by default (each row fills the line), one row when wide, 2 + 2 + 1 when narrow. */
+/* Test buttons are pills, not settings rows: no dividers, no full-width bleed. Eight of them, in full
+   lines at every width: 4 + 4, or pairs when narrow. */
 #settings .arrow-list:has(> #options-notify-test) {
   container-type: inline-size;
 }
 
 #settings #options-notify-test {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   padding: 2px 0 4px;
   border: 0 !important;
@@ -11807,7 +11814,6 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 
 #settings #options-notify-test > li {
   display: block;
-  grid-column: span 2;
   min-width: 0;
   min-height: 0;
   margin: 0;
@@ -11815,34 +11821,14 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   border-bottom: 0;
 }
 
-#settings #options-notify-test > li:nth-child(n + 4) {
-  grid-column: span 3;
-}
-
-@container (min-width: 620px) {
-  #settings #options-notify-test {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  #settings #options-notify-test > li,
-  #settings #options-notify-test > li:nth-child(n + 4) {
-    grid-column: span 1;
-  }
-}
-
-@container (max-width: 360px) {
+@container (max-width: 480px) {
   #settings #options-notify-test {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  #settings #options-notify-test > li,
-  #settings #options-notify-test > li:nth-child(n + 4) {
-    grid-column: span 1;
-  }
-
-  #settings #options-notify-test > li:last-child {
-    grid-column: span 2;
-  }
+#settings #options-notify-test .btn[class*='trophy-'] i {
+  color: var(--trophy);
 }
 
 #settings #options-notify-test .btn {
@@ -18957,6 +18943,24 @@ button.profile-stats-tile:hover > i.is-go {
 }
 .profile-rank[data-rank='diamond'] {
   --trophy: var(--rank-diamond);
+}
+
+/* Towards the next rank, in the rank's colour, like the bars of the stats panel. */
+#user-info .info .profile-trophies .profile-rank .track {
+  width: 72px;
+  height: 6px;
+  margin-left: 3px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border) 26%, transparent);
+}
+#user-info .info .profile-trophies .profile-rank .fill {
+  display: block;
+  height: 100%;
+  background: var(--trophy);
+}
+#home.profile-compact #user-info .info .profile-trophies .profile-rank .track {
+  display: none;
 }
 
 #user-info .info .profile-trophies > span:hover {

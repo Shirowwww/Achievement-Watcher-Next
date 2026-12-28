@@ -88,3 +88,13 @@ test('overlayUi helpers', async () => {
   assert.deepEqual(stats, { total: 4, unlocked: 1, locked: 3, progress: 1, percent: 25 });
   assert.deepEqual(ui.buildStats([]), { total: 0, unlocked: 0, locked: 0, progress: 0, percent: 0 });
 });
+
+test('a row wears its own trophy grade before its unlock rate', () => {
+  const rare = { mode: 'rare' };
+  assert.deepEqual(ui.rowTier({ type: 'G' }, null, rare), { own: true, tier: 'gold' });
+  assert.deepEqual(ui.rowTier({ type: 'B' }, 2, { mode: 'trophy' }), { own: true, tier: 'bronze' });
+  assert.deepEqual(ui.rowTier({ type: 'progression' }, 3, rare), { own: false, tier: 'gold' });
+  assert.deepEqual(ui.rowTier({}, 60, rare), { own: false, tier: 'common' });
+  assert.deepEqual(ui.rowTier({}, null, rare), { own: false, tier: null });
+  assert.deepEqual(ui.rowTier({}, null, { mode: 'trophy' }), { own: false, tier: 'bronze' });
+});

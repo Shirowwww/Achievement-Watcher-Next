@@ -24,6 +24,7 @@ const recompLauncher = require(path.join(__dirname, '..', 'util', 'recompLaunche
 const { pathKey } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const sourceIdentity = require(path.join(__dirname, '..', 'util', 'sourceIdentity.js'));
 const art = require(path.join(__dirname, 'recompAchievementArt.js'));
+const { medalOf, medalType } = require(path.join(__dirname, 'trophyGrade.js'));
 
 const SOURCE = 'RecompLauncher';
 const TYPE = 'recomplauncher';
@@ -145,7 +146,7 @@ function effectiveEntries(list, names) {
     const title = text(row.title) || (name ? text(name.title) : '');
     const description = text(row.description) || (name ? text(name.description) : '');
     const icon = own.length > 0 ? text(row.icon) : '';
-    if (!entries.some((entry) => entry.id === id)) entries.push({ id, title: title || `Achievement ${id}`, description, icon });
+    if (!entries.some((entry) => entry.id === id)) entries.push({ id, title: title || `Achievement ${id}`, description, icon, points: numberOf(row.points) });
   }
   return entries;
 }
@@ -348,6 +349,9 @@ function consoleCodeOf(list, info) {
   return Object.keys(CONSOLES).find((code) => CONSOLES[code] === info.console) || '';
 }
 
+// The launcher's scale is 5, 10, 25 or 50 (docs/SPEC.md), TrophyNX's own cut-offs; without points an achievement keeps no grade.
+const gradeOf = ({ points }) => (points > 0 ? { type: medalType(medalOf({ points })) } : {});
+
 // Each achievement shows its cached picture, else the game's icon: the bridge and popups have no fallback of their own.
 async function getGameData(data) {
   const info = isObject(data) ? data : {};
@@ -363,7 +367,7 @@ async function getGameData(data) {
   if (entries.length === 0) throw new Error(`RecompLauncher: no achievement list for '${info.game}'`);
   const list = entries.map((entry) => {
     const icon = pictures.byId.get(String(entry.id)) || pictures.gameIcon;
-    return { name: String(entry.id), displayName: entry.title, description: entry.description, hidden: 0, icon, icongray: icon };
+    return { name: String(entry.id), displayName: entry.title, description: entry.description, hidden: 0, icon, icongray: icon, ...gradeOf(entry) };
   });
   return {
     name: info.name || info.game,

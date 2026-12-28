@@ -22,7 +22,7 @@ const runner = (kind) => async (game) => {
   if (kind === 'platinum') throw new Error('toast refused');
 };
 const tests = {
-  ...Object.fromEntries(['toast', 'rare', 'progress', 'playtime', 'platinum'].map((kind) => [kind, runner(kind)])),
+  ...Object.fromEntries(['toast', 'bronze', 'silver', 'gold', 'rare', 'progress', 'playtime', 'platinum'].map((kind) => [kind, runner(kind)])),
   broadcastOnly: async (kind, { game }) => ran.push(['feed', kind, game]),
   prepare: async () => ran.push(['prepare']),
 };
@@ -53,7 +53,7 @@ async function ask(request) {
 }
 
 test('each test command runs its own kind and reports the outcome', async () => {
-  for (const kind of ['toast', 'rare', 'progress', 'playtime']) {
+  for (const kind of ['toast', 'bronze', 'silver', 'gold', 'rare', 'progress', 'playtime']) {
     assert.deepEqual(await ask({ cmd: `${kind}-test` }), { cmd: `${kind}-test`, success: true });
     assert.deepEqual(ran, [[kind, null]]);
   }

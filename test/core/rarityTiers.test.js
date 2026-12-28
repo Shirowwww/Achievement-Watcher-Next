@@ -53,6 +53,17 @@ test('trophy thresholds are adjustable and a bad pair falls back to the defaults
   assert.deepEqual(tiers.normalizeThresholds({ goldBelow: 'abc', silverBelow: 50 }), defaults);
 });
 
+test('a sample unlock lands in its tier in both modes, and is only rare under the rare cut-off', () => {
+  for (const mode of ['rare', 'trophy']) {
+    for (const tier of ['bronze', 'silver', 'gold']) {
+      const sample = tiers.sampleUnlock(tier, { mode });
+      assert.equal(tiers.tierFor(sample.unlockRate, mode), tier);
+      assert.equal(sample.rarityPercent, sample.unlockRate <= 15 ? sample.unlockRate : null);
+    }
+  }
+  assert.equal(tiers.sampleUnlock('bronze', { mode: 'trophy' }).rarityPercent, null);
+});
+
 test('the mode setting only ever resolves to one of the two modes', () => {
   assert.equal(tiers.normalizeMode('trophy'), 'trophy');
   assert.equal(tiers.normalizeMode('TROPHY'), 'trophy');

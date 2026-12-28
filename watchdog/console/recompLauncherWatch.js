@@ -25,6 +25,7 @@ const ps3 = require(sharedAppModulePath('parser/ps3Recomp.js'));
 const ps4 = require(sharedAppModulePath('parser/ps4Recomp.js'));
 const ps5 = require(sharedAppModulePath('parser/ps5Recomp.js'));
 const recompPorts = require(sharedAppModulePath('parser/recompPorts.js'));
+const { trophyGradeOf } = require(sharedAppModulePath('parser/trophyGrade.js'));
 
 // The pictures the app cached; the Watchdog only reads them, it never fetches.
 recomp.setDataRoot(userDataDir());
@@ -95,6 +96,7 @@ function payloadFor(record, schema, described, time, delay) {
     achievementName: String(described.name),
     achievementDisplayName: described.displayName,
     achievementDescription: described.description,
+    trophyGrade: trophyGradeOf(described.type),
     icon: kit.existingIcon(described),
     ...kit.gameArt(schema),
     time: time || moment().unix(),

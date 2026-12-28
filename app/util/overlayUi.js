@@ -104,6 +104,12 @@
     return rarityTiers.tierFor(percent, mode, thresholds);
   }
 
+  // The tier a row's badge wears: its own trophy grade first, as on the game page and in the popups.
+  function rowTier(achievement, percent, { mode, thresholds } = {}) {
+    const own = rarityTiers.trophyGrade(achievement && achievement.type);
+    return { own: Boolean(own), tier: own || rarityTier(percent, mode, thresholds) || (percent === null || percent === undefined ? null : 'common') };
+  }
+
   // The order of two rows under one sort state, pins aside. The game page calls it inside each of
   // its sections, so the overlay and the page order rows by the same rule.
   function compareAchievements(a, b, sortState, getTitle) {
@@ -256,6 +262,7 @@
     progressInfo,
     rarityPercent,
     rarityTier,
+    rowTier,
     compareAchievements,
     comparePageRows,
     sortAchievements,

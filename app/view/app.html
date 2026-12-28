@@ -74,7 +74,7 @@
                    the stats panel. -->
               <button type="button" id="profile-trophies" class="profile-trophies" hidden>
                 <span class="profile-level"><i class="fas fa-star" aria-hidden="true"></i> <b></b></span>
-                <span class="profile-rank"><i class="fas fa-shield-alt" aria-hidden="true"></i> <b></b></span>
+                <span class="profile-rank"><i class="fas fa-shield-alt" aria-hidden="true"></i> <b></b><span class="track" aria-hidden="true"><span class="fill"></span></span></span>
                 <span class="trophy-platinum"><i class="fas fa-trophy" aria-hidden="true"></i> <b>0</b></span>
                 <span class="trophy-gold"><i class="fas fa-trophy" aria-hidden="true"></i> <b>0</b></span>
                 <span class="trophy-silver"><i class="fas fa-trophy" aria-hidden="true"></i> <b>0</b></span>
@@ -161,6 +161,7 @@
               </div>
               <div class="playtime"><i class="fas fa-stopwatch"></i> <span></span></div>
               <div class="lastplayed"><i class="fas fa-calendar-alt"></i> <span></span></div>
+              <div class="levelPoints" hidden><i class="fas fa-shield-alt" aria-hidden="true"></i> <span></span></div>
               <div class="raPoints" hidden><i class="fas fa-star" aria-hidden="true"></i> <span></span></div>
               <div class="raStatus" hidden><i class="fas fa-trophy" aria-hidden="true"></i> <span></span></div>
               <div class="achievementSteps btn" id="btn-achievement-steps" role="button" tabindex="0" aria-haspopup="menu" data-lang-attr="title:dialogs.steps-file-menu"><i class="fas fa-tasks"></i> <span data-lang="dialogs.steps-toggle"></span></div>
@@ -3577,6 +3578,18 @@
                       <div id="notify_test" class="btn" role="button" tabindex="0"><i class="fas fa-trophy"></i> <span data-lang="settings.notification.test.achievement"></span></div>
                     </li>
                     <li>
+                      <div id="notify_bronze_test" class="btn trophy-bronze" role="button" tabindex="0"><i class="fas fa-trophy"></i> <span data-lang="dialogs.trophy-bronze"></span></div>
+                    </li>
+                    <li>
+                      <div id="notify_silver_test" class="btn trophy-silver" role="button" tabindex="0"><i class="fas fa-trophy"></i> <span data-lang="dialogs.trophy-silver"></span></div>
+                    </li>
+                    <li>
+                      <div id="notify_gold_test" class="btn trophy-gold" role="button" tabindex="0"><i class="fas fa-trophy"></i> <span data-lang="dialogs.trophy-gold"></span></div>
+                    </li>
+                    <li>
+                      <div id="notify_platinum_test" class="btn" role="button" tabindex="0"><i class="fas fa-medal"></i> <span data-lang="settings.notification.test.platinum"></span></div>
+                    </li>
+                    <li>
                       <div id="notify_rare_test" class="btn" role="button" tabindex="0"><i class="fas fa-gem"></i> <span data-lang="settings.notification.test.rare"></span></div>
                     </li>
                     <li>
@@ -3584,9 +3597,6 @@
                     </li>
                     <li>
                       <div id="notify_playtime_test" class="btn" role="button" tabindex="0"><i class="fas fa-stopwatch"></i> <span data-lang="settings.notification.test.playtime"></span></div>
-                    </li>
-                    <li>
-                      <div id="notify_platinum_test" class="btn" role="button" tabindex="0"><i class="fas fa-medal"></i> <span data-lang="settings.notification.test.platinum"></span></div>
                     </li>
                   </ul>
                   <p id="notify-test-hint" class="settings-card-hint" data-lang="settings.notification.testHint"></p>
@@ -6468,6 +6478,11 @@
                 <i class="fas fa-shield-alt" aria-hidden="true"></i><b></b>
                 <span class="track" aria-hidden="true"><span class="fill"></span></span>
                 <small></small>
+              </div>
+              <!-- What each unlock brings to the level and the rank (util/profileLevel.js). -->
+              <div class="profile-stats-psn-grades" id="profile-stats-points" hidden>
+                <span class="label"></span>
+                <span class="grades"></span>
               </div>
               <!-- PlayStation grades as earned on the console, where games carry them (trophyStats.sumGradeBreakdowns). -->
               <div class="profile-stats-psn-grades" id="profile-stats-psn-grades" hidden>

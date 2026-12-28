@@ -95,6 +95,7 @@ test('what is unlocked at start is silent, a new unlock is announced with its ti
   assert.equal(ctx.sent[0].source, 'RecompLauncher');
   assert.equal(ctx.sent[0].appid, 'recomplauncher-supermarioworldrecomp');
   assert.equal(ctx.sent[0].time, 1764000500);
+  assert.equal(ctx.sent[0].trophyGrade, 'gold', 'its 50 points, as in the library');
 
   await handleChange(launcher.dataDir, ctx);
   assert.equal(ctx.sent.length, 1, 'nothing is announced twice');

@@ -14,9 +14,10 @@ const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium
 
 const appDir = path.join(__dirname, '..', '..', 'app');
 
-// The five buttons, in the order app.html lists them.
-const TEST_KEYS = ['achievement', 'rare', 'progress', 'playtime', 'platinum'];
-const TEST_ICONS = ['trophy', 'gem', 'tachometer-alt', 'stopwatch', 'medal'];
+// The eight buttons, in the order app.html lists them; the tiers take the trophy names of the library.
+const TEST_KEYS = ['achievement', 'bronze', 'silver', 'gold', 'platinum', 'rare', 'progress', 'playtime'];
+const TEST_ICONS = ['trophy', 'trophy', 'trophy', 'trophy', 'medal', 'gem', 'tachometer-alt', 'stopwatch'];
+const labelOf = (locale, key) => locale.settings.notification.test[key] || locale.dialogs[`trophy-${key}`];
 
 const localeDir = path.join(appDir, 'locale', 'lang');
 const locales = fs
@@ -24,7 +25,7 @@ const locales = fs
   .filter((file) => file.endsWith('.json'))
   .map((file) => ({
     name: path.basename(file, '.json'),
-    labels: TEST_KEYS.map((key) => JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8')).settings.notification.test[key]),
+    labels: TEST_KEYS.map((key) => labelOf(JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8')), key)),
   }));
 
 // The row as the panel really nests it, with the panel's own stylesheet.
@@ -100,11 +101,12 @@ test('the notification test buttons share the line evenly, in every locale', { c
     // The width the row gets in the panel at the app's default window size.
     for (const { name, labels } of locales) {
       const row = await measureRow(page, labels, 720);
-      assert.equal(row.lines.length, 1, `${name}: the five buttons should fit one line at the normal panel width`);
-      const [line] = row.lines;
-      assert.equal(new Set(line.widths).size, 1, `${name}: the buttons are not equal shares - ${line.widths.join(', ')}`);
-      assert.equal(new Set(line.gaps).size, 1, `${name}: the gaps between the buttons differ - ${line.gaps.join(', ')}`);
-      assert.ok(Math.abs(line.used - row.listWidth) <= 1, `${name}: the row leaves ${row.listWidth - line.used}px unused at the end of the line`);
+      assert.equal(row.lines.length, 2, `${name}: the eight buttons should take two lines at the normal panel width`);
+      for (const line of row.lines) {
+        assert.equal(new Set(line.widths).size, 1, `${name}: the buttons are not equal shares - ${line.widths.join(', ')}`);
+        assert.equal(new Set(line.gaps).size, 1, `${name}: the gaps between the buttons differ - ${line.gaps.join(', ')}`);
+        assert.ok(Math.abs(line.used - row.listWidth) <= 1, `${name}: a line leaves ${row.listWidth - line.used}px unused`);
+      }
       assert.equal(row.overflowing, 0, `${name}: a label is clipped by its button`);
     }
 

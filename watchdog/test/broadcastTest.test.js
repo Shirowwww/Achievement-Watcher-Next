@@ -70,6 +70,27 @@ test('a Windows notification test plays at the volume of its tier or kind', () =
   assert.equal(notificationTest.testSound({ progress: { current: 3, max: 10 } }, options).volume, 20);
 });
 
+test('a bronze, silver or gold test takes the sound and the volume of its tier, in both rarity modes', () => {
+  for (const rarityMode of ['rare', 'trophy']) {
+    const options = {
+      notification_transport: {},
+      notification_toast: {},
+      achievement: { rarityMode },
+      overlay: {
+        notificationSoundBronze: 'Xbox.wav', notificationSoundSilver: 'PlayStation.wav', notificationSoundGold: 'PlayStation 5.wav',
+        notificationVolumeBronze: 10, notificationVolumeSilver: 20, notificationVolumeGold: 30,
+      },
+    };
+    for (const [tier, volume, sound] of [['bronze', 10, 'Xbox.wav'], ['silver', 20, 'PlayStation.wav'], ['gold', 30, 'PlayStation 5.wav']]) {
+      const [message] = notificationTest.testMessageAndOptions(tier, options);
+      assert.equal(message.trophyGrade, tier);
+      const played = notificationTest.testSound(message, options);
+      assert.equal(played.volume, volume, `${rarityMode} ${tier}`);
+      assert.equal(path.basename(played.soundFile), sound);
+    }
+  }
+});
+
 test('a test fired from one game carries that game, not the sample', async () => {
   const game = { appid: 480, name: 'Spacewar', icon: 'https://example.invalid/spacewar.jpg' };
   const [message] = await captureBroadcast(() => notificationTest.broadcastOnly('toast', { game }));

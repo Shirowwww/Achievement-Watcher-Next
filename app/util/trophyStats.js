@@ -17,6 +17,7 @@
 const rarityTiers = require('./rarityTiers.js');
 const { normalizeScope, platinumFilter } = require('./platinumScope.js');
 const { POINTS, pointsForUnlock } = require('./profileLevel.js');
+const { leavesSome } = require('./soloCounts.js');
 
 // How many of the rarest unlocks the stats panel lists.
 const RAREST_COUNT = 10;
@@ -91,6 +92,36 @@ function tierFor(type, percent, grading) {
   return rarityTiers.tierFor(percent, grading.mode, grading.thresholds) || 'common';
 }
 
+// The global unlock % of an achievement in its game's rates, or null.
+function rateIn(rates, achievement) {
+  const raw = rates ? rates.get(String(achievement.name)) : undefined;
+  return raw === undefined || raw === null || !Number.isFinite(Number(raw)) ? null : Number(raw);
+}
+
+// What one achievement brings to the level; a platinum trophy counts with its game, not here.
+const pointsOf = (type, percent) => (type === 'P' ? 0 : pointsForUnlock(NATIVE_GRADES[type], percent));
+
+/*
+  What one game brings to the profile's points, and all it can: { earned, total }. Takes the options of
+  calculateTrophyStats. What a solo platinum leaves out is only in the total once earned, so a finished one is full.
+*/
+function gamePoints(game, { rarityOf = null, trophyTypeOf = null, categoryOf = ownCategory, asideOf = () => null, scope } = {}) {
+  const list = (Array.isArray(game?.achievement?.list) ? game.achievement.list : []).filter(Boolean);
+  if (list.length === 0) return { earned: 0, total: 0 };
+  const aside = asideOf(game);
+  const skips = leavesSome(list, aside);
+  const rates = typeof rarityOf === 'function' ? rarityOf(game) : null;
+  let earned = platinumEarnedAt(game, trophyTypeOf, categoryOf, aside, scope) === null ? 0 : POINTS.platinum;
+  let total = POINTS.platinum;
+  for (const achievement of list) {
+    const points = pointsOf(nativeTypeOf(game, achievement, trophyTypeOf), rateIn(rates, achievement));
+    if (isAchieved(achievement)) earned += points;
+    else if (skips && aside.has(achievement.name)) continue;
+    total += points;
+  }
+  return { earned, total };
+}
+
 /*
   `rarityOf(game)` returns a Map of achievement name to global unlock %, or null when the game has
   no known rates. It is injected because the rates live in the renderer's on-disk cache, as is `trophyTypeOf(game,
@@ -124,13 +155,11 @@ function calculateTrophyStats(games, { installedOnly = false, isStarted = defaul
     const rates = typeof rarityOf === 'function' ? rarityOf(game) : null;
     for (const achievement of list) {
       if (!isAchieved(achievement)) continue;
-      const raw = rates ? rates.get(String(achievement.name)) : undefined;
-      const percent = raw === undefined || raw === null || !Number.isFinite(Number(raw)) ? null : Number(raw);
+      const percent = rateIn(rates, achievement);
       const type = nativeTypeOf(game, achievement, trophyTypeOf);
       const tier = tierFor(type, percent, grading);
       stats[tier] += 1;
-      // The platinum trophy itself was counted with its game above.
-      if (type !== 'P') stats.points += pointsForUnlock(NATIVE_GRADES[type], percent);
+      stats.points += pointsOf(type, percent);
       if (percent === null && !NATIVE_GRADES[type]) stats.unranked += 1;
       // Kept sorted and capped as it goes: a large library has tens of thousands of unlocks.
       if (percent !== null && (stats.rarest.length < RAREST_COUNT || percent < stats.rarest[stats.rarest.length - 1].percent)) {
@@ -160,8 +189,7 @@ function listUnlockedByRarity(games, { installedOnly = false, isStarted = defaul
     const rates = typeof rarityOf === 'function' ? rarityOf(game) : null;
     for (const achievement of list) {
       if (!isAchieved(achievement)) continue;
-      const raw = rates ? rates.get(String(achievement.name)) : undefined;
-      const percent = raw === undefined || raw === null || !Number.isFinite(Number(raw)) ? null : Number(raw);
+      const percent = rateIn(rates, achievement);
       out.push({ game, achievement, percent, tier: tierFor(nativeTypeOf(game, achievement, trophyTypeOf), percent, grading), unlockedAt: Number(achievement.UnlockTime) || 0 });
     }
   }
@@ -208,4 +236,4 @@ function sumGradeBreakdowns(games, { installedOnly = false, trophyTypeOf = null 
   return out.games ? out : null;
 }
 
-module.exports = { gradeBreakdown, sumGradeBreakdowns, calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, startedGames, defaultIsStarted, RAREST_COUNT };
+module.exports = { gamePoints, gradeBreakdown, sumGradeBreakdowns, calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, startedGames, defaultIsStarted, RAREST_COUNT };

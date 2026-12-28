@@ -133,6 +133,24 @@ function testMessageAndOptions(kind, options, game = null) {
         { toast: baseToast },
       ];
     }
+    case 'bronze':
+    case 'silver':
+    case 'gold': {
+      const sample = rarityTiers.sampleUnlock(kind, rarityTiers.gradingFrom(options.achievement));
+      const rarity = sample.rarityPercent === null ? '' : ` · ${notifyStrings.interpolate(strings.rare, { percent: sample.rarityPercent })}`;
+      baseToast.attribution = `${target.name}${rarity}`;
+      return [
+        {
+          ...common,
+          ...sample,
+          achievementName: `${kind.toUpperCase()}_TEST`,
+          achievementDisplayName: strings.testAchievement,
+          achievementDescription: strings.testDescription,
+          icon: target.icon,
+        },
+        { toast: baseToast },
+      ];
+    }
     case 'progress':
       baseToast.customAudio = '0';
       baseToast.attribution = target.name;
@@ -298,6 +316,9 @@ async function broadcastOnly(kind, { game = null } = {}) {
 // `game` is optional and lets a test fired from one game's panel carry that game's name and artwork.
 module.exports.toast = (game) => runTest('toast', { game });
 module.exports.rare = (game) => runTest('rare', { game });
+module.exports.bronze = (game) => runTest('bronze', { game });
+module.exports.silver = (game) => runTest('silver', { game });
+module.exports.gold = (game) => runTest('gold', { game });
 module.exports.progress = (game) => runTest('progress', { rumble: false, game });
 module.exports.playtime = (game) => runTest('playtime', { rumble: false, game });
 module.exports.platinum = (game) => runTest('platinum', { game });

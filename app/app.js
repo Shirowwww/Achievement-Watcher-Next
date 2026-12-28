@@ -188,8 +188,8 @@ const rarityCache = require(path.join(appPath, 'util/rarity.js'));
 const rarityPrefetch = require(path.join(appPath, 'util/rarityPrefetch.js'));
 const { resolveGameRarityContext } = rarityCache;
 const { growingList } = require(path.join(appPath, 'util/growingList.js'));
-const { calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, gradeBreakdown, sumGradeBreakdowns } = require(path.join(appPath, 'util/trophyStats.js'));
-const { levelFor, rankFor } = require(path.join(appPath, 'util/profileLevel.js'));
+const { calculateTrophyStats, gamePoints, listUnlockedByRarity, platinumEarnedAt, gradeBreakdown, sumGradeBreakdowns } = require(path.join(appPath, 'util/trophyStats.js'));
+const { levelFor, rankFor, POINTS, GOLD_MAX_PERCENT, SILVER_MAX_PERCENT } = require(path.join(appPath, 'util/profileLevel.js'));
 const { derivedPlatinumRate } = require(path.join(appPath, 'util/platinumRate.js'));
 const platinumLike = require(path.join(appPath, 'util/platinumLike.js'));
 const platinumScope = require(path.join(appPath, 'util/platinumScope.js'));
@@ -985,17 +985,54 @@ ipcRenderer.on('translation:changed', (_event, appid) => {
   if ($('#achievement').is(':visible') && String($('#achievement .wrapper > .header').attr('data-appid')) === String(appid)) repaintGameView(appid);
 });
 
+// What the points of a game depend on, the same for the whole library and for one game's page.
+const pointRules = () => ({
+  rarityOf: trophyRarityOf,
+  trophyTypeOf: linkedTrophyType,
+  categoryOf: achievementCategoryOf,
+  scope: platinumScopeSetting(),
+  asideOf: soloAsideOf,
+});
+
 function trophyStatsFor(installedOnly, games = libraryScopeGames()) {
-  return calculateTrophyStats(games, {
-    installedOnly,
-    isStarted: hasBeenLaunched,
-    rarityOf: trophyRarityOf,
-    trophyTypeOf: linkedTrophyType,
-    categoryOf: achievementCategoryOf,
-    scope: platinumScopeSetting(),
-    asideOf: soloAsideOf,
-    ...rarityGrading(),
-  });
+  return calculateTrophyStats(games, { installedOnly, isStarted: hasBeenLaunched, ...pointRules(), ...rarityGrading() });
+}
+
+// The game page's share of the profile level, earned out of all the game can give.
+function renderGameLevelPoints(game) {
+  const { earned, total } = game && levelEnabled() ? gamePoints(game, pointRules()) : { earned: 0, total: 0 };
+  $('#achievement .wrapper > .header .levelPoints')
+    .prop('hidden', total === 0)
+    .attr('title', t('game-level-points', 'Points this game gives to your profile level', 'Points que ce jeu apporte à ton niveau de profil'))
+    .find('span')
+    .text(t('ra-points-earned', '{earned} / {total} points', '{earned} / {total} points', { earned: formatCount(earned), total: formatCount(total) }));
+}
+
+// What an unlock of each tier brings, by its trophy or its unlock rate: [{ tier, text }], bronze first.
+function pointsPerTier() {
+  const labels = trophyLabels();
+  const percent = (value) => formatPercentValue(value);
+  const rates = {
+    bronze: t('profile-trophies-above', 'above {percent}, or unknown', 'plus de {percent}, ou inconnu', { percent: percent(SILVER_MAX_PERCENT) }),
+    silver: t('profile-trophies-between', '{from} to {to}', 'de {from} à {to}', { from: percent(GOLD_MAX_PERCENT), to: percent(SILVER_MAX_PERCENT) }),
+    gold: t('profile-trophies-at-most', '{percent} or less', '{percent} ou moins', { percent: percent(GOLD_MAX_PERCENT) }),
+  };
+  return ['bronze', 'silver', 'gold', 'platinum'].map((tier) => ({
+    tier,
+    text: `${labels[tier]}: ${formatCount(POINTS[tier])}${rates[tier] ? ` (${rates[tier]})` : ''}`,
+  }));
+}
+
+// The panel says it in full, so it reads without a pointer; the header repeats it on hover. Returns the hover text.
+function renderPointsPerTier() {
+  const label = t('profile-points-each', 'Points for each unlock', 'Points par déblocage');
+  const tiers = pointsPerTier();
+  const line = $('#profile-stats-points');
+  line.find('.label').text(label);
+  line
+    .find('.grades')
+    .html(tiers.map(({ tier, text }) => `<span class="grade-chip trophy-${tier}"><i class="fas fa-trophy" aria-hidden="true"></i>${escapeHtml(text)}</span>`).join(''));
+  return [label, ...tiers.map(({ text }) => text)].join('\n');
 }
 
 /*
@@ -1016,34 +1053,34 @@ function renderProfileLevel(points) {
     'Every achievement gives points, more when it is rare, and a platinum gives the most.',
     'Chaque succès donne des points, davantage quand il est rare, et un platine en donne le plus.'
   );
-  $('#profile-trophies .profile-level').attr('title', [next, help].filter(Boolean).join('\n')).find('b').text(label);
+  const perTier = renderPointsPerTier();
+  $('#profile-trophies .profile-level').attr('title', [next, help, perTier].filter(Boolean).join('\n')).find('b').text(label);
   const line = $('#profile-stats-level').attr('title', help);
   line.find('b').text(label);
   line.find('small').text(next);
   line.find('.fill').css('width', `${progress * 100}%`);
-  return `${label}. ${renderProfileRank(points)}`;
+  return `${label}. ${renderProfileRank(points, perTier)}`;
 }
 
 // The rank wears its tier's colour; same places as the level.
-function renderProfileRank(points) {
+function renderProfileRank(points, perTier) {
   const { tier, division, progress, missing, next } = rankFor(points);
   const labels = { ...trophyLabels(), diamond: t('rank-diamond', 'Diamond', 'Diamant') };
   const nameOf = (rank) => `${labels[rank.tier]} ${rank.division}`;
   const label = nameOf({ tier, division });
   const ahead = next
     ? t('profile-rank-next', 'Points to rank {rank}: {points}', 'Points avant le rang {rank} : {points}', { rank: nameOf(next), points: formatCount(missing) })
-    : '';
+    : t('profile-rank-top', 'Highest rank reached', 'Rang le plus haut atteint');
   const help = t(
     'profile-rank-help',
     'Your rank grows with the same points as your level, but much more slowly, from Bronze IV to Diamond I.',
     'Ton rang monte avec les mêmes points que ton niveau, mais bien plus lentement, de Bronze IV à Diamant I.'
   );
   $('.profile-rank').attr('data-rank', tier).find('b').text(label);
-  $('#profile-trophies .profile-rank').attr('title', [ahead, help].filter(Boolean).join('\n'));
-  const line = $('#profile-stats-rank').attr('title', help);
-  line.find('small').text(ahead);
-  line.find('.fill').css('width', `${progress * 100}%`);
-  return label;
+  $('#profile-trophies .profile-rank').attr('title', [ahead, help, perTier].join('\n'));
+  $('#profile-stats-rank').attr('title', help).find('small').text(ahead);
+  $('.profile-rank .fill').css('width', `${progress * 100}%`);
+  return `${label}. ${ahead}`;
 }
 
 // The popups say the level too, from the main process. Sent once things settle: a live unlock reaches
@@ -1078,7 +1115,9 @@ function renderProfileTrophies(installedOnly) {
   const showLevel = levelEnabled();
   // null tells the popups there is no level to say.
   reportProfilePoints(showLevel ? points : null);
-  $('#profile-stats-level, #profile-stats-rank').prop('hidden', !showLevel);
+  $('#profile-stats-level, #profile-stats-rank, #profile-stats-points').prop('hidden', !showLevel);
+  // A rate, a solo platinum or the setting changed: the open page follows the profile.
+  renderGameLevelPoints(openGame());
   button.toggleClass('has-level', showLevel).find('.profile-level, .profile-rank').prop('hidden', !showLevel);
   if (!trophiesEnabled()) {
     button.prop('hidden', true);
@@ -1132,7 +1171,9 @@ function gradeChipsHtml(breakdown, { earnedOnly = false } = {}) {
 // The PlayStation grades earned across the panel's games; hidden when none of them has grades.
 function renderPsnGrades(games, installedOnly) {
   const line = $('#profile-stats-psn-grades');
-  const sum = sumGradeBreakdowns(games, { installedOnly, trophyTypeOf: linkedTrophyType });
+  // RecompLauncher's grades come from its points, not from PlayStation.
+  const withTrophies = games.filter((game) => String(game?.source).toLowerCase() !== sourceIdentity.SOURCE_LABEL.RECOMP_LAUNCHER);
+  const sum = sumGradeBreakdowns(withTrophies, { installedOnly, trophyTypeOf: linkedTrophyType });
   line.prop('hidden', !sum);
   if (!sum) return;
   $('#profile-stats-psn-grades-label').text(t('profile-stats-psn-grades', 'PlayStation trophies earned', 'Trophées PlayStation obtenus'));
@@ -10398,6 +10439,7 @@ var app = {
       paintPlatinumOnly(Boolean(inPlatinum));
       // The page reads the English schema once, so the row the notifier pops as the platinum wears it.
       ownPlatinumName(game, { readEnglish: true });
+      renderGameLevelPoints(game);
 
       requestTranslations([game], { opened: true });
 

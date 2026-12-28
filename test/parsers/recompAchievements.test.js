@@ -54,6 +54,18 @@ test('an installed recomp lists its achievements, with what is unlocked and when
   assert.deepEqual(recomp.getAchievements(record.data), [{ id: '1', achieved: true, earned_time: 1764000000 }], "a maker's test unlock is not the player's");
 });
 
+test("an achievement's points give its grade, never platinum, and none without points", async (t) => {
+  const launcher = makeLauncher(tempDir(t));
+  launcher.install('gradedgame', 'Graded');
+  const rows = [5, 10, 25, 50, 100, '25', 0, undefined, 'x'].map((points, index) => ({ id: index + 1, title: `A${index}`, points, percent: 0.2 }));
+  launcher.list('gradedgame', memoryList('gradedgame', 'switch', rows));
+  launcher.saveStore();
+  const [record] = recomp.scan(launcher.where);
+  const { list } = (await recomp.getGameData(record.data)).achievement;
+  assert.deepEqual(list.map((a) => a.type), ['B', 'B', 'S', 'G', 'G', 'S', undefined, undefined, undefined]);
+  assert.equal('type' in list[7], false, 'a list without points reads as before');
+});
+
 test("a developer's list wins over the website's, as in the launcher", async (t) => {
   const launcher = makeLauncher(tempDir(t));
   launcher.install('zelda64recomp', 'Zelda 64: Recompiled');

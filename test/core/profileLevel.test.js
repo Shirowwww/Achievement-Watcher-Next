@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { MAX_LEVEL, pointsForUnlock, pointsForPopup, levelFor, rankFor } = require('../../app/util/profileLevel.js');
 const { createProfileLevelStore } = require('../../app/electron/profileLevelStore.js');
-const { calculateTrophyStats } = require('../../app/util/trophyStats.js');
+const { calculateTrophyStats, gamePoints } = require('../../app/util/trophyStats.js');
 
 const game = (appid, list, extra = {}) => ({
   appid,
@@ -52,6 +52,34 @@ test('the library adds up its unlocks and its platinums, a platinum trophy only 
   const rarityOf = ({ appid }) => (appid === 1 ? new Map([['a', 2], ['b', 60]]) : null);
   assert.equal(calculateTrophyStats([steam], { rarityOf }).points, 90 + 15 + 300);
   assert.equal(calculateTrophyStats([console_], { rarityOf }).points, 30 + 300);
+});
+
+test('the points of each game add up to the profile total, whatever its platinum waits for', () => {
+  const solo = game(3, [ach('a', 1), ach('b', 1), ach('online', 0), ach('versus', 1)]);
+  const games = [
+    game(1, [ach('a', 1), ach('b', 0)]),
+    game(2, [ach('p', 1, { type: 'P' }), ach('s', 1, { type: 'S' }), ach('b', 0, { type: 'B', category: 'dlc' })]),
+    solo,
+    game(4, [ach('base', 1), ach('extra', 0, { category: 'dlc' })]),
+    game(5, [ach('a', 0)]),
+  ];
+  const options = {
+    rarityOf: ({ appid }) => (appid === 1 ? new Map([['a', 2], ['b', 12]]) : null),
+    asideOf: (entry) => (entry === solo ? new Set(['online', 'versus']) : null),
+  };
+  const each = games.map((entry) => gamePoints(entry, options));
+  assert.deepEqual(each, [
+    { earned: 90, total: 90 + 30 + 300 },
+    { earned: 30 + 300, total: 30 + 15 + 300 },
+    { earned: 45 + 300, total: 45 + 300 },
+    { earned: 15 + 300, total: 30 + 300 },
+    { earned: 0, total: 15 + 300 },
+  ]);
+  for (const scope of ['base', 'all']) {
+    const sum = games.reduce((points, entry) => points + gamePoints(entry, { ...options, scope }).earned, 0);
+    assert.equal(sum, calculateTrophyStats(games, { ...options, scope }).points, scope);
+  }
+  assert.deepEqual(gamePoints(null), { earned: 0, total: 0 });
 });
 
 test('the display thresholds never change the points', () => {
