@@ -331,10 +331,10 @@ async function epicFetchJson({ url, method = 'GET', body = null, authenticated =
   if (authenticated) {
     try {
       const token = await require(path.join(app.getAppPath(), 'util/epicAuth.js')).ensureEpicAccessToken({ userDataDir: userData, tokenSecret: appSecret() });
-      if (!token?.access_token) return { ok: false, error: 'epic-token-missing' };
+      if (!token?.access_token) return { ok: false, signedOut: true, error: 'epic-token-missing' };
       headers.Authorization = `${token.token_type || 'bearer'} ${token.access_token}`;
     } catch (err) {
-      return { ok: false, error: String(err && err.message ? err.message : err) };
+      return { ok: false, signedOut: Boolean(err?.signedOut), error: String(err && err.message ? err.message : err) };
     }
   }
 

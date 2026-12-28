@@ -198,7 +198,7 @@ module.exports.getGameData = async (cfg) => {
       title = await getGameTitleFromMapping(gameSlug);
     } catch (err) {
       // The mapping may not contain new or custom ids; fall back to the cached egdata lookup.
-      title = (await ipcCall('get-title-from-epic-id', { appid: cfg.appID })) || UNKNOWN_TITLE;
+      title = (await ipcCall('get-title-from-epic-id', { appid: cfg.appID }).catch(() => '')) || UNKNOWN_TITLE;
     }
   }
   if (!title) return result;

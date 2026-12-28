@@ -33,3 +33,18 @@ test('a game saved without its title gets it once Epic knows it, and stays liste
   lookup = offline;
   assert.equal((await read()).name, 'Civilization VI');
 });
+
+test('a new game keeps its achievements when nobody can say its title', async (t) => {
+  epic.setUserDataPath(makeTempDir('aw-epic-untitled-'));
+  const refused = async () => {
+    throw new Error('EGData item lookup unanswered');
+  };
+  t.mock.method(epicIdentity, 'resolveEpicArtifactIdentity', async () => null);
+  t.mock.method(request, 'get', refused);
+  t.mock.method(request, 'getJson', async () => ({ achievements: [{ achievement: { name: 'ACH_1', unlockedDisplayName: 'First' } }] }));
+  setRelay({ invoke: async (channel) => (channel === 'get-title-from-epic-id' ? refused() : null), send() {} });
+  t.after(() => setRelay(null));
+
+  const game = await epic.getGameData({ appID: 'Untitled', lang: 'english' });
+  assert.deepEqual([game.name, game.achievement.total], ['Unknown game', 1]);
+});

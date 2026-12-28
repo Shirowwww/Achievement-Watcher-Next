@@ -2428,38 +2428,30 @@ ipcMain.handle('resolve-localized-titles', async (event, appids) => {
 });
 
 // Async Epic lookups keep slow store and artwork requests off the renderer thread.
-async function resolveSteamAppidFromTitle(arg) {
-  function normalizeTitle(str) {
-    return String(str || '')
-      .toLowerCase()
-      .normalize('NFKD') // normalize accents
-      .replace(/[\u2018\u2019\u201A\u201B\u2039\u203A']/g, '') // single quotes
-      .replace(/[\u201C\u201D\u201E\u201F\u00AB\u00BB"]/g, '') // double quotes
-      .replace(/[™®©]/g, '') // trademark symbols
-      .replace(/[:.,!?()\\[\\]{}-]/g, '') // punctuation + hyphens
-      .replace(/\s+/g, ' ') // collapse spaces
-      .trim();
-  }
+const comparableTitle = (value) =>
+  String(value || '')
+    .toLowerCase()
+    .normalize('NFKD') // normalize accents
+    .replace(/[\u2018\u2019\u201A\u201B\u2039\u203A']/g, '') // single quotes
+    .replace(/[\u201C\u201D\u201E\u201F\u00AB\u00BB"]/g, '') // double quotes
+    .replace(/[™®©]/g, '') // trademark symbols
+    .replace(/[:.,!?()[\]{}\\]|\p{Pd}/gu, '') // punctuation + hyphens
+    .replace(/\s+/g, ' ') // collapse spaces
+    .trim();
 
-  let info = { name: arg.title };
+// Undefined when the store has no such game; throws when it did not answer, since the caller keeps
+// an undefined for good.
+async function resolveSteamAppidFromTitle(arg) {
+  if (typeof arg?.title !== 'string') throw new Error('no title to look up');
+  const wanted = comparableTitle(arg.title);
+  if (!wanted) return undefined;
+  const info = { name: arg.title };
   searchForSteamAppId(info);
-  let possibleMatch;
   // Bound the poll because the page may fail before populating info.games.
-  let tries = 0;
-  while (tries < 60) {
-    if (info.games) {
-      for (let game of info.games) {
-        if (normalizeTitle(game.title) === normalizeTitle(arg.title)) return game.appid;
-        if (!possibleMatch && normalizeTitle(game.title).includes(normalizeTitle(arg.title))) {
-          possibleMatch = game.appid;
-        }
-      }
-      break;
-    }
-    await delay(500);
-    tries++;
-  }
-  return possibleMatch;
+  for (let tries = 0; tries < 60 && !info.games; tries++) await delay(500);
+  if (!info.games || info.failed) throw new Error(`Steam store search failed: ${info.failed || 'no answer'}`);
+  const exact = info.games.find((game) => comparableTitle(game.title) === wanted);
+  return (exact || info.games.find((game) => comparableTitle(game.title).includes(wanted)))?.appid;
 }
 
 ipcMain.handle('get-steam-appid-from-title', (event, arg) => resolveSteamAppidFromTitle(arg));
@@ -5186,11 +5178,18 @@ function searchForSteamAppId(info = { name: '' }) {
       if (!win.isDestroyed()) win.close();
     } catch {}
   };
-  const searchTimeout = setTimeout(() => {
-    if (!info.games) info.games = [];
+  const fail = (reason) => {
+    if (!info.games) {
+      info.failed = reason;
+      info.games = [];
+    }
     closeHiddenSearchWindow();
-  }, 30000);
+  };
+  const searchTimeout = setTimeout(() => fail('timed out'), 30000);
   win.on('closed', () => clearTimeout(searchTimeout));
+  // -3 is a load another one replaced, a redirect for instance.
+  win.webContents.on('did-fail-load', (_event, code, description, _url, isMainFrame) => isMainFrame && code !== -3 && fail(description || String(code)));
+  win.webContents.on('did-navigate', (_event, _url, status) => status >= 400 && fail(`HTTP ${status}`));
   win.webContents.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36');
   // Inject JS *before* the page starts executing its own scripts
   win.webContents.on('dom-ready', async () => {
@@ -5212,7 +5211,7 @@ function searchForSteamAppId(info = { name: '' }) {
   });
   // A title with an ampersand, a hash or an accent silently truncated the query and matched the
   // wrong game, or nothing at all.
-  win.loadURL(`https://store.steampowered.com/search/?term=${encodeURIComponent(info.name)}&category1=998&ndl=1`);
+  win.loadURL(`https://store.steampowered.com/search/?term=${encodeURIComponent(info.name)}&category1=998&ndl=1`).catch(() => {}); // did-fail-load says why
   win.webContents.on('did-finish-load', async () => {
     let games = undefined;
     try {
@@ -5242,7 +5241,7 @@ function searchForSteamAppId(info = { name: '' }) {
       info.games = games;
     } catch (error) {
       debug.log(`[steam-search] could not find an appid: ${error && error.message ? error.message : error}`);
-      if (!info.games) info.games = [];
+      fail(String((error && error.message) || error));
     } finally {
       closeHiddenSearchWindow();
     }

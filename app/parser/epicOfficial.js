@@ -147,6 +147,11 @@ async function epicFetchJson(url, { method = 'GET', headers = {}, body, timeoutM
       recordEpicUnreachable('no answer from the main process');
       return { status: 599, data: {} };
     }
+    // No working sign-in: Epic was never asked, which says nothing about its public achievement lists.
+    if (answer.signedOut) {
+      debug.log(`[epic-official] signed-in request not sent => ${answer.error}`);
+      return { status: 401, data: {} };
+    }
     const status = answer.ok ? Number(answer.status) || 200 : Number(answer.status) || 599;
     // The main process's reason is the only thing that tells a lapsed sign-in from an outage.
     if (status === 599) {
@@ -214,6 +219,8 @@ async function fetchEpicAchievementSchemaBySandbox(sandboxId, locale = 'en') {
     body: JSON.stringify({ query, variables: { SandboxId: String(sandboxId), Locale: String(locale) } }),
   });
   if (status >= 400) throw `Epic GraphQL ${status}`;
+  // A refusal and a network's sign-in page both come as a 200 with no data: neither is an answer.
+  if (!data?.data) throw 'Epic GraphQL gave no data';
   const record = data?.data?.Achievement?.productAchievementsRecordBySandbox;
   if (!record) return null;
   return {
@@ -231,7 +238,8 @@ async function fetchEpicPublicProductAchievements(productId, locale = 'en') {
   // day, not a failure to retry on every scan.
   if (status === 404) return [];
   if (status >= 400) throw `Epic public achievements ${status}`;
-  return Array.isArray(data?.achievements) ? data.achievements : [];
+  if (!data || Object.keys(data).length === 0) throw 'Epic public achievements gave no data';
+  return Array.isArray(data.achievements) ? data.achievements : [];
 }
 
 const PLAYER_ACHIEVEMENTS_QUERY = `
@@ -268,8 +276,14 @@ async function fetchEpicPlayerAchievements(epicAccountId, productId, accessToken
   return playerRowsOf(data);
 }
 
+// Throws when Epic did not answer: a refusal is a 200 too, and must not read as "nothing unlocked".
 function playerRowsOf(data) {
   const profile = data?.data?.PlayerProfile?.playerProfile;
+  if (!profile?.productAchievements) {
+    const errors = data?.errors;
+    if (Array.isArray(errors) && errors.length) throw new Error(`Epic refused the question: ${errors[0]?.message || 'no reason given'}`);
+    if (!data?.data) throw new Error('Epic gave no data');
+  }
   const inner = profile?.productAchievements?.data || profile?.productAchievements || {};
   return Array.isArray(inner?.playerAchievements) ? inner.playerAchievements : [];
 }
@@ -296,10 +310,6 @@ module.exports.fetchAccountUnlocks = async ({ accountId, productId, fetchJson })
   const answer = await fetchJson({ url: EPIC_GRAPHQL_URL, method: 'POST', body: playerAchievementsBody(accountId, productId), authenticated: true });
   if (!answer?.ok) {
     throw Object.assign(new Error(answer?.error || 'Epic did not answer'), { status: Number(answer?.status) || 0, retryAfterMs: Number(answer?.retryAfterMs) || 0 });
-  }
-  const errors = answer.json?.errors;
-  if (Array.isArray(errors) && errors.length && !answer.json?.data?.PlayerProfile?.playerProfile) {
-    throw new Error(`Epic refused the question: ${errors[0]?.message || 'no reason given'}`);
   }
   return playerStateOf(playerRowsOf(answer.json));
 };
@@ -544,7 +554,7 @@ function ownedCacheFile() {
 
 async function epicGet(url) {
   const { status, data } = await epicFetchJson(url, { authenticated: true, timeoutMs: 20000 });
-  if (status >= 400) throw new Error(`epic-http-${status}`);
+  if (status >= 400) throw Object.assign(new Error(`epic-http-${status}`), { status });
   return data;
 }
 
@@ -604,20 +614,15 @@ async function fetchOwnedTitle(namespace, catalogItemId) {
 
 const OWNED_LOOKUP_CONCURRENCY = 4;
 
-async function refreshOwnedLibrary() {
-  const assets = await epicGet(EPIC_LAUNCHER_ASSETS_URL);
-  const byNamespace = new Map();
-  for (const asset of Array.isArray(assets) ? assets : []) {
-    const namespace = String(asset?.namespace || '').trim();
-    const catalogItemId = String(asset?.catalogItemId || '').trim();
-    if (!namespace || !catalogItemId || EPIC_NON_GAME_NAMESPACES.has(namespace)) continue;
-    if (!byNamespace.has(namespace)) byNamespace.set(namespace, { namespace, catalogItemId, appName: String(asset?.appName || '') });
-  }
-
-  // One catalog request per owned namespace: a large library is hundreds of them, and awaiting each
-  // in turn made this refresh as long as the sum of its round trips.
-  const pending = [...byNamespace.values()];
+/*
+  One catalog request per owned namespace: a large library is hundreds of them, and awaiting each in
+  turn made this refresh as long as the sum of its round trips. A game Epic did not answer for keeps
+  its `known` record and is listed in `unanswered`, for the next scan to ask again.
+*/
+async function askCatalog(entries, known) {
+  const pending = [...entries];
   const games = [];
+  const unanswered = [];
   const worker = async () => {
     for (let entry = pending.shift(); entry; entry = pending.shift()) {
       try {
@@ -625,18 +630,48 @@ async function refreshOwnedLibrary() {
         if (owned) games.push({ ...entry, title: owned.title, ...(owned.artwork ? { artwork: owned.artwork } : {}) });
       } catch (err) {
         debug.log(`[epic ${entry.namespace}] catalog lookup failed => ${err}`);
+        if (err?.status === 404) continue;
+        unanswered.push(entry);
+        const { namespace } = entry;
+        const before = known.find((game) => game?.namespace === namespace);
+        if (before) games.push(before);
       }
     }
   };
   await Promise.all(Array.from({ length: Math.min(OWNED_LOOKUP_CONCURRENCY, pending.length) }, worker));
+  return { games, unanswered };
+}
 
-  const payload = { fetchedAt: Date.now(), games };
+function writeOwnedCache(payload) {
   try {
-    fs.mkdirSync(path.dirname(ownedCacheFile()), { recursive: true });
-    fs.writeFileSync(ownedCacheFile(), JSON.stringify(payload, null, 2));
+    writeFileAtomicSync(ownedCacheFile(), JSON.stringify(payload, null, 2));
   } catch {
     /* cache write failure is non-fatal */
   }
+}
+
+// Asks again only for the games a throttled refresh left unanswered; the rest of the cache stands.
+async function completeOwnedLibrary(cached) {
+  const { games, unanswered } = await askCatalog(cached.unanswered, cached.games);
+  const asked = new Set(cached.unanswered.map((entry) => entry.namespace));
+  const all = [...cached.games.filter((game) => !asked.has(game?.namespace)), ...games];
+  writeOwnedCache({ fetchedAt: cached.fetchedAt, games: all, unanswered });
+  return all;
+}
+
+async function refreshOwnedLibrary(known) {
+  const assets = await epicGet(EPIC_LAUNCHER_ASSETS_URL);
+  if (!Array.isArray(assets)) throw new Error('Epic gave no list of owned games');
+  const byNamespace = new Map();
+  for (const asset of assets) {
+    const namespace = String(asset?.namespace || '').trim();
+    const catalogItemId = String(asset?.catalogItemId || '').trim();
+    if (!namespace || !catalogItemId || EPIC_NON_GAME_NAMESPACES.has(namespace)) continue;
+    if (!byNamespace.has(namespace)) byNamespace.set(namespace, { namespace, catalogItemId, appName: String(asset?.appName || '') });
+  }
+
+  const { games, unanswered } = await askCatalog(byNamespace.values(), known);
+  writeOwnedCache({ fetchedAt: Date.now(), games, unanswered });
   debug.log(`[epic] owned library: ${games.length} game(s) out of ${byNamespace.size} owned namespace(s)`);
   return games;
 }
@@ -736,12 +771,13 @@ async function listOwnedGames() {
     /* absent or corrupt - refresh below */
   }
   const fresh = cached && cacheFreshness.isFresh(Date.now() - Number(cached.fetchedAt || 0), OWNED_CACHE_TTL_MS);
-  if (fresh && Array.isArray(cached.games)) return cached.games;
+  const known = Array.isArray(cached?.games) ? cached.games : [];
+  if (fresh && Array.isArray(cached.games)) return Array.isArray(cached.unanswered) && cached.unanswered.length > 0 ? completeOwnedLibrary(cached) : known;
   try {
-    return await refreshOwnedLibrary();
+    return await refreshOwnedLibrary(known);
   } catch (err) {
     debug.log(`Epic owned library refresh skipped => ${err}`);
-    return Array.isArray(cached?.games) ? cached.games : [];
+    return known;
   }
 }
 

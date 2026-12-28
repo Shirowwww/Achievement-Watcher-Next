@@ -160,6 +160,11 @@ async function clearEpicTokens(options = {}) {
   } catch {}
 }
 
+// The account has to be connected again: Epic itself is not at fault, so it is not taken for down.
+function signedOut(message) {
+  return Object.assign(new Error(message), { signedOut: true });
+}
+
 async function requestEpicToken(grant, options = {}) {
   const cfg = getEpicAuthConfig(options);
   if (!cfg.configured) throw new Error('epic-auth-client-missing');
@@ -187,7 +192,8 @@ async function requestEpicToken(grant, options = {}) {
   }
   if (res.status >= 400) {
     const details = data?.errorMessage || data?.error_description || data?.error || data?.message || '';
-    throw new Error(details ? `Epic token ${res.status}: ${details}` : `Epic token ${res.status}`);
+    const message = details ? `Epic token ${res.status}: ${details}` : `Epic token ${res.status}`;
+    throw [400, 401, 403].includes(res.status) ? signedOut(message) : new Error(message);
   }
   return normalizeTokenLifetimes(data || {});
 }
@@ -209,17 +215,17 @@ async function ensureEpicAccessToken(options = {}) {
   const filePath = resolveEpicTokensFile(options?.userDataDir, options?.tokensFile);
   const tokenSecret = String(options?.tokenSecret || process.env.EPIC_TOKEN_SECRET || DEFAULT_EPIC_TOKEN_SECRET);
   const token = await loadEpicTokensEncrypted(filePath, tokenSecret);
-  if (!token) throw new Error('epic-token-missing');
+  if (!token) throw signedOut('epic-token-missing');
   if (options?.forceRefresh !== true && token?.access_token && token?.expires_at && Date.now() < token.expires_at) {
     return token;
   }
-  if (!token?.refresh_token) throw new Error('epic-refresh-token-missing');
+  if (!token?.refresh_token) throw signedOut('epic-refresh-token-missing');
   const refreshed = await requestEpicToken({ grant_type: 'refresh_token', refresh_token: token.refresh_token }, options);
   if (!refreshed.account_id && token.account_id) refreshed.account_id = token.account_id;
   if (!refreshed.displayName && token.displayName) refreshed.displayName = token.displayName;
   // A sign-out, or another account, while the refresh ran: what it got is not written back.
   const stored = await loadEpicTokensEncrypted(filePath, tokenSecret);
-  if (!fs.existsSync(filePath) || (stored?.account_id && token.account_id && stored.account_id !== token.account_id)) throw new Error('epic-token-missing');
+  if (!fs.existsSync(filePath) || (stored?.account_id && token.account_id && stored.account_id !== token.account_id)) throw signedOut('epic-token-missing');
   await saveEpicTokensEncrypted(filePath, refreshed, tokenSecret);
   return refreshed;
 }
