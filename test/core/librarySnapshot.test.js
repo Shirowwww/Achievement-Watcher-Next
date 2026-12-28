@@ -140,6 +140,22 @@ test('the asynchronous write stores the same library, the last of overlapping wr
   assert.deepEqual(fs.readdirSync(dir), ['library.json'], 'no temporary file is left behind');
 });
 
+test('changing a stored game never brings back the library a scan is replacing', async () => {
+  const userData = makeTempDir('aw-library-snapshot-update-');
+  const config = { achievement: { lang: 'english' }, achievement_source: {} };
+  await snapshot.writeAsync(userData, config, [game(10)]);
+  const rename = (entry) => {
+    if (entry.appid === '10') entry.name = 'Renamed';
+  };
+
+  const first = snapshot.writeAsync(userData, config, [game(10), game(20)]);
+  const updated = snapshot.updateGames(userData, config, rename);
+  const second = snapshot.writeAsync(userData, config, [game(10), game(20), game(30)]);
+  await Promise.all([first, updated, second]);
+
+  assert.deepEqual(snapshot.read(userData, config), [game(10, 'Renamed'), game(20), game(30)]);
+});
+
 test('the half-written library of an app killed while saving goes at the next save', async () => {
   const userData = makeTempDir('aw-library-snapshot-killed-');
   const config = { achievement: { lang: 'english' }, achievement_source: {} };

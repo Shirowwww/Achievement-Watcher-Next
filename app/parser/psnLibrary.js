@@ -415,12 +415,15 @@ const ARCHIVE_FOLDERS = { 'pt-br': ['pt-br', 'pt'], 'ja-jp': ['jp'], 'nb-no': ['
 
 async function fetchArchivedList(ctx, listId) {
   const locale = String(ctx.locale || '').toLowerCase();
+  let unanswered = false;
   for (const folder of [...new Set([...(ARCHIVE_FOLDERS[locale] || [locale.slice(0, 2)]), 'en'])].filter(Boolean)) {
     const res = await ctx.fetchImpl(`${PUBLIC_ARCHIVE}/${folder}/${listId}.json`, { signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(() => null);
     if (res && res.ok) {
       const body = await res.json().catch(() => null);
-      if (body && Array.isArray(body.trophies)) return body;
+      if (body && Array.isArray(body.trophies)) return unanswered ? { ...body, unanswered } : body;
     }
+    // A folder that failed is not one without the list: what follows is then only a stopgap.
+    if (!res || res.status !== 404) unanswered = true;
   }
   return null;
 }

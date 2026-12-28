@@ -995,10 +995,9 @@ let storeTextsTimer = null;
 async function storeNewTexts() {
   const appids = new Set(newTexts);
   newTexts.clear();
-  const { games, ...meta } = librarySnapshot.readEntry(getUserDataPath(), app.config) || {};
-  if (!games) return;
-  for (const game of games) if (appids.has(String(game.appid))) dressWithTranslation(game);
-  await librarySnapshot.writeAsync(getUserDataPath(), app.config, games, meta);
+  await librarySnapshot.updateGames(getUserDataPath(), app.config, (game) => {
+    if (appids.has(String(game.appid))) dressWithTranslation(game);
+  });
 }
 
 ipcRenderer.on('translation:changed', (_event, appid) => {

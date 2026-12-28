@@ -137,3 +137,24 @@ test('Brazilian Portuguese and Japanese lists are read from the folder the archi
     assert.equal(list.trophies, FRENCH, lang);
   }
 });
+
+test('a translated list that does not answer keeps the texts already found, and is asked again in days', async () => {
+  await link(archive({ en: ENGLISH, fr: FRENCH }), [game()]);
+  const day = 24 * 60 * 60 * 1000;
+  lib.writeJson(links.linkFile('100'), { ...links.readLink('100'), checkedAt: Date.now() - 31 * day });
+  const net = archive({ en: ENGLISH });
+  const down = async (url) => (String(url).includes('/fr/') ? { ok: false, status: 503 } : net.fetchImpl(url));
+  await link({ fetchImpl: down }, [game()]);
+  assert.deepEqual(shown({ achievement: { lang: 'french' } }), FRENCH_TITLES);
+  const saved = links.readLink('100');
+  lib.writeJson(links.linkFile('100'), { ...saved, checkedAt: saved.checkedAt - 4 * day });
+  assert.equal(await links.isFresh('100', 'fr-FR', { textsLang: 'french' }), false);
+});
+
+test('an opened game owes a look only while its texts are foreign and not looked for', async () => {
+  assert.equal(await links.owesTexts(game(), 'french', () => null), true);
+  const own = FRENCH.slice(1).map((entry, i) => ({ name: `A${i + 1}`, displayName: entry.trophyName, description: entry.trophyDetail }));
+  assert.equal(await links.owesTexts(game({ appid: '102', achievements: own }), 'french', () => null), false);
+  await link(archive({ en: ENGLISH, fr: FRENCH }), [game()]);
+  assert.equal(await links.owesTexts(game(), 'french', () => null), false);
+});

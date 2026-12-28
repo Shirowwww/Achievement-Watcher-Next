@@ -157,6 +157,23 @@ function writeAsync(userDataPath, config, games, meta = {}) {
   return done;
 }
 
+/*
+  Changes games of the stored library in place, keeping the date of its scan. Read once the writes
+  asked for before are done: an older list must not replace the one a scan is saving.
+*/
+async function updateGames(userDataPath, config, change) {
+  // A scan may ask for another write during the wait.
+  for (let seen = null; seen !== writing; ) {
+    seen = writing;
+    await seen;
+  }
+  const entry = readEntry(userDataPath, config);
+  if (!entry) return 0;
+  const { games, ...meta } = entry;
+  games.forEach(change);
+  return writeAsync(userDataPath, config, games, meta);
+}
+
 function mergeKnownGame(fresh, known) {
   if (!fresh || !fresh.provisional || !known || known.provisional) return fresh;
   const freshImages = Object.fromEntries(Object.entries(fresh.img || {}).filter(([, value]) => value));
@@ -170,4 +187,4 @@ function mergeKnownGame(fresh, known) {
   };
 }
 
-module.exports = { configKey, mergeKnownGame, read, readEntry, snapshotFile, write, writeAsync };
+module.exports = { configKey, mergeKnownGame, read, readEntry, snapshotFile, updateGames, write, writeAsync };

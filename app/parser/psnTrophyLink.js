@@ -219,11 +219,13 @@ function keepWorkingLink(appid, locale, textsLang) {
 
 /*
   Keeps the official texts of `game`, under its Steam id too: the Watchdog announces a GOG or Epic
-  copy under that one. Without the English trophies they are asked for again in days, not a month.
+  copy under that one. Without the English trophies, or when the translated list did not answer, they
+  are asked for again in days, not a month.
 */
 function saveTexts(game, best, english, onTexts) {
   if (!game.textsLang) return {};
-  const texts = officialTexts({ achievements: game.achievements, matched: best.matched, englishTrophies: best.englishTrophies, english, lang: game.textsLang });
+  const unanswered = Boolean(best.definitions && best.definitions.unanswered);
+  const texts = unanswered ? null : officialTexts({ achievements: game.achievements, matched: best.matched, englishTrophies: best.englishTrophies, english, lang: game.textsLang });
   if (!texts) return { textsLang: game.textsLang, checkedAt: Date.now() - LINK_MAX_AGE_MS + MISS_MAX_AGE_MS };
   const root = lib.getUserDataPath();
   if (mt.saveOfficial(root, game.textsLang, game.appid, texts)) onTexts(game.appid);
@@ -246,6 +248,12 @@ async function withTextsLang(game, lang, english) {
     askedLists.set(key, { list, foreign: mt.textsToTranslate(game.achievements, { lang, english: reference, names: true }).length > 0 });
   }
   return askedLists.get(key).foreign ? { ...game, textsLang: lang } : game;
+}
+
+// Whether an opened game still owes a look for its texts, told before anything is set up for it.
+async function owesTexts(asked, lang, english) {
+  const game = await withTextsLang(asked, lang, english);
+  return Boolean(game.textsLang) && !(await isFresh(game.appid, lib.publicContext({ lang }).locale, { textsLang: lang }));
 }
 
 // The link of `best`, or a miss remembered for MISS_MAX_AGE_MS; null when nothing matched.
@@ -287,4 +295,4 @@ async function englishAchievementsOf(userDataDir, appid) {
   return list.map((entry) => ({ name: String((entry && entry.name) || ''), displayName: String((entry && entry.displayName) || ''), description: String((entry && entry.description) || '') }));
 }
 
-module.exports = { readLink, isFresh, candidatesFor, bareName, withoutSubtitle, matchTrophies, bestCandidate, saveLink, saveFound, withTextsLang, linkGame, linkFile, englishAchievementsOf, MAX_CANDIDATES, LOOSE_MATCH };
+module.exports = { readLink, isFresh, candidatesFor, bareName, withoutSubtitle, matchTrophies, bestCandidate, saveLink, saveFound, withTextsLang, owesTexts, linkGame, linkFile, englishAchievementsOf, MAX_CANDIDATES, LOOSE_MATCH };

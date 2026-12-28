@@ -165,6 +165,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const RATE_LIMIT_PAUSE_MS = 6 * 60 * 60 * 1000;
 const MAX_LINKED_ACHIEVEMENTS = 2000;
 let psnLinking = null;
+// A pass over the whole library is running or waiting its turn.
+let libraryLinking = false;
 
 const cleanAchievement = (entry) => ({
   name: String((entry && entry.name) || '').slice(0, 200),
@@ -212,6 +214,15 @@ async function linkPsnGamesWithoutAccount(games, { pictures = false, textsOnly =
   debug.log(`[psn] public trophy links: ${linked} new game(s) tied to their PlayStation list`);
   const win = getMainWindow();
   if (linked > 0 && win && !win.isDestroyed()) win.webContents.send('psn:links-changed');
+}
+
+// An opened game is looked up only when it still owes its texts: most owe none, and setting up costs.
+async function linkOpenedGame(games, options) {
+  psnLibrary();
+  const links = require(path.join(__dirname, '../parser/psnTrophyLink.js'));
+  const owing = [];
+  for (const game of games) if (await links.owesTexts(game, psnCatalogOptions().lang, (appid) => englishAchievements(links, appid))) owing.push(game);
+  if (owing.length) await linkPsnGames(owing, options);
 }
 
 async function linkPsnGames(games, { withoutAccount = true, pictures = false, textsOnly = false } = {}) {
@@ -269,19 +280,21 @@ const trophyLinksSettled = () => Promise.race([psnLinking, new Promise((resolve)
 
 ipcMain.handle('psn:link-games', async (_event, games, request) => {
   if (!Array.isArray(games)) return { ok: true, started: false };
-  // A game just opened takes its turn after the pass under way; a second pass is not worth queueing.
+  // A game just opened and the library take turns; a second library pass is not worth queueing.
   const textsOnly = !!(request && request.textsOnly === true);
-  while (textsOnly && psnLinking) await psnLinking;
-  if (psnLinking) return { ok: true, started: false };
+  if (!textsOnly && libraryLinking) return { ok: true, started: false };
+  if (!textsOnly) libraryLinking = true;
+  while (psnLinking) await psnLinking;
   const cleaned = games.slice(0, MAX_LINKED_GAMES).map(cleanLinkGame).filter(Boolean);
   // After a cache-first scan, links and catalogs that aged out wait for the refresh pass's scan.
   const keepExpired = !!(request && request.keepExpired === true);
   const cacheFreshness = require(path.join(__dirname, '../util/cacheFreshness.js'));
   psnLinking = cacheFreshness
-    .run(keepExpired, () => linkPsnGames(cleaned, { withoutAccount: !(request && request.withoutAccount === false), pictures: !!(request && request.pictures === true), textsOnly }))
+    .run(keepExpired, () => (textsOnly ? linkOpenedGame : linkPsnGames)(cleaned, { withoutAccount: !(request && request.withoutAccount === false), pictures: !!(request && request.pictures === true), textsOnly }))
     .catch((err) => debug.log(`[psn] trophy links stopped: ${errorCode(err)}`))
     .finally(() => {
       psnLinking = null;
+      if (!textsOnly) libraryLinking = false;
     });
   return { ok: true, started: true };
 });
