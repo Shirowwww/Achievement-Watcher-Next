@@ -28,7 +28,7 @@
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "electron-context-menu": "^5.1.0",
-    "fast-xml-parser": "^5.12.1",
+    "fast-xml-parser": "^5.12.2",
     "oxlint": "^1.98.0",
     "patch-package": "^8.0.1"
   },
