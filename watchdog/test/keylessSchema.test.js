@@ -206,3 +206,16 @@ test('watchdog: empty everywhere is a verdict, but an unreadable official answer
     global.fetch = realFetch;
   }
 });
+
+test('a game whose list the other sites refused to give is not kept as having no achievements', async (t) => {
+  const answer = (status, body) => ({ ok: status < 400, status, json: async () => body, text: async () => String(body) });
+  let others = 429;
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).includes('GetGameAchievements')) return answer(200, { response: {} });
+    return answer(others, '');
+  });
+
+  assert.equal(await steam._internal.getAchievementsKeyless('480', 'english'), null);
+  others = 404;
+  assert.deepEqual(await steam._internal.getAchievementsKeyless('480', 'english'), [], 'they answered: the game has none');
+});

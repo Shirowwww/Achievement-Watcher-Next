@@ -309,8 +309,9 @@ async function getSteamBridgeRarity(cacheId, steamAppId, names, options = {}) {
       writeRarityCache(cacheId, entries, 'steam');
       return entries;
     }
-  } catch {
-    /* network failed - fall through to stale cache below */
+  } catch (err) {
+    // Falls through to the stale cache; the background prefetch asks again.
+    if (typeof options.onFetchError === 'function') options.onFetchError(err);
   }
   return cached ? cached.entries : [];
 }

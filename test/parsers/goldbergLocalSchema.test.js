@@ -71,3 +71,9 @@ test('returns [] when neither TENOKE nor achievements.json exists', () => {
   fs.mkdirSync(path.join(tmp, 'game'), { recursive: true });
   assert.deepEqual(steam.getLocalAchievementSchema(path.join(tmp, 'game'), '3751950', 'english'), []);
 });
+
+test('a list saved with a byte order mark is read', () => {
+  const dir = gameDirWith([]);
+  fs.writeFileSync(path.join(dir, 'steam_settings', 'achievements.json'), `\ufeff${JSON.stringify([{ name: 'A', displayName: 'Alpha' }])}`);
+  assert.deepEqual(steam.getLocalAchievementSchema(dir, '100', 'english').map((entry) => entry.displayName), ['Alpha']);
+});

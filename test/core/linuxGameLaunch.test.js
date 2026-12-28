@@ -41,6 +41,10 @@ test('an executable in a Steam library or a Proton prefix is started by Steam', 
 
     const inPrefix = write(path.join(steamapps, 'compatdata', '1091500', 'pfx', 'drive_c', 'Game', 'game.exe'), '');
     assert.equal(planLaunch({ exe: inPrefix }, ctx).url, 'steam://rungameid/1091500');
+
+    // The prefix of a non-Steam game bears its shortcut's number, which Steam does not start by this link.
+    const inShortcut = write(path.join(steamapps, 'compatdata', '3123456789', 'pfx', 'drive_c', 'Game', 'game.exe'), '');
+    assert.deepEqual(planLaunch({ exe: inShortcut }, ctx), { kind: 'open' });
   });
 });
 

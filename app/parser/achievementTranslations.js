@@ -30,10 +30,6 @@ function buildAchievementImageIndex(achievements) {
     const gray = iconKey(achievement.icongray);
     if (icon && iconUses.get(icon) === 1 && !byImage.has(icon)) byImage.set(icon, achievement);
     if (gray && grayUses.get(gray) === 1 && !byImage.has(gray)) byImage.set(gray, achievement);
-    // Legacy behaviour: a schema entry with no artwork at all still receives a translation that
-    // carries no image. Real empty strings are skipped, so entries whose icon is missing (e.g.
-    // SteamHunters mappings) are never mislabeled by a page row without an image URL either.
-    if (!icon && !gray && !byImage.has(undefined)) byImage.set(undefined, achievement);
   }
 
   return byImage;
@@ -70,8 +66,7 @@ function mergeTranslatedAchievements(achievements, translations) {
     if (translation.apiName) {
       match = byName.get(translation.apiName);
     } else {
-      const key = translation.img == null ? undefined : iconKey(translation.img);
-      match = key === '' ? undefined : byImage.get(key);
+      match = byImage.get(iconKey(translation.img));
     }
     if (!match) continue;
     // SteamCommunity blanks hidden descriptions on purpose; never overwrite a real schema

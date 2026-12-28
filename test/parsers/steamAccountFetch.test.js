@@ -360,7 +360,36 @@ test('a stale cache asks Steam again and is rewritten', async () => {
   assert.deepEqual(JSON.parse(fs.readFileSync(cacheFile, 'utf8')).owned, ['570']);
 });
 
-test('Steam failing never replaces an existing cache with an empty one, and is logged', async () => {
+test('Steam failing leaves out the unlocks of the last answer, so each game is asked for its own', async () => {
+  const cacheFile = path.join(cacheDir, 'old-unlocks.json');
+  const plain = { version: steamAccount.LIBRARY_CACHE_VERSION, savedAt: 1000, owned: ['440'], unlocks: { 440: [{ apiname: 'OLD', achieved: 1 }] } };
+  fs.writeFileSync(cacheFile, JSON.stringify(plain), 'utf8');
+  const load = (now) => steamAccount.loadLibrary({ cacheFile, now, ttlMs: 10000, fetchLibrary: async () => Promise.reject(new Error('expired')) });
+
+  assert.deepEqual([...(await load(2000)).unlocks.keys()], ['440'], 'a fresh answer still holds them');
+  const late = await load(99999999);
+  assert.deepEqual([late.owned, late.unlocks.size], [['440'], 0]);
+});
+
+test('Steam failing never calls a game bought since the last answer gone from the library', async () => {
+  const cacheFile = path.join(cacheDir, 'bought-since.json');
+  fs.writeFileSync(cacheFile, JSON.stringify({ version: steamAccount.LIBRARY_CACHE_VERSION, savedAt: 1000, owned: ['440'], family: ['730'] }), 'utf8');
+  const listed = ['440', '730', '570'];
+  const states = async (fetchLibrary) => {
+    const library = await steamAccount.loadLibrary({ cacheFile, now: 99999999, ttlMs: 10000, fetchLibrary });
+    return [...steamAccount.classify({ ...library, listed }).values()];
+  };
+
+  assert.deepEqual(await states(async () => Promise.reject(new Error('expired'))), ['owned', 'family', 'owned']);
+  assert.deepEqual(await states(async () => steamAccount.libraryFromPlain({ owned: ['440'], family: ['730'] })), ['owned', 'family', 'stale']);
+});
+
+test('a game the last answer already called gone stays gone while Steam fails', () => {
+  const old = { owned: ['440'], family: [], played: ['620'], outdated: true };
+  assert.deepEqual([...steamAccount.classify({ ...old, listed: ['440', '620', '570'] }).values()], ['owned', 'stale', 'owned']);
+});
+
+test('Steam failing gives the library of the last answer, kept on disk as it was, and is logged', async () => {
   const cacheFile = path.join(cacheDir, 'keep.json');
   fs.writeFileSync(cacheFile, JSON.stringify({ version: steamAccount.LIBRARY_CACHE_VERSION, savedAt: 1000, owned: ['440'], family: [], names: {}, owners: {} }), 'utf8');
   const lines = [];
@@ -375,7 +404,8 @@ test('Steam failing never replaces an existing cache with an empty one, and is l
     ttlMs: 10000,
   });
 
-  assert.deepEqual(library.owned, []);
-  assert.deepEqual(JSON.parse(fs.readFileSync(cacheFile, 'utf8')).owned, ['440']);
+  assert.deepEqual(library.owned, ['440']);
+  const kept = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+  assert.deepEqual([kept.owned, kept.savedAt], [['440'], 1000], 'so the next scan asks Steam again');
   assert.ok(lines.some((line) => /owned library unavailable: steam-library-unavailable/.test(line)), JSON.stringify(lines));
 });

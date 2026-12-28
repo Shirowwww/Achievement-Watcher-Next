@@ -6252,21 +6252,18 @@ async function loadSteamAccountLibrary() {
   const steamAccount = require('./steamAccount.js');
   const cacheDir = path.join(_userDataPath || userDataDir(), 'steam_cache');
   await fs.promises.mkdir(cacheDir, { recursive: true });
-  const library = await withTimeout(
-    steamAccount.loadLibrary({
-      cacheFile: path.join(cacheDir, 'library.json'),
-      steamid,
-      // The main process holds the session Steam signs these calls with.
-      fetchLibrary: async () => {
-        const plain = await ipcInvoke('steam:library');
-        if (!plain) throw new Error('steam-library-unavailable');
-        return steamAccount.libraryFromPlain(plain);
-      },
-      log: (message) => debug.log(message),
-    }),
-    STEAM_OWNERSHIP_TIMEOUT_MS,
-    'steam library fetch timed out'
-  );
+  const library = await steamAccount.loadLibrary({
+    cacheFile: path.join(cacheDir, 'library.json'),
+    steamid,
+    // The main process holds the session Steam signs these calls with. The deadline is on this call
+    // alone, so a Steam that never answers leaves the list of the last answer.
+    fetchLibrary: async () => {
+      const plain = await withTimeout(ipcInvoke('steam:library'), STEAM_OWNERSHIP_TIMEOUT_MS, 'steam library fetch timed out');
+      if (!plain) throw new Error('steam-library-unavailable');
+      return steamAccount.libraryFromPlain(plain);
+    },
+    log: (message) => debug.log(message),
+  });
   _steamSession = { steamid, unlocks: library.unlocks };
   return { library, steamid };
 }
@@ -6286,6 +6283,8 @@ async function refreshSteamOwnership(appidList) {
     _steamOwnership = steamAccount.classify({
       owned: library.owned,
       family: library.family,
+      played: library.played,
+      outdated: library.outdated,
       installed: steamRecords.filter((rec) => rec.data.installed === true).map((rec) => rec.appid),
       listed: steamRecords.map((rec) => rec.appid),
     });

@@ -557,8 +557,11 @@ function scheduleTrophyRarityPrefetch() {
 
 // Same options as the game view (ui/game.js getGlobalStat), so both fill one sidecar the same way.
 async function fetchTrophyRates(game, context) {
-  if (context.kind === 'steam-bridge') return { entries: await rarityCache.getSteamBridgeRarity(context.cacheId, context.steamAppId, context.names) };
   let error = null;
+  if (context.kind === 'steam-bridge') {
+    const entries = await rarityCache.getSteamBridgeRarity(context.cacheId, context.steamAppId, context.names, { onFetchError: (err) => (error = err) });
+    return { entries, error };
+  }
   const source = context.kind === 'steam' ? 'steam' : context.source;
   const options = { gameName: game.name, achievements: inOwnTexts(game).achievement.list, onFetchError: (err) => (error = err) };
   if (context.kind === 'emulator') {

@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 
 function unescapeSteamVdf(value) {
-  return String(value || '').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+  return String(value || '').replace(/\\(["\\])/g, '$1');
 }
 
 /*
@@ -19,7 +19,7 @@ function unescapeSteamVdf(value) {
 */
 function parseSteamLibraryFoldersVdf(text, exists = fs.existsSync) {
   const entries = [];
-  const re = /^\s*"(path|contentid|time_last_update_verified)"\s+"([^"]*)"/gm;
+  const re = /^\s*"(path|contentid|time_last_update_verified)"\s+"((?:\\.|[^"\\])*)"/gm;
   let m = null;
   while ((m = re.exec(String(text || '')))) {
     if (m[1] === 'path') entries.push({ dir: unescapeSteamVdf(m[2]), id: '', verified: 0 });
@@ -39,7 +39,7 @@ function parseSteamLibraryFoldersVdf(text, exists = fs.existsSync) {
 
 function parseSteamAppManifestAcf(text) {
   const out = { appid: '', name: '', installDir: '' };
-  const re = /^\s*"(appid|name|installdir)"\s+"([^"]*)"/gm;
+  const re = /^\s*"(appid|name|installdir)"\s+"((?:\\.|[^"\\])*)"/gm;
   let m = null;
   while ((m = re.exec(String(text || '')))) {
     if (m[1] === 'appid') out.appid = unescapeSteamVdf(m[2]);

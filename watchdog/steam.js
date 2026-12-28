@@ -17,6 +17,7 @@ const steamSchemaFetch = require(sharedAppModulePath('util/steamSchemaFetch.js')
 const { apiNamesFile } = require(sharedAppModulePath('util/dataLayout.js'));
 const steamLang = require(sharedAppModulePath('locale/steam.json'));
 const { mergeTranslatedAchievements } = require(sharedAppModulePath('parser/achievementTranslations.js'));
+const { isThrottleStatus } = require(sharedAppModulePath('util/httpThrottle.js'));
 const achievementListRecheck = require(sharedAppModulePath('util/achievementListRecheck.js'));
 const { writeFileAtomicSync } = require(sharedAppModulePath('util/replaceFile.js'));
 
@@ -106,9 +107,12 @@ module.exports.recheckForUnknownUnlocks = async (appID, lang, list, { fetchSchem
 
 async function fetchJson(url, options) {
   const res = await fetch(url, options);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
   return res.json();
 }
+
+// A site that asks to wait says nothing about a game, unlike a 404 or an empty page.
+const refused = (err) => isThrottleStatus(err.status);
 
 // Official endpoint, no key. Returns mapped achievements (possibly []) or null on transport error.
 async function getOfficialSchemaKeyless(appID, lang) {
@@ -126,7 +130,7 @@ async function getOfficialSchemaKeyless(appID, lang) {
 // SteamHunters public JSON API (English names/descriptions + global rarity). Returns the raw list
 // so the caller can enrich it with SteamCommunity icons/hidden before mapping; [] is valid ("no
 // achievements") and null means the request failed.
-async function fetchSteamHuntersJson(appID) {
+async function fetchSteamHuntersJson(appID, onRefusal = () => {}) {
   try {
     const url = `https://steamhunters.com/api/apps/${appID}/achievements`;
     const json = await fetchJson(url, {
@@ -136,11 +140,12 @@ async function fetchSteamHuntersJson(appID) {
     return Array.isArray(json) ? json : null;
   } catch (err) {
     debug.warn(`[watchdog] SteamHunters JSON failed for ${appID}: ${err.code || err.message || err}`);
+    if (refused(err)) onRefusal();
     return null;
   }
 }
 
-async function getSteamCommunityRows(appID, lang) {
+async function getSteamCommunityRows(appID, lang, onRefusal = () => {}) {
   try {
     const url = steamSchemaFetch.steamCommunityAchievementsUrl(appID, lang);
     const res = await fetch(url, {
@@ -152,11 +157,12 @@ async function getSteamCommunityRows(appID, lang) {
       redirect: 'follow',
       signal: AbortSignal.timeout(STEAM_KEYLESS_TIMEOUT_MS),
     });
-    if (!res.ok) return null;
+    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
     const rows = steamSchemaFetch.parseSteamCommunityRows(await res.text());
     return rows.length > 0 ? rows : null;
   } catch (err) {
     debug.warn(`[watchdog] SteamCommunity page failed for ${appID}: ${err.code || err.message || err}`);
+    if (refused(err)) onRefusal();
     return null;
   }
 }
@@ -196,15 +202,16 @@ async function getAchievementsKeyless(appID, lang, { degraded = true } = {}) {
   }
   // [] is a valid "zero achievements" answer, null means failure. An empty answer still lets the
   // community page and SteamHunters speak: they list a new game before the endpoint does (#256).
-  const officialEmpty = official !== null;
+  let knownEmpty = official !== null;
+  const onRefusal = () => (knownEmpty = false);
   // The community page carries the same schema from another host, localized, with real apiNames.
-  const rows = await getSteamCommunityRows(appID, lang);
+  const rows = await getSteamCommunityRows(appID, lang, onRefusal);
   if (steamSchemaFetch.rowsCarryApiNames(rows)) {
     const achievements = steamSchemaFetch.mapSteamCommunityRows(rows);
     rememberApiNameIndex(appID, achievements);
     return achievements;
   }
-  const sh = await fetchSteamHuntersJson(appID);
+  const sh = await fetchSteamHuntersJson(appID, onRefusal);
   if (sh !== null) {
     if (sh.length === 0) return [];
     // SteamHunters titles are English-only: icons/hidden come from the English rows (title match),
@@ -222,7 +229,7 @@ async function getAchievementsKeyless(appID, lang, { degraded = true } = {}) {
     const apiNames = loadApiNameIndex(appID);
     return apiNames ? steamSchemaFetch.applyApiNameIndex(titled, apiNames) : titled;
   }
-  return officialEmpty ? [] : null;
+  return knownEmpty ? [] : null;
 }
 
 // Resolve the store name/icon used by the playtime monitor and notifications. appdetails JSON is

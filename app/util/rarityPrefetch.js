@@ -34,13 +34,17 @@ function createExophaseMissStore({ file = path.join(userDataDir(), 'steam_cache'
   return createCoverMissStore({ file, ttlMs: EXOPHASE_MISS_TTL_MS, now });
 }
 
+// How util/rarity.js words an answer that is not the list.
+const HTTP_REFUSAL = /^HTTP \d{3}/;
+
 function emptySummary() {
   return { fetchedIds: [], exophase: { fetched: 0, noList: 0, failed: 0, knownMiss: 0, stopped: '' } };
 }
 
 /*
   `fetchRates(game, context)` resolves { entries, error }; `exophaseUnavailable()` says 'paused',
-  'unreachable' or ''. A game cut short by a pause is not marked tried, so the next run asks it.
+  'unreachable' or ''. A game cut short by a pause, or a Steam one no server answered for, is not
+  marked tried, so the next run asks it.
 */
 async function prefetchRarity(games, deps) {
   const { contextOf, hasSidecar, tried, misses, fetchRates, exophaseUnavailable, wait } = deps;
@@ -86,6 +90,8 @@ async function prefetchRarity(games, deps) {
         misses.add(id);
         exo.noList += 1;
       }
+    } else if (result && result.error && !HTTP_REFUSAL.test(result.error.message)) {
+      tried.delete(id);
     }
     if (!exo.stopped || !viaExophase) await wait(viaExophase ? EXOPHASE_PREFETCH_GAP_MS : PREFETCH_GAP_MS);
   }

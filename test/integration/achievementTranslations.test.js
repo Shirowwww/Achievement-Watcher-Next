@@ -15,21 +15,16 @@ test('translation merge preserves the first image match from the former Array.fi
   assert.equal(later.displayName, undefined);
 });
 
-test('translation merge retains the legacy undefined-image match and leaves misses untouched', () => {
-  const missingArtwork = { name: 'first' };
-  const normal = { name: 'second', icon: 'icon' };
-
-  mergeTranslatedAchievements(
-    [missingArtwork, normal],
-    [
-      { img: undefined, title: 'Fallback', description: 'Fallback desc' },
+test('a translation that names no achievement and shows no picture goes to none', () => {
+  // The app hands over a page row without a picture as null, the Watchdog as ''.
+  for (const img of [null, undefined, '']) {
+    const list = [{ name: 'NO_ART_1' }, { name: 'NO_ART_2' }, { name: 'ICONED', icon: 'icon' }];
+    mergeTranslatedAchievements(list, [
+      { img, title: 'Titre du second', description: 'Texte' },
       { img: 'absent', title: 'No match', description: 'No match desc' },
-    ]
-  );
-
-  assert.equal(missingArtwork.displayName, 'Fallback');
-  assert.equal(missingArtwork.description, 'Fallback desc');
-  assert.equal(normal.displayName, undefined);
+    ]);
+    assert.deepEqual(list, [{ name: 'NO_ART_1' }, { name: 'NO_ART_2' }, { name: 'ICONED', icon: 'icon' }]);
+  }
 });
 
 test('translation merge matches full icon URLs against SteamCommunity image hashes', () => {

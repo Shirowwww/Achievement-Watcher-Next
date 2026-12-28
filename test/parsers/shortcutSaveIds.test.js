@@ -12,6 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { makeTempDir } = require('../helpers/tempDir');
+const { whileLocked } = require('../helpers/failingFile.js');
 
 const shortcutSaveIds = require(path.join(__dirname, '..', '..', 'app', 'util', 'shortcutSaveIds.js'));
 const steamLibrary = require(path.join(__dirname, '..', '..', 'app', 'parser', 'steamLibrary.js'));
@@ -189,4 +190,11 @@ test('a folder name is mapped to its game only for a shortcut id, and a twin is 
   assert.deepEqual(twins(UNSIGNED), [path.join(root, '2215200'), path.join(root, '77')].sort());
   assert.deepEqual(twins('2215200'), [path.join(root, UNSIGNED), path.join(root, '77')].sort());
   assert.deepEqual(twins('730'), []);
+});
+
+test('the links of other games stay when the file is locked during a scan', () => {
+  const file = path.join(tmp, 'locked', 'shortcutSaveIds.json');
+  shortcutSaveIds.update(file, new Map([['10', ['2853772086']]]));
+  assert.equal(whileLocked(file, () => shortcutSaveIds.update(file, new Map([['20', ['2853772087']]]))), false);
+  assert.deepEqual(shortcutSaveIds.read(file), { 2853772086: '10' });
 });

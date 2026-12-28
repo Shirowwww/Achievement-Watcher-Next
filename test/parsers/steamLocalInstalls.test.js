@@ -79,3 +79,9 @@ test('scanLocalInstalls maps appmanifests to install folders in every Steam libr
   assert.strictEqual(installs.get('20').name, 'Game Twenty');
   assert.strictEqual(installs.get('20').gameDir, path.join(libApps, 'common', 'Game Twenty'));
 });
+
+test('a game whose name holds quotes keeps its whole name', () => {
+  const { parseSteamAppManifestAcf } = require('../../app/parser/steamLibrary.js');
+  const manifest = '"AppState"\n{\n\t"appid"\t\t"10"\n\t"name"\t\t"The \\"Best\\" Game"\n\t"installdir"\t\t"C:\\\\Best"\n}\n';
+  assert.deepEqual(parseSteamAppManifestAcf(manifest), { appid: '10', name: 'The "Best" Game', installDir: 'C:\\Best' });
+});

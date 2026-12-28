@@ -20,9 +20,11 @@ function idSet(values) {
 
 // installed always wins: a game present on disk is legitimate no matter what the API says. With no
 // non-empty owned list, everything is reported owned and nothing is marked stale, this is the
-// invariant that keeps a network outage from emptying a library.
-function classify({ owned, family, installed, listed } = {}) {
+// invariant that keeps a network outage from emptying a library. An `outdated` list misses what was
+// bought since: it marks stale only the `played` games it already knew were gone.
+function classify({ owned, family, played, installed, listed, outdated = false } = {}) {
   const ownedSet = idSet(owned);
+  const goneSet = idSet(played);
   const familySet = idSet(family);
   const installedSet = idSet(installed);
   const havePositiveList = ownedSet.size > 0 || familySet.size > 0;
@@ -35,7 +37,7 @@ function classify({ owned, family, installed, listed } = {}) {
     else if (!havePositiveList) result.set(id, 'owned');
     else if (ownedSet.has(id)) result.set(id, 'owned');
     else if (familySet.has(id)) result.set(id, 'family');
-    else result.set(id, 'stale');
+    else result.set(id, outdated && !goneSet.has(id) ? 'owned' : 'stale');
   }
   return result;
 }
@@ -239,9 +241,11 @@ async function loadLibrary({ cacheFile, steamid = '', fetchLibrary, log = () => 
   try {
     library = await fetchLibrary();
   } catch (err) {
-    // With no owned list, classify() marks nothing stale, so the failure is harmless, but it must
-    // still be logged: an empty library and an outage look identical otherwise.
+    // The last answer stands, else the games only this list knows leave the library for the scan.
+    // Logged: with no answer yet, an empty library and an outage look identical.
     log(`[steam] owned library unavailable: ${err && err.message ? err.message : err}`);
+    // Not its unlocks: they would pass for this scan's, and a game never be asked for its new ones.
+    return { ...known, unlocks: new Map(), outdated: true };
   }
   // A game Steam did not answer for this time keeps the place its last answer gave it.
   if (library.playedPartial) {

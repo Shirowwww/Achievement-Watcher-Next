@@ -11,6 +11,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { whileDiskFull } = require('../helpers/failingFile.js');
 
 const modulePath = path.join(__dirname, '..', '..', 'app', 'parser', 'appidOverride.js');
 const appidOverride = require(modulePath);
@@ -73,6 +74,12 @@ test('appidOverride', async () => {
       assert.throws(() => appidOverride.set(gameDirA, '220'));
       assert.ok(fs.statSync(storeFile).isDirectory());
       fs.rmSync(storeFile, { recursive: true });
+    });
+
+    await test('a full disk leaves the choices already saved', async () => {
+      appidOverride.set(gameDirA, '220');
+      assert.throws(() => whileDiskFull(() => appidOverride.set(gameDirB, '242050')));
+      assert.strictEqual(appidOverride.get(gameDirA), '220');
     });
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });

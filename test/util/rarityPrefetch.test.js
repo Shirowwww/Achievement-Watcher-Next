@@ -102,6 +102,16 @@ test('a list Exophase does not have is remembered; a failed lookup is not', asyn
   assert.equal(again.exophase.knownMiss, 1);
 });
 
+// The first run comes seconds after the start, which with Windows is often before the network.
+test('a Steam game asked for offline is asked again by the next run, a refused one is not', async () => {
+  const errors = { 480: new TypeError('fetch failed'), 481: new Error('HTTP 403') };
+  const d = deps({ fetchRates: async (g) => (d.asked.push(g.appid), { entries: [], error: errors[g.appid] }) });
+  const games = [game(480, 'Steam'), game(481, 'Steam')];
+  await prefetchRarity(games, d);
+  await prefetchRarity(games, d);
+  assert.deepEqual(d.asked, [480, 481, 480]);
+});
+
 test('games with rates on disk or already tried this session are skipped', async () => {
   const d = deps({ hasSidecar: (id) => id === 'ONDISK' });
   d.tried.add('TRIED');

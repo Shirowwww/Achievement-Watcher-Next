@@ -57,6 +57,9 @@ function heroicUrlForPath(exe, ctx) {
   return prefixed ? `heroic://launch/${encodeURIComponent(prefixed.id)}` : '';
 }
 
+// The prefix of a non-Steam game is named by its shortcut's id, which this link does not start.
+const FIRST_SHORTCUT_ID = 0x80000000;
+
 function isWindowsProgram(exe) {
   return /\.(exe|bat|cmd|com|msi|lnk)$/i.test(String(exe || ''));
 }
@@ -72,7 +75,7 @@ function planLaunch({ exe, game } = {}, { env = process.env, home = os.homedir()
   if (steamOwned) return { kind: 'uri', launcher: 'steam', url: `steam://rungameid/${steamOwned}` };
   if (!exe) return null;
   const steamAppid = steamAppidForPath(exe);
-  if (steamAppid) return { kind: 'uri', launcher: 'steam', url: `steam://rungameid/${steamAppid}` };
+  if (steamAppid && Number(steamAppid) < FIRST_SHORTCUT_ID) return { kind: 'uri', launcher: 'steam', url: `steam://rungameid/${steamAppid}` };
   const slug = lutrisSlugForPath(exe, ctx);
   if (slug) return { kind: 'uri', launcher: 'lutris', url: `lutris:rungame/${encodeURIComponent(slug)}` };
   const heroic = heroicUrlForPath(exe, ctx);

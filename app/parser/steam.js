@@ -2155,7 +2155,7 @@ function pickLocalized(value, lang) {
 function getGoldbergSchemaFromFile(file, appid, lang = 'english') {
   let parsed;
   try {
-    parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    parsed = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\ufeff/, ''));
   } catch {
     return [];
   }

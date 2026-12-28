@@ -39,7 +39,7 @@ test('the total is announced before the ownership call, which cannot hold the sc
   const load = achievements.slice(achievements.indexOf('async function loadSteamAccountLibrary'));
   const body = load.slice(0, load.indexOf('\n}'));
   assert.match(body, /withTimeout\(\s*ipcInvoke\('steam:account'\)/, 'the account call needs a deadline');
-  assert.match(body, /withTimeout\(\s*steamAccount\.loadLibrary\(/, 'so does the library call');
+  assert.match(body, /withTimeout\(\s*ipcInvoke\('steam:library'\)/, 'so does the library call');
 });
 
 test('the renderer clears the previous percentage before it scans again', () => {

@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync } = require(path.join(__dirname, 'replaceFile.js'));
+const { readJsonStoreSync, writeFileAtomicSync } = require(path.join(__dirname, 'replaceFile.js'));
 const { pathKey } = require(path.join(__dirname, 'winHosts.js'));
 
 /*
@@ -25,11 +25,12 @@ function idsFile(userDataRoot) {
   return path.join(userDataRoot, 'cfg', 'shortcutSaveIds.json');
 }
 
+const linksOf = (parsed) => (parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {});
+
 // A missing, locked or corrupt file reads as no links.
 function read(file) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    return linksOf(JSON.parse(fs.readFileSync(file, 'utf8')));
   } catch {
     return {};
   }
@@ -57,10 +58,15 @@ function linkedIds(gameDir, entries) {
   Merges what one scan linked (Map appid -> ids) into the file. `liveIds` is every id Steam still
   has a shortcut for (null when unknown); links to a deleted shortcut go, the others are kept so a
   scoped scan does not forget games it did not see. An id a found game carries itself (`ownIds`) is
-  no longer a second one. Writes only on a change.
+  no longer a second one. Writes only on a change, and never over a file it could not read.
 */
 function update(file, links, liveIds = null, ownIds = new Set()) {
-  const current = read(file);
+  let current;
+  try {
+    current = linksOf(readJsonStoreSync(file));
+  } catch {
+    return false;
+  }
   const next = {};
   for (const [id, appid] of Object.entries(current)) {
     if (typeof appid === 'string' && appid && !ownIds.has(id) && (!liveIds || liveIds.has(id))) next[id] = appid;
