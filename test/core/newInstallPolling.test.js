@@ -46,7 +46,7 @@ function fakeHost(state, calls) {
 // The tray side. `state` is what the disk and the machine answer; `calls` is what was asked of them.
 function trayPoll(overrides = {}) {
   const state = { unchanged: false, installed: ['1'], registry: ['1'], rendered: ['1'], quiet: false, games: 0, stored: null, ...overrides };
-  const calls = { engines: 0, scans: [], written: [], hinted: [], timers: [], stats: 0, walks: 0, registry: 0, passNotified: 0, updaterNotified: 0 };
+  const calls = { engines: 0, scans: [], dressed: [], written: [], hinted: [], timers: [], stats: 0, walks: 0, registry: 0, passNotified: 0, updaterNotified: 0 };
   const snapshotFile = path.join(makeTempDir('aw-poll-'), 'library.json');
   fs.writeFileSync(snapshotFile, '{}');
   const host = {
@@ -90,6 +90,7 @@ function trayPoll(overrides = {}) {
     },
     filePrefetch: null,
     scheduleIdleTrim: () => {},
+    dressWithTranslation: (game) => calls.dressed.push(game.appid),
     prefetchWindowFiles: () => {},
     GAME_END_PREFETCH_DELAY_MS: 0,
     refreshPass: { noteGameEnded: () => (calls.passNotified += 1) },
@@ -148,6 +149,7 @@ test('only a new install rescans from the tray, and the scan is stored for the n
   assert.equal(userData, 'userData');
   assert.equal(config, poll.context.configJS);
   assert.deepEqual(Array.from(list, (game) => game.appid), ['1', '2']);
+  assert.deepEqual(poll.calls.dressed, ['1', '2'], 'Playnite, Steam and Decky read it with the texts the window shows');
   assert.equal(stored.appVersion, '9.9.9');
   assert.equal(stored.fingerprint, 'print');
   assert.deepEqual(stored.discoveredAppids, ['1', '2']);

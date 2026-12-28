@@ -12,7 +12,6 @@ const mt = require('./machineTranslation.js');
 const online = require('./onlineTranslators.js');
 const { createLocalTranslator } = require('./localTranslator.js');
 const { mapOfficialAchievements } = require('./steamSchemaFetch.js');
-const { writeFileAtomicSync } = require('./replaceFile.js');
 
 const QUOTA_PAUSE_MS = 60 * 60 * 1000;
 const ENGLISH_TIMEOUT_MS = 15000;
@@ -20,7 +19,7 @@ const ENGLISH_TIMEOUT_MS = 15000;
 const MAX_FAILURES = 3;
 const PART = 80;
 
-function createTranslationQueue({ userDataPath, getConfig, onTranslated = () => {}, log = () => {}, fetchImpl = fetch, local = createLocalTranslator({ userDataPath, fetchImpl, log }), now = Date.now }) {
+function createTranslationQueue({ userDataPath, getConfig, onTranslated = () => {}, log = () => {}, officialReady = async () => {}, fetchImpl = fetch, local = createLocalTranslator({ userDataPath, fetchImpl, log }), now = Date.now }) {
   const waiting = new Map();
   const pausedUntil = { deepl: 0, gemini: 0 };
   let refusedKey = '';
@@ -87,20 +86,22 @@ function createTranslationQueue({ userDataPath, getConfig, onTranslated = () => 
     const english = game.steamId && mt.mayBeEnglish(game.list, lang) ? await englishListOf(game.steamId) : null;
     const foreign = mt.textsToTranslate(game.list, { lang, english, names: settings.names });
     // What this computer translated while a quota was spent is made again by the chosen translator.
-    const items = foreign.filter(({ text }) => !mt.translationOf(record.texts, text) || (translator !== 'local' && record.texts[text].by === 'local'));
+    const missing = foreign.filter(({ text }) => !mt.translationOf(record.texts, text) || (translator !== 'local' && record.texts[text].by === 'local'));
+    // The PlayStation release may have the official texts: they come first, and cost no quota.
+    if (missing.length > 0) await officialReady();
+    const { official } = mt.readRecord(userDataPath, lang, game.appid);
+    const items = missing.filter(({ text }) => !Object.hasOwn(official, text));
     const file = mt.cacheFile(userDataPath, lang, game.appid);
     // A list with nothing to translate leaves no file unless one saves asking Steam again.
     if (!file || (!english && foreign.length === 0)) return;
     const save = (done) => {
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      writeFileAtomicSync(file, JSON.stringify({ checked: done ? checked : '', texts: record.texts }));
+      mt.writeRecord(userDataPath, lang, game.appid, { checked: done ? checked : '', texts: record.texts });
     };
     // The Watchdog announces a GOG or Epic game under its Steam id: its popups read that record.
     const shareWithSteamId = () => {
-      const linked = game.steamId && String(game.steamId) !== String(game.appid) ? mt.cacheFile(userDataPath, lang, game.steamId) : '';
-      if (!linked) return;
+      if (!game.steamId || String(game.steamId) === String(game.appid)) return;
       const own = mt.readRecord(userDataPath, lang, game.steamId);
-      writeFileAtomicSync(linked, JSON.stringify({ checked: own.checked, texts: { ...own.texts, ...record.texts } }));
+      mt.writeRecord(userDataPath, lang, game.steamId, { texts: { ...own.texts, ...record.texts } });
     };
     let added = 0;
     let settled = true;

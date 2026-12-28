@@ -15,6 +15,10 @@ renamed in 3.9.0 and the history is kept under one file.
   achievements a game leaves in another language into yours, in the library, the overlay and the popups.
   Pick your PC (no key, the engine Firefox uses), DeepL or Gemini with your own free key. Texts already in
   your language are never touched and an official translation always wins. Titles are optional. Off by default.
+- **Official PlayStation texts when a game lacks your language.** Steam has some games in English only while
+  their PlayStation version is translated, like Minecraft: Story Mode. AW Next now shows those official titles
+  and descriptions in the library, the overlay, the popups, Playnite, Steam and Decky. A text is only taken
+  when both versions ask for the same thing. Nothing to turn on, and no PlayStation account needed.
 - **Solo platinum.** Open a game's achievements and turn on Solo platinum: its multiplayer and online
   achievements no longer hold back the platinum, and leave the game's total and percentage, so it reads 100%
   once the rest is done, in the library, the statistics and the overlay. They stay in the list. It is a

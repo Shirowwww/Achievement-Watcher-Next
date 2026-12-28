@@ -2027,6 +2027,7 @@ require('./translations.js').register({
   getConfig: () => configJS,
   reloadConfig: () => startEngines(),
   getMainWindow: () => MainWin,
+  officialReady: () => require('./accounts.js').trophyLinksSettled(),
 });
 
 // A crash of this app can leave its Watchdog running, holding WS port 8082 and the instance lock,
@@ -2736,6 +2737,8 @@ function storeBackgroundLibrary(scan) {
   if (MainWin) return;
   try {
     const librarySnapshot = require(path.join(__dirname, '../util/librarySnapshot.js'));
+    // Playnite, Steam and Decky read this copy: it says what the window would.
+    scan.list.forEach(dressWithTranslation);
     librarySnapshot.write(userData, configJS, scan.list, {
       appVersion: app.getVersion(),
       fingerprint: scan.fingerprint,
@@ -5282,12 +5285,10 @@ function logOverlayShown() {
   if (typeof recheck.unref === 'function') recheck.unref();
 }
 
-// The overlay reads the same translated texts as the library (util/machineTranslation.js).
+// The overlay and the stored library read the same texts as the window (util/machineTranslation.js).
 function dressWithTranslation(game) {
   const mt = require('../util/machineTranslation.js');
-  const { provider, names } = mt.settingsOf(configJS);
-  if (provider === 'off' || !game.achievement) return;
-  mt.applyToList(game.achievement.list, mt.readRecord(userData, configJS.achievement.lang, game.appid).texts, { names });
+  if (game.achievement) mt.applyToList(game.achievement.list, mt.shownTexts(userData, configJS, game.appid), { names: mt.settingsOf(configJS).names });
 }
 
 // The overlay's own copy of a game, with everything the page draws around its achievements.

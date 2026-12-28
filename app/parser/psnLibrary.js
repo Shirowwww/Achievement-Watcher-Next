@@ -410,9 +410,12 @@ function forgetConsoleLists(consoleKind, keep) {
   The same list as Sony serves it, from the public trophy-list archive on GitHub: used when Sony
   refuses a list's contents. The archive holds a few languages per list, so English is the fallback.
 */
+// Folders the archive names otherwise than the first two letters of the locale.
+const ARCHIVE_FOLDERS = { 'pt-br': ['pt-br', 'pt'], 'ja-jp': ['jp'], 'nb-no': ['no'] };
+
 async function fetchArchivedList(ctx, listId) {
-  const lang = String(ctx.locale || '').slice(0, 2).toLowerCase();
-  for (const folder of [...new Set([lang, 'en'])].filter(Boolean)) {
+  const locale = String(ctx.locale || '').toLowerCase();
+  for (const folder of [...new Set([...(ARCHIVE_FOLDERS[locale] || [locale.slice(0, 2)]), 'en'])].filter(Boolean)) {
     const res = await ctx.fetchImpl(`${PUBLIC_ARCHIVE}/${folder}/${listId}.json`, { signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(() => null);
     if (res && res.ok) {
       const body = await res.json().catch(() => null);
@@ -701,6 +704,7 @@ module.exports = {
   TITLE_PAGE,
   MAX_OFFSET,
   setUserDataPath,
+  getUserDataPath,
   normalizeListId,
   claimLibrary,
   cacheRoot,

@@ -31,10 +31,11 @@ function cleanGame(game) {
   };
 }
 
-function register({ userData, debug, getConfig, reloadConfig, getMainWindow }) {
+function register({ userData, debug, getConfig, reloadConfig, getMainWindow, officialReady }) {
   const queue = createTranslationQueue({
     userDataPath: userData,
     getConfig,
+    officialReady,
     log: (line) => debug.log(`[translation] ${line}`),
     onTranslated: (appid) => {
       const win = getMainWindow();

@@ -6,14 +6,19 @@
   cache/translations/<language>/<appid>.json, keyed by the text they translate: a list is only
   dressed with them when it is shown, so an official translation that arrives later simply no longer
   matches and wins. The Watchdog reads the same files for its popups.
+  The same file holds the official texts of the game's PlayStation release (parser/psnOfficialTexts.js),
+  shown whatever the option says and before any translation.
 */
 
 const fs = require('fs');
 const path = require('path');
+const { readJsonMap } = require('./jsonMap.js');
+const { writeFileAtomicSync } = require('./replaceFile.js');
 
 const PROVIDERS = ['off', 'local', 'deepl', 'gemini'];
 const MAX_TEXT_LENGTH = 600;
 const FIELDS = ['displayName', 'description'];
+const OFFICIAL = 'playstation';
 
 // Steam api name -> the code each translator takes ('' = that translator does not have it).
 const LANGUAGES = {
@@ -131,21 +136,62 @@ function cacheFile(userDataPath, lang, appid) {
   return path.join(userDataPath, 'cache', 'translations', lang, `${id}.json`);
 }
 
-// { checked, texts: { <source text>: { text, by } } }
+// { checked, texts: { <source text>: { text, by } }, official: { <source text>: text } }
 function readRecord(userDataPath, lang, appid) {
   try {
     const saved = JSON.parse(fs.readFileSync(cacheFile(userDataPath, lang, appid), 'utf8'));
-    if (saved && saved.texts && typeof saved.texts === 'object') return { checked: textOf(saved.checked), texts: saved.texts };
+    if (saved && saved.texts && typeof saved.texts === 'object') return { checked: textOf(saved.checked), texts: saved.texts, official: saved.official && typeof saved.official === 'object' ? saved.official : {} };
   } catch {
     /* Nothing translated yet, or an unreadable file: it is made again. */
   }
-  return { checked: '', texts: {} };
+  return { checked: '', texts: {}, official: {} };
+}
+
+// Each writer changes its own part: the one read back just before keeps what the other saved meanwhile.
+function writeRecord(userDataPath, lang, appid, part) {
+  const file = cacheFile(userDataPath, lang, appid);
+  if (!file) return;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  writeFileAtomicSync(file, JSON.stringify({ ...readRecord(userDataPath, lang, appid), ...part }));
+}
+
+/**
+ * Keeps the official texts of a game, by the text each replaces.
+ * @returns {boolean} whether the game shows something new
+ */
+function saveOfficial(userDataPath, lang, appid, official) {
+  const known = readRecord(userDataPath, lang, appid).official;
+  const sources = Object.keys(official);
+  if (sources.length === Object.keys(known).length && sources.every((source) => known[source] === official[source])) return false;
+  writeRecord(userDataPath, lang, appid, { official });
+  return true;
+}
+
+/**
+ * What a game is shown with: its official texts, over the translations when the option is on. A game
+ * whose list the player set to another language keeps it as it is.
+ * @returns {Object|null} { <source text>: { text, by } }
+ */
+function shownTexts(userDataPath, options, appid) {
+  const lang = (options && options.achievement && options.achievement.lang) || 'english';
+  const { texts, official } = readRecord(userDataPath, lang, appid);
+  const shown = settingsOf(options).provider === 'off' ? {} : { ...texts };
+  for (const [source, text] of Object.entries(official)) shown[source] = { text, by: OFFICIAL };
+  if (Object.keys(shown).length === 0) return null;
+  const own = readJsonMap(path.join(userDataPath, 'cfg', 'schemaLanguage.json'))[String(appid)];
+  return own && own !== lang ? null : shown;
 }
 
 function translationOf(texts, source) {
   const key = textOf(source);
   const entry = key && texts && Object.hasOwn(texts, key) ? texts[key] : null;
   return entry ? textOf(entry.text) : '';
+}
+
+// Titles are translated on demand only, but an official one is the game's real title.
+function titleOf(texts, source, names) {
+  const text = translationOf(texts, source);
+  return text && (names || texts[textOf(source)].by === OFFICIAL) ? text : '';
 }
 
 // The entry's own texts, whatever translation it is shown with now.
@@ -165,8 +211,8 @@ function applyToList(list, texts, { names = false } = {}) {
     }
     if (!texts) continue;
     const replaced = {};
-    for (const field of names ? FIELDS : ['description']) {
-      const text = translationOf(texts, entry[field]);
+    for (const field of FIELDS) {
+      const text = field === 'displayName' ? titleOf(texts, entry[field], names) : translationOf(texts, entry[field]);
       if (!text || text === textOf(entry[field])) continue;
       replaced[field] = entry[field];
       entry[field] = text;
@@ -248,6 +294,10 @@ module.exports = {
   supports,
   cacheFile,
   readRecord,
+  writeRecord,
+  saveOfficial,
+  shownTexts,
+  titleOf,
   translationOf,
   sourceTextsOf,
   applyToList,

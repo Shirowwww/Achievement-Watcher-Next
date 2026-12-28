@@ -330,7 +330,7 @@ async function linkGame(ctx, game, { englishCtx = null, english = null, names = 
     if (!best) best = await pocketCandidate(game, { pocketpsn, lang, english, state, fetchImpl: ctx.fetchImpl });
   }
   if (!best && state.failed) return null;
-  return links.saveLink(game.appid, best, ctx.locale);
+  return links.saveFound(ctx, game, best, english);
 }
 
 // Lookups spent today, per source.
@@ -341,10 +341,11 @@ function dailyQuota(saved, now) {
 
 /*
   A pass over the library's games, for an install with no PlayStation account. `english(appid)`
-  gives a game's English achievements, `exophase` the parser module (injected by the tests).
+  gives a game's English achievements, `exophase` the parser module (injected by the tests),
+  `textsOnly` keeps to the games with texts in another language, `onTexts(appid)` hears of new ones.
 */
-async function linkGames(games, { lang = 'english', fetchImpl = fetch, exophase = require('./exophase.js'), english = () => null, pictures = false, now = Date.now() } = {}) {
-  const ctx = lib.publicContext({ lang, fetchImpl });
+async function linkGames(games, { lang = 'english', fetchImpl = fetch, exophase = require('./exophase.js'), english = () => null, pictures = false, textsOnly = false, onTexts = () => {}, now = Date.now() } = {}) {
+  const ctx = { ...lib.publicContext({ lang, fetchImpl }), onTexts };
   const englishCtx = String(ctx.locale).startsWith('en') ? null : lib.publicContext({ locale: 'en-US', fetchImpl });
   const quota = dailyQuota(await lib.readJsonAsync(quotaFile()), now);
   const allowed = {
@@ -355,9 +356,11 @@ async function linkGames(games, { lang = 'english', fetchImpl = fetch, exophase 
   let linked = 0;
   try {
     const names = await loadIndex(ctx, now);
-    for (const game of games) {
+    for (const asked of games) {
       if (budget.archive <= 0 && budget.exophase <= 0) break;
-      if (await links.isFresh(game.appid, ctx.locale, { pictures })) continue;
+      const game = await links.withTextsLang(asked, lang, english);
+      if (textsOnly && !game.textsLang) continue;
+      if (await links.isFresh(game.appid, ctx.locale, { pictures, textsLang: game.textsLang })) continue;
       if (await linkGame(ctx, game, { englishCtx, english: await english(game.appid), names, budget, exophase, lang })) linked += 1;
     }
   } finally {

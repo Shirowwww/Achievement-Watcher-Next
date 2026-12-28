@@ -34,7 +34,7 @@ function workspace(t) {
   return dir;
 }
 
-function queueFor(t, { translation, lang = 'french', english = ENGLISH, answers = {} }) {
+function queueFor(t, { translation, lang = 'french', english = ENGLISH, answers = {}, official = null }) {
   const root = workspace(t);
   const schema = path.join(root, 'steam_cache', 'schema', 'english');
   fs.mkdirSync(schema, { recursive: true });
@@ -44,6 +44,7 @@ function queueFor(t, { translation, lang = 'french', english = ENGLISH, answers 
     userDataPath: root,
     getConfig: () => ({ achievement: { lang }, translation }),
     onTranslated: (appid) => calls.changed.push(appid),
+    officialReady: async () => official && mt.saveOfficial(root, lang, '480', official),
     fetchImpl: async (url, init) => {
       const body = JSON.parse(init.body);
       calls.online.push(body);
@@ -214,4 +215,14 @@ test('the desktop release of a Firefox model is preferred', () => {
   const models = [{ id: 1, releaseStatus: null }, { id: 2, releaseStatus: 'Release Android' }, { id: 3, releaseStatus: 'Release Desktop' }];
   assert.equal(chooseModel(models).id, 3);
   assert.equal(chooseModel([]), null);
+});
+
+test('an official text found meanwhile is not sent to the translator, and stays over its translation', async (t) => {
+  const official = { 'Kill 50 sharks.': 'Tuez 50 requins.' };
+  const { root, queue, calls } = queueFor(t, { translation: { provider: 'local' }, official });
+  await queue.add([game(ENGLISH)]);
+  assert.deepEqual(calls.local.flat(), ['Defeat every boss.', 'Finish the DLC.']);
+  const texts = mt.shownTexts(root, { achievement: { lang: 'french' }, translation: { provider: 'local' } }, '480');
+  assert.equal(texts['Kill 50 sharks.'].text, 'Tuez 50 requins.');
+  assert.equal(texts['Finish the DLC.'].text, 'PC Finish the DLC.');
 });

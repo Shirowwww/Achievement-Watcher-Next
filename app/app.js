@@ -911,20 +911,23 @@ window.repaintLinkedPlatinum = () => {
 };
 
 // `keepExpired`: a cache-first scan links new games only; links that aged out wait for the refresh pass.
-function requestPsnTrophyLinks(list, { keepExpired = false } = {}) {
+// `opened`: the game just opened, looked up only for the official texts it may lack.
+function requestPsnTrophyLinks(list, { keepExpired = false, opened = false } = {}) {
   if (!Array.isArray(list)) return;
   const games = list
     .filter((game) => game && game.system !== 'playstation' && game.achievement && Array.isArray(game.achievement.list) && game.achievement.list.length > 0)
     .map((game) => ({
       appid: String(game.appid),
+      steamId: steamIdOf(game),
+      lang: schemaLanguage.get(game.appid) || app.config.achievement.lang,
       name: game.name,
       achievements: game.achievement.list.map(machineTranslation.sourceTextsOf).map(({ name, displayName, description }) => ({ name, displayName, description })),
     }));
-  // Without an account the links only serve the platinum popup and the trophy pictures.
+  // Without an account the links serve the platinum popup, the trophy pictures and the official texts.
   const notification = (app.config && app.config.notification) || {};
   const pictures = notification.trophyPictures === true;
   const withoutAccount = notification.platinum !== false || pictures;
-  if (games.length) ipcRenderer.invoke('psn:link-games', games, { withoutAccount, keepExpired, pictures }).catch((err) => debug.log(`[psn] trophy links not started: ${err.message || err}`));
+  if (games.length) ipcRenderer.invoke('psn:link-games', games, { withoutAccount, keepExpired, pictures, textsOnly: opened }).catch((err) => debug.log(`[psn] trophy links not started: ${err.message || err}`));
 }
 
 // Settings turned the trophy pictures on: the games already linked get theirs now, not at the next scan.
@@ -932,13 +935,16 @@ window.requestTrophyPictures = () => requestPsnTrophyLinks(gameList);
 
 ipcRenderer.on('psn:links-changed', () => psnTrophyLinks.clear());
 
-// Shows a game with the texts translated for it (util/machineTranslation.js), or with its own ones
-// when the option is off.
+// The Steam id a game's popups come under, for a copy from another store.
+const steamIdOf = (game) => String((game.system ? game.steamappid : game.steamappid || game.appid) || '');
+
+// Shows a game with its official PlayStation texts and the ones translated for it
+// (util/machineTranslation.js), or with its own.
 function dressWithTranslation(game) {
   const { achievement } = game || {};
   if (!achievement) return;
-  const { provider, names } = machineTranslation.settingsOf(app.config);
-  const texts = provider === 'off' ? null : machineTranslation.readRecord(getUserDataPath(), app.config.achievement.lang, game.appid).texts;
+  const { names } = machineTranslation.settingsOf(app.config);
+  const texts = machineTranslation.shownTexts(getUserDataPath(), app.config, game.appid);
   machineTranslation.applyToList(achievement.list, texts, { names });
   machineTranslation.applyToList(achievement.removed, texts, { names });
 }
@@ -959,10 +965,12 @@ function requestTranslations(games, { opened = false, reload = false } = {}) {
   const wanted = (Array.isArray(games) ? games : [])
     .filter((game) => game && game.achievement && Array.isArray(game.achievement.list) && game.achievement.list.length > 0)
     .filter((game) => opened || provider === 'local' || game.installed)
+    // A list the player set to another language is not to be translated back.
+    .filter((game) => (schemaLanguage.get(game.appid) || app.config.achievement.lang) === app.config.achievement.lang)
     .map((game) => ({
       appid: String(game.appid),
       lang: app.config.achievement.lang,
-      steamId: game.system ? game.steamappid : game.steamappid || game.appid,
+      steamId: steamIdOf(game),
       name: game.name,
       list: game.achievement.list.map(machineTranslation.sourceTextsOf).map(({ name, displayName, description }) => ({ name, displayName, description })),
     }));
@@ -978,7 +986,25 @@ window.refreshTranslations = ({ languageChanged = false } = {}) => {
   requestTranslations(languageChanged ? [] : gameList, { reload: true });
 };
 
+// Playnite, Steam and Decky read the stored library: it takes the new texts too, a few games at a
+// time. It keeps the date of its own scan, which caps how long it is reused.
+const STORE_TEXTS_AFTER_MS = 5000;
+const newTexts = new Set();
+let storeTextsTimer = null;
+
+async function storeNewTexts() {
+  const appids = new Set(newTexts);
+  newTexts.clear();
+  const { games, ...meta } = librarySnapshot.readEntry(getUserDataPath(), app.config) || {};
+  if (!games) return;
+  for (const game of games) if (appids.has(String(game.appid))) dressWithTranslation(game);
+  await librarySnapshot.writeAsync(getUserDataPath(), app.config, games, meta);
+}
+
 ipcRenderer.on('translation:changed', (_event, appid) => {
+  newTexts.add(String(appid));
+  clearTimeout(storeTextsTimer);
+  storeTextsTimer = setTimeout(() => storeNewTexts().catch((err) => debug.log(`[library-snapshot] new texts not stored: ${err.message || err}`)), STORE_TEXTS_AFTER_MS);
   const game = gameList.find((entry) => entry && String(entry.appid) === String(appid));
   if (!game) return;
   dressWithTranslation(game);
@@ -10474,6 +10500,7 @@ var app = {
       ownPlatinumName(game, { readEnglish: true });
       renderGameLevelPoints(game);
 
+      requestPsnTrophyLinks([game], { opened: true });
       requestTranslations([game], { opened: true });
 
       const isRetro = isRetroAchievementsGame(game);

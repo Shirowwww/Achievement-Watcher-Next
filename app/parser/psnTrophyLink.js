@@ -6,11 +6,14 @@
   instead of grades worked out from unlock rates. One file per game, also read by the Watchdog.
 */
 
+const crypto = require('crypto');
 const path = require('path');
 const lib = require('./psnLibrary.js');
 const catalog = require('./psnCatalog.js');
 const read = require('./psnTrophyLinkRead.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
+const mt = require('../util/machineTranslation.js');
+const { officialTexts } = require('./psnOfficialTexts.js');
 
 // A grade never changes once found; a game with no PlayStation release is looked at again later.
 const LINK_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -34,11 +37,13 @@ const readRawLink = (appid) => (read.safeKey(appid) ? lib.readJsonAsync(linkFile
 const readLink = (appid) => read.readLink(appid, lib.cacheRoot());
 
 // Asked for every game after every scan, in the main process: read without holding it.
-// `pictures`: a link made before it kept the trophies' pictures is made again to get them.
-async function isFresh(appid, locale, { pictures = false } = {}) {
+// `pictures`: a link made before it kept the trophies' pictures is made again to get them, and so is
+// one never asked for its texts in `textsLang`.
+async function isFresh(appid, locale, { pictures = false, textsLang = '' } = {}) {
   const link = await readRawLink(appid);
   if (!link || link.locale !== locale || link.version !== LINK_VERSION) return false;
   if (pictures && link.listId && !link.pictures && !cacheFreshness.keepsExpired()) return false;
+  if (textsLang && link.listId && link.textsLang !== textsLang && !cacheFreshness.keepsExpired()) return false;
   return cacheFreshness.isFresh(Date.now() - Number(link.checkedAt || 0), link.listId ? LINK_MAX_AGE_MS : MISS_MAX_AGE_MS);
 }
 
@@ -163,10 +168,17 @@ const sonyLoader = (ctx, englishCtx) => (candidate) => {
   };
 };
 
+// The archive answers in English for a list it does not hold in the language asked.
+function isTranslated(trophies, englishTrophies) {
+  const english = new Map((englishTrophies || []).map((trophy) => [trophy.trophyId, trophy.trophyDetail]));
+  return trophies.some((trophy) => trophy.trophyDetail && english.has(trophy.trophyId) && english.get(trophy.trophyId) !== trophy.trophyDetail);
+}
+
 /*
   The candidate list whose trophies match the most achievements, above MIN_MATCHED and `share` of the
   smaller list, or null. `load(candidate)` gives { definitions(), english() }: the list in the link's
   language, and the same trophies in English (same trophyId) for a second chance, or no `english`.
+  A game that wants its texts (`textsLang`) takes, of two lists that match as well, a translated one.
 */
 async function bestCandidate(game, lists, load, english, { share = MIN_SHARE } = {}) {
   const englishTexts = Array.isArray(english) ? english : game.achievements;
@@ -177,14 +189,18 @@ async function bestCandidate(game, lists, load, english, { share = MIN_SHARE } =
     const trophies = (definitions && definitions.trophies) || [];
     const { matched, size } = matchTrophies(game.achievements, trophies);
     const comparable = Math.min(game.achievements.length, size);
-    if (source.english && matched.size < comparable) {
+    let englishTrophies = null;
+    if (source.english && (matched.size < comparable || game.textsLang)) {
       const englishDefs = await source.english();
+      englishTrophies = (englishDefs && englishDefs.trophies) || null;
       const byId = new Map(trophies.map((trophy) => [trophy.trophyId, trophy]));
-      const englishMatched = matchTrophies(englishTexts, (englishDefs && englishDefs.trophies) || []).matched;
+      const englishMatched = matchTrophies(englishTexts, englishTrophies || []).matched;
       for (const [name, trophy] of englishMatched) if (!matched.has(name) && byId.has(trophy.trophyId)) matched.set(name, byId.get(trophy.trophyId));
     }
     const needed = Math.max(MIN_MATCHED, Math.ceil(share * comparable));
-    if (matched.size >= needed && (!best || matched.size > best.matched.size)) best = { candidate, definitions, groups, matched };
+    const translated = Boolean(game.textsLang) && isTranslated(trophies, englishTrophies);
+    const better = !best || matched.size > best.matched.size || (matched.size === best.matched.size && translated && !best.translated);
+    if (matched.size >= needed && better) best = { candidate, definitions, groups, matched, englishTrophies, translated };
   }
   return best;
 }
@@ -193,20 +209,57 @@ async function bestCandidate(game, lists, load, english, { share = MIN_SHARE } =
   A link made again, that no list answers this time, stays as it was: its grades and platinum still
   hold. One made again for its pictures is left until it ages out, an aged one as long as a miss.
 */
-function keepWorkingLink(appid, locale) {
+function keepWorkingLink(appid, locale, textsLang) {
   const known = readLink(appid);
   if (!known || known.version !== LINK_VERSION || known.locale !== locale) return false;
   const checkedAt = Math.max(Number(known.checkedAt) || 0, Date.now() - LINK_MAX_AGE_MS + MISS_MAX_AGE_MS);
-  lib.writeJson(linkFile(appid), { ...known, checkedAt, pictures: true });
+  lib.writeJson(linkFile(appid), { ...known, checkedAt, pictures: true, ...(textsLang ? { textsLang } : {}) });
   return true;
 }
 
+/*
+  Keeps the official texts of `game`, under its Steam id too: the Watchdog announces a GOG or Epic
+  copy under that one. Without the English trophies they are asked for again in days, not a month.
+*/
+function saveTexts(game, best, english, onTexts) {
+  if (!game.textsLang) return {};
+  const texts = officialTexts({ achievements: game.achievements, matched: best.matched, englishTrophies: best.englishTrophies, english, lang: game.textsLang });
+  if (!texts) return { textsLang: game.textsLang, checkedAt: Date.now() - LINK_MAX_AGE_MS + MISS_MAX_AGE_MS };
+  const root = lib.getUserDataPath();
+  if (mt.saveOfficial(root, game.textsLang, game.appid, texts)) onTexts(game.appid);
+  if (game.steamId && game.steamId !== game.appid) {
+    const own = mt.readRecord(root, game.textsLang, game.steamId).official;
+    mt.saveOfficial(root, game.textsLang, game.steamId, { ...own, ...texts });
+  }
+  return { textsLang: game.textsLang };
+}
+
+// The lists already looked at, so a scan that changed nothing reads none of them again.
+const askedLists = new Map();
+// The game with `textsLang` set when some of its texts are not in `lang`.
+async function withTextsLang(game, lang, english) {
+  if (game.lang !== lang) return game;
+  const key = `${lang}:${game.appid}`;
+  const list = crypto.createHash('sha1').update(JSON.stringify(game.achievements)).digest('hex');
+  if (!askedLists.has(key) || askedLists.get(key).list !== list) {
+    const reference = mt.mayBeEnglish(game.achievements, lang) ? await english(game.appid) : null;
+    askedLists.set(key, { list, foreign: mt.textsToTranslate(game.achievements, { lang, english: reference, names: true }).length > 0 });
+  }
+  return askedLists.get(key).foreign ? { ...game, textsLang: lang } : game;
+}
+
 // The link of `best`, or a miss remembered for MISS_MAX_AGE_MS; null when nothing matched.
-function saveLink(appid, best, locale) {
-  if (!best && keepWorkingLink(appid, locale)) return null;
-  const link = best ? buildLink(best.candidate, best.definitions, best.groups, best.matched, locale) : { version: LINK_VERSION, checkedAt: Date.now(), locale, listId: null };
+function saveLink(appid, best, locale, texts = {}) {
+  if (!best && keepWorkingLink(appid, locale, texts.textsLang)) return null;
+  const link = best ? { ...buildLink(best.candidate, best.definitions, best.groups, best.matched, locale), ...texts } : { version: LINK_VERSION, checkedAt: Date.now(), locale, listId: null };
   lib.writeJson(linkFile(appid), link);
   return link.listId ? link : null;
+}
+
+// The link of a game looked for, with its official texts when it wants them.
+function saveFound(ctx, game, best, english) {
+  const texts = best ? saveTexts(game, best, english, ctx.onTexts || (() => {})) : { textsLang: game.textsLang };
+  return saveLink(game.appid, best, ctx.locale, texts);
 }
 
 // `onMiss(game)` takes a game no list matched instead of remembering the miss, for another source.
@@ -219,7 +272,7 @@ async function linkGame(ctx, game, { englishCtx = null, english = null, budget =
     onMiss(game);
     return null;
   }
-  return saveLink(game.appid, best, ctx.locale);
+  return saveFound(ctx, game, best, english);
 }
 
 /*
@@ -234,4 +287,4 @@ async function englishAchievementsOf(userDataDir, appid) {
   return list.map((entry) => ({ name: String((entry && entry.name) || ''), displayName: String((entry && entry.displayName) || ''), description: String((entry && entry.description) || '') }));
 }
 
-module.exports = { readLink, isFresh, candidatesFor, bareName, withoutSubtitle, matchTrophies, bestCandidate, saveLink, linkGame, linkFile, englishAchievementsOf, MAX_CANDIDATES, LOOSE_MATCH };
+module.exports = { readLink, isFresh, candidatesFor, bareName, withoutSubtitle, matchTrophies, bestCandidate, saveLink, saveFound, withTextsLang, linkGame, linkFile, englishAchievementsOf, MAX_CANDIDATES, LOOSE_MATCH };

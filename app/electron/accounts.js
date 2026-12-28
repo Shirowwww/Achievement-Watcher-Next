@@ -177,7 +177,8 @@ function cleanLinkGame(game) {
   const name = String((game && game.name) || '').slice(0, 300);
   const list = Array.isArray(game && game.achievements) ? game.achievements.slice(0, MAX_LINKED_ACHIEVEMENTS) : [];
   const achievements = list.map(cleanAchievement).filter((entry) => entry.name);
-  return appid && name && achievements.length ? { appid, name, achievements } : null;
+  const steamId = /^\d{1,10}$/.test(String(game && game.steamId)) ? String(game.steamId) : '';
+  return appid && name && achievements.length ? { appid, name, achievements, steamId, lang: String((game && game.lang) || '').slice(0, 30) } : null;
 }
 
 // The store lookups spent in the current day, and until when Sony asked to slow down.
@@ -191,13 +192,21 @@ async function englishAchievements(links, appid) {
   return list ? list.map(cleanAchievement) : null;
 }
 
+// The window shows a game with its new official texts at once.
+function tellTexts(appid) {
+  const win = getMainWindow();
+  if (win && !win.isDestroyed()) win.webContents.send('translation:changed', appid);
+}
+
 // No account: the public archive and Exophase stand in for Sony, on their own daily budget.
-async function linkPsnGamesWithoutAccount(games, { pictures = false } = {}) {
+async function linkPsnGamesWithoutAccount(games, { pictures = false, textsOnly = false } = {}) {
   psnLibrary();
   const links = require(path.join(__dirname, '../parser/psnTrophyLink.js'));
   const linked = await require(path.join(__dirname, '../parser/psnPublicLink.js')).linkGames(games, {
     lang: psnCatalogOptions().lang,
     pictures,
+    textsOnly,
+    onTexts: tellTexts,
     english: (appid) => englishAchievements(links, appid),
   });
   debug.log(`[psn] public trophy links: ${linked} new game(s) tied to their PlayStation list`);
@@ -205,13 +214,15 @@ async function linkPsnGamesWithoutAccount(games, { pictures = false } = {}) {
   if (linked > 0 && win && !win.isDestroyed()) win.webContents.send('psn:links-changed');
 }
 
-async function linkPsnGames(games, { withoutAccount = true, pictures = false } = {}) {
-  if (!(await psnAuth().status({ userDataDir: userData })).connected) return withoutAccount ? linkPsnGamesWithoutAccount(games, { pictures }) : undefined;
+async function linkPsnGames(games, { withoutAccount = true, pictures = false, textsOnly = false } = {}) {
+  if (!(await psnAuth().status({ userDataDir: userData })).connected) return linkPsnGamesWithoutAccount(games, { pictures, textsOnly: textsOnly || !withoutAccount });
   await psnCatalog().refreshInBackground(psnCatalogOptions());
   const lib = psnLibrary();
   const links = require(path.join(__dirname, '../parser/psnTrophyLink.js'));
-  const ctx = await lib.createContext(psnCatalogOptions());
+  const ctx = { ...(await lib.createContext(psnCatalogOptions())), onTexts: tellTexts };
   const englishCtx = String(ctx.locale).startsWith('en') ? null : await lib.createContext({ ...psnCatalogOptions(), locale: 'en-US' });
+  const { lang } = psnCatalogOptions();
+  const english = (appid) => englishAchievements(links, appid);
   let linked = 0;
   const quotaFile = path.join(lib.cacheRoot(), 'store-lookups.json');
   const quota = storeQuota(await lib.readJsonAsync(quotaFile), Date.now());
@@ -219,9 +230,11 @@ async function linkPsnGames(games, { withoutAccount = true, pictures = false } =
   const budget = { store: allowed };
   const missed = [];
   try {
-    for (const game of games) {
-      if (await links.isFresh(game.appid, ctx.locale, { pictures })) continue;
-      if (await links.linkGame(ctx, game, { englishCtx, english: await englishAchievements(links, game.appid), budget, onMiss: (entry) => missed.push(entry) })) linked += 1;
+    for (const asked of games) {
+      const game = await links.withTextsLang(asked, lang, english);
+      if (textsOnly && !game.textsLang) continue;
+      if (await links.isFresh(game.appid, ctx.locale, { pictures, textsLang: game.textsLang })) continue;
+      if (await links.linkGame(ctx, game, { englishCtx, english: await english(game.appid), budget, onMiss: (entry) => missed.push(entry) })) linked += 1;
     }
   } catch (err) {
     if (err && err.code === 'psn-rate-limited') quota.pausedUntil = Date.now() + RATE_LIMIT_PAUSE_MS;
@@ -250,14 +263,22 @@ async function linkMissedPublicly(missed, links, locale) {
   }
 }
 
-ipcMain.handle('psn:link-games', (_event, games, request) => {
-  if (psnLinking || !Array.isArray(games)) return { ok: true, started: false };
+// The translator waits for the pass under way, not for longer: a slow site must not hold it.
+const TEXTS_WAIT_MS = 90 * 1000;
+const trophyLinksSettled = () => Promise.race([psnLinking, new Promise((resolve) => setTimeout(resolve, TEXTS_WAIT_MS).unref())]);
+
+ipcMain.handle('psn:link-games', async (_event, games, request) => {
+  if (!Array.isArray(games)) return { ok: true, started: false };
+  // A game just opened takes its turn after the pass under way; a second pass is not worth queueing.
+  const textsOnly = !!(request && request.textsOnly === true);
+  while (textsOnly && psnLinking) await psnLinking;
+  if (psnLinking) return { ok: true, started: false };
   const cleaned = games.slice(0, MAX_LINKED_GAMES).map(cleanLinkGame).filter(Boolean);
   // After a cache-first scan, links and catalogs that aged out wait for the refresh pass's scan.
   const keepExpired = !!(request && request.keepExpired === true);
   const cacheFreshness = require(path.join(__dirname, '../util/cacheFreshness.js'));
   psnLinking = cacheFreshness
-    .run(keepExpired, () => linkPsnGames(cleaned, { withoutAccount: !(request && request.withoutAccount === false), pictures: !!(request && request.pictures === true) }))
+    .run(keepExpired, () => linkPsnGames(cleaned, { withoutAccount: !(request && request.withoutAccount === false), pictures: !!(request && request.pictures === true), textsOnly }))
     .catch((err) => debug.log(`[psn] trophy links stopped: ${errorCode(err)}`))
     .finally(() => {
       psnLinking = null;
@@ -273,7 +294,7 @@ const backgroundRefreshes = () => [
   ...storeModules.filter(([, account]) => account.refreshInBackground).map(([id, account]) => [id, account.refreshInBackground]),
 ];
 
-module.exports = { register, backgroundRefreshes, answerEpicAccount };
+module.exports = { register, backgroundRefreshes, answerEpicAccount, trophyLinksSettled };
 
 // Is Steam running? Steam records its pid (ActiveProcess on Windows, steam.pid on Linux), so this is
 // a cheap read plus a liveness check (EPERM still counts as alive). Never cached: Steam toggles.
