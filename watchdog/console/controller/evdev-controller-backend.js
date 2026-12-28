@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { hasCapabilityBit, loadIoctl } = require('../../util/evdevRumble.js');
+const { steadyNow } = require('./steady-clock.js');
 const { createTouchpadReader, isSonyPad } = require('./sonyTouchpad.js');
 
 /*
@@ -193,7 +194,7 @@ function createEvdevPollingBackend(logger, options = {}) {
   }
 
   function rescan() {
-    scannedAt = Date.now();
+    scannedAt = steadyNow();
     const pads = listPads(sysInput);
     sonyPads = listSonyPads(sysInput);
     const present = new Set(pads.map((pad) => pad.name));
@@ -232,7 +233,7 @@ function createEvdevPollingBackend(logger, options = {}) {
   return {
     type: 'evdev',
     poll() {
-      if (Date.now() - scannedAt >= RESCAN_MS) rescan();
+      if (steadyNow() - scannedAt >= RESCAN_MS) rescan();
       const states = [];
       for (const [name, pad] of opened) {
         try {

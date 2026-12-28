@@ -2,6 +2,7 @@
 
 const { createRawHidControllerHub } = require("./raw-hid-controller-hub");
 const { createEvdevPollingBackend } = require("./evdev-controller-backend");
+const { steadyNow } = require("./steady-clock");
 
 const GAMEINPUT_DLL_CANDIDATES = ["GameInputRedist.dll", "GameInput.dll"];
 const GAMEINPUT_KIND_CONTROLLER = 0x0000000e;
@@ -1208,6 +1209,7 @@ function createXInputPollingBackend(logger, options = {}) {
   let guideMonitor = null;
   let rawHidHub = null;
   let lastRawHidDiagnosticAt = 0;
+  let sonyPressedAtLastPoll = false;
   if (enableGuideFallback) {
     try {
       guideMonitor = createGameInputSystemGuideMonitor(logger, {
@@ -1294,7 +1296,7 @@ function createXInputPollingBackend(logger, options = {}) {
       }
       if (rawHidSnapshot) {
         const rawState = createRawHidGamepadState(rawHidSnapshot);
-        const now = Date.now();
+        const now = steadyNow();
         const hasNotableRawInput =
           Math.abs(Number(rawState?.leftStickX) || 0) > 0.01 ||
           Math.abs(Number(rawState?.leftStickY) || 0) > 0.01 ||
@@ -1329,9 +1331,15 @@ function createXInputPollingBackend(logger, options = {}) {
           if (isSonyRawHidSnapshot(rawHidSnapshot)) {
             // Mirrors the GameInput backend's Sony correction: XInput drifts a DS4's analog
             // sticks more than raw HID does, so prefer raw-HID sticks here too, not just Guide.
-            states[targetIndex] = mergeSonyRawHidStandardState(current, rawState, {
+            const merged = mergeSonyRawHidStandardState(current, rawState, {
               profileId: rawHidSnapshot?.profileId || null,
             });
+            // The XInput pad may be another controller: at rest, the Sony one must not blank its buttons.
+            // One poll late, so a button XInput releases after raw HID is not seen again.
+            const sonyPressed = !!rawState.buttons;
+            states[targetIndex] =
+              sonyPressed || sonyPressedAtLastPoll ? merged : { ...merged, buttons: current.buttons };
+            sonyPressedAtLastPoll = sonyPressed;
           } else {
             states[targetIndex] = normalizeGamepadState({
               ...current,
@@ -2593,7 +2601,7 @@ function resolvePreferredBackend(logger, preferredBackend = "auto", options = {}
   }
 
   const gameInputBackend = tryGameInput();
-  if (gameInputBackend?.backgroundInputCapable !== false) {
+  if (gameInputBackend && gameInputBackend.backgroundInputCapable !== false) {
     return gameInputBackend;
   }
 
@@ -2603,10 +2611,15 @@ function resolvePreferredBackend(logger, preferredBackend = "auto", options = {}
       requestedBackend,
       from: "gameinput",
       to: "xinput",
-      reason: "gameinput-background-unavailable",
+      reason: gameInputBackend
+        ? "gameinput-background-unavailable"
+        : "gameinput-unavailable",
       gameInputFocusPolicyError: gameInputBackend?.focusPolicyError || null,
       xInputDllName: xInputBackend.dllName || null,
     });
+    try {
+      gameInputBackend?.shutdown();
+    } catch {}
     return xInputBackend;
   }
 
@@ -3082,7 +3095,7 @@ function createControllerInputManager(options = {}) {
     backendFailure = null;
     backendFailureLogged = false;
     clearRuntimeState();
-    lastBackendRefreshAt = Date.now();
+    lastBackendRefreshAt = steadyNow();
     logger.info("controller:backend:refresh", {
       reason: String(reason || "refresh"),
       previousBackendType,
@@ -3562,7 +3575,7 @@ function createControllerInputManager(options = {}) {
       scheduleNextPoll(0);
       return;
     }
-    const now = Date.now();
+    const now = steadyNow();
     const deltaMs =
       lastTickAt > 0
         ? Math.max(8, Math.min(40, now - lastTickAt))
@@ -3630,8 +3643,8 @@ function createControllerInputManager(options = {}) {
     if (!canHandleEventDrivenGuideToggle()) return;
     if (directGuideToggleLatch.get(latchKey) === true) return;
     directGuideToggleLatch.set(latchKey, true);
-    if (Date.now() - lastToggleAt < toggleCooldownMs) return;
-    lastToggleAt = Date.now();
+    if (steadyNow() - lastToggleAt < toggleCooldownMs) return;
+    lastToggleAt = steadyNow();
     logger.info("controller:overlay-toggle", {
       backendType: backend?.type || null,
       deviceKey,

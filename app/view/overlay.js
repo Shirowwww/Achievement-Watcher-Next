@@ -700,7 +700,28 @@
     }
   }
 
+  // What the keyboard or the pad is on in the list, as a way to find it again once drawn anew.
+  function heldPlace(container) {
+    const held = container.querySelector('.controller-focus') || (container.contains(document.activeElement) ? document.activeElement : null);
+    const line = held && held.closest('.overlay-row, .overlay-group-head');
+    if (!line) return null;
+    const index = [...line.querySelectorAll('button')].indexOf(held);
+    return () => {
+      const next = [...container.children].find((child) => child.dataset.name === line.dataset.name && child.dataset.group === line.dataset.group);
+      return next && index >= 0 ? next.querySelectorAll('button')[index] || next : next;
+    };
+  }
+
   function renderRows() {
+    const findHeld = heldPlace($('overlayRows'));
+    drawRows();
+    const held = findHeld && findHeld();
+    if (!held) return;
+    held.focus({ preventScroll: true });
+    if (window.__overlayGamepad) window.__overlayGamepad.follow(held);
+  }
+
+  function drawRows() {
     const container = $('overlayRows');
     const empty = $('overlay-empty');
     if (!currentGame) {
@@ -1591,7 +1612,10 @@
       schedulePoll();
     }
 
-    window.__overlayGamepad = { setControllerMode, showFocus, toggleControllerMode, resetForReopen, setOverlayActive };
+    // The list was drawn again: the pad moves to the new copy of what it was on.
+    const follow = (el) => active && setSelected(el);
+
+    window.__overlayGamepad = { setControllerMode, showFocus, follow, toggleControllerMode, resetForReopen, setOverlayActive };
     window.addEventListener('gamepadconnected', () => {
       if (controllerModes.ui) showFocus();
     });

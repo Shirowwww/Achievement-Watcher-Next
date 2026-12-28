@@ -2,6 +2,7 @@
 
 const { parentPort, workerData } = require("node:worker_threads");
 const koffi = require("koffi");
+const { steadyNow } = require("./steady-clock");
 const {
   HID_GENERIC_USAGES,
   matchesTargetRawHidDevice,
@@ -836,7 +837,7 @@ function discoverReaders(reason = "periodic") {
   }
 
   readers = nextReaders;
-  lastRediscoveryAt = Date.now();
+  lastRediscoveryAt = steadyNow();
 
   const changed =
     reason === "startup" ||
@@ -858,7 +859,7 @@ function getNextDelayMs() {
   const readDelay = active ? 16 : 25;
   if (readers.length > 0) return readDelay;
   const rediscoveryMs = active ? rediscoveryIntervalMs : idleRediscoveryIntervalMs;
-  return Math.max(readDelay, lastRediscoveryAt + rediscoveryMs - Date.now());
+  return Math.max(readDelay, lastRediscoveryAt + rediscoveryMs - steadyNow());
 }
 
 function schedule() {
@@ -870,11 +871,11 @@ function schedule() {
 function loop() {
   timer = null;
   const rediscoveryMs = active ? rediscoveryIntervalMs : idleRediscoveryIntervalMs;
-  if (Date.now() - lastRediscoveryAt >= rediscoveryMs) {
+  if (steadyNow() - lastRediscoveryAt >= rediscoveryMs) {
     try {
       discoverReaders(readers.length ? "periodic" : "rediscovery");
     } catch (err) {
-      lastRediscoveryAt = Date.now();
+      lastRediscoveryAt = steadyNow();
       post("warn", {
         event: "controller:raw-hid:rediscovery-failed",
         payload: { error: err?.message || String(err) },

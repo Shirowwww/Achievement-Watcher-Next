@@ -176,11 +176,17 @@ namespace AwNext.Playnite
                 IconLocked = Text(item, "iconLocked"),
                 Hidden = Flag(item, "hidden"),
                 Unlocked = Flag(item, "unlocked"),
-                UnlockedAt = (long)(Number(item, "unlockedAt") ?? 0),
+                UnlockedAt = UnixSeconds(Number(item, "unlockedAt")),
                 Rarity = Number(item, "rarity"),
                 Progress = progress == null ? null : new BridgeProgress { Current = Number(progress, "current") ?? 0, Max = Number(progress, "max") ?? 0 },
             };
         }
+
+        // DateTimeOffset's own limit: a later date throws, and the panel would stay on "Loading".
+        internal const long MaxUnixSeconds = 253402300799;
+
+        /// <summary>A date a panel can show, or 0 for none.</summary>
+        internal static long UnixSeconds(double? value) => value > 0 && value <= MaxUnixSeconds ? (long)Math.Floor(value.Value) : 0;
 
         private static JavaScriptSerializer Parser() => new JavaScriptSerializer { MaxJsonLength = MaxJsonLength };
 

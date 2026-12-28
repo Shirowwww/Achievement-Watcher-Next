@@ -108,3 +108,64 @@ test('pinned achievements lead the overlay list and can be pinned from it', asyn
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('the keyboard and the pad stay where they were when the overlay list is drawn again', async (t) => {
+  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
+  if (!browser) return t.skip(skipReason(failures));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-overlay-place-'));
+  try {
+    const base = `<head><base href="file:///${path.join(appDir, 'view').replace(/\\/g, '/')}/">`;
+    const file = path.join(directory, 'overlay.html');
+    fs.writeFileSync(file, withoutScripts(fs.readFileSync(path.join(appDir, 'view', 'overlay.html'), 'utf8')).replace('<head>', base));
+    const page = await browser.newPage();
+    await page.setViewport({ width: 460, height: 800 });
+    await page.goto('file:///' + file.replace(/\\/g, '/'));
+    await page.evaluate(() => {
+      const known = {
+        onOverlay: (callback) => (window.__showGame = callback),
+        onRefreshAchievementsTable: (callback) => (window.__redraw = callback),
+        setPinned: (appid, name) => Promise.resolve({ changed: true, pins: [name] }),
+      };
+      window.api = new Proxy(known, { get: (target, key) => target[key] || (() => Promise.resolve(null)) });
+      window.__buttons = Array.from({ length: 16 }, () => ({ pressed: false }));
+      navigator.getGamepads = () => [{ buttons: window.__buttons, axes: [0, 0, 0, 0] }];
+      window.__press = async (index) => {
+        window.__buttons[index] = { pressed: true };
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        window.__buttons[index] = { pressed: false };
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      };
+    });
+    for (const script of ['util/intlFormat.js', 'util/rarityTiers.js', 'util/overlayUi.js', 'util/counterUnit.js', 'util/controllerLabels.js', 'view/overlay.js']) {
+      await page.addScriptTag({ path: path.join(appDir, script) });
+    }
+    const seen = await page.evaluate(async (game) => {
+      const list = Array.from({ length: 12 }, (_, index) => ({ name: `A${index}`, displayName: `Name ${index}`, description: '', Achieved: false }));
+      window.__showGame({ ...game, pins: [], achievement: { list } });
+      const pinOf = (name) => document.querySelector(`.overlay-row[data-name="${name}"] .overlay-pin`);
+      const place = (element) => element && [element.className.split(' ')[0], element.closest('.overlay-row')?.dataset.name];
+
+      pinOf('A5').focus();
+      window.__redraw();
+      const keyboard = place(document.activeElement);
+
+      // The pad walks down from the filters to a row, then onto its pin, and presses A.
+      window.__overlayGamepad.setControllerMode('ui', true);
+      const DOWN = 13;
+      const RIGHT = 15;
+      for (let i = 0; i < 10 && !document.querySelector('.overlay-row.controller-focus'); i += 1) await window.__press(DOWN);
+      await window.__press(DOWN);
+      await window.__press(RIGHT);
+      const before = place(document.querySelector('.controller-focus'));
+      await window.__press(0);
+      return { keyboard, before, after: place(document.querySelector('.controller-focus')), pinned: document.querySelector('.is-pinned')?.dataset.name };
+    }, GAME);
+    assert.deepEqual(seen.keyboard, ['overlay-pin', 'A5']);
+    assert.equal(seen.before[0], 'overlay-pin');
+    assert.equal(seen.pinned, seen.before[1], 'A pinned the row the pad was on');
+    assert.deepEqual(seen.after, seen.before, 'and the pad is still on it');
+  } finally {
+    await closeBrowser(browser, userDataDir);
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});

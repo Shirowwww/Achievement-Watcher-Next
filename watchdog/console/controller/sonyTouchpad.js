@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { steadyNow } = require('./steady-clock.js');
 
 /*
   The touchpad click of a DualShock 4 or DualSense on Linux. The kernel puts it on a separate
@@ -57,7 +58,7 @@ function hidIdentity(uevent) {
   One reader for every pad. snapshot({ hidParent, product }) answers whether that pad's touchpad is
   pressed now, or null when it cannot tell (no hidraw node, no permission, nothing recent).
 */
-function createTouchpadReader({ io = fs, sysHidraw = '/sys/class/hidraw', devDir = '/dev', now = Date.now, logger = { info() {}, warn() {} } } = {}) {
+function createTouchpadReader({ io = fs, sysHidraw = '/sys/class/hidraw', devDir = '/dev', now = steadyNow, logger = { info() {}, warn() {} } } = {}) {
   let nextScan = 0;
   let nodes = [];
   const opened = new Map();

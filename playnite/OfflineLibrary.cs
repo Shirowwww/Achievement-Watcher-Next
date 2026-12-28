@@ -214,7 +214,7 @@ namespace AwNext.Playnite
         private static long Seconds(double? value)
         {
             var n = value ?? 0;
-            return n <= 0 ? 0 : (long)Math.Floor(n > 1e12 ? n / 1000 : n);
+            return BridgeProtocol.UnixSeconds(n > 1e12 ? n / 1000 : n);
         }
 
         internal static object Get(IDictionary<string, object> map, string key) => map != null && map.TryGetValue(key, out var value) ? value : null;
@@ -297,7 +297,8 @@ namespace AwNext.Playnite
 
         internal static string NormalizeTitle(string value)
         {
-            var text = (value ?? string.Empty).Normalize(NormalizationForm.FormKD).ToLowerInvariant();
+            // Removed first: FormKD would spell them out as letters.
+            var text = Regex.Replace(value ?? string.Empty, "[\u2122\u2120]", string.Empty).Normalize(NormalizationForm.FormKD).ToLowerInvariant();
             var kept = new StringBuilder(text.Length);
             foreach (var c in text)
             {

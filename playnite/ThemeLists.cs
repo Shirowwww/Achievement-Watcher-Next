@@ -174,7 +174,6 @@ namespace AwNext.Playnite
     /// </summary>
     public sealed class ThemeAchievement : ObservableObject
     {
-        private const long MaxUnixSeconds = 253402300799;
         private object icon;
 
         public string Name { get; private set; }
@@ -243,7 +242,7 @@ namespace AwNext.Playnite
                 Description = a.Description ?? string.Empty,
                 Unlocked = a.Unlocked,
                 Hidden = a.Hidden,
-                UnlockTimeUtc = a.Unlocked && a.UnlockedAt > 0 && a.UnlockedAt <= MaxUnixSeconds ? DateTimeOffset.FromUnixTimeSeconds(a.UnlockedAt).UtcDateTime : (DateTime?)null,
+                UnlockTimeUtc = a.Unlocked && a.UnlockedAt > 0 && a.UnlockedAt <= BridgeProtocol.MaxUnixSeconds ? DateTimeOffset.FromUnixTimeSeconds(a.UnlockedAt).UtcDateTime : (DateTime?)null,
                 GlobalPercentUnlocked = a.Rarity,
                 Rarity = global::AwNext.Playnite.Rarity.TierOf(a.Rarity),
                 ProgressNum = progress == null ? (int?)null : ToInt(progress.Current),
@@ -321,7 +320,7 @@ namespace AwNext.Playnite
             UnlockedCount = tally.UnlockedCount;
             AchievementCount = tally.AchievementCount;
             IsCompleted = tally.Completed;
-            LastUnlockDate = tally.LastUnlock > 0 ? DateTimeOffset.FromUnixTimeSeconds(Math.Min(tally.LastUnlock, 253402300799)).LocalDateTime : DateTime.MinValue;
+            LastUnlockDate = tally.LastUnlock > 0 ? DateTimeOffset.FromUnixTimeSeconds(Math.Min(tally.LastUnlock, BridgeProtocol.MaxUnixSeconds)).LocalDateTime : DateTime.MinValue;
             progress = AchievementCount > 0 ? (int)Math.Round(100.0 * UnlockedCount / AchievementCount) : 0;
             Common = tally.Of(RarityTier.Common);
             Uncommon = tally.Of(RarityTier.Uncommon);

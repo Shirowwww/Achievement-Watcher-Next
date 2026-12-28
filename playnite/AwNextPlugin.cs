@@ -187,10 +187,24 @@ namespace AwNext.Playnite
             _ = model.LoadIconsAsync(settings.Settings.Login);
         }
 
-        private sealed class Answer
+        internal sealed class Answer
         {
             public BridgeReply Reply;
             public bool Online;
+        }
+
+        /// <summary>
+        /// AW Next's live answer, or its saved library's when it is closed, closes meanwhile or stays silent.
+        /// </summary>
+        internal static async Task<Answer> AnswerAsync(bool online, Func<Task<BridgeReply>> live, Func<Task<BridgeReply>> saved, Func<bool> stillOnline)
+        {
+            var reply = online ? await live().ConfigureAwait(false) : null;
+            if (reply != null)
+            {
+                return new Answer { Reply = reply, Online = stillOnline() };
+            }
+
+            return new Answer { Reply = await saved().ConfigureAwait(false), Online = false };
         }
 
         // A game page holds up to a dozen panels: those asking at once share one question.
@@ -216,13 +230,13 @@ namespace AwNext.Playnite
         {
             var current = client;
             var online = current != null && current.IsOpen;
-            var reply = online ? await AskAsync(current, game).ConfigureAwait(false) : await AskOfflineAsync(game).ConfigureAwait(false);
-            if (library.Record(game.Id, game.Hidden, reply) && Volatile.Read(ref bulkRefreshes) == 0)
+            var answer = await AnswerAsync(online, () => AskAsync(current, game), () => AskOfflineAsync(game), () => current.IsOpen).ConfigureAwait(false);
+            if (library.Record(game.Id, game.Hidden, answer.Reply) && Volatile.Read(ref bulkRefreshes) == 0)
             {
                 PublishLibrary();
             }
 
-            return new Answer { Reply = reply, Online = online && current.IsOpen };
+            return answer;
         }
 
         // One pass over AW Next's saved library at start, off the UI thread; live answers asked

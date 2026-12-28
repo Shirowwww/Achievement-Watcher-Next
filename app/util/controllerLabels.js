@@ -718,7 +718,7 @@ function normalizeControllerBinding(value, options = {}) {
   const maxButtons = Math.max(1, Number(options.maxButtons) || 3);
   const allowedSource = Array.isArray(options.allowedButtons)
     ? options.allowedButtons
-    : CONTROLLER_BUTTON_ORDER;
+    : TOGGLE_ALLOWED;
   const allowed = new Set(allowedSource.map(normalizeButtonName).filter(Boolean));
   const rawButtons = Array.isArray(value) ? value : String(value || '').split('+');
   const seen = new Set();

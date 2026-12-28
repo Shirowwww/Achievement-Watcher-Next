@@ -22,7 +22,8 @@
     { "appid": "400", "name": "Steamy", "steamappid": "4000", "img": {}, "achievement": { "list": [{ "name": "X" }] } },
     { "appid": "500", "name": "Dark", "img": {}, "achievement": { "list": [{ "name": "D" }] } },
     { "appid": "600", "name": "Unreal Game", "img": {}, "achievement": { "list": [{ "name": "U" }] } },
-    { "appid": "700", "name": "No list here", "img": {} }
+    { "appid": "700", "name": "No list here", "img": {} },
+    { "appid": "800", "name": "LEGO™ Indiana Jones™", "img": {}, "achievement": { "list": [{ "name": "L" }] } }
   ],
   "index": [
     { "appid": "500", "name": "Dark", "binary": "Dark.exe", "exePath": "C:\\Games\\Dark\\Dark.exe" }
@@ -43,6 +44,7 @@
     { "why": "the same exe name in another folder than the known copy", "question": { "exe": "C:\\Other\\Dark.exe" }, "expect": null },
     { "why": "the exe the game index knows", "question": { "exe": "C:\\Games\\Dark\\Dark.exe" }, "expect": "500" },
     { "why": "the title, punctuation and case aside", "question": { "name": "demons souls" }, "expect": "200" },
+    { "why": "a trademark sign is not part of the title", "question": { "name": "LEGO Indiana Jones" }, "expect": "800" },
     { "why": "a game with no achievement list is never an answer", "question": { "name": "No list here" }, "expect": null },
     { "why": "nothing known", "question": { "name": "Unknown" }, "expect": null }
   ]

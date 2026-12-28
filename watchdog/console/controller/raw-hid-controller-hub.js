@@ -140,6 +140,8 @@ function createRawHidControllerHub(options = {}) {
     }
     worker = null;
     available = false;
+    // The merged pad would keep the last buttons read as held for good.
+    latestSnapshot = null;
   });
 
   return {

@@ -151,4 +151,5 @@ test('a Sony touchpad click can toggle the overlay, never drive its modes', () =
   assert.equal(controllerLabels.normalizeControllerBinding('TOUCHPAD_CLICK', { allowedButtons: controllerLabels.MODE_ALLOWED }), null);
   assert.equal(controllerLabels.buttonLabel('playstation', 'TOUCHPAD_CLICK', [], 'french'), 'Pavé tactile');
   assert.equal(controllerLabels.buttonLabel('playstation', 'TOUCHPAD_CLICK', [], 'english'), 'Touchpad');
+  assert.equal(controllerLabels.bindingLabel('playstation', 'TOUCHPAD_CLICK+A'), 'Touchpad + Cross', 'the hints name the shortcut that really works');
 });

@@ -164,10 +164,13 @@ function Content() {
   const [labelsVersion, setLabelsVersion] = useState(0);
   const inFlight = useRef(false);
   const gameId = state?.game?.id;
+  // The list follows AW: a panel opened before AW started would keep an empty one.
+  const reachable = !!state && !error;
 
   useEffect(() => {
+    if (!reachable) return;
     void request("games", {}).then((reply) => { if (reply.ok && Array.isArray(reply.result)) setGames(reply.result as GameChoice[]); }).catch(() => {});
-  }, [revision]);
+  }, [revision, reachable]);
 
   useEffect(() => {
     let stopped = false;

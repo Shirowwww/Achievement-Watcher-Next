@@ -96,6 +96,36 @@ namespace AwNext.Playnite.Tests
         }
 
         [Fact]
+        public async System.Threading.Tasks.Task NoLiveAnswer_FallsBackToTheSavedLibrary()
+        {
+            var saved = new BridgeReply { Found = true, Game = new BridgeGame { Id = "1" }, LastScan = DateTimeOffset.UtcNow };
+            System.Threading.Tasks.Task<BridgeReply> Give(BridgeReply reply) => System.Threading.Tasks.Task.FromResult(reply);
+
+            var silent = await AwNextPlugin.AnswerAsync(true, () => Give(null), () => Give(saved), () => true);
+            Assert.Same(saved, silent.Reply);
+            Assert.False(silent.Online);
+
+            var live = new BridgeReply { Found = false };
+            var answered = await AwNextPlugin.AnswerAsync(true, () => Give(live), () => Give(saved), () => true);
+            Assert.Same(live, answered.Reply);
+            Assert.True(answered.Online);
+
+            var nothing = await AwNextPlugin.AnswerAsync(true, () => Give(null), () => Give(null), () => true);
+            Assert.Null(nothing.Reply);
+        }
+
+        [Fact]
+        public void AnImpossibleUnlockDate_IsNoDate_SoTheListIsStillShown()
+        {
+            var item = new Dictionary<string, object> { ["name"] = "A", ["Achieved"] = true, ["UnlockTime"] = 1e19 };
+            var game = OfflineLibrary.PublicGame(new Dictionary<string, object> { ["name"] = "G", ["achievement"] = new Dictionary<string, object> { ["list"] = new object[] { item } } }, "1");
+            Assert.Equal(0, game.Achievements.Single().UnlockedAt);
+
+            var message = BridgeProtocol.Read("{\"cmd\":\"" + BridgeProtocol.Command + "\",\"id\":1,\"found\":true,\"game\":{\"id\":\"1\",\"achievements\":[{\"id\":\"A\",\"unlocked\":true,\"unlockedAt\":18446744073709552}]}}");
+            Assert.Equal(0, message.Reply.Game.Achievements.Single().UnlockedAt);
+        }
+
+        [Fact]
         public void NoSavedLibrary_GivesNoAnswer_SoThePanelSaysAwNextIsNotRunning()
         {
             Assert.Null(new OfflineLibrary(Path.Combine(folder, "missing")).Ask(new BridgeQuestion { Name = "Big Walk" }));
