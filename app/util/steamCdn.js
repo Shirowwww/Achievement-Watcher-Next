@@ -15,4 +15,20 @@ function steamCdnImages(appid) {
   };
 }
 
-module.exports = { steamCdnImages, STEAM_CDN_BASE: BASE };
+// Every place Steam has kept a picture under its appid and its plain name, most likely first.
+const FLAT_ART_ROOTS = [
+  BASE,
+  'https://cdn.cloudflare.steamstatic.com/steam/apps',
+  'https://media.steampowered.com/steam/apps',
+  'https://steamcdn-a.akamaihd.net/steam/apps',
+  'https://shared.fastly.steamstatic.com/steam/apps',
+  'https://shared.fastly.steamstatic.com/community_assets/images/apps',
+  'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps',
+  'https://steampipe.akamaized.net/steam/apps',
+  'https://google2.cdn.steampipe.steamcontent.com/steam/apps',
+];
+
+// The addresses to try for a picture named without its extension: a legacy link, or a bare name.
+const flatArtUrls = (appid, basename) => ['.jpg', '.png'].flatMap((ext) => FLAT_ART_ROOTS.map((root) => `${root}/${appid}/${basename}${ext}`));
+
+module.exports = { steamCdnImages, flatArtUrls, STEAM_CDN_BASE: BASE };

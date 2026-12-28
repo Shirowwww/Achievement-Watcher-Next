@@ -11,11 +11,8 @@
 const fs = require('fs');
 const path = require('path');
 const { isFile, isDirectory } = require('../util/fsProbe.js');
+const { MAX_DEPTH, MAX_DIRECTORIES, SKIP_DIRECTORIES } = require('../util/libraryBounds.js');
 
-// The folder searched can be a whole games library: these bounds keep that from becoming a full-drive walk.
-const MAX_DEPTH = 4;
-const MAX_DIRECTORIES = 3000;
-const SKIP_DIRECTORIES = new Set(['$recycle.bin', 'system volume information', 'windows', 'node_modules', '.git', 'appdata', 'programdata']);
 const LANGUAGE_FILES = { english: 'en.txt', german: 'de.txt', spanish: 'es.txt', french: 'fr.txt', italian: 'it.txt' };
 
 /*

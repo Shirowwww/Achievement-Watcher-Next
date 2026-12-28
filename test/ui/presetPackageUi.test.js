@@ -75,9 +75,19 @@ test('importing loads the preset into the builder controls', () => {
 
 test('a name clash asks the user instead of overwriting or failing silently', () => {
   const designerJs = read('ui', 'presetDesigner.js');
-  assert.match(designerJs, /res\.error === 'duplicate'/, 'the duplicate answer is not handled');
+  const source = /  function askDuplicatePreset\(name\) \{[\s\S]*?\n  \}\n/.exec(designerJs)[0];
+  const asked = [];
+  let answer = 0;
+  const remote = { getCurrentWindow() {}, dialog: { showMessageBoxSync: (window, options) => (asked.push(options), answer) } };
+  const t = (key, english, french, values = {}) => english.replace(/{(\w+)}/g, (all, name) => values[name] ?? all);
+  const ask = new Function('remote', 't', `${source}\nreturn askDuplicatePreset;`)(remote, t);
+  const choices = {};
+  for (answer of [0, 1, 2]) choices[asked[0]?.buttons[answer] || 'Keep both'] = ask('Neon');
+  assert.deepEqual(choices, { 'Keep both': 'rename', Replace: 'replace', Cancel: null });
+  assert.equal(asked[0].message, 'A preset named "Neon" is already installed.');
+  assert.equal(asked[0].cancelId, 2, 'closing the question changes nothing');
   // The second call reuses the file the user already picked rather than reopening the dialog.
-  assert.match(designerJs, /invoke\('import-preset', \{ file: res\.file, duplicate: choice === 1 \? 'replace' : 'rename' \}\)/);
+  for (const channel of ['import-preset', 'import-san-theme']) assert.ok(designerJs.includes(`invoke('${channel}', { file: res.file, duplicate })`), channel);
 });
 
 test('the main process installs only into the userData preset storage', () => {

@@ -12,6 +12,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { isDirectory } = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
+const libraryBounds = require('../util/libraryBounds.js');
 const spa = require(path.join(__dirname, 'xllnSpa.js'));
 const { hostPath, hostsFor } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 
@@ -38,20 +39,7 @@ const MAX_STATE_BYTES = 1024 * 1024;
 const FILETIME_UNIX_EPOCH_MS = 11644473600000n;
 const TITLE_ID_RE = /^[0-9A-F]{8}$/;
 
-// Discovery walks a folder the user pointed at, which can be a whole games library. Both bounds are
-// what keeps that from turning into a full-drive walk.
-const MAX_DEPTH = 4;
-const MAX_DIRECTORIES = 3000;
-const SKIP_DIRECTORIES = new Set([
-  '$recycle.bin',
-  'system volume information',
-  'windows',
-  'node_modules',
-  '.git',
-  'appdata',
-  'programdata',
-  STORAGE_DIR.toLowerCase(),
-]);
+const SKIP_DIRECTORIES = new Set([...libraryBounds.SKIP_DIRECTORIES, STORAGE_DIR.toLowerCase()]);
 
 // Where achievement icons extracted from the executable are kept. Resolved on first use and
 // overridable, since the Watchdog loads this module from its own process, locating userData its own way.
@@ -285,7 +273,7 @@ function discover(dir) {
   const queue = [{ directory: root, depth: 0 }];
   const visited = new Set();
 
-  for (let index = 0; index < queue.length && visited.size < MAX_DIRECTORIES; index += 1) {
+  for (let index = 0; index < queue.length && visited.size < libraryBounds.MAX_DIRECTORIES; index += 1) {
     const current = queue[index];
     const key = current.directory.toLowerCase();
     if (visited.has(key)) continue;
@@ -298,7 +286,7 @@ function discover(dir) {
       continue; // the game folder is the leaf: nothing below it is another install
     }
 
-    if (current.depth >= MAX_DEPTH) continue;
+    if (current.depth >= libraryBounds.MAX_DEPTH) continue;
     for (const entry of readDirectory(current.directory)) {
       if (!entry.isDirectory()) continue;
       const name = entry.name.toLowerCase();

@@ -114,28 +114,9 @@ async function confirmAutomaticEmulatorFix() {
   if (picked === 'cancel') return false;
   // Said here, so the scan does not say it again the first time the setting acts.
   if (app.config && app.config.emulator) app.config.emulator.autoApplyNotice = true;
-  if (picked === 'exclude') {
-    const folder = path.join(remote.app.getPath('userData'), 'cache');
-    const result = await require('electron')
-      .ipcRenderer.invoke('defender:add-exclusion', folder)
-      .catch(() => ({ ok: false }));
-    // Declining the UAC prompt is an answer about the exclusion, not about the setting: the user
-    // asked for automatic repair either way, and is told what the exclusion does and does not cover.
-    remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
-      type: result && result.ok ? 'info' : 'warning',
-      title: t('av-exclusion-added-title', 'Exclusion added', 'Exclusion ajoutée'),
-      message:
-        result && result.ok
-          ? t(
-              'autofix-exclusion-added',
-              'Windows Defender will leave this app’s own copies alone. The copy written into a game folder can still be flagged.',
-              'Windows Defender laissera tranquilles les copies de l’app. Celle écrite dans le dossier d’un jeu peut encore être signalée.'
-            )
-          : t('av-exclusion-failed', 'The exclusion could not be added. Add it by hand in Windows Security, then try again.', "L'exclusion n'a pas pu être ajoutée. Ajoute-la à la main dans Sécurité Windows, puis réessaie."),
-      detail: folder,
-      noLink: true,
-    });
-  }
+  // Declining the UAC prompt is an answer about the exclusion, not about the setting: the user
+  // asked for automatic repair either way, and is told what the exclusion does and does not cover.
+  if (picked === 'exclude') await addEmulatorCacheExclusion();
   return true;
 }
 
@@ -6505,191 +6486,92 @@ function dropSameFolderRows(row) {
     .remove();
 }
 
+function showInvalidFolder(diagnosis) {
+  debug.log(`-> Invalid folder (${diagnosis.code})`);
+  remote.dialog.showMessageBoxSync({
+    type: 'warning',
+    title: t('invalid-folder', 'Invalid folder', 'Dossier invalide'),
+    message: describeFolderDiagnosis(diagnosis, t),
+    // The old selector matched nothing, so every rejection threw inside .replace instead.
+    detail: String($('#folder-add-info').text() || '').replace(/\s{2,}/g, ' ').trim(),
+  });
+}
+
 function populateUserDirList(option) {
-  let dir = option.dir || option.path || '';
-  if (!dir) return;
-
-  let options = {
-    dir,
-    notify: true,
-    reverse: option.reverse || false,
-    origin: option.origin === 'auto' ? 'auto' : 'manual',
-    detector: option.detector || '',
-    enabled: option.enabled !== false,
-  };
-
-  let alreadyInList = false;
-  $('#settings #dirlist > li').each(function () {
-    let dir = $(this).find('.path span').text();
-    if (path.normalize(dir) == path.normalize(options.dir)) {
-      alreadyInList = true;
-      return false; //break out of each() loop
-    }
-  });
-
-  if (alreadyInList) {
-    debug.log('-> Already in list');
-    return;
-  }
-
-  let template = `<li>
-                <div class="path" title="${escapeHtml(options.dir)}"><span>${escapeHtml(options.dir)}</span></div>
-                <div class="controls">
-                  <ul>
-                    <li class="edit"><i class="fas fa-pen"></i></li>
-                    <li class="trash"><i class="fas fa-trash-alt"></i></li>
-                  </ul>
-                </div>
-              </li>`;
-
-  if (options.reverse) {
-    $('#settings #dirlist').append(template);
-  } else {
-    $('#settings #dirlist').prepend(template);
-  }
-
-  let elem = options.reverse ? $('#settings #dirlist > li').last() : $('#settings #dirlist > li').first();
-  applyFolderRowMetadata(elem, options);
-
-  $(document).trigger('folder-rescan-locations-changed');
-
-  if (elem.find('.path span').width() >= 350 || options.dir.length > 42) {
-    elem.find('.path').addClass('overflow');
-  }
-
-  elem.find('.controls .trash').click(function () {
-    elem.remove();
-    $(document).trigger('folder-rescan-locations-changed');
-  });
-  elem.find('.controls .edit').click(async function () {
-    let path = elem.find('.path span').text();
-
-    let filePaths = remote.dialog.showOpenDialogSync(remote.getCurrentWindow(), {
-      defaultPath: path,
-      properties: ['openDirectory', 'showHiddenFiles'],
-    });
-    try {
-      if (filePaths) {
-        debug.log(`Editing folder to: ${filePaths}`);
-
-        const diagnosis = await userDir.diagnose(filePaths[0]);
-        if (diagnosis.accepted) {
-          const accepted = diagnosis.canonicalPath || filePaths[0];
-          elem.find('.path').attr('title', accepted);
-          elem.find('.path span').text(accepted);
-          dropSameFolderRows(elem);
-          elem.find('.path').removeClass('overflow');
-          if (elem.find('.path span').width() >= 350) {
-            elem.find('.path').addClass('overflow');
-          }
-          $(document).trigger('folder-rescan-locations-changed');
-          debug.log('-> Edited');
-        } else {
-          debug.log(`-> Invalid folder (${diagnosis.code})`);
-          remote.dialog.showMessageBoxSync({
-            type: 'warning',
-            title: t('invalid-folder', 'Invalid folder', 'Dossier invalide'),
-            message: describeFolderDiagnosis(diagnosis, t),
-            // The old selector matched nothing, so every rejection threw inside .replace instead.
-            detail: String($('#folder-add-info').text() || '').replace(/\s{2,}/g, ' ').trim(),
-          });
-        }
-      } else {
-        debug.log('Editing folder: User Cancel');
-      }
-    } catch (err) {
-      remote.dialog.showMessageBoxSync({
-        type: 'error',
-        title: t('unexpected-error', 'Unexpected Error', 'Erreur inattendue'),
-        message: t('error-editing-custom-folder', 'Error editing custom folder', 'Erreur lors de la modification du dossier personnalisé'),
-        detail: `${err}`,
-      });
-    }
+  addFolderRow('#dirlist', option, {
+    // The folder to keep for the one picked, or nothing once the refusal has been told.
+    async accept(dir) {
+      const diagnosis = await userDir.diagnose(dir);
+      if (diagnosis.accepted) return diagnosis.canonicalPath || dir;
+      showInvalidFolder(diagnosis);
+    },
+    failed: () => t('error-editing-custom-folder', 'Error editing custom folder', 'Erreur lors de la modification du dossier personnalisé'),
   });
 }
 
 function populateLibraryDirList(option) {
-  let dir = option.dir || option.path || '';
-  if (!dir) return;
-
-  let options = {
-    dir,
-    reverse: option.reverse || false,
-    origin: option.origin === 'auto' ? 'auto' : 'manual',
-    detector: option.detector || '',
-    enabled: option.enabled !== false,
-  };
-
-  let alreadyInList = false;
-  $('#settings #libdirlist > li').each(function () {
-    let dir = $(this).find('.path span').text();
-    if (path.normalize(dir) == path.normalize(options.dir)) {
-      alreadyInList = true;
-      return false; //break out of each() loop
-    }
+  addFolderRow('#libdirlist', option, {
+    accept: (dir) => dir,
+    failed: () => t('error-editing-library-folder', 'Error editing library folder', 'Erreur lors de la modification du dossier de bibliothèque'),
   });
+}
 
-  if (alreadyInList) {
+// One row of a folder list of Settings > Folders, unless the list already holds that folder.
+function addFolderRow(list, option, { accept, failed }) {
+  const dir = option.dir || option.path || '';
+  if (!dir) return;
+  const listed = $(`#settings ${list} > li`)
+    .toArray()
+    .some((row) => path.normalize($(row).find('.path span').text()) === path.normalize(dir));
+  if (listed) {
     debug.log('-> Already in list');
     return;
   }
 
-  let template = `<li>
-                <div class="path" title="${escapeHtml(options.dir)}"><span>${escapeHtml(options.dir)}</span></div>
+  const elem = $(`<li>
+                <div class="path" title="${escapeHtml(dir)}"><span>${escapeHtml(dir)}</span></div>
                 <div class="controls">
                   <ul>
                     <li class="edit"><i class="fas fa-pen"></i></li>
                     <li class="trash"><i class="fas fa-trash-alt"></i></li>
                   </ul>
                 </div>
-              </li>`;
-
-  if (options.reverse) {
-    $('#settings #libdirlist').append(template);
-  } else {
-    $('#settings #libdirlist').prepend(template);
-  }
-
-  let elem = options.reverse ? $('#settings #libdirlist > li').last() : $('#settings #libdirlist > li').first();
-  applyFolderRowMetadata(elem, options);
-
-  $(document).trigger('folder-rescan-locations-changed');
-
-  if (elem.find('.path span').width() >= 350 || options.dir.length > 42) {
-    elem.find('.path').addClass('overflow');
-  }
-
-  elem.find('.controls .trash').click(function () {
-    elem.remove();
-    $(document).trigger('folder-rescan-locations-changed');
+              </li>`);
+  if (option.reverse) $(`#settings ${list}`).append(elem);
+  else $(`#settings ${list}`).prepend(elem);
+  applyFolderRowMetadata(elem, {
+    dir,
+    origin: option.origin === 'auto' ? 'auto' : 'manual',
+    detector: option.detector || '',
+    enabled: option.enabled !== false,
   });
-  elem.find('.controls .edit').click(function () {
-    let dirPath = elem.find('.path span').text();
 
-    let filePaths = remote.dialog.showOpenDialogSync(remote.getCurrentWindow(), {
-      defaultPath: dirPath,
-      properties: ['openDirectory', 'showHiddenFiles'],
-    });
+  const changed = () => $(document).trigger('folder-rescan-locations-changed');
+  const shown = elem.find('.path span');
+  changed();
+  elem.find('.path').toggleClass('overflow', shown.width() >= 350 || dir.length > 42);
+  elem.find('.controls .trash').click(() => {
+    elem.remove();
+    changed();
+  });
+  elem.find('.controls .edit').click(async () => {
+    const picked = remote.dialog.showOpenDialogSync(remote.getCurrentWindow(), { defaultPath: shown.text(), properties: ['openDirectory', 'showHiddenFiles'] });
+    if (!picked) return debug.log('Editing folder: User Cancel');
     try {
-      if (filePaths) {
-        debug.log(`Editing library folder to: ${filePaths}`);
-        elem.find('.path').attr('title', filePaths[0]);
-        elem.find('.path span').text(filePaths[0]);
-        dropSameFolderRows(elem);
-        elem.find('.path').removeClass('overflow');
-        if (elem.find('.path span').width() >= 350) {
-          elem.find('.path').addClass('overflow');
-        }
-        $(document).trigger('folder-rescan-locations-changed');
-        debug.log('-> Edited');
-      } else {
-        debug.log('Editing library folder: User Cancel');
-      }
+      debug.log(`Editing folder to: ${picked}`);
+      const accepted = await accept(picked[0]);
+      if (!accepted) return;
+      elem.find('.path').attr('title', accepted);
+      shown.text(accepted);
+      dropSameFolderRows(elem);
+      elem.find('.path').toggleClass('overflow', shown.width() >= 350);
+      changed();
+      debug.log('-> Edited');
     } catch (err) {
       remote.dialog.showMessageBoxSync({
         type: 'error',
         title: t('unexpected-error', 'Unexpected Error', 'Erreur inattendue'),
-        message: t('error-editing-library-folder', 'Error editing library folder', 'Erreur lors de la modification du dossier de bibliothèque'),
+        message: failed(),
         detail: `${err}`,
       });
     }

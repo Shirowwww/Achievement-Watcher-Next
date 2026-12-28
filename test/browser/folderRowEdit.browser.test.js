@@ -14,7 +14,7 @@ const appDir = path.join(__dirname, '..', '..', 'app');
 const read = (file) => fs.readFileSync(path.join(appDir, file), 'utf8');
 const script = (text) => `<script>${text.replace(/<\/script/gi, '<\\/script')}</script>`;
 const settingsJs = read('ui/settings.js');
-const names = ['dropSameFolderRows', 'populateUserDirList', 'populateLibraryDirList', 'applyFolderRowMetadata', 'folderEntryFromRow'];
+const names = ['dropSameFolderRows', 'populateUserDirList', 'populateLibraryDirList', 'addFolderRow', 'applyFolderRowMetadata', 'folderEntryFromRow'];
 
 const harness = `<!doctype html><html><head><meta charset="utf-8"></head><body>
   <div id="settings"><ul id="dirlist"></ul><ul id="libdirlist"></ul></div>
@@ -29,7 +29,7 @@ const harness = `<!doctype html><html><head><meta charset="utf-8"></head><body>
     const userDir = { diagnose: async () => ({ accepted: true }) };
     const remote = { getCurrentWindow() {}, dialog: { showOpenDialogSync: () => [picked], showMessageBoxSync: ({ detail }) => { throw new Error(detail); } } };
   </script>
-  ${script(names.filter((name) => settingsJs.includes(`\nfunction ${name}(`)).map((name) => functionSource(settingsJs, name)).join('\n'))}
+  ${script(names.map((name) => functionSource(settingsJs, name)).join('\n'))}
 </body></html>`;
 
 test('a folder row changed to a folder already listed leaves it listed once', { timeout: 180000 }, async (t) => {

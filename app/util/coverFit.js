@@ -10,7 +10,8 @@
 const fs = require('fs');
 const path = require('path');
 const { userDataDir } = require('./userDataPath.js');
-const { writeFileAtomicSync, readStoreSync } = require('./replaceFile.js');
+const { writeFileAtomicSync } = require('./replaceFile.js');
+const { readJsonMap } = require('./jsonMap.js');
 
 const FITS = Object.freeze(['fill', 'contain', 'stretch']);
 const DEFAULT_FIT = 'fill';
@@ -27,16 +28,7 @@ function setStoreFile(target) {
 }
 
 // Anything unreadable or out of range is "no choice": a damaged file must never hide a cover.
-// `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
-function readAll({ strict = false } = {}) {
-  try {
-    const map = JSON.parse(readStoreSync(file(), 'utf8'));
-    return map && typeof map === 'object' && !Array.isArray(map) ? map : {};
-  } catch (err) {
-    if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;
-    return {};
-  }
-}
+const readAll = () => readJsonMap(file());
 
 function get(appid, orientation) {
   const entry = readAll()[String(appid)];
@@ -48,7 +40,7 @@ function get(appid, orientation) {
 function set(appid, orientation, fit) {
   const id = String(appid || '').trim();
   if (!id || !ORIENTATIONS.has(orientation) || !FITS.includes(fit)) return false;
-  const map = readAll({ strict: true });
+  const map = readJsonMap(file(), { strict: true });
   const entry = { ...(map[id] && typeof map[id] === 'object' ? map[id] : {}) };
   if (fit === DEFAULT_FIT) delete entry[orientation];
   else entry[orientation] = fit;

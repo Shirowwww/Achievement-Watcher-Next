@@ -6522,9 +6522,17 @@ async function installDirForConfiguredExe(appid, gameDir) {
   return exeDetect.installDirForConfiguredExe({ gameDir, gameDirExists: !!gameDir && fs.existsSync(gameDir), derived }) || gameDir;
 }
 
-// The folder a crack is chosen for and written into, by that same rule; null when it is unknown.
+// The folder a repair works in: the one the scan found, by that same rule; null when it is unknown.
 async function knownInstallDir(appid, game) {
   return game?.gameDir && fs.existsSync(game.gameDir) ? installDirForConfiguredExe(appid, game.gameDir) : null;
+}
+
+// The same, else the folder the user picks; null when they do not.
+async function gameInstallDir(appid, game, prompt) {
+  const known = await knownInstallDir(appid, game);
+  if (known) return known;
+  const picked = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), { ...prompt, properties: ['openDirectory', 'dontAddToRecent'] });
+  return picked.canceled ? null : picked.filePaths?.[0] || null;
 }
 
 /*
@@ -7526,15 +7534,8 @@ var app = {
                       if (src) openCatalogLink(src);
                       return;
                     }
-                    gameDir = await knownInstallDir(appid, game);
-                    if (!gameDir) {
-                      const picked = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
-                        title: t('game-install-folder', 'Game install folder', "Dossier d'installation du jeu"),
-                        properties: ['openDirectory', 'dontAddToRecent'],
-                      });
-                      if (picked.canceled || !picked.filePaths || picked.filePaths.length === 0) return;
-                      gameDir = picked.filePaths[0];
-                    }
+                    gameDir = await gameInstallDir(appid, game, { title: t('game-install-folder', 'Game install folder', "Dossier d'installation du jeu") });
+                    if (!gameDir) return;
                     if (!crackFix.pixeldrainDirectUrl(fix.href)) {
                       const c = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
                         type: 'info',
@@ -7613,15 +7614,10 @@ var app = {
                       });
                       if (picked.canceled || !picked.filePaths || picked.filePaths.length === 0) return;
                       // Resolve the install folder (the try-scoped one may be unset if we failed early).
-                      let applyDir = (gameDir && fs.existsSync(gameDir) && gameDir) || (await knownInstallDir(appid, game));
-                      if (!applyDir) {
-                        const pd = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
-                          title: t('game-install-folder', 'Game install folder', "Dossier d'installation du jeu"),
-                          properties: ['openDirectory', 'dontAddToRecent'],
-                        });
-                        if (pd.canceled || !pd.filePaths || pd.filePaths.length === 0) return;
-                        applyDir = pd.filePaths[0];
-                      }
+                      const applyDir =
+                        (gameDir && fs.existsSync(gameDir) && gameDir) ||
+                        (await gameInstallDir(appid, game, { title: t('game-install-folder', 'Game install folder', "Dossier d'installation du jeu") }));
+                      if (!applyDir) return;
                       try {
                         setGameBoxBusy(self, t('applying-file', 'Applying file…', 'Application du fichier…'));
                         const res = await journaledCrackApply(appid, applyDir, () =>
@@ -8371,19 +8367,11 @@ var app = {
                 async click() {
                   try {
                     const game = gameList.find((g) => g.appid == appid);
-                    // Reuse the install folder discover() already found instead of asking the
-                    // user to re-browse to it; only prompt when it's genuinely unknown.
-                    let gameDir = game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
-                    if (gameDir) gameDir = await installDirForConfiguredExe(appid, gameDir);
-                    if (!gameDir) {
-                      const picked = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
-                        title: t('select-install-folder-emulator-dll', "Select the game's install folder (where the emulator .dll is)", "Sélectionne le dossier d'installation du jeu (où se trouve la .dll de l'émulateur)"),
-                        buttonLabel: t('diagnose', 'Diagnose', 'Diagnostiquer'),
-                        properties: ['openDirectory', 'dontAddToRecent'],
-                      });
-                      if (picked.canceled || !picked.filePaths || picked.filePaths.length === 0) return;
-                        gameDir = picked.filePaths[0];
-                      }
+                    const gameDir = await gameInstallDir(appid, game, {
+                      title: t('select-install-folder-emulator-dll', "Select the game's install folder (where the emulator .dll is)", "Sélectionne le dossier d'installation du jeu (où se trouve la .dll de l'émulateur)"),
+                      buttonLabel: t('diagnose', 'Diagnose', 'Diagnostiquer'),
+                    });
+                    if (!gameDir) return;
                     await diagnoseGoldbergSetup({ game, gameDir });
                   } catch (err) {
                     remote.dialog.showMessageBoxSync({ type: 'error', title: t('diagnose-failed', 'Diagnose failed', 'Échec du diagnostic'), message: t('could-not-diagnose-the-setup', 'Could not diagnose the setup.', 'Impossible de diagnostiquer la configuration.'), detail: `${err}` });
@@ -8630,20 +8618,12 @@ var app = {
                         });
                         if (proceed !== 1) return;
                       }
-                      // 1 - reuse the install folder discover() already found; only prompt when
-                      // it's genuinely unknown (e.g. a manually-added custom-dir game).
                       const game = gameList.find((g) => g.appid == appid);
-                      let gameDir = game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
-                      if (gameDir) gameDir = await installDirForConfiguredExe(appid, gameDir);
-                      if (!gameDir) {
-                        const picked = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
-                          title: t('select-install-folder-steam-api', "Select the game's install folder (where steam_api(64).dll should go)", "Sélectionne le dossier d'installation du jeu (où doit aller steam_api(64).dll)"),
-                          buttonLabel: t('install-here', 'Install here', 'Installer ici'),
-                          properties: ['openDirectory', 'dontAddToRecent'],
-                        });
-                        if (picked.canceled || !picked.filePaths || picked.filePaths.length === 0) return;
-                        gameDir = picked.filePaths[0];
-                      }
+                      const gameDir = await gameInstallDir(appid, game, {
+                        title: t('select-install-folder-steam-api', "Select the game's install folder (where steam_api(64).dll should go)", "Sélectionne le dossier d'installation du jeu (où doit aller steam_api(64).dll)"),
+                        buttonLabel: t('install-here', 'Install here', 'Installer ici'),
+                      });
+                      if (!gameDir) return;
                       if (!confirmOnlineFixReplace(gameDir)) return;
 
                       // Emulator setup is driven by the Settings → Emulator section: Regular DLL setup,
@@ -9053,16 +9033,10 @@ var app = {
                   async click() {
                     try {
                       const game = gameList.find((g) => g.appid == appid);
-                      let gameDir = game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
-                      if (gameDir) gameDir = await installDirForConfiguredExe(appid, gameDir);
-                      if (!gameDir) {
-                        const picked = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
-                          title: t('select-game-install-folder', "Select the game's install folder", "Choisir le dossier d'installation du jeu"),
-                          properties: ['openDirectory', 'dontAddToRecent'],
-                        });
-                        if (picked.canceled || !picked.filePaths || picked.filePaths.length === 0) return;
-                        gameDir = picked.filePaths[0];
-                      }
+                      const gameDir = await gameInstallDir(appid, game, {
+                        title: t('select-game-install-folder', "Select the game's install folder", "Choisir le dossier d'installation du jeu"),
+                      });
+                      if (!gameDir) return;
 
                       // Detect the main game exe (name-aware); let the user override the guess.
                       const emu = goldberg.detectEmulator(gameDir);
@@ -9182,17 +9156,11 @@ var app = {
                   async click() {
                     try {
                       const game = gameList.find((g) => g.appid == appid);
-                      let gameDir = game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
-                      if (gameDir) gameDir = await installDirForConfiguredExe(appid, gameDir);
-                      if (!gameDir) {
-                        const picked = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
-                          title: t('select-install-folder-uplay-r2-loader', "Select the game's install folder (where the Uplay R1/R2 loader .dll should go)", "Sélectionne le dossier d'installation du jeu (où doit aller la .dll du loader Uplay R1/R2)"),
-                          buttonLabel: t('install-here', 'Install here', 'Installer ici'),
-                          properties: ['openDirectory', 'dontAddToRecent'],
-                        });
-                        if (picked.canceled || !picked.filePaths || picked.filePaths.length === 0) return;
-                        gameDir = picked.filePaths[0];
-                      }
+                      const gameDir = await gameInstallDir(appid, game, {
+                        title: t('select-install-folder-uplay-r2-loader', "Select the game's install folder (where the Uplay R1/R2 loader .dll should go)", "Sélectionne le dossier d'installation du jeu (où doit aller la .dll du loader Uplay R1/R2)"),
+                        buttonLabel: t('install-here', 'Install here', 'Installer ici'),
+                      });
+                      if (!gameDir) return;
                       if (!confirmOnlineFixReplace(gameDir)) return;
 
                       await applyUplayR2Repair({ game, gameDir, appid, box: self, interactive: true, showResult: true });
@@ -9247,17 +9215,11 @@ var app = {
                   async click() {
                     try {
                       const game = gameList.find((g) => g.appid == appid);
-                      let gameDir = game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
-                      if (gameDir) gameDir = await installDirForConfiguredExe(appid, gameDir);
-                      if (!gameDir) {
-                        const picked = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
-                          title: t('select-install-folder-uplay-r2-loader-diagnose', "Select the game's install folder (where the Uplay R1/R2 loader .dll is)", "Sélectionne le dossier d'installation du jeu (où se trouve la .dll du loader Uplay R1/R2)"),
-                          buttonLabel: t('diagnose', 'Diagnose', 'Diagnostiquer'),
-                          properties: ['openDirectory', 'dontAddToRecent'],
-                        });
-                        if (picked.canceled || !picked.filePaths || picked.filePaths.length === 0) return;
-                        gameDir = picked.filePaths[0];
-                      }
+                      const gameDir = await gameInstallDir(appid, game, {
+                        title: t('select-install-folder-uplay-r2-loader-diagnose', "Select the game's install folder (where the Uplay R1/R2 loader .dll is)", "Sélectionne le dossier d'installation du jeu (où se trouve la .dll du loader Uplay R1/R2)"),
+                        buttonLabel: t('diagnose', 'Diagnose', 'Diagnostiquer'),
+                      });
+                      if (!gameDir) return;
                       await diagnoseUplayR2Setup({ game, gameDir });
                     } catch (err) {
                       remote.dialog.showMessageBoxSync({ type: 'error', title: t('diagnose-failed', 'Diagnose failed', 'Échec du diagnostic'), message: t('could-not-diagnose-the-uplay-r2-setup', 'Could not diagnose the Uplay R1/R2 setup.', 'Impossible de diagnostiquer la configuration Uplay R1/R2.'), detail: `${err}` });
@@ -9273,16 +9235,10 @@ var app = {
                   async click() {
                     try {
                       const game = gameList.find((g) => g.appid == appid);
-                      let gameDir = game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
-                      if (gameDir) gameDir = await installDirForConfiguredExe(appid, gameDir);
-                      if (!gameDir) {
-                        const picked = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
-                          title: t('select-game-install-folder', "Select the game's install folder", "Choisir le dossier d'installation du jeu"),
-                          properties: ['openDirectory', 'dontAddToRecent'],
-                        });
-                        if (picked.canceled || !picked.filePaths || picked.filePaths.length === 0) return;
-                        gameDir = picked.filePaths[0];
-                      }
+                      const gameDir = await gameInstallDir(appid, game, {
+                        title: t('select-game-install-folder', "Select the game's install folder", "Choisir le dossier d'installation du jeu"),
+                      });
+                      if (!gameDir) return;
                       await replaceUplayR2SteamMapping({ game, gameDir, appid, box: self });
                     } catch (err) {
                       remote.dialog.showMessageBoxSync({

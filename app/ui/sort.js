@@ -527,9 +527,7 @@ function setAchievementFilter(filter) {
   if (typeof window.scheduleRareGlowRefresh === 'function') window.scheduleRareGlowRefresh();
 }
 
-window.setAchievementFilter = setAchievementFilter;
 window.resetAchievementFilter = () => setAchievementFilter('all');
-window.applyAchievementFilter = () => setAchievementFilter(achievementFilter);
 
 // Persist the installed-only filter and keep it CSS-driven for streamed tiles. Off until chosen:
 // finished games whose folder is gone still have their achievements in the emulator's saves.
@@ -613,7 +611,6 @@ function applyStaleFilter() {
 window.applyInstalledFilter = applyInstalledFilter;
 window.installedOnlyEnabled = installedOnlyEnabled;
 window.toggleInstalledOnly = toggleInstalledOnly;
-window.applyStaleFilter = applyStaleFilter;
 window.hideStaleEnabled = hideStaleEnabled;
 window.setHideStale = setHideStale;
 

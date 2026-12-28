@@ -9,7 +9,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync, readStoreSync } = require('../util/replaceFile.js');
+const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { readJsonMap } = require('../util/jsonMap.js');
 
 const CACHE_MS = 2000;
 
@@ -27,24 +28,13 @@ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Arra
 const names = (list) => (Array.isArray(list) ? list.map(String) : []);
 const keyOf = (name) => String(name).toLowerCase();
 
-// `strict` is for a read followed by a write: a locked file must not be saved back without its other games.
-function read({ strict = false } = {}) {
-  try {
-    const saved = JSON.parse(readStoreSync(file(), 'utf8'));
-    return isObject(saved) ? saved : {};
-  } catch (err) {
-    if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;
-    return {};
-  }
-}
-
 function games() {
-  if (Date.now() - cache.at > CACHE_MS) cache = { at: Date.now(), games: read() };
+  if (Date.now() - cache.at > CACHE_MS) cache = { at: Date.now(), games: readJsonMap(file()) };
   return cache.games;
 }
 
 function write(appid, record) {
-  const all = read({ strict: true });
+  const all = readJsonMap(file(), { strict: true });
   if (record) all[String(appid)] = record;
   else delete all[String(appid)];
   fs.mkdirSync(path.dirname(file()), { recursive: true });

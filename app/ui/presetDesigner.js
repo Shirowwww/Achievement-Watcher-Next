@@ -2646,40 +2646,45 @@ function createPresetDesigner({
     if (!$(e.target).closest('#pd-import').length) setImportMenu(false);
   });
 
+  // A name clash changes nothing until the user picks: 'replace' the preset, or 'rename' to keep both. Null: neither.
+  function askDuplicatePreset(name) {
+    const choice = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+      type: 'question',
+      buttons: [
+        t('keep-both-presets', 'Keep both', 'Garder les deux'),
+        t('replace-preset', 'Replace', 'Remplacer'),
+        t('cancel', 'Cancel', 'Annuler'),
+      ],
+      defaultId: 0,
+      cancelId: 2,
+      title: t('import-preset-duplicate-title', 'Preset already exists', 'Ce preset existe déjà'),
+      message: t('import-preset-duplicate-message', 'A preset named "{name}" is already installed.', 'Un preset nommé « {name} » est déjà installé.', {
+        name: name || '',
+      }),
+      detail: t(
+        'import-preset-duplicate-detail',
+        'Keep both installs the imported preset under a new name. Replace overwrites the installed one.',
+        'Garder les deux installe le preset importé sous un nouveau nom. Remplacer écrase celui déjà installé.'
+      ),
+      noLink: true,
+    });
+    return ['rename', 'replace'][choice] || null;
+  }
+
   $('#btn-import-preset').click(async function () {
     if (!confirmReplaceDesign()) return;
     const self = $(this);
     self.css('pointer-events', 'none');
     try {
       let res = await ipcRenderer.invoke('import-preset', {});
-      // A name clash changes nothing until the user picks: replace the preset, or keep both.
       if (res && !res.ok && res.error === 'duplicate') {
-        const choice = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
-          type: 'question',
-          buttons: [
-            t('keep-both-presets', 'Keep both', 'Garder les deux'),
-            t('replace-preset', 'Replace', 'Remplacer'),
-            t('cancel', 'Cancel', 'Annuler'),
-          ],
-          defaultId: 0,
-          cancelId: 2,
-          title: t('import-preset-duplicate-title', 'Preset already exists', 'Ce preset existe déjà'),
-          message: t('import-preset-duplicate-message', 'A preset named "{name}" is already installed.', 'Un preset nommé « {name} » est déjà installé.', {
-            name: res.name || '',
-          }),
-          detail: t(
-            'import-preset-duplicate-detail',
-            'Keep both installs the imported preset under a new name. Replace overwrites the installed one.',
-            'Garder les deux installe le preset importé sous un nouveau nom. Remplacer écrase celui déjà installé.'
-          ),
-          noLink: true,
-        });
-        if (choice === 2) {
+        const duplicate = askDuplicatePreset(res.name);
+        if (!duplicate) {
           setPresetStatus('');
           self.css('pointer-events', 'initial');
           return;
         }
-        res = await ipcRenderer.invoke('import-preset', { file: res.file, duplicate: choice === 1 ? 'replace' : 'rename' });
+        res = await ipcRenderer.invoke('import-preset', { file: res.file, duplicate });
       }
 
       if (res && res.ok) {
@@ -2994,34 +2999,14 @@ function createPresetDesigner({
         self.css('pointer-events', 'initial');
         return;
       }
-      // Same two-step as an .awpreset import: a name clash changes nothing until the user picks.
       if (res && !res.ok && res.error === 'duplicate') {
-        const choice = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
-          type: 'question',
-          buttons: [
-            t('keep-both-presets', 'Keep both', 'Garder les deux'),
-            t('replace-preset', 'Replace', 'Remplacer'),
-            t('cancel', 'Cancel', 'Annuler'),
-          ],
-          defaultId: 0,
-          cancelId: 2,
-          title: t('import-preset-duplicate-title', 'Preset already exists', 'Ce preset existe déjà'),
-          message: t('import-preset-duplicate-message', 'A preset named "{name}" is already installed.', 'Un preset nommé « {name} » est déjà installé.', {
-            name: res.name || '',
-          }),
-          detail: t(
-            'import-preset-duplicate-detail',
-            'Keep both installs the imported preset under a new name. Replace overwrites the installed one.',
-            'Garder les deux installe le preset importé sous un nouveau nom. Remplacer écrase celui déjà installé.'
-          ),
-          noLink: true,
-        });
-        if (choice === 2) {
+        const duplicate = askDuplicatePreset(res.name);
+        if (!duplicate) {
           setPresetStatus('');
           self.css('pointer-events', 'initial');
           return;
         }
-        res = await ipcRenderer.invoke('import-san-theme', { file: res.file, duplicate: choice === 1 ? 'replace' : 'rename' });
+        res = await ipcRenderer.invoke('import-san-theme', { file: res.file, duplicate });
       }
 
       if (res && res.ok) {

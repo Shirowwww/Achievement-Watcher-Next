@@ -200,12 +200,8 @@ function readImageAsset(file) {
 
 // Writing
 
-// Write `theme` out as a package. Every image is copied in under a name derived from its layer,
-// so the package never carries a path from this machine.
-function exportTheme({ theme, name, destination, meta = {}, appVersion = '', base = '' }) {
-  const themeName = sanitizeThemeName(name);
-  if (!themeName) return fail('invalid-name');
-
+// The theme as a package holds it: its layer pictures read and checked, its layers pointing at them, its manifest.
+function packTheme({ theme, name, meta, appVersion, base }) {
   const assets = new Map(); // absolute source path -> { name inside the package, data }
   const used = new Set();
   let total = 0;
@@ -241,7 +237,7 @@ function exportTheme({ theme, name, destination, meta = {}, appVersion = '', bas
   const manifest = {
     format: THEME_PACKAGE_FORMAT,
     formatVersion: THEME_PACKAGE_FORMAT_VERSION,
-    name: themeName,
+    name,
     description: cleanText(meta.description),
     author: cleanText(meta.author, 80),
     version: cleanText(meta.version, 32) || '1.0.0',
@@ -258,20 +254,33 @@ function exportTheme({ theme, name, destination, meta = {}, appVersion = '', bas
   const check = validateManifest(manifest, { appVersion });
   if (!check.ok) return check;
 
+  return { ok: true, assets: [...assets.values()], packaged, manifest };
+}
+
+// Write `theme` out as a package. Every image is copied in under a name derived from its layer,
+// so the package never carries a path from this machine.
+function exportTheme({ theme, name, destination, meta = {}, appVersion = '', base = '' }) {
+  const themeName = sanitizeThemeName(name);
+  if (!themeName) return fail('invalid-name');
+
+  const packed = packTheme({ theme, name: themeName, meta, appVersion, base });
+  if (!packed.ok) return packed;
+  const { assets, packaged, manifest } = packed;
+
   try {
     const zip = new AdmZip();
     zip.addFile(MANIFEST_NAME, Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'));
     zip.addFile(THEME_NAME, Buffer.from(JSON.stringify(packaged, null, 2), 'utf8'));
     // The bytes already read and checked, not a second read: a file that changed underneath us
     // between the check and the write would otherwise go in unvalidated.
-    for (const asset of assets.values()) zip.addFile(`${ASSETS_DIR}/${asset.name}`, asset.data);
+    for (const asset of assets) zip.addFile(`${ASSETS_DIR}/${asset.name}`, asset.data);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     writeWholeFile(destination, zip.toBuffer());
   } catch (err) {
     return fail(String(err.message || err));
   }
 
-  return { ok: true, name: themeName, file: destination, assets: assets.size, bytes: fs.statSync(destination).size };
+  return { ok: true, name: themeName, file: destination, assets: assets.length, bytes: fs.statSync(destination).size };
 }
 
 // A theme built from one of the built-in palettes, so a built-in can be exported and passed on
@@ -622,60 +631,17 @@ function saveThemeAs({ userDataPath, name, theme, meta = {}, appVersion = '', ba
   const existed = fs.existsSync(destination);
   if (existed && !overwrite) return fail('duplicate', { name: themeName });
 
-  // The bytes of every layer image, keyed by the name they will travel under. Same reader the
-  // export path uses, so a picture this refuses is a picture an export would have refused too.
-  const assets = new Map();
-  const used = new Set();
-  let total = 0;
-  const assetFor = (file, layerId) => {
-    const known = assets.get(file);
-    if (known) return known.name;
-
-    const { data, info } = readImageAsset(file);
-    if (assets.size >= LIMITS.assets) throw new Error('too-many-files');
-    total += data.length;
-    if (total > LIMITS.totalBytes) throw new Error('package-too-large');
-
-    const extension = EXT_FOR_TYPE[info.type] || '.png';
-    let asset = `${layerId}${extension}`;
-    for (let i = 2; used.has(asset); i += 1) asset = `${layerId}-${i}${extension}`;
-    used.add(asset);
-    assets.set(file, { name: asset, data });
-    return asset;
-  };
-
-  let packaged;
-  try {
-    packaged = packagedTheme(theme, assetFor);
-  } catch (err) {
-    return fail(String(err.message || err));
-  }
-  if (!packaged) return fail('missing-asset');
-
-  const manifest = {
-    format: THEME_PACKAGE_FORMAT,
-    formatVersion: THEME_PACKAGE_FORMAT_VERSION,
-    name: themeName,
-    description: cleanText(meta.description),
-    author: cleanText(meta.author, 80),
-    version: cleanText(meta.version, 32) || '1.0.0',
-    tags: cleanTags(meta.tags),
-    createdAt: new Date().toISOString(),
-    app: { createdWith: cleanText(appVersion, 32), minVersion: cleanText(meta.minAppVersion, 32) },
-    base: cleanBase(base),
-    assets: [...assets.values()].map((asset) => asset.name).sort((a, b) => a.localeCompare(b)),
-  };
-
-  const check = validateManifest(manifest, { appVersion });
-  if (!check.ok) return check;
+  const packed = packTheme({ theme, name: themeName, meta, appVersion, base });
+  if (!packed.ok) return packed;
+  const { assets, packaged, manifest } = packed;
 
   // Built somewhere else and moved in one rename, like an install: a failure anywhere leaves the
   // theme that was already there exactly as it was.
   fs.mkdirSync(root, { recursive: true });
   const staging = fs.mkdtempSync(path.join(root, '.awtheme-'));
   try {
-    installFolder({ staging, destination, build: (staged) => writeThemeFolder(staged, assets.values(), packaged, manifest) });
-    return { ok: true, name: themeName, replaced: existed, assets: assets.size, theme: resolveInstalled(packaged, destination) };
+    installFolder({ staging, destination, build: (staged) => writeThemeFolder(staged, assets, packaged, manifest) });
+    return { ok: true, name: themeName, replaced: existed, assets: assets.length, theme: resolveInstalled(packaged, destination) };
   } catch (err) {
     return fail(String(err.message || err));
   }

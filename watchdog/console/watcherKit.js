@@ -16,6 +16,7 @@ const { guardWatcher } = require('../util/watchGuard.js');
 const waitForFileStable = require('../util/waitForFileStable.js');
 const { catchUpFiles } = require('../util/rootCatchUp.js');
 const { answering } = require('../util/folderReach.js');
+const { createChangeCoalescer } = require('../util/changeCoalescer.js');
 const { iconPathOf } = require('../util/iconPath.js');
 const { completionOf } = require('../util/completionPopup.js');
 const { notifyOptions } = require('../notification/notifyOptions.js');
@@ -324,6 +325,76 @@ function awaitSegment(watchers, target, onAppear) {
 }
 
 /*
+  The watcher of the one game a mod patches (MarkerPatch, MadnessPatch): its install found in the Folders,
+  else where Steam put it, its own ini switch, and the folder its unlocks are written in, waited for until
+  the game creates it. The reader says how: `folders()` lists those folders, one per host (each Wine
+  prefix on Linux), `seed(game)` takes what is already earned, `follow(dir)` opens the watch.
+*/
+function createPatchedGameWatcher({ tag, debug, parser, folders, seed, follow }) {
+  const watchers = createWatcherList(tag, debug);
+  const changes = createChangeCoalescer();
+  // What is being watched, null when stopped: read by the changes that end after a stop.
+  const session = { game: null, ctx: null };
+
+  // There is only one title, so the first watched folder that carries it wins; Steam's own install is
+  // looked at last, so nobody has to add the folder.
+  function discoverGame(configFile = userDirFile(), knownRoots = () => parser.knownInstallRoots()) {
+    for (const dir of [...watchedFolders(configFile), ...knownRoots()]) {
+      try {
+        const found = parser.discover(dir);
+        if (found) return found;
+      } catch (err) {
+        debug.warn(`[${tag}] discovery failed under "${dir}": ${err}`);
+      }
+    }
+    return null;
+  }
+
+  // Only the nearest folder that exists, one level: never a deep watch over a system folder.
+  function attach(dir) {
+    const target = resolveWatchTarget(dir);
+    if (target.ready) {
+      follow(target.dir);
+      return;
+    }
+    if (target.watchDir && awaitSegment(watchers, target, () => attach(dir))) {
+      debug.log(`[${tag}] '${dir}' does not exist yet - waiting under '${target.watchDir}'`);
+    }
+  }
+
+  function stop() {
+    changes.clear();
+    session.game = null;
+    session.ctx = null;
+    watchers.closeAll();
+  }
+
+  // Safe to call on every settings reload: it starts again from the current options.
+  async function start(ctx) {
+    stop();
+    if (!canStart(ctx, tag)) return;
+    let game;
+    try {
+      game = discoverGame();
+    } catch (err) {
+      debug.warn(`[${tag}] discovery failed: ${err}`);
+      return;
+    }
+    if (!game) return;
+    if (!parser.achievementSupportEnabled(game.paths.ini)) {
+      debug.log(`[${tag}] AchievementSupport is off in '${game.paths.ini}' - not watching`);
+      return;
+    }
+    session.game = game;
+    session.ctx = ctx;
+    seed(game);
+    for (const dir of folders()) if (dir) attach(dir);
+  }
+
+  return { watchers, changes, session, discoverGame, attach, start, stop };
+}
+
+/*
   Whether a file or folder in `paths` was written since the Watchdog started, folders read a few
   levels down. A save with no baseline that was not is an old one first seen now, not new play:
   Windows reports a mere read of a file as a change, so the app scanning it is enough to get here.
@@ -478,6 +549,7 @@ module.exports = {
   everyFolder,
   createDuplicateGuard,
   createWatcherList,
+  createPatchedGameWatcher,
   isDirectory,
   resolveWatchTarget,
   nearestExistingParent,

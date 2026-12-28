@@ -15,15 +15,13 @@ const state = require(path.join(__dirname, 'x360RecompState.js'));
 const formats = require(path.join(__dirname, 'x360RecompFormats.js'));
 const collections = require(path.join(__dirname, 'x360RecompCollections.js'));
 const launcherCatalog = require(path.join(__dirname, 'x360RecompLauncherCatalog.js'));
+const { MAX_DEPTH, MAX_DIRECTORIES, SKIP_DIRECTORIES } = require('../util/libraryBounds.js');
 
 const { debug, readDirectory } = state;
 
 const TOML_FILE_RE = /^([0-9A-F]{8})\.toml$/i;
 // The achievement definitions newer ReXGlue builds write at first launch, long before any unlock.
 const INFO_FILE_RE = /^([0-9A-F]{8})\.info(?:\.toml)?$/i;
-const MAX_DEPTH = 4;
-const MAX_DIRECTORIES = 3000;
-const SKIP_DIRECTORIES = new Set(['$recycle.bin', 'system volume information', 'windows', 'node_modules', '.git', 'appdata', 'programdata']);
 const LIST_FOLDERS = new Set(['achievements', 'savedata']);
 const LIST_FORMATS = new Set(['toml', 'tsv', 'json', 'xexrecomp']);
 // XEXRecomp's data folder beside its exe, and the bounds of the log read that can name its title.

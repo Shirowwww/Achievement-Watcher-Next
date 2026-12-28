@@ -39,7 +39,7 @@ function presetLibraryHandler(channel, root, picked) {
   const file = path.join(appDir, 'electron', 'presetLibrary.js');
   try {
     delete require.cache[file];
-    require(file).register({ debug: { log() {} }, t, userPresetImagesDir: () => path.join(root, 'images'), userSoundsDir: () => path.join(root, 'sounds') });
+    require(file).register({ debug: { log() {} }, t, userData: root, userSoundsDir: () => path.join(root, 'sounds') });
   } finally {
     Module._load = load;
   }

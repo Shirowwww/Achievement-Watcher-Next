@@ -7,22 +7,10 @@ const request = require('../util/lazyRequire.js').lazyRequire('request-zero');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 const { isImageBuffer, usableCachedImage, downloadPicture } = require(sharedAppModulePath('util/imageSniff.js'));
 const { iconCacheDir, iconCacheFilename } = require(sharedAppModulePath('util/dataLayout.js'));
-
+const { flatArtUrls } = require(sharedAppModulePath('util/steamCdn.js'));
 
 const PICTURE_TIMEOUT_MS = 15000;
-const cdnProviders = [
-  'https://cdn.akamai.steamstatic.com/steam/apps/',
-  'https://cdn.cloudflare.steamstatic.com/steam/apps/',
-  'https://media.steampowered.com/steam/apps/',
-  'https://steamcdn-a.akamaihd.net/steam/apps/',
-  'https://shared.fastly.steamstatic.com/steam/apps/',
-  'https://shared.fastly.steamstatic.com/community_assets/images/apps/',
-  'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/',
-  'https://steampipe.akamaized.net/steam/apps/',
-  'https://google2.cdn.steampipe.steamcontent.com/steam/apps/',
-  'https://steamcdn-a.akamaihd.net/steam/apps/',
-  'https://media.steampowered.com/steam/apps/',
-];
+
 async function answersWithContent(url) {
   try {
     const res = await request(url, { method: 'HEAD' });
@@ -34,12 +22,10 @@ async function answersWithContent(url) {
 
 // Every CDN is probed at once, but the first one in list order that answers still wins.
 async function findWorkingLink(appid, basename) {
-  for (const ext of ['.jpg', '.png']) {
-    const urls = cdnProviders.map((cdn) => `${cdn}${appid}/${basename}${ext}`);
-    const probes = urls.map(answersWithContent);
-    for (const [index, url] of urls.entries()) {
-      if (await probes[index]) return url;
-    }
+  const urls = flatArtUrls(appid, basename);
+  const probes = urls.map(answersWithContent);
+  for (const [index, url] of urls.entries()) {
+    if (await probes[index]) return url;
   }
   return null;
 }

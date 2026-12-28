@@ -292,6 +292,177 @@ function coverGroups(gallery) {
   return groups;
 }
 
+/*
+  What both pickers are made of: a modal with one gallery in sections, one picked tile, the buttons, and a
+  line for the sources that have not answered. `canUse` says whether the pick would change anything,
+  `onSelect` shows it, `onUse` applies it once the dialog is on its way out.
+*/
+function artworkDialog({ classes = [], ratio, tileClass = '', glyph, title, game, appid, texts, pending = 0, side = null, extraButton = null, canUse, onSelect, onUse }) {
+  const overlay = document.createElement('div');
+  overlay.className = 'aw-prompt-overlay aw-cover-picker-overlay';
+  const box = document.createElement('div');
+  box.className = ['aw-prompt has-band aw-cover-picker', ...classes].join(' ');
+  box.style.setProperty('--cover-ratio', ratio);
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', title);
+  const band = gameDialogBand({ glyph, title, subtitle: game && game.name, game, appid });
+
+  const gallery = document.createElement('div');
+  gallery.className = 'aw-cover-picker-gallery';
+  const status = document.createElement('div');
+  status.className = 'aw-cover-picker-status';
+  status.setAttribute('aria-live', 'polite');
+  const statusMessage = document.createElement('span');
+  statusMessage.textContent = texts.loading;
+  const retryButton = document.createElement('button');
+  retryButton.type = 'button';
+  retryButton.className = 'aw-prompt-button secondary aw-cover-picker-retry';
+  retryButton.textContent = t('retry-artwork', 'Retry', 'Réessayer');
+  retryButton.hidden = true;
+  status.append(statusMessage, retryButton);
+  const placeholders = document.createElement('div');
+  placeholders.className = 'aw-cover-picker-grid aw-cover-picker-pending';
+  for (let i = 0; i < pending; i += 1) {
+    const ghost = document.createElement('div');
+    ghost.className = `aw-cover-picker-tile is-pending ${tileClass}`.trim();
+    placeholders.append(ghost);
+  }
+  const groups = coverGroups(gallery);
+  // Under the library's own pictures: the message is about what else exists, not about those.
+  const afterLibrary = () => groups.get('library').section.after(status, ...(pending ? [placeholders] : []));
+  afterLibrary();
+
+  const button = (text, className) => {
+    const element = document.createElement('button');
+    element.className = `aw-prompt-button ${className}`;
+    element.textContent = text;
+    return element;
+  };
+  const cancelBtn = button(t('cancel', 'Cancel', 'Annuler'), 'secondary');
+  const useBtn = button(t('cover-use', 'Use this one', 'Utiliser celle-ci'), 'primary');
+  const extraBtn = extraButton && button(extraButton.text, `secondary ${extraButton.className}`);
+  const actions = document.createElement('div');
+  actions.className = 'aw-prompt-actions';
+  actions.append(...[extraBtn, cancelBtn, useBtn].filter(Boolean));
+  let body = gallery;
+  if (side) {
+    body = document.createElement('div');
+    body.className = 'aw-cover-picker-body';
+    body.append(gallery, side);
+  }
+  box.append(band, body, actions);
+  overlay.append(box);
+
+  let selected = null;
+  const refreshUse = () => {
+    useBtn.disabled = !selected || !canUse(selected);
+  };
+  const opener = document.activeElement;
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener('keydown', onKey);
+    overlay.classList.add('is-closing');
+    setTimeout(() => overlay.remove(), 140);
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+  };
+  const onKey = (e) => {
+    if (e.key === 'Escape') close();
+  };
+  const use = () => {
+    if (closed || !selected) return;
+    const picked = selected;
+    close();
+    onUse(picked);
+  };
+  const select = (entry) => {
+    if (selected) selected.tile.setAttribute('aria-pressed', 'false');
+    selected = entry;
+    entry.tile.setAttribute('aria-pressed', 'true');
+    onSelect(entry, band);
+    refreshUse();
+    syncTabStop(gallery, entry.tile);
+  };
+  document.addEventListener('keydown', onKey);
+  overlay.onmousedown = (ev) => {
+    if (ev.target === overlay) close();
+  };
+  cancelBtn.onclick = close;
+  useBtn.onclick = use;
+  if (extraBtn) extraBtn.onclick = () => extraButton.onClick() && close();
+  bindGalleryKeys(gallery);
+  gallery.addEventListener('scroll', () => markMoreBelow(gallery), { passive: true });
+
+  // Show the gallery even when loading its options fails.
+  document.body.append(overlay);
+  refreshUse();
+  cancelBtn.focus();
+
+  const seen = new Set();
+  let found = 0;
+  // One picture of the gallery, once per `key`. `own` ones are the game's already: they do not count as found.
+  const addTile = ({ key, source, group, preview, isCurrent = false, own = false, ...entry }) => {
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    if (!own) found += 1;
+    const tile = document.createElement('div');
+    tile.className = `aw-cover-picker-tile ${tileClass}`.trim();
+    tile.setAttribute('role', 'button');
+    tile.setAttribute('aria-pressed', 'false');
+    tile.tabIndex = -1;
+    tile.style.backgroundImage = cssUrl(preview);
+    tile.title = key;
+    // The section already names the provider; only what sits in the library needs a word on the tile.
+    if (group === 'library') {
+      const tag = document.createElement('span');
+      tag.className = 'aw-cover-picker-source';
+      tag.textContent = source;
+      tile.append(tag);
+    }
+    const added = { ...entry, tile, preview, isCurrent };
+    const useThis = () => {
+      select(added);
+      use();
+    };
+    tile.onclick = () => select(added);
+    tile.ondblclick = useThis;
+    tile.onkeydown = (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (e.key === 'Enter') useThis();
+      else select(added);
+    };
+    const target = groups.get(group) || groups.get('library');
+    // Twenty tiles all called "SteamGridDB" read as one: number them within their section.
+    tile.setAttribute('aria-label', group === 'library' ? source : `${source} ${target.grid.children.length + 1}`);
+    target.grid.append(tile);
+    target.section.hidden = false;
+    if (isCurrent && !selected) select(added);
+    else syncTabStop(gallery, selected && selected.tile);
+    markMoreBelow(gallery);
+    return true;
+  };
+
+  // What the line under the library says: nothing once a source gave a picture.
+  const showStatus = ({ loading, failed }) => {
+    placeholders.hidden = !(loading && found === 0);
+    if (found > 0) {
+      status.remove();
+      return;
+    }
+    if (!status.isConnected) afterLibrary();
+    if (loading) statusMessage.textContent = texts.loading;
+    else statusMessage.textContent = failed ? texts.failed : texts.none;
+    retryButton.hidden = loading;
+  };
+  const onRetry = (load) => {
+    retryButton.onclick = () => load();
+  };
+  return { addTile, has: (key) => seen.has(key), found: () => found, showStatus, onRetry, selected: () => selected, refreshUse };
+}
+
 // Show alternate Steam, SteamGridDB and SteamDB covers for a game, beside a true-size preview.
 function openCoverPicker(game, appid, coverCacheAppid) {
   const portraitView = !!(app.config && app.config.achievement && app.config.achievement.thumbnailPortrait);
@@ -303,96 +474,13 @@ function openCoverPicker(game, appid, coverCacheAppid) {
   const initialFit = coverFitFor(appid, pickerOrientation);
   const size = libraryCoverSize(appid, portraitView);
   let fit = initialFit;
-  let selected = null;
-
-  const overlay = document.createElement('div');
-  overlay.className = 'aw-prompt-overlay aw-cover-picker-overlay';
-  const box = document.createElement('div');
-  box.className = 'aw-prompt has-band aw-cover-picker';
-  box.style.setProperty('--cover-ratio', `${size.width} / ${size.height}`);
-  if (!portraitView) box.classList.add('is-landscape');
-  box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-modal', 'true');
-  const title = t('chooseAnotherCoverTitle', 'Choose another cover', 'Choisir une autre jaquette');
-  box.setAttribute('aria-label', title);
-  const band = gameDialogBand({ glyph: 'fa-images', title, subtitle: game && game.name, game, appid });
-
-  const gallery = document.createElement('div');
-  gallery.className = 'aw-cover-picker-gallery';
-  const status = document.createElement('div');
-  status.className = 'aw-cover-picker-status';
-  status.setAttribute('aria-live', 'polite');
-  const placeholders = document.createElement('div');
-  placeholders.className = 'aw-cover-picker-grid aw-cover-picker-pending';
-  for (let i = 0; i < 3; i += 1) {
-    const ghost = document.createElement('div');
-    ghost.className = 'aw-cover-picker-tile is-pending';
-    if (!portraitView) ghost.classList.add('aw-landscape');
-    placeholders.append(ghost);
-  }
-  const statusMessage = document.createElement('span');
-  statusMessage.textContent = t('coverPickerLoading', 'Loading covers…', 'Chargement des jaquettes…');
-  const retrySourcesButton = document.createElement('button');
-  retrySourcesButton.type = 'button';
-  retrySourcesButton.className = 'aw-prompt-button secondary aw-cover-picker-retry';
-  retrySourcesButton.textContent = t('retry-artwork', 'Retry', 'Réessayer');
-  retrySourcesButton.hidden = true;
-  status.append(statusMessage, retrySourcesButton);
-
-  const groups = coverGroups(gallery);
-  // Under the library's own covers: the message is about what else exists, not about those.
-  const afterLibrary = () => groups.get('library').section.after(status, placeholders);
-  afterLibrary();
 
   const previewPane = coverPreviewPane(game, appid, size, fit, (value) => {
     fit = value;
-    previewPane.paint(selected && selected.preview, fit);
-    refreshUse();
+    previewPane.paint(dialog.selected()?.preview, fit);
+    dialog.refreshUse();
   });
-  const body = document.createElement('div');
-  body.className = 'aw-cover-picker-body';
-  body.append(gallery, previewPane.pane);
-
-  const actions = document.createElement('div');
-  actions.className = 'aw-prompt-actions';
-  const cancelBtn = document.createElement('button');
-  cancelBtn.className = 'aw-prompt-button secondary';
-  cancelBtn.textContent = t('cancel', 'Cancel', 'Annuler');
-  const useBtn = document.createElement('button');
-  useBtn.className = 'aw-prompt-button primary';
-  useBtn.textContent = t('cover-use', 'Use this one', 'Utiliser celle-ci');
-  actions.append(cancelBtn, useBtn);
-  box.append(band, body, actions);
-  overlay.append(box);
-
-  const isUnchanged = () => !selected || (selected.url === currentUrl && fit === initialFit);
-  function refreshUse() {
-    useBtn.disabled = isUnchanged();
-  }
-
-  const opener = document.activeElement;
-  let closed = false;
-  const done = () => {
-    if (closed) return;
-    closed = true;
-    document.removeEventListener('keydown', onKey);
-    overlay.classList.add('is-closing');
-    setTimeout(() => overlay.remove(), 140);
-    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
-  };
-  cancelBtn.onclick = done;
-  overlay.onmousedown = (ev) => {
-    if (ev.target === overlay) done();
-  };
-  const onKey = (e) => {
-    if (e.key === 'Escape') done();
-  };
-  document.addEventListener('keydown', onKey);
-
-  const apply = async () => {
-    if (closed || !selected) return;
-    const { url } = selected;
-    done();
+  const apply = async ({ url }) => {
     try {
       coverFit.set(String(appid), pickerOrientation, fit);
       reloadCoverFits();
@@ -421,80 +509,39 @@ function openCoverPicker(game, appid, coverCacheAppid) {
       debug.warn(`[cover] picker apply failed => ${err}`);
     }
   };
-  useBtn.onclick = apply;
+  const dialog = artworkDialog({
+    classes: portraitView ? [] : ['is-landscape'],
+    ratio: `${size.width} / ${size.height}`,
+    tileClass: portraitView ? '' : 'aw-landscape',
+    glyph: 'fa-images',
+    title: t('chooseAnotherCoverTitle', 'Choose another cover', 'Choisir une autre jaquette'),
+    game,
+    appid,
+    texts: {
+      loading: t('coverPickerLoading', 'Loading covers…', 'Chargement des jaquettes…'),
+      failed: t(
+        'cover-picker-fetch-failed',
+        'Could not fetch alternative covers. Check your connection and retry.',
+        'Impossible de récupérer les jaquettes alternatives. Vérifiez votre connexion et réessayez.'
+      ),
+      none: t('noCoversFound', 'No alternative covers found.', 'Aucune jaquette alternative trouvée.'),
+    },
+    pending: 3,
+    side: previewPane.pane,
+    canUse: ({ url }) => url !== currentUrl || fit !== initialFit,
+    onSelect: ({ preview }) => previewPane.paint(preview, fit),
+    onUse: apply,
+  });
 
-  const select = (entry) => {
-    if (selected) selected.tile.setAttribute('aria-pressed', 'false');
-    selected = entry;
-    entry.tile.setAttribute('aria-pressed', 'true');
-    previewPane.paint(entry.preview, fit);
-    refreshUse();
-    syncTabStop(gallery, entry.tile);
-  };
-  bindGalleryKeys(gallery);
-  gallery.addEventListener('scroll', () => markMoreBelow(gallery), { passive: true });
-
-  // Show the gallery even when loading its options fails.
-  document.body.append(overlay);
-  refreshUse();
-  cancelBtn.focus();
-
-  const seenUrls = new Set();
-  let providerTileCount = 0;
-  const resolvePreview = (url) => resolvePickerPreview(url, coverCacheAppid);
-  const addTile = (url, source, previewUrl = url, group = source) => {
-    const key = String(url || '').trim();
-    if (!key || seenUrls.has(key)) return;
-    seenUrls.add(key);
-    const tile = document.createElement('div');
-    tile.className = 'aw-cover-picker-tile';
-    tile.setAttribute('role', 'button');
-    tile.setAttribute('aria-pressed', 'false');
-    tile.tabIndex = -1;
-    if (!portraitView) tile.classList.add('aw-landscape');
-    const shown = path.isAbsolute(String(previewUrl || '')) ? pathToFileURL(previewUrl).href : previewUrl;
-    tile.style.backgroundImage = cssUrl(shown);
-    tile.title = url;
-    const tag = document.createElement('span');
-    tag.className = 'aw-cover-picker-source';
-    tag.textContent = source;
-    // The section already names the provider; only Current and Default need a word on the tile.
-    if (group === 'library') tile.append(tag);
-    const entry = { url, preview: shown, tile };
-    tile.onclick = () => select(entry);
-    tile.ondblclick = () => {
-      select(entry);
-      apply();
-    };
-    tile.onkeydown = (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        select(entry);
-        apply();
-      } else if (e.key === ' ') {
-        e.preventDefault();
-        select(entry);
-      }
-    };
-    const target = groups.get(groups.has(group) ? group : 'library');
-    // Twenty tiles all called "SteamGridDB" read as one: number them within their section.
-    tile.setAttribute('aria-label', group === 'library' ? source : `${source} ${target.grid.children.length + 1}`);
-    target.grid.append(tile);
-    target.section.hidden = false;
-    if (url === currentUrl && !selected) select(entry);
-    else syncTabStop(gallery, selected && selected.tile);
-    markMoreBelow(gallery);
-  };
+  const addTile = (url, source, previewUrl, group = source, own = false) =>
+    dialog.addTile({ key: String(url || '').trim(), url, source, group, own, preview: imageDisplayUrl(previewUrl), isCurrent: url === currentUrl });
   const addProviderTile = async (url, source, previewUrl = url) => {
     try {
       const key = String(url || '').trim();
       if (!key) return false;
-      if (seenUrls.has(key)) return true;
-      if (!(await resolvePreview(previewUrl))) return false;
-      const before = seenUrls.size;
-      addTile(url, source, previewUrl);
-      if (seenUrls.size > before) providerTileCount += 1;
-      return seenUrls.size > before;
+      if (dialog.has(key)) return true;
+      if (!(await resolvePickerPreview(previewUrl, coverCacheAppid))) return false;
+      return addTile(url, source, previewUrl);
     } catch (err) {
       debug.warn(`[cover] picker preview failed (${source}) => ${err}`);
       return false;
@@ -505,8 +552,8 @@ function openCoverPicker(game, appid, coverCacheAppid) {
   // fetch-icon tokens, not URLs. Current/Default stay offered even if their value no longer resolves.
   const paintedCover = () => cssUrlValue($(`#game-header-${appid}`).first().css('background-image'));
   const addResolvedTile = async (url, source) => {
-    const preview = (await resolvePreview(url)) || paintedCover();
-    if (preview) addTile(url, source, preview, 'library');
+    const preview = (await resolvePickerPreview(url, coverCacheAppid)) || paintedCover();
+    if (preview) addTile(url, source, preview, 'library', true);
   };
   const currentTilePromise = currentUrl ? addResolvedTile(currentUrl, t('currentCover', 'Current', 'Actuelle')) : Promise.resolve();
   // Once an override is set, the schema default drops out of currentUrl - without a dedicated tile
@@ -523,27 +570,7 @@ function openCoverPicker(game, appid, coverCacheAppid) {
   let pendingSources = 0;
   let failedSources = 0;
   let sourceAttempt = 0;
-  const refreshStatus = () => {
-    placeholders.hidden = !(pendingSources > 0 && providerTileCount === 0);
-    if (providerTileCount > 0) {
-      status.remove();
-      return;
-    }
-    if (!status.isConnected) afterLibrary();
-    if (pendingSources > 0) {
-      statusMessage.textContent = t('coverPickerLoading', 'Loading covers…', 'Chargement des jaquettes…');
-      retrySourcesButton.hidden = true;
-      return;
-    }
-    statusMessage.textContent = failedSources
-      ? t(
-          'cover-picker-fetch-failed',
-          'Could not fetch alternative covers. Check your connection and retry.',
-          'Impossible de récupérer les jaquettes alternatives. Vérifiez votre connexion et réessayez.'
-        )
-      : t('noCoversFound', 'No alternative covers found.', 'Aucune jaquette alternative trouvée.');
-    retrySourcesButton.hidden = false;
-  };
+  const refreshStatus = () => dialog.showStatus({ loading: pendingSources > 0, failed: failedSources > 0 });
   const sourceSettled = (attempt, failed) => {
     if (attempt !== sourceAttempt) return;
     pendingSources -= 1;
@@ -617,7 +644,7 @@ function openCoverPicker(game, appid, coverCacheAppid) {
           .then(() => sourceSettled(attempt, steamdbFailed));
       });
   };
-  retrySourcesButton.onclick = () => startSourceLoad();
+  dialog.onRetry(startSourceLoad);
   startSourceLoad();
 }
 
@@ -625,157 +652,56 @@ function openCoverPicker(game, appid, coverCacheAppid) {
 // no side pane and no fit to choose. Sources append in order (current, game folder, executable, Steam,
 // SteamGridDB, SteamDB), so the local ones are there before the network answers.
 function openIconPicker(game, appid, iconCacheAppid, exePath) {
-  const overlay = document.createElement('div');
-  overlay.className = 'aw-prompt-overlay aw-cover-picker-overlay';
-  const box = document.createElement('div');
-  box.className = 'aw-prompt has-band aw-cover-picker aw-icon-picker';
-  box.style.setProperty('--cover-ratio', '1 / 1');
-  box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-modal', 'true');
-  const title = t('chooseAnotherIconTitle', 'Choose another icon', "Choisir une autre icône");
-  box.setAttribute('aria-label', title);
-  const band = gameDialogBand({ glyph: 'fa-icons', title, subtitle: game && game.name, game, appid });
-  const bandIcon = band.querySelector('.aw-band-icon');
+  const dialog = artworkDialog({
+    classes: ['aw-icon-picker'],
+    ratio: '1 / 1',
+    tileClass: 'aw-square',
+    glyph: 'fa-icons',
+    title: t('chooseAnotherIconTitle', 'Choose another icon', "Choisir une autre icône"),
+    game,
+    appid,
+    texts: {
+      loading: t('iconPickerLoading', 'Loading icons…', 'Chargement des icônes…'),
+      failed: t(
+        'icon-picker-fetch-failed',
+        'Could not fetch alternative icons. Check your connection and retry.',
+        'Impossible de récupérer les icônes alternatives. Vérifie ta connexion et réessaie.'
+      ),
+      none: t('noIconsFound', 'No alternative icon found.', 'Aucune icône alternative trouvée.'),
+    },
+    // The manual route also lives inside the gallery: no need to close and right-click again if
+    // nothing here is usable.
+    extraButton: {
+      text: t('choose-local-image', 'Choose local image…', 'Choisir une image locale…'),
+      className: 'aw-icon-picker-browse',
+      onClick: () => chooseLocalGameIcon(game, appid),
+    },
+    canUse: ({ isCurrent }) => !isCurrent,
+    // The band's icon shows the pick, at the size it will have beside the title.
+    onSelect: ({ preview }, band) => {
+      const bandIcon = band.querySelector('.aw-band-icon');
+      bandIcon.dataset.picked = '1';
+      bandIcon.style.setProperty('--band-icon', cssUrl(preview));
+      bandIcon.classList.add('has-icon');
+    },
+    onUse: ({ isCurrent, onPick }) => {
+      if (!isCurrent) onPick();
+    },
+  });
 
-  const gallery = document.createElement('div');
-  gallery.className = 'aw-cover-picker-gallery';
-  const groups = coverGroups(gallery);
-  const status = document.createElement('div');
-  status.className = 'aw-cover-picker-status';
-  status.setAttribute('aria-live', 'polite');
-  const statusMessage = document.createElement('span');
-  statusMessage.textContent = t('iconPickerLoading', 'Loading icons…', 'Chargement des icônes…');
-  const retryButton = document.createElement('button');
-  retryButton.type = 'button';
-  retryButton.className = 'aw-prompt-button secondary aw-cover-picker-retry';
-  retryButton.textContent = t('retry-artwork', 'Retry', 'Réessayer');
-  retryButton.hidden = true;
-  status.append(statusMessage, retryButton);
-  const afterLibrary = () => groups.get('library').section.after(status);
-  afterLibrary();
-
-  const actions = document.createElement('div');
-  actions.className = 'aw-prompt-actions';
-  // The manual route also lives inside the gallery: no need to close and right-click again if
-  // nothing here is usable.
-  const browseBtn = document.createElement('button');
-  browseBtn.className = 'aw-prompt-button secondary aw-icon-picker-browse';
-  browseBtn.textContent = t('choose-local-image', 'Choose local image…', 'Choisir une image locale…');
-  const cancelBtn = document.createElement('button');
-  cancelBtn.className = 'aw-prompt-button secondary';
-  cancelBtn.textContent = t('cancel', 'Cancel', 'Annuler');
-  const useBtn = document.createElement('button');
-  useBtn.className = 'aw-prompt-button primary';
-  useBtn.textContent = t('cover-use', 'Use this one', 'Utiliser celle-ci');
-  actions.append(browseBtn, cancelBtn, useBtn);
-  box.append(band, gallery, actions);
-  overlay.append(box);
-
-  let selected = null;
-  const refreshUse = () => {
-    useBtn.disabled = !selected || selected.isCurrent;
-  };
-  const opener = document.activeElement;
-  let closed = false;
-  const done = () => {
-    if (closed) return;
-    closed = true;
-    document.removeEventListener('keydown', onKey);
-    overlay.classList.add('is-closing');
-    setTimeout(() => overlay.remove(), 140);
-    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
-  };
-  const onKey = (e) => {
-    if (e.key === 'Escape') done();
-  };
-  cancelBtn.onclick = done;
-  overlay.onmousedown = (ev) => {
-    if (ev.target === overlay) done();
-  };
-  document.addEventListener('keydown', onKey);
-  const apply = () => {
-    if (closed || !selected) return;
-    const { onPick, isCurrent } = selected;
-    done();
-    if (!isCurrent) onPick();
-  };
-  useBtn.onclick = apply;
-  browseBtn.onclick = () => {
-    if (chooseLocalGameIcon(game, appid)) done();
-  };
-
-  // The band's icon shows the pick, at the size it will have beside the title.
-  const select = (entry) => {
-    if (selected) selected.tile.setAttribute('aria-pressed', 'false');
-    selected = entry;
-    entry.tile.setAttribute('aria-pressed', 'true');
-    bandIcon.dataset.picked = '1';
-    bandIcon.style.setProperty('--band-icon', cssUrl(entry.preview));
-    bandIcon.classList.add('has-icon');
-    refreshUse();
-    syncTabStop(gallery, entry.tile);
-  };
-  bindGalleryKeys(gallery);
-  gallery.addEventListener('scroll', () => markMoreBelow(gallery), { passive: true });
-  document.body.append(overlay);
-  refreshUse();
-  cancelBtn.focus();
-
-  const seenUrls = new Set();
-  let providerTileCount = 0;
-  const addTile = (key, source, previewUrl, onPick, group = 'library', isCurrent = false) => {
-    if (!key || seenUrls.has(key)) return false;
-    seenUrls.add(key);
-    const tile = document.createElement('div');
-    tile.className = 'aw-cover-picker-tile aw-square';
-    tile.setAttribute('role', 'button');
-    tile.setAttribute('aria-pressed', 'false');
-    tile.tabIndex = -1;
-    const preview = imageDisplayUrl(previewUrl);
-    tile.style.backgroundImage = cssUrl(preview);
-    tile.title = key;
-    if (group === 'library') {
-      const tag = document.createElement('span');
-      tag.className = 'aw-cover-picker-source';
-      tag.textContent = source;
-      tile.append(tag);
-    }
-    const entry = { tile, preview, onPick, isCurrent };
-    tile.onclick = () => select(entry);
-    tile.ondblclick = () => {
-      select(entry);
-      apply();
-    };
-    tile.onkeydown = (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        select(entry);
-        apply();
-      } else if (e.key === ' ') {
-        e.preventDefault();
-        select(entry);
-      }
-    };
-    const target = groups.get(group);
-    tile.setAttribute('aria-label', group === 'library' ? source : `${source} ${target.grid.children.length + 1}`);
-    target.grid.append(tile);
-    target.section.hidden = false;
-    if (isCurrent && !selected) select(entry);
-    else syncTabStop(gallery, selected && selected.tile);
-    markMoreBelow(gallery);
-    return true;
-  };
+  const addTile = (key, source, previewUrl, onPick, group = 'library', isCurrent = false) =>
+    dialog.addTile({ key, source, group, isCurrent, onPick, preview: imageDisplayUrl(previewUrl) });
   const addProviderTile = async (url, source, previewUrl = url, group = 'library', isCurrent = false) => {
     try {
       const key = String(url || '').trim();
       if (!key) return false;
-      if (seenUrls.has(key)) return true;
+      if (dialog.has(key)) return true;
       const preview = await resolvePickerPreview(previewUrl, iconCacheAppid);
       if (!preview) return false;
       // What's stored isn't always what was listed: a remote URL is kept as the source, but a
       // schema token is meaningless outside fetch-icon, so its resolved file is stored instead.
       const applyValue = /^https?:/i.test(key) ? key : preview;
-      if (addTile(key, source, preview, () => applyGameIconSelection(game, appid, applyValue), group, isCurrent)) providerTileCount += 1;
+      addTile(key, source, preview, () => applyGameIconSelection(game, appid, applyValue), group, isCurrent);
       return true;
     } catch (err) {
       debug.warn(`[icon] picker preview failed (${source}) => ${err}`);
@@ -784,26 +710,7 @@ function openIconPicker(game, appid, iconCacheAppid, exePath) {
   };
 
   let attempt = 0;
-  const refreshStatus = (pending, failed) => {
-    if (providerTileCount > 0) {
-      status.remove();
-      return;
-    }
-    if (!status.isConnected) afterLibrary();
-    if (pending) {
-      statusMessage.textContent = t('iconPickerLoading', 'Loading icons…', 'Chargement des icônes…');
-      retryButton.hidden = true;
-      return;
-    }
-    statusMessage.textContent = failed
-      ? t(
-          'icon-picker-fetch-failed',
-          'Could not fetch alternative icons. Check your connection and retry.',
-          'Impossible de récupérer les icônes alternatives. Vérifie ta connexion et réessaie.'
-        )
-      : t('noIconsFound', 'No alternative icon found.', 'Aucune icône alternative trouvée.');
-    retryButton.hidden = false;
-  };
+  const refreshStatus = (loading, failed) => dialog.showStatus({ loading, failed });
 
   // The icon this game would have with no pick at all, offered as the first tile. Applying it
   // clears the override instead of storing one, so the game follows its own artwork again.
@@ -829,7 +736,7 @@ function openIconPicker(game, appid, iconCacheAppid, exePath) {
     // With nothing overridden, the default IS what's on screen, so label it that way instead of
     // offering to restore something already there.
     const label = overridden ? t('defaultCover', 'Default', 'Par défaut') : t('currentCover', 'Current', 'Actuelle');
-    if (addTile(resolved, label, preview, () => resetGameIcon(game, appid), 'library', !overridden)) providerTileCount += 1;
+    addTile(resolved, label, preview, () => resetGameIcon(game, appid), 'library', !overridden);
   };
 
   const startSourceLoad = async () => {
@@ -875,7 +782,7 @@ function openIconPicker(game, appid, iconCacheAppid, exePath) {
         if (run !== attempt) return;
         await addProviderTile(asset && asset.url, 'SteamGridDB', (asset && asset.thumb) || (asset && asset.url), 'SteamGridDB');
       }
-      failed = opts.networkError === true && providerTileCount === 0;
+      failed = opts.networkError === true && dialog.found() === 0;
     } catch (err) {
       failed = true;
       debug.warn(`[icon] picker options failed => ${err}`);
@@ -899,7 +806,7 @@ function openIconPicker(game, appid, iconCacheAppid, exePath) {
     if (run !== attempt) return;
     refreshStatus(false, failed);
   };
-  retryButton.onclick = () => startSourceLoad();
+  dialog.onRetry(startSourceLoad);
   startSourceLoad();
 }
 

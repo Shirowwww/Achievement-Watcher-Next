@@ -40,6 +40,7 @@ const achievementLanguages = require('../util/achievementLanguages.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
 const { realAccountIds } = require('../util/steamUserOptions.js');
 const { iconCacheDir, iconCacheFilename } = require('../util/dataLayout.js');
+const { flatArtUrls } = require('../util/steamCdn.js');
 const emuSave = require(path.join(appPath, 'parser/emuSave.js'));
 const saveState = require(path.join(appPath, 'parser/saveState.js'));
 const ff7 = require(path.join(appPath, 'parser/ff7.js'));
@@ -2285,19 +2286,6 @@ module.exports.findAppidCandidatesByName = async (name, limit = 6) => {
   return fuzzyAppid.rankAppidCandidates(name, apps, { limit });
 };
 
-const cdnProviders = [
-  'https://cdn.akamai.steamstatic.com/steam/apps/',
-  'https://cdn.cloudflare.steamstatic.com/steam/apps/',
-  'https://media.steampowered.com/steam/apps/',
-  'https://steamcdn-a.akamaihd.net/steam/apps/',
-  'https://shared.fastly.steamstatic.com/steam/apps/',
-  'https://shared.fastly.steamstatic.com/community_assets/images/apps/',
-  'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/',
-  'https://steampipe.akamaized.net/steam/apps/',
-  'https://google2.cdn.steampipe.steamcontent.com/steam/apps/',
-  'https://steamcdn-a.akamaihd.net/steam/apps/',
-  'https://media.steampowered.com/steam/apps/',
-];
 // Whether a HEAD answers 200 with a content type; null when nothing answered (offline, timed out).
 // Injectable so the CDN walk can be unit-tested.
 async function probeUrl(url) {
@@ -2327,8 +2315,7 @@ async function firstWorkingUrl(key, urls, probe) {
 }
 
 function findWorkingLink(appid, basename, probe = probeUrl) {
-  const urls = ['.jpg', '.png'].flatMap((ext) => cdnProviders.map((cdn) => `${cdn}${appid}/${basename}${ext}`));
-  return firstWorkingUrl(`${appid}:${basename}`, urls, probe);
+  return firstWorkingUrl(`${appid}:${basename}`, flatArtUrls(appid, basename), probe);
 }
 
 // Steam's library artwork moved to hashed store_item_assets directories, so product info hands out

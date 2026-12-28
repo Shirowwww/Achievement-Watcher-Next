@@ -50,7 +50,7 @@ test('the alternate-cover picker resolves and shows the actual current cover', (
   assert.match(app, /const currentUrl = overrideUrl \|\| defaultUrl;/);
   assert.match(app, /addResolvedTile\(currentUrl, t\('currentCover'/);
   // Offline, Current and Default fall back to the picture the tile is already painted with.
-  assert.match(app, /const preview = \(await resolvePreview\(url\)\) \|\| paintedCover\(\);/);
+  assert.match(app, /const preview = \(await resolvePickerPreview\(url, coverCacheAppid\)\) \|\| paintedCover\(\);/);
 });
 
 // A <small> may not carry aria-label on its own (axe aria-prohibited-attr): the icon badge is named

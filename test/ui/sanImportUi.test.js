@@ -35,8 +35,7 @@ test('the buttons hand the work to the main process and select what it installed
   const single = block(designerJs, /\$\('#btn-import-san'\)\.click\([\s\S]*?\n  \}\);/, 'the .san import handler');
   assert.match(single, /await showImportedSanPreset\(res\.name\)/);
   // A name clash asks, exactly as an .awpreset import does, and changes nothing until it is answered.
-  assert.match(single, /res\.error === 'duplicate'/);
-  assert.match(single, /duplicate: choice === 1 \? 'replace' : 'rename'/);
+  assert.match(single, /res\.error === 'duplicate'\) \{\s*const duplicate = askDuplicatePreset\(res\.name\);/);
 
   const setup = block(designerJs, /\$\('#btn-import-san-setup'\)\.click\([\s\S]*?\n  \}\);/, 'the settings import handler');
   assert.match(setup, /await showImportedSanPreset\(installed\[0\]\.name\)/);

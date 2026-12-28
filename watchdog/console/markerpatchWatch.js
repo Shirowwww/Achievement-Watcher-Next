@@ -20,7 +20,6 @@ const path = require('path');
 const { iconPathOf } = require('../util/iconPath.js');
 const debug = require('../util/log.js');
 const { createBaselineCache } = require('../util/baselineCache.js');
-const { createChangeCoalescer } = require('../util/changeCoalescer.js');
 const waitForFileStable = require('../util/waitForFileStable.js');
 const { userDataDir } = require('../util/userData.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
@@ -31,29 +30,9 @@ const markerpatch = require(sharedAppModulePath('parser/markerpatch.js'));
 
 markerpatch.setIconRoot(path.join(userDataDir(), 'icon_cache', 'markerpatch'));
 
-const watchers = kit.createWatcherList('markerpatch', debug);
-let currentGame = null;
-let currentCtx = null;
-const changes = createChangeCoalescer();
 const baseline = createBaselineCache({ prefix: 'markerpatch', tag: 'markerpatch', debug });
 const cacheLoad = (key) => baseline.load(key);
 const cacheSave = (key, unlocked) => baseline.save(key, unlocked);
-
-// There is only one title here, so the first watched folder that carries it wins; Steam's own
-// install is looked at last, so nobody has to add the folder.
-function discoverGame(configFile = kit.userDirFile(), knownRoots = () => markerpatch.knownInstallRoots()) {
-  for (const dir of [...watchedFolders(configFile), ...knownRoots()]) {
-    let found;
-    try {
-      found = markerpatch.discover(dir);
-    } catch (err) {
-      debug.warn(`[markerpatch] discovery failed under "${dir}": ${err}`);
-      continue;
-    }
-    if (found) return found;
-  }
-  return null;
-}
 
 // A locked or half-written state file must not be saved as "nothing unlocked".
 function stateUnreadable(file) {
@@ -80,7 +59,7 @@ function announce(fresh, unlocked, ctx) {
   return kit.announceUnlocks(ctx, {
     tag: 'markerpatch',
     debug,
-    readSchema: () => markerpatch.getGameData({ root: currentGame.root }, ctx.options.achievement.lang),
+    readSchema: () => markerpatch.getGameData({ root: session.game.root }, ctx.options.achievement.lang),
     fresh: fresh.map((entry) => ({ id: entry.id, time: entry.earned_time })),
     unlocked: unlocked.map((entry) => String(entry.id)),
     event: { source: 'MarkerPatch', appid: markerpatch.APPID, steamappid: markerpatch.STEAM_APPID },
@@ -90,13 +69,13 @@ function announce(fresh, unlocked, ctx) {
 
 async function handleChange(ctx) {
   try {
-    if (!currentGame) return;
-    if (!markerpatch.achievementSupportEnabled(currentGame.paths.ini)) return;
+    if (!session.game) return;
+    if (!markerpatch.achievementSupportEnabled(session.game.paths.ini)) return;
 
     const stateFile = markerpatch.stateFilePath();
     if (stateFile) await waitForFileStable(stateFile);
 
-    const unlocked = markerpatch.getAchievements({ root: currentGame.root, ini: currentGame.paths.ini });
+    const unlocked = markerpatch.getAchievements({ root: session.game.root, ini: session.game.paths.ini });
     if (unlocked.length === 0) return;
 
     const cache = cacheLoad('markerpatch');
@@ -116,65 +95,24 @@ async function handleChange(ctx) {
 }
 
 function watchStateDir(dir) {
-  const watcher = watchers.open(dir, { recursive: false }, (evt, name) => {
+  const watcher = watcherOfGame.watchers.open(dir, { recursive: false }, (evt, name) => {
     if (evt !== 'update') return;
     if (String(path.basename(name || '')).toLowerCase() !== 'settings.txt') return;
-    changes.run('markerpatch', () => handleChange(currentCtx));
+    watcherOfGame.changes.run('markerpatch', () => handleChange(session.ctx));
   });
   if (watcher) debug.log(`[markerpatch] watching achievements under '${dir}'`);
 }
 
-// Watch for the settings.txt folder to exist - only ever one level at a time, never a deep
-// recursive watch over a system folder. The walk stops at worst at %LOCALAPPDATA% itself.
-function attach(stateFile) {
-  if (!stateFile) return;
-  const finalDir = path.dirname(stateFile);
-  const target = resolveWatchTarget(finalDir);
-  if (target.ready) {
-    watchStateDir(target.dir);
-    return;
-  }
-  if (!target.watchDir) return;
-  if (kit.awaitSegment(watchers, target, () => attach(stateFile))) {
-    debug.log(`[markerpatch] '${finalDir}' does not exist yet - waiting under '${target.watchDir}'`);
-  }
-}
+const watcherOfGame = kit.createPatchedGameWatcher({
+  tag: 'markerpatch',
+  debug,
+  parser: markerpatch,
+  folders: () => markerpatch.stateFilePaths().filter(Boolean).map((file) => path.dirname(file)),
+  seed: (game) => seedBaseline(game),
+  follow: watchStateDir,
+});
+const { session, discoverGame } = watcherOfGame;
 
-// Tear down any existing watchers and (re)start from the current options. Safe to call on every
-// settings reload. Gated by the MarkerPatch source flag, the notify master switch and the mod's own
-// AchievementSupport ini key.
-module.exports.start = async (ctx) => {
-  module.exports.stop();
-
-  if (!kit.canStart(ctx, 'markerpatch')) return;
-
-  let game;
-  try {
-    game = discoverGame();
-  } catch (err) {
-    debug.warn(`[markerpatch] discovery failed: ${err}`);
-    return;
-  }
-  if (!game) return;
-  if (!markerpatch.achievementSupportEnabled(game.paths.ini)) {
-    debug.log(`[markerpatch] AchievementSupport is off in '${game.paths.ini}' - not watching`);
-    return;
-  }
-
-  currentGame = game;
-  currentCtx = ctx;
-
-  seedBaseline(game);
-
-  // One state file per host (each Wine prefix on Linux); the game writes the one it runs in.
-  for (const stateFile of markerpatch.stateFilePaths()) attach(stateFile);
-};
-
-module.exports.stop = () => {
-  changes.clear();
-  currentGame = null;
-  currentCtx = null;
-  watchers.closeAll();
-};
-
-module.exports._internal = { discoverGame, watchedFolders, iconPathOf, attach, resolveWatchTarget, seedBaseline };
+module.exports.start = watcherOfGame.start;
+module.exports.stop = watcherOfGame.stop;
+module.exports._internal = { discoverGame, watchedFolders, iconPathOf, resolveWatchTarget, seedBaseline };

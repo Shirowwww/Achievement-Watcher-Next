@@ -21,7 +21,6 @@ const path = require('path');
 const { iconPathOf } = require('../util/iconPath.js');
 const debug = require('../util/log.js');
 const { createBaselineCache } = require('../util/baselineCache.js');
-const { createChangeCoalescer } = require('../util/changeCoalescer.js');
 const waitForFileStable = require('../util/waitForFileStable.js');
 const { userDataDir } = require('../util/userData.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
@@ -32,10 +31,6 @@ const madnesspatch = require(sharedAppModulePath('parser/madnesspatch.js'));
 
 madnesspatch.setIconRoot(path.join(userDataDir(), 'icon_cache', 'madnesspatch'));
 
-const watchers = kit.createWatcherList('madnesspatch', debug);
-let currentGame = null;
-let currentCtx = null;
-const changes = createChangeCoalescer();
 // Profiles on disk at start whose state could not be read: their first readable state is old.
 const unseeded = new Set();
 const baseline = createBaselineCache({ prefix: 'madnesspatch', tag: 'madnesspatch', debug });
@@ -43,22 +38,6 @@ const baseline = createBaselineCache({ prefix: 'madnesspatch', tag: 'madnesspatc
 const NEW_PROFILE_NOTIFY_MAX = kit.COPIED_IN_UNLOCKS;
 const cacheLoad = (key) => baseline.load(key);
 const cacheSave = (key, unlocked) => baseline.save(key, unlocked);
-
-// There is only one title here, so the first watched folder that carries it wins; Steam's own
-// install is looked at last, so nobody has to add the folder.
-function discoverGame(configFile = kit.userDirFile(), knownRoots = () => madnesspatch.knownInstallRoots()) {
-  for (const dir of [...watchedFolders(configFile), ...knownRoots()]) {
-    let found;
-    try {
-      found = madnesspatch.discover(dir);
-    } catch (err) {
-      debug.warn(`[madnesspatch] discovery failed under "${dir}": ${err}`);
-      continue;
-    }
-    if (found) return found;
-  }
-  return null;
-}
 
 function bitsOf(flag) {
   const ids = [];
@@ -100,7 +79,7 @@ function announce(profile, fresh, unlocked, ctx) {
   return kit.announceUnlocks(ctx, {
     tag: 'madnesspatch',
     debug,
-    readSchema: () => madnesspatch.getGameData({ root: currentGame.root }, ctx.options.achievement.lang),
+    readSchema: () => madnesspatch.getGameData({ root: session.game.root }, ctx.options.achievement.lang),
     fresh: fresh.map((id) => ({ id })),
     unlocked,
     event: { source: 'MadnessPatch', appid: madnesspatch.APPID, steamappid: madnesspatch.STEAM_APPID },
@@ -111,8 +90,8 @@ function announce(profile, fresh, unlocked, ctx) {
 
 async function handleChange(profile, file, ctx) {
   try {
-    if (!currentGame) return;
-    if (!madnesspatch.achievementSupportEnabled(currentGame.paths.ini)) return;
+    if (!session.game) return;
+    if (!madnesspatch.achievementSupportEnabled(session.game.paths.ini)) return;
     if (file) await waitForFileStable(file);
 
     // Locked or half-written: saving that as the baseline would replay every unlock on the next write.
@@ -142,71 +121,27 @@ async function handleChange(profile, file, ctx) {
 }
 
 function watchCheckpointRoot(root) {
-  const watcher = watchers.open(root, { recursive: true }, (evt, name) => {
+  const watcher = watcherOfGame.watchers.open(root, { recursive: true }, (evt, name) => {
     if (evt !== 'update') return;
     const filePath = String(name || '');
     if (path.basename(filePath).toLowerCase() !== madnesspatch.STATE_FILE.toLowerCase()) return;
     const profile = path.basename(path.dirname(filePath));
-    changes.run(profile, () => handleChange(profile, filePath, currentCtx));
+    watcherOfGame.changes.run(profile, () => handleChange(profile, filePath, session.ctx));
   });
   if (watcher) debug.log(`[madnesspatch] watching achievements under '${root}'`);
 }
 
-/*
-  Watch for the CheckPoint folder to exist: only its nearest existing ancestor (at worst Documents
-  itself), one level, for the next path segment - never a deep recursive watch over a folder that
-  has not been created yet - then retry from the top.
-*/
-function attach(root) {
-  if (!root) return;
-  const target = resolveWatchTarget(root);
-  if (target.ready) {
-    watchCheckpointRoot(target.dir);
-    return;
-  }
-  if (!target.watchDir) return;
-  if (kit.awaitSegment(watchers, target, () => attach(root))) {
-    debug.log(`[madnesspatch] '${root}' does not exist yet - waiting under '${target.watchDir}'`);
-  }
-}
+const watcherOfGame = kit.createPatchedGameWatcher({
+  tag: 'madnesspatch',
+  debug,
+  parser: madnesspatch,
+  folders: () => madnesspatch.checkpointRoots(),
+  // A profile already on disk is not a "later change", it is the baseline.
+  seed: () => seedProfiles(madnesspatch.listProfiles()),
+  follow: watchCheckpointRoot,
+});
+const { session, discoverGame } = watcherOfGame;
 
-// Tear down any existing watchers and (re)start from the current options. Safe to call on every
-// settings reload. Gated by the MadnessPatch source flag, the notify master switch and the mod's
-// own AchievementSupport ini key.
-module.exports.start = async (ctx) => {
-  module.exports.stop();
-
-  if (!kit.canStart(ctx, 'madnesspatch')) return;
-
-  let game;
-  try {
-    game = discoverGame();
-  } catch (err) {
-    debug.warn(`[madnesspatch] discovery failed: ${err}`);
-    return;
-  }
-  if (!game) return;
-  if (!madnesspatch.achievementSupportEnabled(game.paths.ini)) {
-    debug.log(`[madnesspatch] AchievementSupport is off in '${game.paths.ini}' - not watching`);
-    return;
-  }
-
-  currentGame = game;
-  currentCtx = ctx;
-
-  // Seed every profile already on disk silently - a profile discovered at startup is not a "later
-  // change", it is the baseline.
-  seedProfiles(madnesspatch.listProfiles());
-
-  // One checkpoint folder per host (each Wine prefix on Linux); the game writes the one it runs in.
-  for (const root of madnesspatch.checkpointRoots()) attach(root);
-};
-
-module.exports.stop = () => {
-  changes.clear();
-  currentGame = null;
-  currentCtx = null;
-  watchers.closeAll();
-};
-
-module.exports._internal = { discoverGame, watchedFolders, iconPathOf, attach, bitsOf, resolveWatchTarget, seedProfiles, handleChange, use: (game) => (currentGame = game) };
+module.exports.start = watcherOfGame.start;
+module.exports.stop = watcherOfGame.stop;
+module.exports._internal = { discoverGame, watchedFolders, iconPathOf, bitsOf, resolveWatchTarget, seedProfiles, handleChange, use: (game) => (session.game = game) };
