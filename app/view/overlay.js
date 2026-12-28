@@ -860,6 +860,8 @@
       // icons with no network at all, exactly as the achievement page does.
       const iconGray = achievement.icongrayLocal || achievement.icon_gray || achievement.icongray;
       const icon = achievement.iconLocal || achievement.icon || iconGray;
+      // An achievement with no picture of its own shows the game's icon, as on the game page.
+      const picture = icon ? (achieved ? icon : iconGray) : currentGame.img?.icon;
       // The placeholder is bundled, not fetched: this overlay is on screen over a running game, and
       // the case it exists for is precisely the one where no image downloaded.
       const img = row.querySelector('img');
@@ -868,7 +870,7 @@
       };
       img.addEventListener('error', placeholder, { once: true });
       window.api
-        .fetchIcon(achieved ? icon : iconGray, currentGame.appid)
+        .fetchIcon(picture, currentGame.appid)
         .then((path) => {
           if (path) img.src = path;
           else placeholder();
