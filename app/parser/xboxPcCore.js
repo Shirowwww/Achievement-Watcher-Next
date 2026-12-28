@@ -8,7 +8,8 @@
 const fs = require('fs');
 const path = require('path');
 const { parseUnlockTimeSeconds } = require('../util/unlockTime.js');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { readJsonStoreSync, writeFileAtomicSync } = require('../util/replaceFile.js');
+const accountShelf = require('../util/accountShelf.js');
 const { retryAfterToMs } = require('../util/networkCircuit.js');
 const { SOURCE_LABEL } = require('../util/sourceIdentity.js');
 
@@ -190,7 +191,17 @@ function loadAuth() {
   }
 }
 
+// Names the account the imported titles belong to, before it is replaced or signed out.
+function rememberLibraryOwner() {
+  try {
+    accountShelf.claimLibrary(cacheRoot(), loadAuth()?.xuid);
+  } catch (err) {
+    console.warn(`[xbox-pc] could not note whose library this is (${err.message || err})`);
+  }
+}
+
 function clearAuth() {
+  rememberLibraryOwner();
   try {
     fs.unlinkSync(authFile());
   } catch {}
@@ -479,10 +490,12 @@ function readState(titleId) {
   return parsed && typeof parsed === 'object' ? parsed : {};
 }
 
-// The library import writes this file too; merging keeps what either side has seen.
-function writeState(titleId, snapshot) {
+// The library import writes this file too; merging keeps what either side has seen. A poll that
+// outlived a change of account writes nothing.
+function writeState(titleId, snapshot, xuid = '') {
   try {
-    writeJson(stateCacheFile(titleId), mergeXboxStateSnapshots(readState(titleId), snapshot));
+    if (xuid && !accountShelf.holdsAccount(cacheRoot(), xuid)) return;
+    writeJson(stateCacheFile(titleId), mergeXboxStateSnapshots(readJsonStoreSync(stateCacheFile(titleId)), snapshot));
   } catch (err) {
     // A snapshot that is not written makes the next start announce these unlocks again.
     console.warn(`[xbox-pc] could not store the unlock snapshot of ${titleId} (${err.message || err})`);
@@ -515,6 +528,7 @@ module.exports = {
   exchangeLiveTokenForXboxSession,
   saveAuth,
   loadAuth,
+  rememberLibraryOwner,
   clearAuth,
   ensureXboxDirectSession,
   xboxServiceGetAll,

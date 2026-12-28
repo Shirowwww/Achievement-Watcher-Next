@@ -10,6 +10,7 @@
 
 const { app, ipcMain, BrowserWindow, session } = require('electron');
 const path = require('path');
+const { loadSignInPage } = require('./signInWindow.js');
 
 const PARTITION = 'rockstar-login';
 const POLL_MS = 500;
@@ -110,13 +111,19 @@ const ERR_ABORTED = -3;
 async function mintInHiddenWindow() {
   const win = new BrowserWindow({ show: false, width: 520, height: 760, webPreferences: webPreferences() });
   let failed = false;
+  let answered = false;
   win.webContents.on('did-fail-load', (_event, code, _description, _url, isMainFrame) => {
     if (isMainFrame && code !== ERR_ABORTED) failed = true;
+  });
+  // An outage page loads like any other: only its status tells it from a refused sign-in.
+  win.webContents.on('did-navigate', (_event, _url, status) => {
+    if (status === 429 || status >= 500) failed = true;
+    else answered = true;
   });
   try {
     win.loadURL(rockstarAuth().SIGN_IN_URL).catch(() => {});
     const token = await waitForToken(() => win.isDestroyed() || failed);
-    return { token, reached: !failed };
+    return { token, reached: answered && !failed };
   } finally {
     if (!win.isDestroyed()) win.destroy();
   }
@@ -210,6 +217,7 @@ ipcMain.handle('rockstar:login', async () => {
   return new Promise((resolve) => {
     let settled = false;
     let capturing = false;
+    let exchanging = false;
     let pollTimer = null;
     const finish = (result) => {
       if (settled) return;
@@ -227,7 +235,8 @@ ipcMain.handle('rockstar:login', async () => {
       capturing = true;
       try {
         const token = await liveToken();
-        if (!token) return;
+        if (settled || !token) return;
+        exchanging = true;
         const { body } = await scapiJson(`${rockstarAuth().SCAPI}/profile/getbasicprofile`, token);
         const profile = rockstarAuth().profileFromBasic(body);
         if (!profile) return;
@@ -238,6 +247,8 @@ ipcMain.handle('rockstar:login', async () => {
         debug.log(`[rockstar] sign-in not complete yet: ${errorCode(err)}`);
       } finally {
         capturing = false;
+        exchanging = false;
+        if (!loginWindow || loginWindow.isDestroyed()) finish({ ok: false, error: 'window-closed' });
       }
     };
 
@@ -267,8 +278,11 @@ ipcMain.handle('rockstar:login', async () => {
     loginWindow.webContents.on('did-navigate-in-page', tryCapture);
     // The token is set by the page's script, which moves no page: the cookie jar is also looked at.
     pollTimer = setInterval(tryCapture, POLL_MS * 2);
-    loginWindow.on('closed', () => finish({ ok: false, error: 'window-closed' }));
-    loginWindow.loadURL(rockstarAuth().SIGN_IN_URL).catch((err) => finish({ ok: false, error: errorCode(err) }));
+    // Once the sign-in is being traded the account connects whatever the window does: its result is the answer.
+    loginWindow.on('closed', () => {
+      if (!exchanging) finish({ ok: false, error: 'window-closed' });
+    });
+    loadSignInPage(loginWindow, rockstarAuth().SIGN_IN_URL, () => exchanging && !settled, (err) => finish({ ok: false, error: errorCode(err) }));
   });
 });
 

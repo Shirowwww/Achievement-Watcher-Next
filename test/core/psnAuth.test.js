@@ -91,6 +91,20 @@ test('an account connected before the name was kept is asked for it once', async
   assert.equal(calls.length, 2, 'summary and profile, asked once');
 });
 
+test("the account's number is asked again until Sony gives it, and an import cannot do without", async () => {
+  const options = profile('numbered');
+  options.fetchImpl = async (url) => (String(url).includes('/authorize?') ? response(302, null, { location: 'x://redirect/?code=v3.M' }) : response(200, tokenBody('ACCESS-M', 'REFRESH-M')));
+  await psnAuth.signIn(NPSSO, options);
+  assert.deepEqual(psnAuth.savedIdentity(options), { saved: true, accountId: '', onlineId: '' });
+  await assert.rejects(psnAuth.accountId(options), /psn-unreachable/);
+
+  options.fetchImpl = namedAccount([]);
+  assert.equal(await psnAuth.accountId(options), '1234567890123456789');
+  assert.deepEqual(psnAuth.savedIdentity(options), { saved: true, accountId: '1234567890123456789', onlineId: 'Shirowww_' });
+  await psnAuth.clear(options);
+  await assert.rejects(psnAuth.accountId(options), /psn-not-connected/);
+});
+
 test('a malformed NPSSO or a refused code stops before anything is stored', async () => {
   const options = profile('refused');
   let asked = 0;

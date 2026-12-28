@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
 const { mapLimit } = require('../util/onboardingDetect.js');
+const { readJsonStoreSync } = require('../util/replaceFile.js');
 const { readStoreDisplayName } = require('./gameFolderName.js');
 // Session, API, snapshot and cache-file pieces shared with the Watchdog's live polling.
 const {
@@ -27,6 +28,7 @@ const {
   exchangeLiveTokenForXboxSession,
   saveAuth,
   loadAuth,
+  rememberLibraryOwner,
   clearAuth,
   ensureXboxDirectSession,
   xboxServiceGetAll,
@@ -41,6 +43,8 @@ const {
   cacheDir,
 } = require('./xboxPcCore.js');
 const { SOURCE_LABEL } = require('../util/sourceIdentity.js');
+const accountShelf = require('../util/accountShelf.js');
+const { youngerThan } = require('../util/cacheFreshness.js');
 const { fillMissingIcons } = require('../util/xboxLiveIcons.js');
 
 const XBOX_PC_SOURCE = SOURCE_LABEL.XBOX_PC;
@@ -129,6 +133,7 @@ async function completeXboxDirectAuthentication(authResult) {
   }
   if (!liveTokens) throw new Error('xbox-pc-oauth-result-invalid');
   const auth = await exchangeLiveTokenForXboxSession(liveTokens, clientId);
+  rememberLibraryOwner();
   saveAuth(auth);
   return auth;
 }
@@ -443,7 +448,7 @@ function isXboxTitleUnchanged(titleId, marker) {
   if (!marker) return false;
   const schema = readJson(schemaCacheFile(titleId));
   if (!schema?.achievement?.list || schema.meta?.marker !== marker) return false;
-  if (Date.now() - Number(schema.meta.fetchedAt || 0) >= XBOX_SCHEMA_MAX_AGE_MS) return false;
+  if (!youngerThan(Date.now() - Number(schema.meta.fetchedAt || 0), XBOX_SCHEMA_MAX_AGE_MS)) return false;
   return readJson(stateCacheFile(titleId)) !== null;
 }
 
@@ -459,6 +464,7 @@ async function importLibrary(options = {}) {
   const lang = String(options.lang || 'english').trim() || 'english';
   const auth = await ensureXboxDirectSession(options);
   const account = { xuid: auth.xuid, gamertag: auth.gamertag };
+  if (accountShelf.useAccount(cacheRoot(), account.xuid)) options.onSwitched?.();
 
   const installations = await (options.discoverInstallations || discoverXboxPcInstallations)();
   const installedByTitleId = new Map(installations.filter((e) => e.titleId).map((e) => [e.titleId, e]));
@@ -554,8 +560,9 @@ async function importLibrary(options = {}) {
       };
       // A picture still owed leaves no marker, so the next import asks again.
       if (x360 && (await fillXbox360Icons(titleId, localized.achievements, schema.achievement.list, options.iconFetch))) schema.meta.marker = '';
+      if (!accountShelf.holdsAccount(cacheRoot(), account.xuid)) throw new Error('xbox-pc-account-changed');
       const previous = readJson(schemaCacheFile(titleId));
-      const previousState = readJson(stateCacheFile(titleId));
+      const previousState = readJsonStoreSync(stateCacheFile(titleId));
       const freshState = buildXboxStateSnapshot(localized.achievements);
       schema.img = mergeXboxArtwork(previous?.img, schema.img);
       writeJson(schemaCacheFile(titleId), schema);

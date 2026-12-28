@@ -125,6 +125,22 @@ test('a link made before trophy pictures is made again for them only when asked,
   assert.equal(await links.isFresh('1029690', 'fr-FR', { pictures: true }), true, 'and is not asked again on every pass');
 });
 
+test('a working link that aged out while no source answers keeps its grades, and is asked again in days', async () => {
+  seedCatalog();
+  const link = await links.linkGame(await sony().ctx(), { appid: '1029690', name: 'Sniper Elite 5', achievements });
+  const day = 24 * 60 * 60 * 1000;
+  lib.writeJson(links.linkFile('1029690'), { ...link, checkedAt: Date.now() - 31 * day });
+  assert.equal(await links.isFresh('1029690', 'fr-FR'), false);
+
+  links.saveLink('1029690', null, 'fr-FR');
+
+  const kept = links.readLink('1029690');
+  assert.deepEqual([kept.listId, kept.trophies, kept.platinum], [link.listId, link.trophies, link.platinum]);
+  assert.equal(await links.isFresh('1029690', 'fr-FR'), true, 'not asked on every pass');
+  lib.writeJson(links.linkFile('1029690'), { ...kept, checkedAt: kept.checkedAt - 4 * day });
+  assert.equal(await links.isFresh('1029690', 'fr-FR'), false, 'nor left alone for another month');
+});
+
 test('a game with no PlayStation list is remembered without asking Sony', async () => {
   seedCatalog();
   const psn = sony();

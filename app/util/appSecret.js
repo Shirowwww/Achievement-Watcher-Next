@@ -105,12 +105,40 @@ function ensureSecret(userDataPath, safeStorage) {
   return secret;
 }
 
-// ensureSecret() over the asynchronous safeStorage calls, with the same rules. A key sealed under a
-// weaker provider than the one now available (shouldReEncrypt) is sealed again under the new one.
+/*
+  Linux with nothing to seal a key: it is kept as it is, for this user's eyes only. That protects as
+  much as the file's rights do, which beats the public legacy key, and every account signs in alike.
+*/
+const UNSEALED = 'plain:';
+function unsealedKey(file) {
+  const text = fs.existsSync(file) ? fs.readFileSync(file, 'latin1') : '';
+  const secret = text.startsWith(UNSEALED) ? text.slice(UNSEALED.length).trim() : '';
+  return isSecret(secret) ? secret.toLowerCase() : '';
+}
+
+function makeUnsealedKey(userDataPath) {
+  const secret = crypto.randomBytes(32).toString('hex');
+  writeKeyFile(userDataPath, `${UNSEALED}${secret}`);
+  fs.chmodSync(secretFile(userDataPath), 0o600);
+  return secret;
+}
+
+// ensureSecret() over the asynchronous safeStorage calls, with the same rules. A key kept unsealed, or
+// sealed under a weaker provider than the one now available (shouldReEncrypt), is sealed again.
 async function ensureSecretAsync(userDataPath, safeStorage) {
   try {
-    if (!userDataPath || !safeStorage || !(await safeStorage.isAsyncEncryptionAvailable())) return '';
+    if (!userDataPath || !safeStorage) return '';
     const file = secretFile(userDataPath);
+    const unsealed = unsealedKey(file);
+    if (!(await safeStorage.isAsyncEncryptionAvailable())) return unsealed || (fs.existsSync(file) ? '' : makeUnsealedKey(userDataPath));
+    if (unsealed) {
+      // A keyring that says no (its prompt was dismissed) leaves the key as it was, still good.
+      await safeStorage
+        .encryptStringAsync(unsealed)
+        .then((sealed) => writeKeyFile(userDataPath, sealed))
+        .catch(() => {});
+      return unsealed;
+    }
     if (fs.existsSync(file)) {
       const { result, shouldReEncrypt } = await safeStorage.decryptStringAsync(fs.readFileSync(file));
       if (!isSecret(result)) return '';
@@ -137,7 +165,7 @@ function isObfuscatedOnly(userDataPath) {
     const prefix = Buffer.alloc(3);
     fs.readSync(fd, prefix, 0, 3, 0);
     fs.closeSync(fd);
-    return prefix.toString('latin1') === 'v10';
+    return ['v10', UNSEALED.slice(0, 3)].includes(prefix.toString('latin1'));
   } catch {
     return true;
   }

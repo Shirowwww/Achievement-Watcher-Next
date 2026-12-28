@@ -49,9 +49,13 @@ function keepsExpired() {
   return !!(mode && mode.keepExpired);
 }
 
+// A date in the future (the PC's clock was ahead that day) is no date: what it stamps is due again.
+const CLOCK_SLACK_MS = 5 * 60 * 1000;
+const youngerThan = (ageMs, ttlMs) => ageMs >= -CLOCK_SLACK_MS && ageMs < ttlMs;
+
 // Whether a cached copy `ageMs` old is served as it is; only call it when a copy exists.
 function isFresh(ageMs, ttlMs) {
-  return ageMs < ttlMs || keepsExpired();
+  return youngerThan(ageMs, ttlMs) || keepsExpired();
 }
 
-module.exports = { run, keepsExpired, isFresh };
+module.exports = { run, youngerThan, keepsExpired, isFresh };

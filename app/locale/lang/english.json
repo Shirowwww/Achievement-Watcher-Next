@@ -3041,6 +3041,7 @@
     "ubisoft-connected": "Ubisoft account connected.",
     "ubisoft-failed": "Ubisoft sign-in failed",
     "ubisoft-timeout": "The sign-in window stayed open too long and was closed.",
+    "account-vpn-hint": "If you use a VPN, it may be the cause: try again without it.",
     "ubisoft-no-keyring": "No system keyring could protect the session, so the sign-in was not kept.",
     "ubisoft-disconnected": "Ubisoft account disconnected.",
     "ubisoft-importing": "Importing the Ubisoft library…",

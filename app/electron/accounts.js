@@ -16,6 +16,7 @@ const path = require('path');
 // Its handlers register with this file's; its auth modules load only when one runs.
 const ubisoftAccount = require('./ubisoftAccount.js');
 const gogAccount = require('./gogAccount.js');
+const { loadSignInPage } = require('./signInWindow.js');
 
 let userData = '';
 let debug = null;
@@ -44,7 +45,7 @@ function register(context) {
   (util/refreshPass.js). Every import is incremental (a game is fetched again only when the account
   says it moved), so following it every six hours costs a handful of requests.
 */
-const { stampTime, importIncomplete, createRetries } = require('../util/accountStamp.js');
+const { stampTime, isDue, importIncomplete, createRetries } = require('../util/accountStamp.js');
 const { retryAfterToMs } = require('../util/networkCircuit.js');
 const retryLater = createRetries({ log: (line) => debug.log(line) });
 const PSN_LIBRARY_EVERY_MS = 6 * 60 * 60 * 1000;
@@ -71,12 +72,15 @@ function writeAccountStamp(name, result) {
   }
 }
 
-const accountRefreshDue = (name) => Date.now() - Number(readAccountStamps()[name] || 0) > ACCOUNT_LIBRARY_EVERY_MS;
+const accountRefreshDue = (name) => isDue(readAccountStamps()[name], ACCOUNT_LIBRARY_EVERY_MS);
 
 function announceLibraryChange(channel, result) {
+  if (Number(result?.created || 0) + Number(result?.updated || 0) + Number(result?.removed || 0) > 0) sendLibraryChanged(channel);
+}
+
+function sendLibraryChanged(channel) {
   const win = getMainWindow();
-  const moved = Number(result?.created || 0) + Number(result?.updated || 0) + Number(result?.removed || 0);
-  if (moved > 0 && win && !win.isDestroyed()) win.webContents.send(channel);
+  if (win && !win.isDestroyed()) win.webContents.send(channel);
 }
 
 // Xbox PC set to "Owned + consoles". The stamp has its own name then, so switching to it imports at once.
@@ -92,16 +96,17 @@ function importXboxLibrary(onProgress) {
     const lang = getConfig()?.achievement?.lang || 'english';
     const includeConsoles = xboxConsolesWanted();
     const onError = (title, err) => debug.log(`[xbox-pc] ${title} not imported: ${errorCode(err)}`);
-    xboxImport = xboxPc
-      .importLibrary({ lang, onProgress, includeConsoles, onError })
+    const running = xboxPc
+      .importLibrary({ lang, onProgress, includeConsoles, onError, onSwitched: () => sendLibraryChanged('xbox-pc:library-changed') })
       .then((result) => {
         const { historyTotal, pcTitles, created, updated, unchanged, skipped, failed } = result;
         debug.log(`[xbox-pc] import in ${lang}: ${pcTitles} of ${historyTotal} title(s) - ${created} created, ${updated} updated, ${unchanged} unchanged, ${skipped} without a list, ${failed} failed`);
         return result;
       })
       .finally(() => {
-        xboxImport = null;
+        if (xboxImport === running) xboxImport = null;
       });
+    xboxImport = running;
   }
   return xboxImport;
 }
@@ -139,15 +144,13 @@ async function refreshRetroAchievementsInBackground() {
 async function refreshPsnInBackground() {
   if (getConfig()?.achievement_source?.psnLibrary === false) return;
   if (!(await psnAuth().status({ userDataDir: userData })).connected) return;
-  const lib = require(path.join(__dirname, '../parser/psnLibrary.js'));
-  lib.setUserDataPath(userData);
+  const lib = psnLibrary();
   const stampFile = path.join(lib.cacheRoot(), 'background.json');
   const stamp = lib.readJson(stampFile) || {};
-  if (!psnImport && Date.now() - Number(stamp.libraryAt || 0) > PSN_LIBRARY_EVERY_MS) {
+  if (!psnImport && isDue(stamp.libraryAt, PSN_LIBRARY_EVERY_MS)) {
     const result = await runPsnImport(null);
     lib.writeJson(stampFile, { ...stamp, libraryAt: stampTime(result, PSN_LIBRARY_EVERY_MS) });
-    const win = getMainWindow();
-    if (result.created + result.updated > 0 && win && !win.isDestroyed()) win.webContents.send('psn:library-changed');
+    announceLibraryChange('psn:library-changed', result);
   }
   await psnCatalog().refreshInBackground(psnCatalogOptions());
 }
@@ -196,9 +199,8 @@ async function englishAchievements(links, appid) {
 
 // No account: the public archive and Exophase stand in for Sony, on their own daily budget.
 async function linkPsnGamesWithoutAccount(games, { pictures = false } = {}) {
-  const lib = require(path.join(__dirname, '../parser/psnLibrary.js'));
+  psnLibrary();
   const links = require(path.join(__dirname, '../parser/psnTrophyLink.js'));
-  lib.setUserDataPath(userData);
   const linked = await require(path.join(__dirname, '../parser/psnPublicLink.js')).linkGames(games, {
     lang: psnCatalogOptions().lang,
     pictures,
@@ -212,7 +214,7 @@ async function linkPsnGamesWithoutAccount(games, { pictures = false } = {}) {
 async function linkPsnGames(games, { withoutAccount = true, pictures = false } = {}) {
   if (!(await psnAuth().status({ userDataDir: userData })).connected) return withoutAccount ? linkPsnGamesWithoutAccount(games, { pictures }) : undefined;
   await psnCatalog().refreshInBackground(psnCatalogOptions());
-  const lib = require(path.join(__dirname, '../parser/psnLibrary.js'));
+  const lib = psnLibrary();
   const links = require(path.join(__dirname, '../parser/psnTrophyLink.js'));
   const ctx = await lib.createContext(psnCatalogOptions());
   const englishCtx = String(ctx.locale).startsWith('en') ? null : await lib.createContext({ ...psnCatalogOptions(), locale: 'en-US' });
@@ -373,10 +375,11 @@ ipcMain.handle('epic:logout', async () => {
 });
 
 let epicLoginWindow = null;
+let epicExchanging = false;
 ipcMain.handle('epic:login', async () => {
   const epicAuth = require(path.join(app.getAppPath(), 'util/epicAuth.js'));
-  if (epicLoginWindow && !epicLoginWindow.isDestroyed()) {
-    epicLoginWindow.focus();
+  if (epicExchanging || (epicLoginWindow && !epicLoginWindow.isDestroyed())) {
+    if (epicLoginWindow && !epicLoginWindow.isDestroyed()) epicLoginWindow.focus();
     return { ok: false, error: 'login-already-open' };
   }
   const loginUrl = epicAuth.buildEpicLoginUrl();
@@ -387,6 +390,7 @@ ipcMain.handle('epic:login', async () => {
     const finish = (result) => {
       if (settled) return;
       settled = true;
+      epicExchanging = false;
       if (epicLoginWindow && !epicLoginWindow.isDestroyed()) epicLoginWindow.destroy();
       epicLoginWindow = null;
       resolve(result);
@@ -434,25 +438,33 @@ ipcMain.handle('epic:login', async () => {
     const tryCapture = async (contents) => {
       const wc = contents && !contents.isDestroyed() ? contents : epicLoginWindow && !epicLoginWindow.isDestroyed() ? epicLoginWindow.webContents : null;
       if (settled || !wc) return;
+      let exchanging = false;
       try {
         // Fetch the redirect endpoint through the login window's session so cookies behave like
         // the page's own fetch, without splicing the URL into an injected script.
         const res = await wc.session.fetch(redirectUrl, { credentials: 'include' });
         const json = await res.json().catch(() => ({}));
         const code = (json && (json.authorizationCode || json.code)) || '';
-        if (code) {
+        if (code && !settled && !epicExchanging) {
+          epicExchanging = exchanging = true;
           const token = await epicAuth.authenticateEpicWithCode(code, { userDataDir: userData, tokenSecret: appSecret() });
           debug.log('[epic] account connected');
           finish({ ok: true, accountId: epicAuth.normalizeEpicAccountId(token && token.account_id), displayName: (token && token.displayName) || '' });
         }
       } catch (err) {
         debug.log(`[epic] auth code capture failed: ${err.message || err}`);
+        if (!exchanging) return;
+        epicExchanging = false;
+        if (!epicLoginWindow || epicLoginWindow.isDestroyed()) finish({ ok: false, error: 'window-closed' });
       }
     };
 
     attachCapture(epicLoginWindow.webContents);
-    epicLoginWindow.on('closed', () => finish({ ok: false, error: 'window-closed' }));
-    epicLoginWindow.loadURL(loginUrl).catch((err) => finish({ ok: false, error: String(err && err.message ? err.message : err) }));
+    // Once the code is being traded the account connects whatever the window does: its result is the answer.
+    epicLoginWindow.on('closed', () => {
+      if (!epicExchanging) finish({ ok: false, error: 'window-closed' });
+    });
+    loadSignInPage(epicLoginWindow, loginUrl, () => epicExchanging && !settled, (err) => finish({ ok: false, error: String(err && err.message ? err.message : err) }));
   });
 });
 
@@ -584,10 +596,11 @@ ipcMain.handle('steam:library', async () => {
 });
 
 let steamLoginWindow = null;
+let steamExchanging = false;
 ipcMain.handle('steam:login', async () => {
   const { steamAuth, sessionFile, tokenSecret } = steamAuthOptions();
-  if (steamLoginWindow && !steamLoginWindow.isDestroyed()) {
-    steamLoginWindow.focus();
+  if (steamExchanging || (steamLoginWindow && !steamLoginWindow.isDestroyed())) {
+    if (steamLoginWindow && !steamLoginWindow.isDestroyed()) steamLoginWindow.focus();
     return { ok: false, error: 'login-already-open' };
   }
   const steamSession = session.fromPartition(steamAuth.STEAM_SESSION_PARTITION);
@@ -620,7 +633,8 @@ ipcMain.handle('steam:login', async () => {
     steamLoginWindow.on('page-title-updated', (event) => event.preventDefault());
     steamLoginWindow.on('closed', () => {
       steamLoginWindow = null;
-      finish({ ok: false, error: 'login-cancelled' });
+      // Past the point where the store knows the account, it connects: its own result is the answer.
+      if (!steamExchanging) finish({ ok: false, error: 'login-cancelled' });
     });
 
     // Valve's own login page, AW injects no script. The session cookie appears before the store
@@ -633,7 +647,8 @@ ipcMain.handle('steam:login', async () => {
       try {
         const cookies = await steamSession.cookies.get({ name: steamAuth.STEAM_LOGIN_COOKIE });
         const steamid = steamAuth.steamIdFromLoginCookie(cookies[0] && cookies[0].value);
-        if (!steamid) return;
+        if (settled || !steamid) return;
+        steamExchanging = true;
         // Every call is signed with these cookies, so the sign-in only counts once the store takes them.
         await steamSessionProbe(steamAuth, steamSession, steamid);
         const persona = await steamAuth.fetchPersona('', steamid, { session: steamSession });
@@ -648,6 +663,8 @@ ipcMain.handle('steam:login', async () => {
         debug.log(`[steam] sign-in not complete yet: ${err && err.message ? err.message : err}`);
       } finally {
         capturing = false;
+        steamExchanging = false;
+        if (!steamLoginWindow) finish({ ok: false, error: 'login-cancelled' });
       }
     };
 
@@ -658,12 +675,13 @@ ipcMain.handle('steam:login', async () => {
 
     steamLoginWindow.webContents.on('did-navigate', tryCapture);
     steamLoginWindow.webContents.on('did-navigate-in-page', tryCapture);
-    steamLoginWindow.loadURL(steamAuth.STEAM_LOGIN_URL);
+    loadSignInPage(steamLoginWindow, steamAuth.STEAM_LOGIN_URL, () => steamExchanging && !settled, (err) => finish({ ok: false, error: errorCode(err) }));
   });
 });
 
 // Xbox PC connection and library import
 let xboxLoginWindow = null;
+let xboxExchanging = false;
 ipcMain.handle('xbox-pc:status', async () => {
   try {
     const xboxPc = require(path.join(__dirname, '../parser/xboxPc.js'));
@@ -688,17 +706,17 @@ ipcMain.handle('xbox-pc:disconnect', async () => {
 ipcMain.handle('xbox-pc:login', async () => {
   const xboxPc = require(path.join(__dirname, '../parser/xboxPc.js'));
   xboxPc.setUserDataPath(userData);
-  if (xboxLoginWindow && !xboxLoginWindow.isDestroyed()) {
-    xboxLoginWindow.focus();
+  if (xboxExchanging || (xboxLoginWindow && !xboxLoginWindow.isDestroyed())) {
+    if (xboxLoginWindow && !xboxLoginWindow.isDestroyed()) xboxLoginWindow.focus();
     return { ok: false, error: 'login-already-open' };
   }
   return new Promise((resolve) => {
     let settled = false;
-    let exchanging = false;
     let pollTimer = null;
     const finish = (result) => {
       if (settled) return;
       settled = true;
+      xboxExchanging = false;
       if (pollTimer) clearInterval(pollTimer);
       if (xboxLoginWindow && !xboxLoginWindow.isDestroyed()) xboxLoginWindow.destroy();
       xboxLoginWindow = null;
@@ -722,7 +740,7 @@ ipcMain.handle('xbox-pc:login', async () => {
           : xboxLoginWindow && !xboxLoginWindow.isDestroyed()
             ? xboxLoginWindow.webContents
             : null;
-      if (settled || exchanging || !wc) return;
+      if (settled || xboxExchanging || !wc) return;
       // Navigation events carry the redirect URL before it commits; fall back to the current URL
       // for flows that never surface a navigation event (blocked localhost load).
       const result = xboxPc.extractXboxDirectAuthResult(url || wc.getURL(), state);
@@ -732,10 +750,13 @@ ipcMain.handle('xbox-pc:login', async () => {
         return;
       }
       // The code works once: the poll and the other navigation events report the same one.
-      exchanging = true;
+      xboxExchanging = true;
       xboxPc
         .completeXboxDirectAuthentication(result)
-        .then((auth) => finish({ ok: true, gamertag: auth.gamertag || '', xuid: auth.xuid || '' }))
+        .then((auth) => {
+          xboxImport = null; // an import still running is the previous account's: the next one starts afresh
+          return finish({ ok: true, gamertag: auth.gamertag || '', xuid: auth.xuid || '' });
+        })
         .catch((err) => finish({ ok: false, error: String(err && err.message ? err.message : err) }));
     };
     xboxLoginWindow = new BrowserWindow({
@@ -779,16 +800,17 @@ ipcMain.handle('xbox-pc:login', async () => {
     }));
     xboxLoginWindow.webContents.on('did-create-window', (childWindow) => attach(childWindow.webContents));
     attach(xboxLoginWindow.webContents);
-    xboxLoginWindow.on('closed', () => finish({ ok: false, error: 'window-closed' }));
+    // Once the code is being traded the account connects whatever the window does: its result is the answer.
+    xboxLoginWindow.on('closed', () => {
+      if (!xboxExchanging) finish({ ok: false, error: 'window-closed' });
+    });
     // Safety net: some flows end on a redirect the navigation events never surface (blocked
     // localhost load); poll the current URL until the user closes the window.
     pollTimer = setInterval(() => {
       for (const wc of trackedContents) tryCapture(wc);
     }, 400);
-    xboxLoginWindow.loadURL(loginUrl).catch((err) => {
-      // An account already signed in lands on the localhost callback at once: that load fails by design.
-      if (!exchanging) finish({ ok: false, error: String(err && err.message ? err.message : err) });
-    });
+    // An account already signed in lands on the localhost callback at once: that load fails by design.
+    loadSignInPage(xboxLoginWindow, loginUrl, () => xboxExchanging && !settled, (err) => finish({ ok: false, error: String(err && err.message ? err.message : err) }));
   });
 });
 
@@ -879,8 +901,28 @@ ipcMain.handle('psn:status', async () => {
   }
 });
 
+function psnLibrary() {
+  const library = require(path.join(__dirname, '../parser/psnLibrary.js'));
+  library.setUserDataPath(userData);
+  return library;
+}
+
+// Owns the lists of a sign-in Sony never named, so no other account takes them.
+const UNNAMED_PSN_ACCOUNT = 'unnamed';
+
+// Signs the lists of the account being signed out or replaced, so the next one does not take them.
+function claimPsnLibrary(account) {
+  try {
+    psnLibrary().claimLibrary(account);
+  } catch (err) {
+    debug.log(`[psn] could not note whose library this is: ${errorCode(err)}`);
+  }
+}
+
 ipcMain.handle('psn:logout', async () => {
   try {
+    const { saved, accountId, onlineId } = psnAuth().savedIdentity({ userDataDir: userData });
+    claimPsnLibrary(accountId || onlineId || (saved && UNNAMED_PSN_ACCOUNT));
     await psnAuth().clear({ userDataDir: userData });
     return { ok: true };
   } catch (err) {
@@ -889,7 +931,7 @@ ipcMain.handle('psn:logout', async () => {
 });
 
 function psnCatalog() {
-  require(path.join(__dirname, '../parser/psnLibrary.js')).setUserDataPath(userData);
+  psnLibrary();
   return require(path.join(__dirname, '../parser/psnCatalog.js'));
 }
 const psnCatalogOptions = () => ({ lang: getConfig()?.achievement?.lang || 'english', authOptions: { userDataDir: userData } });
@@ -942,19 +984,21 @@ let psnImport = null;
 // A second click, or the background check, while an import runs joins it rather than doubling every request.
 function runPsnImport(sender, force = false) {
   if (!psnImport) {
-    const psnLibrary = require(path.join(__dirname, '../parser/psnLibrary.js'));
-    psnLibrary.setUserDataPath(userData);
-    psnImport = psnLibrary
-      .importLibrary({
+    const running = psnAuth()
+      .accountId({ userDataDir: userData })
+      .then((account) => psnLibrary().importLibrary({
+        account,
         force,
+        onSwitched: () => sendLibraryChanged('psn:library-changed'),
         ...psnCatalogOptions(),
         onProgress: (p) => {
           if (sender && !sender.isDestroyed()) sender.send('psn:import-progress', p);
         },
-      })
+      }))
       .finally(() => {
-        psnImport = null;
+        if (psnImport === running) psnImport = null;
       });
+    psnImport = running;
   }
   return psnImport;
 }
@@ -1008,8 +1052,7 @@ const consoleRequest = (request = {}) => ({
 // One FTP job at a time, whether a whole import or one game's update.
 async function runConsoleImport(options) {
   if (consoleImport) throw Object.assign(new Error('ftp-busy'), { code: 'ftp-busy' });
-  const psnLibrary = require(path.join(__dirname, '../parser/psnLibrary.js'));
-  psnLibrary.setUserDataPath(userData);
+  psnLibrary();
   consoleImport = consoleFtp()
     .importFromConsole({
       ...options,
@@ -1059,10 +1102,9 @@ ipcMain.handle('psn:console-saved', () => savedConsoles());
 
 // One game read again from the console it came from, through that console's saved address.
 ipcMain.handle('psn:console-update', async (_event, appid) => {
-  const psnLibrary = require(path.join(__dirname, '../parser/psnLibrary.js'));
-  psnLibrary.setUserDataPath(userData);
-  const listId = psnLibrary.normalizeListId(String(appid || ''));
-  const meta = (listId && (psnLibrary.readSchema(listId) || {}).meta) || {};
+  const library = psnLibrary();
+  const listId = library.normalizeListId(String(appid || ''));
+  const meta = (listId && (library.readSchema(listId) || {}).meta) || {};
   const saved = savedConsoles()[meta.console];
   if (!meta.console || !saved || !saved.host) return { ok: false, error: 'ftp-console-unknown' };
   try {
@@ -1214,9 +1256,16 @@ ipcMain.handle('switch:console-saved', () => {
 
 // Never rejects (a rejection would leave the sign-in window open for good) and never logs the NPSSO.
 async function psnSignIn(npsso) {
+  const before = psnAuth().savedIdentity({ userDataDir: userData });
   const result = await psnAuth()
     .signIn(npsso, { userDataDir: userData })
     .catch((err) => ({ ok: false, error: errorCode(err) }));
+  if (result.ok) {
+    psnImport = null; // an import still running may be another account's
+    // A sign-in saved before the number was kept only has the name: the same name is the same account.
+    const after = psnAuth().savedIdentity({ userDataDir: userData });
+    claimPsnLibrary(before.accountId || (before.onlineId && before.onlineId === after.onlineId && after.accountId) || before.onlineId || (before.saved && UNNAMED_PSN_ACCOUNT));
+  }
   debug.log(result.ok ? '[psn] account connected' : `[psn] sign-in failed: ${result.error}`);
   return result;
 }
@@ -1232,20 +1281,21 @@ ipcMain.handle('psn:login-npsso', async (_event, input) => {
 });
 
 let psnLoginWindow = null;
+let psnExchanging = false;
 ipcMain.handle('psn:login', async () => {
-  if (psnLoginWindow && !psnLoginWindow.isDestroyed()) {
-    psnLoginWindow.focus();
+  if (psnExchanging || (psnLoginWindow && !psnLoginWindow.isDestroyed())) {
+    if (psnLoginWindow && !psnLoginWindow.isDestroyed()) psnLoginWindow.focus();
     return { ok: false, error: 'login-already-open' };
   }
   const loginSession = session.fromPartition(PSN_LOGIN_PARTITION);
   loginSession.setUserAgent(require('./chromeUserAgent.js').chromeUserAgent());
   return new Promise((resolve) => {
     let settled = false;
-    let trading = false;
     let pollTimer = null;
     const finish = (result) => {
       if (settled) return;
       settled = true;
+      psnExchanging = false;
       clearInterval(pollTimer);
       if (psnLoginWindow && !psnLoginWindow.isDestroyed()) psnLoginWindow.destroy();
       psnLoginWindow = null;
@@ -1253,10 +1303,10 @@ ipcMain.handle('psn:login', async () => {
       resolve(result);
     };
     const tryCapture = async () => {
-      if (settled || trading) return;
+      if (settled || psnExchanging) return;
       const npsso = psnAuth().npssoFromCookies(await loginSession.cookies.get({ name: 'npsso' }).catch(() => []));
-      if (!npsso) return;
-      trading = true;
+      if (settled || psnExchanging || !npsso) return;
+      psnExchanging = true;
       finish(await psnSignIn(npsso));
     };
 
@@ -1290,8 +1340,11 @@ ipcMain.handle('psn:login', async () => {
     psnLoginWindow.webContents.on('did-navigate-in-page', tryCapture);
     // The sign-in can finish in a request that moves no page, so the cookie jar is also looked at.
     pollTimer = setInterval(tryCapture, PSN_POLL_MS);
-    psnLoginWindow.on('closed', () => finish({ ok: false, error: 'window-closed' }));
-    psnLoginWindow.loadURL(psnAuth().SIGN_IN_URL).catch((err) => finish({ ok: false, error: errorCode(err) }));
+    // Once the code is being traded the account connects whatever the window does: its result is the answer.
+    psnLoginWindow.on('closed', () => {
+      if (!psnExchanging) finish({ ok: false, error: 'window-closed' });
+    });
+    loadSignInPage(psnLoginWindow, psnAuth().SIGN_IN_URL, () => psnExchanging && !settled, (err) => finish({ ok: false, error: errorCode(err) }));
   });
 });
 

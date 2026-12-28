@@ -125,8 +125,7 @@ async function signIn(npsso, options = {}) {
     const code = await codeFromNpsso(config, npsso);
     if (!code) return { ok: false, error: 'psn-code-refused' };
     const tokens = await requestTokens(config, { code, redirect_uri: REDIRECT_URI, grant_type: 'authorization_code' });
-    const onlineId = await fetchOnlineId(config, tokens.access_token);
-    writeTokens(config, { ...tokens, npsso, ...(onlineId ? { online_id: onlineId } : {}) });
+    writeTokens(config, { ...tokens, npsso, ...(await fetchIdentity(config, tokens.access_token)) });
     retryAfter.delete(config.file);
     return { ok: true };
   } catch (err) {
@@ -178,7 +177,7 @@ async function renew(config, tokens) {
     writeTokens(config, { ...tokens, npsso: undefined, refresh_expires_at: 0 });
     return null;
   }
-  const renewed = { ...fresh, npsso, online_id: tokens.online_id };
+  const renewed = { ...fresh, npsso, online_id: tokens.online_id, account_id: tokens.account_id };
   writeTokens(config, renewed);
   return renewed;
 }
@@ -216,26 +215,53 @@ async function accessToken(options = {}) {
   }
 }
 
-// The account's online id, for the "Connected: <name>" line: two requests, so it is kept with the tokens.
-async function fetchOnlineId(config, token) {
+// Sony's number for the account, which never changes, and its online id, for the "Connected: <name>"
+// line. Two requests, so both are kept with the tokens; what Sony did not say is left out.
+async function fetchIdentity(config, token) {
+  const identity = {};
   const get = async (url) => {
     const res = await config.fetchImpl(url, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, signal: AbortSignal.timeout(NAME_TIMEOUT_MS) });
     return res.ok ? res.json() : null;
   };
   try {
     const summary = await get(`${TROPHY_API}/users/me/trophySummary`);
-    const accountId = String((summary && summary.accountId) || '');
-    if (!ACCOUNT_ID_RE.test(accountId)) return '';
-    const profile = await get(`${PROFILE_API}/${accountId}/profiles`);
+    const number = String((summary && summary.accountId) || '');
+    if (!ACCOUNT_ID_RE.test(number)) return identity;
+    identity.account_id = number;
+    const profile = await get(`${PROFILE_API}/${number}/profiles`);
     const onlineId = String((profile && profile.onlineId) || '');
-    return ONLINE_ID_RE.test(onlineId) ? onlineId : '';
+    if (ONLINE_ID_RE.test(onlineId)) identity.online_id = onlineId;
   } catch {
-    return '';
+    /* offline: asked again later */
   }
+  return identity;
+}
+
+async function learnIdentity(config, options) {
+  const token = await accessToken(options).catch(() => '');
+  const identity = token ? await fetchIdentity(config, token) : {};
+  const current = readTokens(config);
+  if (!current || (current.account_id && identity.account_id && current.account_id !== identity.account_id)) return {};
+  const known = { online_id: current.online_id, account_id: current.account_id, ...identity };
+  if (Object.keys(identity).length) writeTokens(config, { ...current, ...known });
+  return known;
+}
+
+// Who the saved sign-in belongs to, as far as it is known without asking Sony.
+function savedIdentity(options = {}) {
+  const tokens = readTokens(settings(options));
+  return { saved: !!tokens, accountId: tokens?.account_id || '', onlineId: tokens?.online_id || '' };
+}
+
+// Sony's number for the account. Without it an import could not tell whose trophies it writes.
+async function accountId(options = {}) {
+  const id = savedIdentity(options).accountId || (await learnIdentity(settings(options), options)).account_id;
+  if (!id) throw new Error((await accessToken(options)) ? 'psn-unreachable' : 'psn-not-connected');
+  return id;
 }
 
 // Accounts connected before the name was kept are asked once per run, so a failing lookup is not retried on every repaint.
-const onlineIdLookedUp = new Set();
+const identityLookedUp = new Set();
 
 async function status(options = {}) {
   const config = settings(options);
@@ -251,12 +277,9 @@ async function status(options = {}) {
   const connected = !!tokens && (tokens.refresh_expires_at > config.now() || (offline && !!tokens.npsso));
   if (!connected) return { connected };
   let onlineId = tokens.online_id || '';
-  if (!onlineId && !onlineIdLookedUp.has(config.file)) {
-    onlineIdLookedUp.add(config.file);
-    const token = await accessToken(options).catch(() => '');
-    onlineId = token ? await fetchOnlineId(config, token) : '';
-    const current = readTokens(config);
-    if (onlineId && current) writeTokens(config, { ...current, online_id: onlineId });
+  if (!(onlineId && tokens.account_id) && !identityLookedUp.has(config.file)) {
+    identityLookedUp.add(config.file);
+    onlineId = (await learnIdentity(config, options)).online_id || onlineId;
   }
   return onlineId ? { connected, onlineId } : { connected };
 }
@@ -295,4 +318,4 @@ async function trophyRates({ npCommId, service } = {}, options = {}) {
   }
 }
 
-module.exports = { SIGN_IN_URL, SSOCOOKIE_URL, authFile, npssoFromCookies, npssoFromInput, signIn, accessToken, status, clear, trophyRates };
+module.exports = { SIGN_IN_URL, SSOCOOKIE_URL, authFile, npssoFromCookies, npssoFromInput, signIn, accessToken, accountId, savedIdentity, status, clear, trophyRates };

@@ -153,8 +153,9 @@ function readSet(set) {
   error from EA stops the import with its code ('ea-reconnect', 'ea-unreachable', 'ea-refused');
   what earlier imports wrote stays.
 */
-async function importLibrary({ gql, playerPsd, lang = 'english', onProgress = null, now = Date.now } = {}) {
+async function importLibrary({ gql, playerPsd, lang = 'english', onProgress = null, onSwitched = null, now = Date.now } = {}) {
   if (typeof gql !== 'function' || !/^\d{1,20}$/.test(String(playerPsd || ''))) throw failure('ea-not-connected');
+  if (ea.useAccount(playerPsd)) onSwitched?.();
   const progress = (step, current, total) => onProgress && onProgress({ step, current, total });
   const locale = localeFor(lang);
 
@@ -190,6 +191,7 @@ async function importLibrary({ gql, playerPsd, lang = 'english', onProgress = nu
     progress('achievements', done, setIds.length + withoutSet.length);
   }
 
+  if (!ea.holdsAccount(playerPsd)) throw failure('ea-not-connected');
   const result = { owned: new Set(owned.map((g) => g.offerId)).size, games: 0, created: 0, updated: 0 };
   const seen = new Set();
   for (const { set, game } of sets) {

@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const psnLibrary = require('../../app/parser/psnLibrary.js');
+const { whileLocked } = require('../helpers/failingFile.js');
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-psn-library-'));
 after(() => fs.rmSync(temp, { recursive: true, force: true }));
@@ -165,6 +166,14 @@ test('a second import skips the lists that did not move, and never loses an unlo
   const forced = await run(second.fetchImpl, { force: true });
   assert.equal(forced.updated, 2);
   assert.equal(psnLibrary.getAchievements('psn-NPWR11111_00')['0'].Achieved, true);
+});
+
+test('games Sony did not answer about are asked about again at the next import', async () => {
+  await run(sony({ '/titles/trophyTitles?npTitleIds=': () => json({}, 404) }).fetchImpl);
+
+  await run(sony().fetchImpl, { force: true });
+
+  assert.equal(psnLibrary.getGameData('psn-NPWR11111_00').img.portrait, 'https://img/portrait.jpg');
 });
 
 test('a rate limit stops the import with what was done, a refused token stops it outright', async () => {
@@ -347,4 +356,54 @@ test('only well-formed trophy list ids are accepted', () => {
   assert.equal(psnLibrary.normalizeListId('psn-npwr12345_00'), 'NPWR12345_00');
   assert.equal(psnLibrary.normalizeListId('NPWR12345_00/../x'), '');
   assert.equal(psnLibrary.getGameData('psn-../../cfg'), null);
+});
+
+const consoleList = (earned) => ({
+  title: { npCommunicationId: 'NPWR11111_00', npServiceName: 'trophy2', trophyTitlePlatform: 'PS5' },
+  name: 'Astro',
+  img: {},
+  definitions: { trophies: [0, 1].map((trophyId) => ({ trophyId, trophyType: 'bronze', trophyName: `T${trophyId}` })) },
+  groups: null,
+  earned: { trophies: earned.map((trophyId) => ({ trophyId, earned: true, earnedDateTime: '2026-01-01T00:00:00Z' })) },
+  console: 'ps4',
+});
+
+test('unlocks saved for a list survive an update made while their file, or its list, is locked', async () => {
+  await run(sony().fetchImpl);
+  const state = psnLibrary.stateFile('NPWR11111_00');
+  const schema = path.join(path.dirname(state), 'schema.json');
+  const before = fs.readFileSync(state, 'utf8');
+  for (const locked of [state, schema]) {
+    assert.throws(() => whileLocked(locked, () => psnLibrary.writeConsoleList(consoleList([1]))), { code: 'EBUSY' });
+    assert.equal(fs.readFileSync(state, 'utf8'), before);
+  }
+  psnLibrary.writeConsoleList(consoleList([1]));
+  assert.deepEqual(Object.keys(psnLibrary.getAchievements('psn-NPWR11111_00')), ['0', '1']);
+});
+
+test("another PlayStation account never gets the first one's trophies; a console's lists stay", async () => {
+  await run(sony().fetchImpl, { account: 'first' });
+  const fromConsole = {
+    title: { npCommunicationId: 'NPWR33333_00', npServiceName: 'trophy', trophyTitleName: 'Console Game', trophyTitlePlatform: 'PS3' },
+    name: 'Console Game',
+    definitions: { trophies: [{ trophyId: 0, trophyType: 'gold', trophyName: 'Gold' }] },
+    earned: { trophies: [{ trophyId: 0, earned: true, earnedDateTime: '2015-01-01T09:00:00Z' }] },
+    console: 'ps3',
+  };
+  psnLibrary.writeConsoleList(fromConsole);
+  const unlocked = () => Object.fromEntries(psnLibrary.listCachedTitles().map((appid) => [appid, psnLibrary.getGameData(appid).achievement.unlocked]));
+
+  const link = path.join(psnLibrary.cacheRoot(), 'links', '730.json');
+  psnLibrary.writeJson(link, { listId: 'NPWR11111_00' });
+
+  const nothing = { trophies: [{ trophyId: 0, earned: false }] };
+  await run(sony({ 'users/me/npCommunicationIds/NPWR11111_00/': nothing, 'users/me/npCommunicationIds/NPWR22222_00/': nothing }).fetchImpl, { account: 'second' });
+  assert.equal(fs.existsSync(link), true, "the other stores' links stay");
+  assert.deepEqual(unlocked(), { 'psn-NPWR11111_00': 0, 'psn-NPWR22222_00': 0, 'psn-NPWR33333_00': 1 });
+  let switched = 0;
+  const onSwitched = () => (switched += 1);
+  await run(sony({ '/trophyTitles?': { trophyTitles: [] } }).fetchImpl, { account: 'first', onSwitched });
+  await run(sony({ '/trophyTitles?': { trophyTitles: [] } }).fetchImpl, { account: 'first', onSwitched });
+  assert.equal(switched, 1, 'the window is told once that the games changed');
+  assert.deepEqual(unlocked(), { 'psn-NPWR11111_00': 1, 'psn-NPWR22222_00': 1, 'psn-NPWR33333_00': 1 });
 });

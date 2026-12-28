@@ -11,6 +11,8 @@
 
 const { app, ipcMain, BrowserWindow, session, shell } = require('electron');
 const path = require('path');
+const { loadSignInPage } = require('./signInWindow.js');
+const { isDue } = require('../util/accountStamp.js');
 
 const PARTITION = 'gog-login';
 const LOGIN_TIMEOUT_MS = 10 * 60 * 1000;
@@ -195,7 +197,7 @@ async function refreshLibrary({ keepExpired = false } = {}) {
   if (!state || state.needsReconnect || importing) return { ok: true, skipped: true };
   const cached = library().readLibrary(userData);
   const usable = cached && cached.userId === state.userId && cached.locale === library().localeFor(lang());
-  if (usable && (keepExpired || Date.now() - Number(cached.fetchedAt || 0) < LIBRARY_TTL_MS)) return { ok: true, skipped: true };
+  if (usable && (keepExpired || !isDue(cached.fetchedAt, LIBRARY_TTL_MS))) return { ok: true, skipped: true };
   const result = await runImport(null);
   if (result.changed) notifyLibraryChanged();
   return { ok: true, result };
@@ -334,11 +336,13 @@ ipcMain.handle('gog:submit-code', async (_event, pasted) => {
 });
 
 let loginWindow = null;
+let loginOpening = false;
 ipcMain.handle('gog:login', async () => {
-  if (loginWindow && !loginWindow.isDestroyed()) {
-    loginWindow.focus();
+  if (loginOpening || (loginWindow && !loginWindow.isDestroyed())) {
+    if (loginWindow && !loginWindow.isDestroyed()) loginWindow.focus();
     return { ok: false, error: 'login-already-open' };
   }
+  loginOpening = true;
   // A reconnect starts from an empty session, so a previous sign-in is never taken for the new one.
   await loginSession().clearStorageData().catch(() => {});
   return new Promise((resolve) => {
@@ -348,6 +352,7 @@ ipcMain.handle('gog:login', async () => {
     const finish = (result) => {
       if (settled) return;
       settled = true;
+      loginOpening = false;
       clearTimeout(timeoutTimer);
       if (loginWindow && !loginWindow.isDestroyed()) loginWindow.destroy();
       loginWindow = null;
@@ -388,11 +393,12 @@ ipcMain.handle('gog:login', async () => {
     });
     lockWindow(loginWindow, onRedirect);
     timeoutTimer = setTimeout(() => finish({ ok: false, error: 'login-timeout' }), LOGIN_TIMEOUT_MS);
-    loginWindow.on('closed', () => finish({ ok: false, error: 'window-closed' }));
-    loginWindow.loadURL(auth().SIGN_IN_URL).catch((err) => {
-      // The load is cut short on purpose when GOG redirects to the code.
-      if (!exchanging) finish({ ok: false, error: errorCode(err) });
+    // Once the sign-in is being traded the account connects whatever the window does: its result is the answer.
+    loginWindow.on('closed', () => {
+      if (!exchanging) finish({ ok: false, error: 'window-closed' });
     });
+    // The load is cut short on purpose when GOG redirects to the code.
+    loadSignInPage(loginWindow, auth().SIGN_IN_URL, () => exchanging && !settled, (err) => finish({ ok: false, error: errorCode(err) }));
   });
 });
 

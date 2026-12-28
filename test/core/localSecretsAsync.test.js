@@ -53,14 +53,27 @@ test('the key is made once, read back, and sealed again when a stronger provider
   assert.equal(upgraded.calls.encrypt, 1, 're-sealed under the new provider');
 });
 
-test('no asynchronous encryption, or a key file that will not open, means no key and the file kept', async () => {
-  const userData = makeTempDir('aw-secret-async-none-');
-  assert.equal(await appSecret.ensureSecretAsync(userData, fakeAsyncSafeStorage({ available: false })), '');
-  assert.equal(fs.existsSync(appSecret.secretFile(userData)), false);
+test('with no keyring at all the key is kept unsealed for this user, and sealed once one answers', async () => {
+  const userData = makeTempDir('aw-secret-unsealed-');
+  const none = fakeAsyncSafeStorage({ available: false });
+  const secret = await appSecret.ensureSecretAsync(userData, none);
+  assert.match(secret, /^[0-9a-f]{64}$/);
+  assert.equal(await appSecret.ensureSecretAsync(userData, none), secret, 'the next start reads the same key');
+  assert.equal(appSecret.isObfuscatedOnly(userData), true, 'the user is still told');
+  if (process.platform !== 'win32') assert.equal(fs.statSync(appSecret.secretFile(userData)).mode & 0o777, 0o600);
 
+  const refusing = { ...fakeAsyncSafeStorage(), encryptStringAsync: async () => Promise.reject(new Error('prompt dismissed')) };
+  assert.equal(await appSecret.ensureSecretAsync(userData, refusing), secret, 'a keyring that says no takes nothing away');
+  assert.equal(await appSecret.ensureSecretAsync(userData, fakeAsyncSafeStorage()), secret, 'sign-ins already saved still open');
+  assert.equal(fs.readFileSync(appSecret.secretFile(userData)).includes(secret), false);
+});
+
+test('a key file that will not open means no key and the file kept', async () => {
+  const userData = makeTempDir('aw-secret-async-none-');
   fs.mkdirSync(path.dirname(appSecret.secretFile(userData)), { recursive: true });
   fs.writeFileSync(appSecret.secretFile(userData), 'sealed by another account');
   assert.equal(await appSecret.ensureSecretAsync(userData, fakeAsyncSafeStorage()), '');
+  assert.equal(await appSecret.ensureSecretAsync(userData, fakeAsyncSafeStorage({ available: false })), '');
   assert.equal(fs.readFileSync(appSecret.secretFile(userData), 'utf8'), 'sealed by another account');
 });
 

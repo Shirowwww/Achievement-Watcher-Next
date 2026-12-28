@@ -12,6 +12,8 @@
 const { app, ipcMain, BrowserWindow, session, shell } = require('electron');
 const path = require('path');
 const { chromeUserAgent } = require('./chromeUserAgent.js');
+const { loadSignInPage, TRADE_RETRY_MS } = require('./signInWindow.js');
+const { isDue } = require('../util/accountStamp.js');
 
 const PARTITION = 'ubisoft-login';
 const POLL_MS = 1500;
@@ -181,7 +183,7 @@ async function refreshLibrary({ keepExpired = false } = {}) {
   if (!state || state.needsReconnect || importing) return { ok: true, skipped: true };
   const cached = library().readLibrary(userData);
   const usable = cached && cached.userId === state.userId && cached.locale === library().localeFor(getConfig()?.achievement?.lang);
-  if (usable && (keepExpired || Date.now() - Number(cached.fetchedAt || 0) < LIBRARY_TTL_MS)) return { ok: true, skipped: true };
+  if (usable && (keepExpired || !isDue(cached.fetchedAt, LIBRARY_TTL_MS))) return { ok: true, skipped: true };
   const result = await runImport(null);
   if (result.changed) notifyLibraryChanged();
   return { ok: true, result };
@@ -263,7 +265,9 @@ ipcMain.handle('ubisoft:login', async () => {
   return new Promise((resolve) => {
     let settled = false;
     let reading = false;
+    let exchanging = false;
     let lastTried = '';
+    let retryAt = Infinity;
     let pollTimer = null;
     let timeoutTimer = null;
     const finish = (result) => {
@@ -287,12 +291,15 @@ ipcMain.handle('ubisoft:login', async () => {
       try {
         const values = await contents.executeJavaScriptInIsolatedWorld(READ_WORLD_ID, [{ code: READ_STORAGE }]);
         const captured = auth().sessionFromStorage(values);
-        if (!captured || !auth().isUsable(captured)) return;
-        // A ticket Ubisoft refused once is not sent again on every poll.
-        if (captured.ticket === lastTried) return;
+        if (settled || !captured || !auth().isUsable(captured)) return;
+        // A ticket Ubisoft refused once is not sent again on every poll; one it never saw is, a little later.
+        if (captured.ticket === lastTried && Date.now() < retryAt) return;
         lastTried = captured.ticket;
+        retryAt = Infinity;
+        exchanging = true;
         const opened = await auth().openSession(fetch, { ...captured, needsReconnect: false });
         if (!opened.ok) {
+          if (opened.error === 'ubisoft-unreachable') retryAt = Date.now() + TRADE_RETRY_MS;
           debug.log(`[ubisoft-account] sign-in read but not accepted: ${opened.error}`);
           return;
         }
@@ -309,6 +316,8 @@ ipcMain.handle('ubisoft:login', async () => {
         debug.log(`[ubisoft-account] sign-in not complete yet: ${errorCode(err)}`);
       } finally {
         reading = false;
+        exchanging = false;
+        if (!loginWindow || loginWindow.isDestroyed()) finish({ ok: false, error: 'window-closed' });
       }
     };
 
@@ -333,8 +342,11 @@ ipcMain.handle('ubisoft:login', async () => {
     loginWindow.webContents.on('did-navigate-in-page', tryCapture);
     pollTimer = setInterval(tryCapture, POLL_MS);
     timeoutTimer = setTimeout(() => finish({ ok: false, error: 'login-timeout' }), LOGIN_TIMEOUT_MS);
-    loginWindow.on('closed', () => finish({ ok: false, error: 'window-closed' }));
-    loginWindow.loadURL(auth().SIGN_IN_URL).catch((err) => finish({ ok: false, error: errorCode(err) }));
+    // Once the sign-in is being traded the account connects whatever the window does: its result is the answer.
+    loginWindow.on('closed', () => {
+      if (!exchanging) finish({ ok: false, error: 'window-closed' });
+    });
+    loadSignInPage(loginWindow, auth().SIGN_IN_URL, () => exchanging && !settled, (err) => finish({ ok: false, error: errorCode(err) }));
   });
 });
 

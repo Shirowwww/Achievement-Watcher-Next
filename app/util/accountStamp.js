@@ -1,11 +1,15 @@
 'use strict';
 
+const { youngerThan } = require('./cacheFreshness.js');
+
 const RETRY_MS = 60 * 60 * 1000;
 
 function importIncomplete(result) {
   if (!result) return true;
   return Number(result.failed) > 0 || result.rateLimited === true || Number(result.historyTotal ?? result.total) === 0;
 }
+
+const isDue = (at, everyMs, now = Date.now()) => !youngerThan(now - Number(at || 0), everyMs);
 
 // An import that failed in part or found nothing is due again in an hour, not after the full period.
 function stampTime(result, everyMs, now = Date.now()) {
@@ -27,4 +31,4 @@ function createRetries({ setTimer = setTimeout, log = () => {} } = {}) {
   };
 }
 
-module.exports = { stampTime, importIncomplete, createRetries, RETRY_MS };
+module.exports = { stampTime, isDue, importIncomplete, createRetries, RETRY_MS };

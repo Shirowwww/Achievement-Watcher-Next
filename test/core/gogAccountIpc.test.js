@@ -27,6 +27,29 @@ const opened = [];
 const sent = [];
 let storageCleared = 0;
 let userAgentSet = 0;
+const windows = [];
+const { EventEmitter } = require('node:events');
+// A sign-in window that loads nothing and stays open until it is destroyed.
+class FakeWindow extends EventEmitter {
+  constructor() {
+    super();
+    this.webContents = Object.assign(new EventEmitter(), { setWindowOpenHandler() {} });
+    windows.push(this);
+  }
+  isDestroyed() {
+    return this.destroyed === true;
+  }
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.emit('closed');
+  }
+  loadURL() {
+    return new Promise(() => {});
+  }
+  focus() {}
+  show() {}
+}
 const fakeSession = { setUserAgent: () => userAgentSet++, setPermissionRequestHandler() {}, on() {}, clearStorageData: async () => storageCleared++ };
 const originalLoad = Module._load;
 Module._load = function withFakeElectron(request, parent, isMain) {
@@ -34,7 +57,7 @@ Module._load = function withFakeElectron(request, parent, isMain) {
   return {
     app: { getAppPath: () => appDir },
     ipcMain: { handle: (channel, fn) => handlers.set(channel, fn), on() {} },
-    BrowserWindow: function BrowserWindow() {},
+    BrowserWindow: FakeWindow,
     session: { fromPartition: () => fakeSession },
     shell: { openExternal: async (url) => opened.push(url) },
   };
@@ -171,4 +194,20 @@ test('the importer never sends the account token off GOG’s API hosts', async (
   );
   assert.deepEqual(res, { ok: false, error: 'gog-bad-host' });
   assert.equal(asked, 0);
+});
+
+test('a second click while the sign-in window is still being prepared opens no second window', async () => {
+  const first = handlers.get('gog:login')();
+  const second = await Promise.race([handlers.get('gog:login')(), new Promise((resolve) => setTimeout(resolve, 200, 'a second window'))]);
+
+  assert.deepEqual(second, { ok: false, error: 'login-already-open' });
+  assert.equal(windows.length, 1);
+
+  windows[0].destroy();
+  assert.deepEqual(await first, { ok: false, error: 'window-closed' });
+  const again = handlers.get('gog:login')();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(windows.length, 2, 'closing it lets the next click open one');
+  windows[1].destroy();
+  await again;
 });

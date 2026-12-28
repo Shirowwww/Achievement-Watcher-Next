@@ -9,8 +9,10 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { readJsonStoreSync, writeFileAtomicSync } = require('../util/replaceFile.js');
 const { mapLimit } = require('../util/onboardingDetect.js');
+const accountShelf = require('../util/accountShelf.js');
+const { youngerThan } = require('../util/cacheFreshness.js');
 
 const SOURCE = 'PlayStation Network';
 const DATA_TYPE = 'psnLibrary';
@@ -89,13 +91,14 @@ function writeJson(file, value) {
   writeFileAtomicSync(file, JSON.stringify(value, null, 2));
 }
 
-function readSchema(listId) {
-  const schema = readJson(schemaFile(listId));
+// `read` is readJsonStoreSync before a write: a locked file is then thrown, never merged as an empty one.
+function readSchema(listId, read = readJson) {
+  const schema = read(schemaFile(listId));
   return schema && schema.achievement && Array.isArray(schema.achievement.list) ? schema : null;
 }
 
-function readState(listId) {
-  const state = readJson(stateFile(listId));
+function readState(listId, read = readJson) {
+  const state = read(stateFile(listId));
   return state && typeof state === 'object' && !Array.isArray(state) ? state : {};
 }
 
@@ -183,6 +186,8 @@ async function mapTitleIds(ctx, titleIds) {
     async (batch) => {
       try {
         const answer = await psnRequest(ctx, `${API_ROOT}/trophy/v1/users/me/titles/trophyTitles?npTitleIds=${batch.join(',')}`);
+        // A 404 says nothing about any of these games: they are asked about again next time.
+        if (!answer) return;
         for (const id of batch) known[id] = '';
         for (const entry of (answer && answer.titles) || []) {
           const listId = normalizeListId(entry && entry.trophyTitles && entry.trophyTitles[0] && entry.trophyTitles[0].npCommunicationId);
@@ -332,13 +337,22 @@ function mergeState(previous, fresh, schemaList) {
 function writeGame(record, meta, { replaceState = false } = {}) {
   const { schema, state } = buildGameRecord(record);
   if (!schema.listId || schema.achievement.list.length === 0) return null;
-  const previous = readSchema(schema.listId);
+  const previous = readSchema(schema.listId, readJsonStoreSync);
+  const unlocks = replaceState ? state : mergeState(readState(schema.listId, readJsonStoreSync), state, schema.achievement.list);
   // A picture the store stopped returning keeps the one found last time.
   if (previous && previous.img) schema.img = { ...previous.img, ...schema.img };
   schema.meta = { ...meta, fetchedAt: Date.now() };
   writeJson(schemaFile(schema.listId), schema);
-  writeJson(stateFile(schema.listId), replaceState ? state : mergeState(readState(schema.listId), state, schema.achievement.list));
+  writeJson(stateFile(schema.listId), unlocks);
   return { schema, created: !previous };
+}
+
+// A list read off a console, or added from the catalog, is nobody's in particular: it stays. So do
+// the folders beside the lists, such as the links of the other stores' games.
+function cameFromAccount(listId) {
+  if (normalizeListId(listId) !== listId) return false;
+  const { console: fromConsole, added } = (readSchema(listId) || {}).meta || {};
+  return !fromConsole && !added;
 }
 
 const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -363,8 +377,8 @@ function sameConsoleList(previous, schema, meta) {
 function writeConsoleList(record) {
   const { schema, state } = buildGameRecord(record);
   if (!schema.listId || schema.achievement.list.length === 0) return null;
-  const previous = readSchema(schema.listId);
-  const saved = readState(schema.listId);
+  const previous = readSchema(schema.listId, readJsonStoreSync);
+  const saved = readState(schema.listId, readJsonStoreSync);
   if (previous && !(previous.meta && previous.meta.console)) {
     const merged = mergeState(saved, state, previous.achievement.list);
     if (sameJson(merged, saved)) return { schema: previous, created: false, unchanged: true };
@@ -510,8 +524,10 @@ function sameGameLists(appids) {
 // A change of app language counts as a change: the trophy texts are fetched in the new one.
 function isFresh(cached, title, locale) {
   const meta = (cached && cached.meta) || {};
-  return meta.lastUpdated === title.lastUpdatedDateTime && meta.locale === locale && Date.now() - Number(meta.fetchedAt || 0) < SCHEMA_MAX_AGE_MS;
+  return meta.lastUpdated === title.lastUpdatedDateTime && meta.locale === locale && youngerThan(Date.now() - Number(meta.fetchedAt || 0), SCHEMA_MAX_AGE_MS);
 }
+
+const claimLibrary = (account) => accountShelf.claimLibrary(cacheRoot(), account);
 
 async function importOne(ctx, title, name, storeInfo) {
   const listId = normalizeListId(title.npCommunicationId);
@@ -519,6 +535,7 @@ async function importOne(ctx, title, name, storeInfo) {
   let img = (storeInfo.get(title.npCommunicationId) || {}).img || {};
   if (!img.header && !(cached && cached.img && cached.img.header)) img = await searchStoreArt(ctx, cleanTitleName(title.trophyTitleName));
   const trophies = await fetchTrophyList(ctx, title);
+  if (ctx.account && !accountShelf.holdsAccount(cacheRoot(), ctx.account)) throw apiError('psn-not-connected');
   return writeGame({ title, name, img, ...trophies }, { lastUpdated: title.lastUpdatedDateTime, locale: ctx.locale });
 }
 
@@ -553,7 +570,8 @@ const publicContext = (options = {}) => ({ token: null, locale: localeFor(option
   where it stopped.
 */
 async function importLibrary(options = {}) {
-  const ctx = await createContext(options);
+  const ctx = { ...(await createContext(options)), account: String(options.account || '') };
+  if (accountShelf.useAccount(cacheRoot(), ctx.account, { belongs: cameFromAccount })) options.onSwitched?.();
   const delayMs = Number.isFinite(options.delayMs) ? options.delayMs : IMPORT_DELAY_MS;
   const titles = await fetchTrophyTitles(ctx);
   const storeInfo = await collectStoreInfo(ctx);
@@ -684,6 +702,7 @@ module.exports = {
   MAX_OFFSET,
   setUserDataPath,
   normalizeListId,
+  claimLibrary,
   cacheRoot,
   stateFile,
   readJson,

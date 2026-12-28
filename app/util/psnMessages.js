@@ -2,12 +2,15 @@
 
 const path = require('path');
 const { t } = require(path.join(__dirname, '../locale/t.js'));
+const { withVpnHint } = require(path.join(__dirname, 'vpnHint.js'));
 
 // Shared by the Settings card and the first-start guide, which drive the same PlayStation import.
 function psnImportErrorText(code) {
   switch (code) {
     case 'psn-not-connected':
-      return t('psn-error-signed-out', 'The PlayStation session has expired: connect the account again.', 'La session PlayStation a expiré : reconnecte le compte.');
+      return withVpnHint(t('psn-error-signed-out', 'The PlayStation session has expired: connect the account again.', 'La session PlayStation a expiré : reconnecte le compte.'));
+    case 'psn-http-403':
+      return withVpnHint(`${t('psn-error', 'PlayStation request failed', 'Échec de la requête PlayStation')}: ${code}.`);
     case 'psn-catalog-empty':
       return t('psn-error-catalog', 'The PlayStation catalog could not be loaded. Try again later.', 'Le catalogue PlayStation n’a pas pu être chargé. Réessaie plus tard.');
     case 'psn-rate-limited':

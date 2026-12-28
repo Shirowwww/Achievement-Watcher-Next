@@ -27,6 +27,8 @@ let getMainWindow = () => null;
 const eaAuth = () => require(path.join(app.getAppPath(), 'util/eaAuth.js'));
 const authOptions = () => ({ userDataDir: userData });
 const { chromeUserAgent } = require('./chromeUserAgent.js');
+const { loadSignInPage, TRADE_RETRY_MS } = require('./signInWindow.js');
+const { isDue } = require('../util/accountStamp.js');
 
 /*
   ea.com's edge refuses Electron's own user agent outright (ERR_HTTP2_PROTOCOL_ERROR on the sign-in
@@ -125,6 +127,26 @@ function accountQuery(state) {
   };
 }
 
+function eaLibrary() {
+  const ea = require(path.join(__dirname, '../parser/ea.js'));
+  ea.setUserDataPath(userData);
+  return ea;
+}
+
+// Signs the games of the account about to be replaced or signed out, so the next one does not take them.
+function claimLibrary() {
+  try {
+    eaLibrary().claimLibrary(eaAuth().readState(authOptions())?.psd);
+  } catch (err) {
+    debug.log(`[ea-account] could not note whose library this is: ${errorCode(err)}`);
+  }
+}
+
+function announceLibraryChange() {
+  const win = getMainWindow();
+  if (win && !win.isDestroyed()) win.webContents.send('ea:library-changed');
+}
+
 let importing = null;
 // A second click, or the background check, while an import runs joins it rather than doubling every request.
 function runImport(sender) {
@@ -132,9 +154,8 @@ function runImport(sender) {
   const state = eaAuth().readState(authOptions());
   if (!state) return Promise.reject(notConnected());
   if (state.needsReconnect) return Promise.reject(Object.assign(new Error('ea-reconnect'), { code: 'ea-reconnect' }));
-  const ea = require(path.join(__dirname, '../parser/ea.js'));
-  ea.setUserDataPath(userData);
-  importing = require(path.join(__dirname, '../parser/eaAccount.js'))
+  eaLibrary();
+  const running = require(path.join(__dirname, '../parser/eaAccount.js'))
     .importLibrary({
       gql: accountQuery(state),
       playerPsd: state.psd,
@@ -142,6 +163,7 @@ function runImport(sender) {
       onProgress: (p) => {
         if (sender && !sender.isDestroyed()) sender.send('ea:import-progress', p);
       },
+      onSwitched: announceLibraryChange,
     })
     .then((result) => {
       if (!stillSignedIn(state)) throw notConnected();
@@ -150,9 +172,10 @@ function runImport(sender) {
       return result;
     })
     .finally(() => {
-      importing = null;
+      if (importing === running) importing = null;
     });
-  return importing;
+  importing = running;
+  return running;
 }
 
 // A step of the refresh pass (util/refreshPass.js).
@@ -160,10 +183,9 @@ async function refreshInBackground() {
   const eaSource = getConfig()?.achievement_source?.ea;
   if (eaSource === false || String(eaSource) === '0') return;
   const state = eaAuth().readState(authOptions());
-  if (!state || state.needsReconnect || Date.now() - Number(state.importedAt || 0) < IMPORT_EVERY_MS) return;
+  if (!state || state.needsReconnect || !isDue(state.importedAt, IMPORT_EVERY_MS)) return;
   const result = await runImport(null);
-  const win = getMainWindow();
-  if (result.created + result.updated > 0 && win && !win.isDestroyed()) win.webContents.send('ea:library-changed');
+  if (result.created + result.updated > 0) announceLibraryChange();
 }
 
 ipcMain.handle('ea:status', () => {
@@ -176,6 +198,7 @@ ipcMain.handle('ea:status', () => {
 
 ipcMain.handle('ea:logout', async () => {
   try {
+    claimLibrary();
     eaAuth().clear(authOptions());
     live = null;
     seeded = false;
@@ -212,6 +235,7 @@ ipcMain.handle('ea:login', async () => {
   return new Promise((resolve) => {
     let settled = false;
     let capturing = false;
+    let exchanging = false;
     let pollTimer = null;
     const finish = (result) => {
       if (settled) return;
@@ -225,28 +249,37 @@ ipcMain.handle('ea:login', async () => {
       resolve(result);
     };
     // Signed in once EA mints a token from the window's cookies and names the player behind it.
-    // EA is only asked again once its cookies changed, not on every tick while the user types.
+    // EA is only asked again once its cookies changed, or a little after it could not be reached.
     let lastJar = '';
+    let retryAt = Infinity;
     const tryCapture = async () => {
       if (settled || capturing) return;
       capturing = true;
       try {
         const jar = JSON.stringify(eaAuth().keepCookies(await loginSession().cookies.get({}).catch(() => [])).map((c) => [c.name, c.value]));
-        if (jar === lastJar || jar === '[]') return;
+        if (jar === '[]' || (jar === lastJar && Date.now() < retryAt)) return;
         lastJar = jar;
+        retryAt = Infinity;
         const minted = await eaAuth().mintToken(sessionFetch);
-        if (!minted.token) return;
+        if (minted.error === 'ea-unreachable') retryAt = Date.now() + TRADE_RETRY_MS;
+        if (settled || !minted.token) return;
+        exchanging = true;
         const res = await eaAuth().graphql(fetch, minted.token, 'query { me { player { psd displayName } } }');
+        if (res.error === 'ea-unreachable') retryAt = Date.now() + TRADE_RETRY_MS;
         const identity = res.ok ? eaAuth().identityFromAnswer({ data: res.data }) : null;
         if (!identity) return;
         live = minted;
+        claimLibrary();
         await saveSession({}, identity);
+        importing = null; // an import still running is the previous account's
         debug.log('[ea-account] account connected');
         finish({ ok: true, displayName: identity.displayName });
       } catch (err) {
         debug.log(`[ea-account] sign-in not complete yet: ${errorCode(err)}`);
       } finally {
         capturing = false;
+        exchanging = false;
+        if (!loginWindow || loginWindow.isDestroyed()) finish({ ok: false, error: 'window-closed' });
       }
     };
 
@@ -275,8 +308,11 @@ ipcMain.handle('ea:login', async () => {
     loginWindow.webContents.on('did-navigate', tryCapture);
     loginWindow.webContents.on('did-navigate-in-page', tryCapture);
     pollTimer = setInterval(tryCapture, POLL_MS);
-    loginWindow.on('closed', () => finish({ ok: false, error: 'window-closed' }));
-    loginWindow.loadURL(eaAuth().SIGN_IN_URL).catch((err) => finish({ ok: false, error: errorCode(err) }));
+    // Once the sign-in is being traded the account connects whatever the window does: its result is the answer.
+    loginWindow.on('closed', () => {
+      if (!exchanging) finish({ ok: false, error: 'window-closed' });
+    });
+    loadSignInPage(loginWindow, eaAuth().SIGN_IN_URL, () => exchanging && !settled, (err) => finish({ ok: false, error: errorCode(err) }));
   });
 });
 

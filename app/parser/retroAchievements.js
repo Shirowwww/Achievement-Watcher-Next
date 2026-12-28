@@ -11,6 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { youngerThan } = require('../util/cacheFreshness.js');
 const { retryAfterToMs } = require('../util/networkCircuit.js');
 const { readJsonStoreSync, writeFileAtomicSync } = require('../util/replaceFile.js');
 
@@ -481,7 +482,7 @@ async function importLibrary(options = {}) {
       cached &&
       cached.meta &&
       cached.meta.fingerprint === fingerprint &&
-      Date.now() - Number(cached.meta.fetchedAt || 0) < SCHEMA_MAX_AGE_MS &&
+      youngerThan(Date.now() - Number(cached.meta.fetchedAt || 0), SCHEMA_MAX_AGE_MS) &&
       hasState(gameId) &&
       earnedCount(before) === (Number(row.NumAwarded) || 0);
     if (fresh && !options.force) {

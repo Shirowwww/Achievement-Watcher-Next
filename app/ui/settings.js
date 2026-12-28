@@ -8,6 +8,7 @@ const settingsFs = require('fs');
 
 const appPath = remote.app.getAppPath();
 const { escapeHtml } = require(path.join(appPath, 'util/escapeHtml.js'));
+const { withVpnHint } = require(path.join(appPath, 'util/vpnHint.js'));
 const settingsToolCaches = require(path.join(appPath, 'util/toolCaches.js'));
 // machineTranslation is app.js's: these scripts share one scope.
 const { createTranslationSettings } = require(path.join(appPath, 'ui/translationSettings.js'));
@@ -2072,7 +2073,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         connected: t('rockstar-connected', 'Rockstar Games account connected.', 'Compte Rockstar Games connecté.'),
         cancelled: t('xbox-cancelled', 'Sign-in cancelled.', 'Connexion annulée.'),
         failed: t('rockstar-failed', 'Rockstar sign-in failed', 'Échec de la connexion Rockstar'),
-        needsReconnect: t('steam-needs-reconnect', 'Session expired, reconnect needed.', 'Session expirée, reconnexion nécessaire.'),
+        needsReconnect: withVpnHint(t('steam-needs-reconnect', 'Session expired, reconnect needed.', 'Session expirée, reconnexion nécessaire.')),
         disconnected: t('rockstar-disconnected', 'Rockstar Games account disconnected.', 'Compte Rockstar Games déconnecté.'),
       });
       const status = $('#rockstar-connect-status');
@@ -2160,10 +2161,10 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         connected: t('ea-connected', 'EA account connected.', 'Compte EA connecté.'),
         cancelled: t('xbox-cancelled', 'Sign-in cancelled.', 'Connexion annulée.'),
         failed: t('ea-failed', 'EA sign-in failed', 'Échec de la connexion EA'),
-        needsReconnect: t('steam-needs-reconnect', 'Session expired, reconnect needed.', 'Session expirée, reconnexion nécessaire.'),
+        needsReconnect: withVpnHint(t('steam-needs-reconnect', 'Session expired, reconnect needed.', 'Session expirée, reconnexion nécessaire.')),
         disconnected: t('ea-disconnected', 'EA account disconnected.', 'Compte EA déconnecté.'),
         importing: t('ea-importing', 'Importing the EA library…', 'Importation de la bibliothèque EA…'),
-        unreachable: t('ea-unreachable', 'EA could not be reached. Try again later.', 'Impossible de joindre EA. Réessaie plus tard.'),
+        unreachable: withVpnHint(t('ea-unreachable', 'EA could not be reached. Try again later.', 'Impossible de joindre EA. Réessaie plus tard.')),
       });
       const status = $('#ea-connect-status');
       const badge = $('#ea-connect-badge');
@@ -2298,10 +2299,10 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         failed: t('ubisoft-failed', 'Ubisoft sign-in failed', 'Échec de la connexion Ubisoft'),
         timeout: t('ubisoft-timeout', 'The sign-in window stayed open too long and was closed.', 'La fenêtre de connexion est restée ouverte trop longtemps et a été fermée.'),
         noKeyring: t('ubisoft-no-keyring', 'No system keyring could protect the session, so the sign-in was not kept.', 'Aucun trousseau système ne pouvait protéger la session : la connexion n’a pas été gardée.'),
-        needsReconnect: t('steam-needs-reconnect', 'Session expired, reconnect needed.', 'Session expirée, reconnexion nécessaire.'),
+        needsReconnect: withVpnHint(t('steam-needs-reconnect', 'Session expired, reconnect needed.', 'Session expirée, reconnexion nécessaire.')),
         disconnected: t('ubisoft-disconnected', 'Ubisoft account disconnected.', 'Compte Ubisoft déconnecté.'),
         importing: t('ubisoft-importing', 'Importing the Ubisoft library…', 'Importation de la bibliothèque Ubisoft…'),
-        unreachable: t('ubisoft-unreachable', 'Ubisoft could not be reached. Try again later.', 'Impossible de joindre Ubisoft. Réessaie plus tard.'),
+        unreachable: withVpnHint(t('ubisoft-unreachable', 'Ubisoft could not be reached. Try again later.', 'Impossible de joindre Ubisoft. Réessaie plus tard.')),
       });
       const status = $('#ubisoft-connect-status');
       const badge = $('#ubisoft-connect-badge');
@@ -2437,7 +2438,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         if (code === 'gog-bad-code')
           return t('gog-browser-invalid', 'This is not a GOG sign-in address. Copy the whole address of the page GOG lands on after you sign in.', 'Ce n’est pas une adresse de connexion GOG. Copie toute l’adresse de la page où GOG arrive après ta connexion.');
         if (code === 'gog-reconnect' || code === 'gog-login-refused')
-          return t('gog-browser-refused', 'GOG refused this code. It only works once and for a few minutes: sign in again and paste the new address.', 'GOG a refusé ce code. Il ne marche qu’une fois et quelques minutes : reconnecte-toi et colle la nouvelle adresse.');
+          return withVpnHint(t('gog-browser-refused', 'GOG refused this code. It only works once and for a few minutes: sign in again and paste the new address.', 'GOG a refusé ce code. Il ne marche qu’une fois et quelques minutes : reconnecte-toi et colle la nouvelle adresse.'));
         if (code === 'gog-no-keyring') return t('ubisoft-no-keyring', 'No system keyring could protect the session, so the sign-in was not kept.', 'Aucun trousseau système ne pouvait protéger la session : la connexion n’a pas été gardée.');
         return `${t('gog-failed', 'GOG sign-in failed', 'Échec de la connexion GOG')}${code ? ': ' + code : ''}`;
       };
@@ -2484,10 +2485,10 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         failed: t('gog-failed', 'GOG sign-in failed', 'Échec de la connexion GOG'),
         timeout: t('ubisoft-timeout', 'The sign-in window stayed open too long and was closed.', 'La fenêtre de connexion est restée ouverte trop longtemps et a été fermée.'),
         noKeyring: t('ubisoft-no-keyring', 'No system keyring could protect the session, so the sign-in was not kept.', 'Aucun trousseau système ne pouvait protéger la session : la connexion n’a pas été gardée.'),
-        needsReconnect: t('steam-needs-reconnect', 'Session expired, reconnect needed.', 'Session expirée, reconnexion nécessaire.'),
+        needsReconnect: withVpnHint(t('steam-needs-reconnect', 'Session expired, reconnect needed.', 'Session expirée, reconnexion nécessaire.')),
         disconnected: t('gog-disconnected', 'GOG account disconnected.', 'Compte GOG déconnecté.'),
         importing: t('gog-importing', 'Importing the GOG library…', 'Importation de la bibliothèque GOG…'),
-        unreachable: t('gog-unreachable', 'GOG could not be reached. Try again later.', 'Impossible de joindre GOG. Réessaie plus tard.'),
+        unreachable: withVpnHint(t('gog-unreachable', 'GOG could not be reached. Try again later.', 'Impossible de joindre GOG. Réessaie plus tard.')),
       });
       const status = $('#gog-connect-status');
       const badge = $('#gog-connect-badge');
@@ -3184,7 +3185,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           const res = (await ipcRenderer.invoke('psn:login')) || {};
           if (res.ok) await onConnected();
           else if (res.error === 'window-closed') setStatus(t('xbox-cancelled', 'Sign-in cancelled.', 'Connexion annulée.'), 'error');
-          else setStatus(`${t('psn-failed', 'PlayStation sign-in failed', 'Échec de la connexion PlayStation')}${res.error ? ': ' + res.error : ''}`, 'error');
+          else setStatus(withVpnHint(`${t('psn-failed', 'PlayStation sign-in failed', 'Échec de la connexion PlayStation')}${res.error ? ': ' + res.error : ''}.`), 'error');
         } catch (err) {
           setStatus(`${t('psn-failed', 'PlayStation sign-in failed', 'Échec de la connexion PlayStation')}: ${err.message || err}`, 'error');
         } finally {
@@ -3209,11 +3210,11 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         if (code === 'psn-npsso-invalid')
           return t('psn-npsso-invalid', 'This is not a valid code. Copy the 64-character npsso value, or the whole text Sony shows.', 'Ce code n’est pas valide. Copie la valeur npsso de 64 caractères, ou tout le texte affiché par Sony.');
         if (code === 'psn-code-refused' || code === 'psn-token-refused')
-          return t(
+          return withVpnHint(t(
             'psn-npsso-refused',
             "Sony refused this code. It may have expired: sign in again at playstation.com, reopen Sony's page and copy the new value.",
             'Sony a refusé ce code. Il a peut-être expiré : reconnecte-toi sur playstation.com, rouvre la page Sony et copie la nouvelle valeur.'
-          );
+          ));
         return `${t('psn-failed', 'PlayStation sign-in failed', 'Échec de la connexion PlayStation')}${code ? ': ' + code : ''}`;
       };
 

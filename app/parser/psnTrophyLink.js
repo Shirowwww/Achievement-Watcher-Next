@@ -188,14 +188,14 @@ async function bestCandidate(game, lists, load, english, { share = MIN_SHARE } =
 }
 
 /*
-  A link made again only for its pictures, that no list answers this time, stays as it was: its
-  grades and platinum still hold. It is not asked again for them until it ages out.
+  A link made again, that no list answers this time, stays as it was: its grades and platinum still
+  hold. One made again for its pictures is left until it ages out, an aged one as long as a miss.
 */
 function keepWorkingLink(appid, locale) {
   const known = readLink(appid);
-  if (!known || known.pictures || known.version !== LINK_VERSION || known.locale !== locale) return false;
-  if (Date.now() - Number(known.checkedAt || 0) >= LINK_MAX_AGE_MS) return false;
-  lib.writeJson(linkFile(appid), { ...known, pictures: true });
+  if (!known || known.version !== LINK_VERSION || known.locale !== locale) return false;
+  const checkedAt = Math.max(Number(known.checkedAt) || 0, Date.now() - LINK_MAX_AGE_MS + MISS_MAX_AGE_MS);
+  lib.writeJson(linkFile(appid), { ...known, checkedAt, pictures: true });
   return true;
 }
 

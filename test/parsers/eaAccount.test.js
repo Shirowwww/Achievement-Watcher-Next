@@ -30,6 +30,9 @@ function tempProfile(t) {
   return { userData, logs };
 }
 
+const gameFolders = (userData) =>
+  fs.readdirSync(path.join(userData, 'steam_cache', 'ea'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+
 const OWNED_PAGES = [
   {
     next: 'page2',
@@ -105,7 +108,7 @@ test('the account import keeps the played or unlocked games, one per master titl
   const result = await eaAccount.importLibrary({ gql, playerPsd: PSD, lang: 'french', now: () => 1_000, onProgress: (p) => progress.push(p) });
 
   assert.deepEqual(result, { owned: 5, games: 2, created: 2, updated: 0 });
-  assert.deepEqual(fs.readdirSync(path.join(userData, 'steam_cache', 'ea')).sort(), ['196485', '198402']);
+  assert.deepEqual(gameFolders(userData), ['196485', '198402']);
   // Both pages of the library, one set request for every set, the player and locale passed along.
   assert.equal(calls.filter((c) => c.kind === 'owned').length, 2);
   const setCall = calls.find((c) => c.kind === 'sets');
@@ -212,5 +215,17 @@ test('set ids and master title ids that could leave the cache folder are dropped
   };
   const result = await eaAccount.importLibrary({ gql, playerPsd: PSD });
   assert.equal(result.games, 0);
-  assert.equal(fs.existsSync(path.join(userData, 'steam_cache', 'ea')), false);
+  assert.deepEqual(gameFolders(userData), []);
+});
+
+test("another EA account never lists the first one's games", async (t) => {
+  tempProfile(t);
+  const record = { achievementSet: JEDI_SET, gameName: 'Jedi', offerId: '', achievements: [{ id: '1', name: 'First' }], unlocked: { 1: 1700000000000 } };
+  ea.useAccount(PSD);
+  ea.writeAccountGame('196485', record);
+  const nothingOwned = async () => ({ me: { ownedGameProducts: { items: [] } } });
+  await eaAccount.importLibrary({ gql: nothingOwned, playerPsd: '42' }).catch(() => {});
+  assert.equal(ea.readAccountGame('196485'), null);
+  ea.useAccount(PSD);
+  assert.equal(ea.readAccountGame('196485').unlocked[1], 1700000000000);
 });

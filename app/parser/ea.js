@@ -9,6 +9,7 @@ const path = require('path');
 const { hostPaths, firstExisting } = require('../util/winHosts.js');
 const { decodeXmlEntities } = require('../util/xmlText.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const accountShelf = require('../util/accountShelf.js');
 
 let debug = { log() {}, warn() {}, error() {} };
 let cacheUserDataPath = null;
@@ -440,21 +441,28 @@ function readCachedEntry(appid) {
   if (!root || !CACHED_ID.test(String(appid))) return null;
   const schema = readJson(path.join(root, String(appid), 'schema.json'));
   if (!schema || !schema.achievementSet || !Array.isArray(schema.achievements)) return null;
-  const state = readJson(path.join(root, String(appid), 'state.json')) || {};
-  const entry = { appid: String(appid), order: -1, cached: true };
+  let state = {};
+  let stateUnread = false;
+  try {
+    state = JSON.parse(fs.readFileSync(path.join(root, String(appid), 'state.json'), 'utf8')) || {};
+  } catch (err) {
+    // A state file locked for a moment must not be saved over as "nothing unlocked".
+    stateUnread = !(err instanceof SyntaxError) && err.code !== 'ENOENT';
+  }
+  const entry = { appid: String(appid), order: -1, cached: true, stateUnread };
   for (const field of ENTRY_FIELDS) entry[field] = String(schema[field] || '');
   entry.achievements = schema.achievements
     .filter((a) => a && a.id)
     .map((a) => {
-      const saved = state[a.id];
-      return { ...a, id: String(a.id), earned: !!saved, earned_time: Number(saved && saved.earned_time) || 0 };
+      const kept = state[a.id];
+      return { ...a, id: String(a.id), earned: !!kept, earned_time: Number(kept && kept.earned_time) || 0 };
     });
   return entry;
 }
 
 function writeCachedGame(entry, snapshot) {
   const root = cacheRoot();
-  if (!root || !CACHED_ID.test(String(entry.appid)) || entry.achievements.length === 0) return;
+  if (!root || !CACHED_ID.test(String(entry.appid)) || entry.achievements.length === 0 || entry.stateUnread) return;
   const schema = {};
   for (const field of ENTRY_FIELDS) schema[field] = entry[field] || '';
   schema.achievements = entry.achievements.map(({ id, name, description, howTo, imageId, achievementSet, total }) => ({ id, name, description, howTo, imageId, achievementSet, total }));
@@ -526,6 +534,11 @@ function writeAccountGame(appid, record) {
   writeJsonIfChanged(path.join(root, String(appid), ACCOUNT_FILE), record);
   return previous ? 'updated' : 'created';
 }
+
+// The games of the account signed in now, `psd` being EA's id for it (util/accountShelf.js).
+const useAccount = (psd) => accountShelf.useAccount(cacheRoot(), psd, { file: ACCOUNT_FILE });
+const claimLibrary = (psd) => accountShelf.claimLibrary(cacheRoot(), psd);
+const holdsAccount = (psd) => accountShelf.holdsAccount(cacheRoot(), psd);
 
 function accountEntry(appid, account) {
   const entry = { appid: String(appid), order: -1, account: true };
@@ -731,6 +744,9 @@ module.exports.setUserDataPath = setUserDataPath;
 module.exports.cacheRoot = cacheRoot;
 module.exports.readAccountGame = readAccountGame;
 module.exports.writeAccountGame = writeAccountGame;
+module.exports.useAccount = useAccount;
+module.exports.claimLibrary = claimLibrary;
+module.exports.holdsAccount = holdsAccount;
 module.exports.parseEaContentIdFromAchievementSet = parseEaContentIdFromAchievementSet;
 
 // Exposed for the watchdog live watcher (and tests).

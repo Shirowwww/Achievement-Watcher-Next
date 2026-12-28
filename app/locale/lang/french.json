@@ -3041,6 +3041,7 @@
     "ubisoft-connected": "Compte Ubisoft connecté.",
     "ubisoft-failed": "Échec de la connexion Ubisoft",
     "ubisoft-timeout": "La fenêtre de connexion est restée ouverte trop longtemps et a été fermée.",
+    "account-vpn-hint": "Si tu utilises un VPN, ça peut venir de là : réessaie sans.",
     "ubisoft-no-keyring": "Aucun trousseau système ne pouvait protéger la session : la connexion n’a pas été gardée.",
     "ubisoft-disconnected": "Compte Ubisoft déconnecté.",
     "ubisoft-importing": "Importation de la bibliothèque Ubisoft…",

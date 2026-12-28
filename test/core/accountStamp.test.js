@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { stampTime, createRetries, RETRY_MS } = require('../../app/util/accountStamp.js');
+const { isDue, stampTime, createRetries, RETRY_MS } = require('../../app/util/accountStamp.js');
 
 const EVERY = 6 * 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 11, 24);
@@ -38,4 +38,12 @@ test('a bad import is retried once per account, after its stamp has expired', as
   await new Promise(setImmediate);
   assert.equal(runs, 1);
   assert.deepEqual(logs, ['[accounts] xbox retry failed: offline']);
+});
+
+test('an import stamped while the clock was ahead is due again', () => {
+  assert.equal(isDue(NOW - EVERY + 1, EVERY, NOW), false);
+  assert.equal(isDue(NOW - EVERY, EVERY, NOW), true);
+  assert.equal(isDue(NOW + 60 * 1000, EVERY, NOW), false, 'a minute of drift is no reason to ask');
+  assert.equal(isDue(NOW + 365 * 24 * 60 * 60 * 1000, EVERY, NOW), true);
+  assert.equal(isDue(undefined, EVERY, NOW), true);
 });

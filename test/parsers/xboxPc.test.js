@@ -6,6 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const xboxPc = require('../../app/parser/xboxPc.js');
+const { whileLocked } = require('../helpers/failingFile.js');
 const { makeTempDir } = require('../helpers/tempDir');
 
 // The real one scans this PC (drives, Get-AppxPackage): slow, and its games would change the counts.
@@ -388,6 +389,46 @@ test('imported unlocks land on the schema of the game they are merged into', () 
     // A title the schema does not describe is dropped rather than invented.
     assert.deepEqual(xboxPc.unlocksForSchema('2079757188', [{ name: 'ACH_OTHER', displayName: 'Something else' }]), {});
   } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a snapshot written while the saved one is locked leaves the known unlocks alone', (t) => {
+  const core = require('../../app/parser/xboxPcCore.js');
+  const dir = makeTempDir('aw-xbox-locked-');
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  core.setUserDataPath(dir);
+  t.mock.method(console, 'warn', () => {});
+  core.writeState('2476', { 1: { earned: true, earned_time: 1700000000 } });
+  whileLocked(core.stateCacheFile('2476'), () => core.writeState('2476', { 2: { earned: true } }));
+  assert.equal(core.readState('2476')['1']?.earned, true);
+});
+
+test("another Xbox account never gets the first one's unlocks, and the first finds its own again", async () => {
+  const dir = makeTempDir('aw-xbox-accounts-');
+  xboxPc.setUserDataPath(dir);
+  const importAs = (xuid) => xboxPc.importLibrary({ auth: { ...XBOX_AUTH, xuid }, discoverInstallations: noInstallations });
+  const unlocked = async (titleId) => (await xboxPc.getGameData(titleId))?.achievement.unlocked;
+  const net = fakeXbox([pcTitle(4000)]);
+  const answer = globalThis.fetch;
+  try {
+    globalThis.fetch = async (url) => {
+      if (!String(url).includes('titleId=')) return answer(url);
+      const earned = [{ id: '1', name: 'First', progressState: 'Achieved', progression: { timeUnlocked: '2026-10-01T10:00:00Z' } }];
+      return { ok: true, status: 200, json: async () => ({ achievements: String(url).includes('xuid(2533270000000111)') ? earned : [{ id: '1', name: 'First', progressState: 'NotStarted' }] }) };
+    };
+    await importAs('2533270000000111');
+    assert.equal(await unlocked('4000'), 1);
+    await importAs('2533270000000222');
+    assert.equal(await unlocked('4000'), 0);
+    // A poll the Watchdog started for the first account answers late.
+    require('../../app/parser/xboxPcCore.js').writeState('4000', { 1: { earned: true, earned_time: 1700000000 } }, '2533270000000111');
+    assert.equal(await unlocked('4000'), 0);
+    globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ titles: [] }) });
+    await importAs('2533270000000111');
+    assert.equal(await unlocked('4000'), 1, 'its saved games are back before Xbox answers about them');
+  } finally {
+    net.restore();
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
