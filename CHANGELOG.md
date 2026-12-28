@@ -24,6 +24,11 @@ renamed in 3.9.0 and the history is kept under one file.
   once the rest is done, in the library, the statistics and the overlay. They stay in the list. It is a
   choice per game, for any store or console whose game is also on Steam. Right-click an achievement to
   leave it out or count it again, which also works on games without tags.
+- **More ways to make the profile yours.** Settings > Appearance > Profile now holds your display name, a
+  switch that removes the ring and shadow around your picture, for one with a transparent background, and a
+  picture of your own behind the banner.
+- **A shortcut for the AW Next window.** Pick keys in Settings > General, or buttons in Settings > Controller,
+  to bring the window up from anywhere and hide it again. None is set by default.
 - **A profile level and rank.** Turn on Profile level in Settings > General and your achievements add up to a
   level, on the scale PlayStation uses: a rare one gives more points than a common one, and a platinum gives
   the most. The same points move a coloured rank, from Bronze IV to Diamond I, that is much harder to climb.

@@ -317,6 +317,8 @@
           "moveDescription": "按住這些按鍵，即可用左類比搖桿移動內嵌介面、用右類比搖桿捲動。",
           "expand": "暫停並放大彈出視窗",
           "expandDescription": "暫停畫面上的彈出視窗，並連同說明放大顯示。需在通知設定中開啟「暫停並放大」。",
+          "window": "顯示或隱藏 AW Next",
+          "windowDescription": "同時按下即可在任何地方顯示 AW Next 視窗，再按一次即可隱藏。預設為無。",
           "none": "無"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "應用程式",
       "trophySectionTitle": "獎盃與稀有度",
+      "windowHotkey": {
+        "name": "應用程式視窗快速鍵",
+        "description": "可在任何地方顯示 AW Next（即使在遊戲上方），再按一次即可隱藏。預設為無。",
+        "clear": "移除快速鍵"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "顯示名稱",
+          "description": "顯示在遊戲庫頂端的名稱。留空則使用電腦帳戶名稱。"
+        },
+        "avatarFrame": {
+          "name": "頭像外框",
+          "description": "頭像周圍的圓環和陰影。如果圖片背景透明，請關閉此項。在圖片上按右鍵可在圓形與方形之間切換。"
+        },
+        "bannerImage": {
+          "name": "橫幅圖片",
+          "description": "顯示在名稱和統計資料後方的圖片。約 1840 x 300 的寬幅圖片效果最佳。",
+          "choose": "選擇…",
+          "remove": "移除圖片"
+        },
         "title": "個人檔案",
         "compact": {
           "name": "個人檔案橫幅",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "不是 Steam ID：以 7656119 開頭的 17 位數字",
     "shortcut-needs-key": "請在快速鍵中加入字母、數字或 F 鍵。如果已經加入，表示其他應用程式正在使用它。",
     "shortcut-taken": "其他應用程式已在使用此快速鍵。請換一個，或關閉該應用程式。",
+    "shortcut-own": "AW Next 已將此快速鍵用於其他功能。請換一個。",
     "profile-stats-overall": "整體完成度",
     "profile-stats-in-progress": "進行中",
     "profile-stats-not-started": "尚未開始",

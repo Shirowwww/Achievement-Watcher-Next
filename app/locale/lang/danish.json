@@ -317,6 +317,8 @@
           "moveDescription": "Hold disse knapper nede for at flytte overlayet med venstre pind og rulle med højre pind.",
           "expand": "Sæt en pop-up på pause og forstør den",
           "expandDescription": "Sætter pop-up’en på skærmen på pause og viser den større med beskrivelsen. Virker, når Pause og forstør er slået til i notifikationsindstillingerne.",
+          "window": "Vis eller skjul AW Next",
+          "windowDescription": "Knapper, der trykkes samtidig for at vise AW Next-vinduet hvor som helst fra og skjule det igen. Ingen som standard.",
           "none": "Ingen"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Applikation",
       "trophySectionTitle": "Trofæer og sjældenhed",
+      "windowHotkey": {
+        "name": "Genvej til appvinduet",
+        "description": "Viser AW Next hvor som helst fra, også oven på et spil, og skjuler det igen. Ingen som standard.",
+        "clear": "Fjern genvejen"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Vist navn",
+          "description": "Navnet, der vises øverst i dit bibliotek. Lad feltet stå tomt for at bruge navnet på din computerkonto."
+        },
+        "avatarFrame": {
+          "name": "Ramme om avatar",
+          "description": "Ringen og skyggen omkring dit billede. Slå den fra til et billede med gennemsigtig baggrund. Højreklik på billedet for at skifte mellem rundt og firkantet."
+        },
+        "bannerImage": {
+          "name": "Bannerbillede",
+          "description": "Et billede bag dit navn og dine statistikker. Et bredt billede, omkring 1840 x 300, passer bedst.",
+          "choose": "Vælg…",
+          "remove": "Fjern billedet"
+        },
         "title": "Profil",
         "compact": {
           "name": "Profilbanner",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Ikke et Steam ID: 17 cifre, der starter med 7656119",
     "shortcut-needs-key": "Føj et bogstav, et tal eller en F-tast til genvejen. Hvis du gjorde det, bruger en anden app den allerede.",
     "shortcut-taken": "En anden app bruger allerede denne genvej. Vælg en anden, eller luk den app.",
+    "shortcut-own": "AW Next bruger allerede denne genvej til noget andet. Vælg en anden.",
     "profile-stats-overall": "Samlet gennemførelse",
     "profile-stats-in-progress": "I gang",
     "profile-stats-not-started": "Ikke startet",

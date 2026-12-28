@@ -317,6 +317,8 @@
           "moveDescription": "Tahan tombol ini untuk memindahkan overlay dengan stik kiri dan menggulir dengan stik kanan.",
           "expand": "Jeda dan perbesar popup",
           "expandDescription": "Menjeda popup di layar dan menampilkannya lebih besar beserta deskripsinya. Berfungsi saat Jeda dan perbesar aktif di pengaturan notifikasi.",
+          "window": "Tampilkan atau sembunyikan AW Next",
+          "windowDescription": "Tombol yang ditekan bersamaan untuk menampilkan jendela AW Next dari mana saja, lalu menyembunyikannya lagi. Tidak ada secara bawaan.",
           "none": "Tidak ada"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Aplikasi",
       "trophySectionTitle": "Trofi dan kelangkaan",
+      "windowHotkey": {
+        "name": "Pintasan jendela aplikasi",
+        "description": "Menampilkan AW Next dari mana saja, bahkan di atas game, lalu menyembunyikannya lagi. Tidak ada secara bawaan.",
+        "clear": "Hapus pintasan"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Nama tampilan",
+          "description": "Nama yang ditampilkan di bagian atas pustakamu. Kosongkan untuk memakai nama akun komputermu."
+        },
+        "avatarFrame": {
+          "name": "Bingkai avatar",
+          "description": "Cincin dan bayangan di sekitar gambarmu. Matikan untuk gambar berlatar transparan. Klik kanan gambar untuk beralih antara bulat dan persegi."
+        },
+        "bannerImage": {
+          "name": "Gambar spanduk",
+          "description": "Gambar di belakang nama dan statistikmu. Gambar lebar, sekitar 1840 x 300, paling pas.",
+          "choose": "Pilih…",
+          "remove": "Hapus gambar"
+        },
         "title": "Profil",
         "compact": {
           "name": "Spanduk profil",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Bukan Steam ID: 17 digit yang diawali 7656119",
     "shortcut-needs-key": "Tambahkan huruf, angka, atau tombol F ke pintasan. Jika sudah, aplikasi lain sudah memakainya.",
     "shortcut-taken": "Aplikasi lain sudah memakai pintasan ini. Pilih yang lain atau tutup aplikasi itu.",
+    "shortcut-own": "AW Next sudah memakai pintasan ini untuk hal lain. Pilih yang lain.",
     "profile-stats-overall": "Penyelesaian keseluruhan",
     "profile-stats-in-progress": "Sedang berjalan",
     "profile-stats-not-started": "Belum dimulai",

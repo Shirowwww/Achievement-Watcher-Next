@@ -317,6 +317,8 @@
           "moveDescription": "Mantén estos botones para mover el overlay con el stick izquierdo y desplazarte con el derecho.",
           "expand": "Pausar y ampliar una ventana emergente",
           "expandDescription": "Pausa la ventana emergente en pantalla y la muestra en grande con su descripción. Funciona cuando Pausar y ampliar está activado en la configuración de notificaciones.",
+          "window": "Mostrar u ocultar AW Next",
+          "windowDescription": "Botones presionados juntos para mostrar la ventana de AW Next desde cualquier lugar y volver a ocultarla. Ninguno de forma predeterminada.",
           "none": "Ninguno"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Aplicación",
       "trophySectionTitle": "Trofeos y rareza",
+      "windowHotkey": {
+        "name": "Atajo de la ventana de la app",
+        "description": "Muestra AW Next desde cualquier lugar, incluso sobre un juego, y lo vuelve a ocultar. Ninguno de forma predeterminada.",
+        "clear": "Quitar el atajo"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Nombre para mostrar",
+          "description": "El nombre que aparece arriba de tu biblioteca. Déjalo vacío para usar el nombre de la cuenta de tu computadora."
+        },
+        "avatarFrame": {
+          "name": "Marco del avatar",
+          "description": "El anillo y la sombra alrededor de tu imagen. Desactívalo para una imagen con fondo transparente. Haz clic derecho en la imagen para cambiar entre redonda y cuadrada."
+        },
+        "bannerImage": {
+          "name": "Imagen del banner",
+          "description": "Una imagen detrás de tu nombre y tus estadísticas. Una ancha, de unos 1840 x 300, queda mejor.",
+          "choose": "Elegir…",
+          "remove": "Quitar la imagen"
+        },
         "title": "Perfil",
         "compact": {
           "name": "Banner del perfil",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "No es un Steam ID: 17 dígitos que empiezan con 7656119",
     "shortcut-needs-key": "Agrega una letra, un número o una tecla F al atajo. Si ya lo hiciste, otra aplicación lo está usando.",
     "shortcut-taken": "Otra aplicación ya usa este atajo. Elige otro o cierra esa aplicación.",
+    "shortcut-own": "AW Next ya usa este atajo para otra cosa. Elige otro.",
     "profile-stats-overall": "Finalización general",
     "profile-stats-in-progress": "En curso",
     "profile-stats-not-started": "Sin comenzar",

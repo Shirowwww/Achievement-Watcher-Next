@@ -317,6 +317,8 @@
           "moveDescription": "Pidä näitä painikkeita pohjassa, niin voit siirtää peittokuvaa vasemmalla sauvalla ja vierittää oikealla sauvalla.",
           "expand": "Pysäytä ja suurenna ponnahdusikkuna",
           "expandDescription": "Pysäyttää näkyvän ponnahdusikkunan ja näyttää sen suurempana kuvauksineen. Toimii, kun Pysäytä ja suurenna on käytössä ilmoitusasetuksissa.",
+          "window": "Näytä tai piilota AW Next",
+          "windowDescription": "Yhtä aikaa painettavat painikkeet, joilla AW Next -ikkuna näytetään mistä tahansa ja piilotetaan taas. Oletuksena ei mitään.",
           "none": "Ei mitään"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Sovellus",
       "trophySectionTitle": "Pokaalit ja harvinaisuus",
+      "windowHotkey": {
+        "name": "Sovellusikkunan pikanäppäin",
+        "description": "Näyttää AW Nextin mistä tahansa, jopa pelin päällä, ja piilottaa sen taas. Oletuksena ei mitään.",
+        "clear": "Poista pikanäppäin"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Näyttönimi",
+          "description": "Kirjaston yläosassa näkyvä nimi. Jätä tyhjäksi, niin käytetään tietokoneen käyttäjätilin nimeä."
+        },
+        "avatarFrame": {
+          "name": "Avatarin kehys",
+          "description": "Rengas ja varjo kuvasi ympärillä. Poista käytöstä, jos kuvassa on läpinäkyvä tausta. Napsauta kuvaa hiiren oikealla painikkeella vaihtaaksesi pyöreän ja neliön välillä."
+        },
+        "bannerImage": {
+          "name": "Bannerikuva",
+          "description": "Kuva nimesi ja tilastojesi takana. Leveä kuva, noin 1840 x 300, sopii parhaiten.",
+          "choose": "Valitse…",
+          "remove": "Poista kuva"
+        },
         "title": "Profiili",
         "compact": {
           "name": "Profiilibanneri",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Ei ole Steam ID: 17 numeroa, jotka alkavat luvuilla 7656119",
     "shortcut-needs-key": "Lisää pikanäppäimeen kirjain, numero tai F-näppäin. Jos teit niin, toinen sovellus käyttää sitä jo.",
     "shortcut-taken": "Toinen sovellus käyttää jo tätä pikanäppäintä. Valitse toinen tai sulje kyseinen sovellus.",
+    "shortcut-own": "AW Next käyttää jo tätä pikanäppäintä muuhun. Valitse toinen.",
     "profile-stats-overall": "Kokonaissuoritus",
     "profile-stats-in-progress": "Kesken",
     "profile-stats-not-started": "Aloittamatta",

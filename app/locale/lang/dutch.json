@@ -317,6 +317,8 @@
           "moveDescription": "Houd deze knoppen ingedrukt om de overlay met de linkerstick te verplaatsen en met de rechterstick te scrollen.",
           "expand": "Pop-up pauzeren en vergroten",
           "expandDescription": "Pauzeert de pop-up in beeld en toont hem groter met zijn beschrijving. Werkt zodra Pauzeren en vergroten aanstaat in de meldingsinstellingen.",
+          "window": "AW Next tonen of verbergen",
+          "windowDescription": "Knoppen die je samen indrukt om het AW Next-venster vanaf elke plek te tonen en weer te verbergen. Standaard geen.",
           "none": "Geen"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Applicatie",
       "trophySectionTitle": "Trofeeën en zeldzaamheid",
+      "windowHotkey": {
+        "name": "Sneltoets van het app-venster",
+        "description": "Toont AW Next vanaf elke plek, zelfs bovenop een game, en verbergt het weer. Standaard geen.",
+        "clear": "Sneltoets verwijderen"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Weergavenaam",
+          "description": "De naam bovenaan je bibliotheek. Laat leeg om de naam van je computeraccount te gebruiken."
+        },
+        "avatarFrame": {
+          "name": "Avatarkader",
+          "description": "De ring en schaduw rond je afbeelding. Zet dit uit voor een afbeelding met een transparante achtergrond. Klik met de rechtermuisknop op de afbeelding om te wisselen tussen rond en vierkant."
+        },
+        "bannerImage": {
+          "name": "Bannerafbeelding",
+          "description": "Een afbeelding achter je naam en statistieken. Een brede, rond 1840 x 300, past het best.",
+          "choose": "Kiezen…",
+          "remove": "Afbeelding verwijderen"
+        },
         "title": "Profiel",
         "compact": {
           "name": "Profielbanner",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Geen Steam ID: 17 cijfers die beginnen met 7656119",
     "shortcut-needs-key": "Voeg een letter, cijfer of F-toets toe aan de sneltoets. Heb je dat gedaan, dan gebruikt een andere app hem al.",
     "shortcut-taken": "Een andere app gebruikt deze sneltoets al. Kies een andere of sluit die app.",
+    "shortcut-own": "AW Next gebruikt deze sneltoets al voor iets anders. Kies een andere.",
     "profile-stats-overall": "Totale voltooiing",
     "profile-stats-in-progress": "Bezig",
     "profile-stats-not-started": "Niet begonnen",

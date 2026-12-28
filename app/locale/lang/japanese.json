@@ -317,6 +317,8 @@
           "moveDescription": "左スティックでオーバーレイを移動し、右スティックでスクロールする間、これらのボタンを押し続けます。",
           "expand": "ポップアップを一時停止して拡大",
           "expandDescription": "表示中のポップアップを一時停止し、説明付きで大きく表示します。通知の設定で「一時停止して拡大」をオンにすると使えます。",
+          "window": "AW Next を表示/非表示",
+          "windowDescription": "同時に押すと、どこからでも AW Next のウィンドウを表示し、もう一度押すと非表示にするボタンです。初期設定ではなしです。",
           "none": "なし"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "アプリケーション",
       "trophySectionTitle": "トロフィーとレア度",
+      "windowHotkey": {
+        "name": "アプリウィンドウのショートカット",
+        "description": "ゲーム中でも、どこからでも AW Next を表示し、もう一度押すと非表示にします。初期設定ではなしです。",
+        "clear": "ショートカットを削除"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "表示名",
+          "description": "ライブラリの上部に表示される名前です。空欄にすると、コンピューターのアカウント名が使われます。"
+        },
+        "avatarFrame": {
+          "name": "アバターの枠",
+          "description": "画像を囲むリングと影です。背景が透明な画像ではオフにしてください。画像を右クリックすると、丸と四角を切り替えられます。"
+        },
+        "bannerImage": {
+          "name": "バナー画像",
+          "description": "名前と統計の背景に表示する画像です。1840 x 300 前後の横長の画像が最適です。",
+          "choose": "選択…",
+          "remove": "画像を削除"
+        },
         "title": "プロフィール",
         "compact": {
           "name": "プロフィールバナー",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Steam ID ではありません: 7656119 で始まる17桁の数字",
     "shortcut-needs-key": "ショートカットに文字、数字、または F キーを加えてください。加えた場合は、別のアプリがすでに使用しています。",
     "shortcut-taken": "別のアプリがこのショートカットをすでに使用しています。別のものを選ぶか、そのアプリを閉じてください。",
+    "shortcut-own": "このショートカットは AW Next が別の操作にすでに使用しています。別のものを選んでください。",
     "profile-stats-overall": "総合達成率",
     "profile-stats-in-progress": "進行中",
     "profile-stats-not-started": "未開始",

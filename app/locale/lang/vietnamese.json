@@ -317,6 +317,8 @@
           "moveDescription": "Giữ các nút này để di chuyển lớp phủ bằng cần trái và cuộn bằng cần phải.",
           "expand": "Tạm dừng và phóng to cửa sổ bật lên",
           "expandDescription": "Tạm dừng cửa sổ bật lên trên màn hình và hiển thị lớn hơn kèm mô tả. Hoạt động khi bật Tạm dừng và phóng to trong cài đặt thông báo.",
+          "window": "Hiện hoặc ẩn AW Next",
+          "windowDescription": "Các nút nhấn cùng lúc để hiện cửa sổ AW Next từ bất cứ đâu và ẩn đi lần nữa. Mặc định là không có.",
           "none": "Không có"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Ứng dụng",
       "trophySectionTitle": "Cúp và độ hiếm",
+      "windowHotkey": {
+        "name": "Phím tắt cửa sổ ứng dụng",
+        "description": "Hiện AW Next từ bất cứ đâu, kể cả trên trò chơi, và ẩn đi lần nữa. Mặc định là không có.",
+        "clear": "Xóa phím tắt"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Tên hiển thị",
+          "description": "Tên hiển thị ở đầu thư viện của bạn. Để trống để dùng tên tài khoản máy tính."
+        },
+        "avatarFrame": {
+          "name": "Khung ảnh đại diện",
+          "description": "Vòng viền và bóng đổ quanh ảnh của bạn. Tắt đi nếu ảnh có nền trong suốt. Nhấp chuột phải vào ảnh để chuyển giữa hình tròn và hình vuông."
+        },
+        "bannerImage": {
+          "name": "Ảnh biểu ngữ",
+          "description": "Ảnh nằm sau tên và thống kê của bạn. Ảnh ngang, khoảng 1840 x 300, là phù hợp nhất.",
+          "choose": "Chọn…",
+          "remove": "Xóa ảnh"
+        },
         "title": "Hồ sơ",
         "compact": {
           "name": "Biểu ngữ hồ sơ",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Không phải Steam ID: 17 chữ số bắt đầu bằng 7656119",
     "shortcut-needs-key": "Thêm một chữ cái, chữ số hoặc phím F vào phím tắt. Nếu bạn đã thêm, một ứng dụng khác đang dùng phím tắt đó.",
     "shortcut-taken": "Một ứng dụng khác đang dùng phím tắt này. Hãy chọn phím tắt khác hoặc đóng ứng dụng đó.",
+    "shortcut-own": "AW Next đã dùng phím tắt này cho việc khác. Hãy chọn phím tắt khác.",
     "profile-stats-overall": "Tỷ lệ hoàn thành chung",
     "profile-stats-in-progress": "Đang chơi",
     "profile-stats-not-started": "Chưa bắt đầu",

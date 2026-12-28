@@ -57,6 +57,19 @@ function harness({ shown = 'Shift+Tab', others, probe } = {}) {
   return { fields, page, record, saved: () => fields.value(FIELD, page.text) };
 }
 
+test('a shortcut another field holds is refused, and the previous one stays', async () => {
+  const asked = [];
+  const { page, record, saved } = harness({
+    shown: 'Alt+P',
+    probe: async (value, field) => {
+      asked.push(field);
+      return 'own';
+    },
+  });
+  await record(CTRL, SHIFT, K);
+  assert.deepEqual([saved(), page.message, asked], ['Alt+P', 'own', [FIELD]]);
+});
+
 test('Ctrl alone, then Alt alone, are refused and the previous shortcut stays', async () => {
   const { page, record, saved } = harness();
   for (const modifier of [CTRL, ALT]) {

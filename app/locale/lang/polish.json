@@ -317,6 +317,8 @@
           "moveDescription": "Przytrzymaj te przyciski, aby przesuwać nakładkę lewą gałką i przewijać prawą.",
           "expand": "Wstrzymaj i powiększ okienko",
           "expandDescription": "Wstrzymuje okienko na ekranie i pokazuje je w powiększeniu z opisem. Działa po włączeniu opcji Pauza i powiększenie w ustawieniach powiadomień.",
+          "window": "Pokaż lub ukryj AW Next",
+          "windowDescription": "Przyciski wciśnięte razem pokazują okno AW Next z dowolnego miejsca i ponownie je ukrywają. Domyślnie brak.",
           "none": "Brak"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Aplikacja",
       "trophySectionTitle": "Trofea i rzadkość",
+      "windowHotkey": {
+        "name": "Skrót okna aplikacji",
+        "description": "Pokazuje AW Next z dowolnego miejsca, nawet nad grą, i ponownie go ukrywa. Domyślnie brak.",
+        "clear": "Usuń skrót"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Nazwa wyświetlana",
+          "description": "Nazwa widoczna na górze twojej biblioteki. Zostaw puste, aby użyć nazwy konta komputera."
+        },
+        "avatarFrame": {
+          "name": "Ramka awatara",
+          "description": "Pierścień i cień wokół twojego obrazka. Wyłącz dla obrazka z przezroczystym tłem. Kliknij obrazek prawym przyciskiem, aby przełączać między okrągłym a kwadratowym."
+        },
+        "bannerImage": {
+          "name": "Obraz banera",
+          "description": "Obraz za twoją nazwą i statystykami. Najlepiej pasuje szeroki, około 1840 x 300.",
+          "choose": "Wybierz…",
+          "remove": "Usuń obraz"
+        },
         "title": "Profil",
         "compact": {
           "name": "Baner profilu",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "To nie jest Steam ID: 17 cyfr zaczynających się od 7656119",
     "shortcut-needs-key": "Dodaj do skrótu literę, cyfrę lub klawisz F. Jeśli już to zrobiono, używa go inna aplikacja.",
     "shortcut-taken": "Inna aplikacja używa już tego skrótu. Wybierz inny lub zamknij tę aplikację.",
+    "shortcut-own": "AW Next używa już tego skrótu do czegoś innego. Wybierz inny.",
     "profile-stats-overall": "Ogólne ukończenie",
     "profile-stats-in-progress": "W trakcie",
     "profile-stats-not-started": "Nierozpoczęte",

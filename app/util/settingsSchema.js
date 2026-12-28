@@ -46,6 +46,8 @@ const DEFAULT_CONTROLLER_BINDINGS = Object.freeze({
   uiModeBinding: 'LEFT_SHOULDER+X',
   controlModeBinding: 'LEFT_SHOULDER+RIGHT_SHOULDER',
   notificationExpandBinding: 'GUIDE+B',
+  // '' until the user picks one: showing the window takes the game's focus.
+  windowBinding: '',
 });
 const UPLAY_LANGUAGES = [
   'auto', 'en-US', 'fr-FR', 'de-DE', 'es-ES', 'es-MX', 'it-IT', 'pt-BR', 'pt-PT', 'pl-PL',
@@ -141,6 +143,8 @@ const FIELDS = {
     uninstallContextMenu: flag(true),
     theme: field('default', (value) => (isTheme(value) ? value : 'default')),
     squareCorners: flag(false),
+    // Shows or hides the main window from anywhere; '' (none) until recorded.
+    windowHotkey: shortcut(''),
   },
   overlay: {
     hotkey: shortcut(DEFAULT_HOTKEY, OLD_HOTKEY),
@@ -206,6 +210,8 @@ const FIELDS = {
     libraryGamePage: flag(true),
     libraryPerfectGlow: cleaned(libraryFilter.normalizePerfectMode),
     profileCompact: flag(false),
+    // Off, the picture is drawn without its ring and shadow, for a transparent one.
+    profileAvatarFrame: flag(true),
     // The header's game count includes games without achievements (#292).
     profileCountAllGames: flag(false),
     showUnlockRate: flag(true),
@@ -346,6 +352,7 @@ const FIELDS = {
     uiModeBinding: binding('uiModeBinding', controllerLabels.MODE_ALLOWED),
     controlModeBinding: binding('controlModeBinding', controllerLabels.MODE_ALLOWED),
     notificationExpandBinding: binding('notificationExpandBinding', controllerLabels.TOGGLE_ALLOWED),
+    windowBinding: binding('windowBinding', controllerLabels.TOGGLE_ALLOWED),
     focusOverlay: flag(false),
     sendEscapeOnControllerOpen: flag(false),
     debugLogging: flag(false),

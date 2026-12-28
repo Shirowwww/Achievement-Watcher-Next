@@ -11474,6 +11474,19 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
+/* A shortcut that can be left out has a third button, and says so while it is empty. */
+#settings .hotkey-control:has(> .hotkey-clear) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+#settings .hotkey-value:empty::before {
+  content: attr(data-none);
+  color: var(--text-muted);
+}
+#settings .hotkey-value:empty ~ .hotkey-clear {
+  visibility: hidden;
+}
+
+#settings .hotkey-clear,
 #settings .hotkey-edit {
   display: inline-flex;
   align-items: center;
@@ -11486,6 +11499,7 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   cursor: pointer;
 }
 
+#settings .hotkey-clear:hover,
 #settings .hotkey-edit:hover {
   color: var(--text);
   background: var(--accent-soft);
@@ -11504,6 +11518,23 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 
 #settings .arrow-list li .right.action-right .inline-action-btn {
   width: 100%;
+}
+
+#settings .arrow-list li .right.action-right.profile-banner-actions {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+#settings .arrow-list li .right.action-right #profile-banner-remove {
+  flex: 0 0 auto;
+  width: auto;
+}
+#settings .arrow-list li .right.action-right #profile-banner-choose {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+#settings .arrow-list li .right.action-right #profile-banner-remove[hidden] {
+  display: none;
 }
 
 /*
@@ -19041,6 +19072,30 @@ button.profile-stats-tile:hover > i.is-go {
   padding: 6px 12px;
 }
 
+/* Settings > Appearance > Profile > Avatar frame, off: the picture alone, whatever its shape. */
+#user-info.plain-avatar > user-avatar,
+#user-info.plain-avatar > user-avatar:hover {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* The user's own picture behind the band, veiled with the theme's background so the text stays
+   readable on any of them. */
+#user-info.has-banner {
+  isolation: isolate;
+  margin-block: 12px;
+}
+#user-info.has-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(color-mix(in srgb, var(--bg-base) 74%, transparent), color-mix(in srgb, var(--bg-base) 74%, transparent)),
+    var(--profile-banner) center / cover no-repeat;
+}
+
 /* Folding or unfolding the band: its content settles into the new layout instead of snapping. */
 #user-info.is-refolding > user-avatar,
 #user-info.is-refolding .info {
@@ -19143,6 +19198,13 @@ button.profile-stats-tile:hover > i.is-go {
   margin: 0 8px 0 0;
   padding: 0;
   justify-content: flex-start;
+}
+
+#home.profile-compact #user-info.has-banner {
+  padding: 5px 12px;
+}
+#home.profile-compact #user-info.has-banner::before {
+  border-radius: var(--radius-md);
 }
 
 #home.profile-compact #search-bar .wrapper {

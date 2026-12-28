@@ -317,6 +317,8 @@
           "moveDescription": "이 버튼을 누른 채 왼쪽 스틱으로 오버레이를 옮기고 오른쪽 스틱으로 스크롤합니다.",
           "expand": "팝업 일시 정지 및 확대",
           "expandDescription": "화면의 팝업을 멈추고 설명과 함께 크게 보여 줍니다. 알림 설정에서 일시 정지 및 확대를 켜야 작동합니다.",
+          "window": "AW Next 표시 또는 숨기기",
+          "windowDescription": "함께 누르면 어디서든 AW Next 창을 표시하고 다시 숨기는 버튼입니다. 기본값은 없음입니다.",
           "none": "없음"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "애플리케이션",
       "trophySectionTitle": "트로피와 희귀도",
+      "windowHotkey": {
+        "name": "앱 창 단축키",
+        "description": "게임 위에서도 어디서든 AW Next를 표시하고 다시 누르면 숨깁니다. 기본값은 없음입니다.",
+        "clear": "단축키 제거"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "표시 이름",
+          "description": "라이브러리 상단에 표시되는 이름입니다. 비워 두면 컴퓨터 계정 이름을 사용합니다."
+        },
+        "avatarFrame": {
+          "name": "아바타 테두리",
+          "description": "사진을 둘러싼 고리와 그림자입니다. 배경이 투명한 사진에는 끄세요. 사진을 마우스 오른쪽 버튼으로 클릭하면 원형과 사각형이 전환됩니다."
+        },
+        "bannerImage": {
+          "name": "배너 사진",
+          "description": "이름과 통계 뒤에 표시되는 사진입니다. 1840 x 300 정도의 가로로 긴 사진이 가장 잘 맞습니다.",
+          "choose": "선택…",
+          "remove": "사진 제거"
+        },
         "title": "프로필",
         "compact": {
           "name": "프로필 배너",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Steam ID가 아닙니다: 7656119로 시작하는 17자리 숫자",
     "shortcut-needs-key": "단축키에 문자, 숫자 또는 F 키를 추가하세요. 이미 추가했다면 다른 앱이 그 단축키를 사용 중입니다.",
     "shortcut-taken": "다른 앱이 이미 이 단축키를 사용 중입니다. 다른 단축키를 고르거나 해당 앱을 닫으세요.",
+    "shortcut-own": "AW Next가 이미 이 단축키를 다른 기능에 사용하고 있습니다. 다른 단축키를 고르세요.",
     "profile-stats-overall": "전체 달성률",
     "profile-stats-in-progress": "진행 중",
     "profile-stats-not-started": "시작 전",

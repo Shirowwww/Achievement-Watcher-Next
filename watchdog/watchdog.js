@@ -906,11 +906,24 @@ function forwardNotificationExpand() {
   }
 }
 
+// Shows or hides the app's main window, wherever the user is.
+function forwardWindowToggle() {
+  if (typeof process.send !== 'function' || !process.connected) return;
+  try {
+    process.send({ toggleMainWindow: true });
+  } catch (err) {
+    debug.error(`[controller] window toggle IPC failed: ${err}`);
+  }
+}
+
 function handleControllerAction(type, payload = {}) {
   const action = String(type || '');
   switch (action) {
     case 'notification.expand':
       forwardNotificationExpand();
+      return;
+    case 'window.toggle':
+      forwardWindowToggle();
       return;
     case 'overlay.toggle':
       toggleOverlayForRunningGame(true);
@@ -956,6 +969,7 @@ function syncOverlayController() {
       getOverlayControlModeBinding: () => controllerBinding('controlModeBinding'),
       getOverlayUiModeBinding: () => controllerBinding('uiModeBinding'),
       getNotificationExpandBinding: () => (notificationExpandOn() ? controllerBinding('notificationExpandBinding') : []),
+      getWindowBinding: () => controllerBinding('windowBinding'),
       canEnterOverlayControlMode: () => overlayOpened === true,
       isOverlayPresented: () => overlayOpened === true,
       onAction: handleControllerAction,

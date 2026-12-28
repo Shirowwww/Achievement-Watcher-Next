@@ -317,6 +317,8 @@
           "moveDescription": "Tieni premuti questi pulsanti per spostare l’overlay con lo stick sinistro e scorrere con il destro.",
           "expand": "Metti in pausa e ingrandisci un popup",
           "expandDescription": "Mette in pausa il popup sullo schermo e lo mostra più grande con la descrizione. Funziona quando Pausa e ingrandisci è attivo nelle impostazioni delle notifiche.",
+          "window": "Mostra o nascondi AW Next",
+          "windowDescription": "Pulsanti premuti insieme per mostrare la finestra di AW Next da qualsiasi punto e nasconderla di nuovo. Nessuno per impostazione predefinita.",
           "none": "Nessuno"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Applicazione",
       "trophySectionTitle": "Trofei e rarità",
+      "windowHotkey": {
+        "name": "Scorciatoia della finestra",
+        "description": "Mostra AW Next da qualsiasi punto, anche sopra un gioco, e lo nasconde di nuovo. Nessuna per impostazione predefinita.",
+        "clear": "Rimuovi la scorciatoia"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Nome visualizzato",
+          "description": "Il nome mostrato in cima alla tua libreria. Lascialo vuoto per usare il nome dell’account del computer."
+        },
+        "avatarFrame": {
+          "name": "Cornice dell’avatar",
+          "description": "L’anello e l’ombra attorno alla tua immagine. Disattivala per un’immagine con sfondo trasparente. Fai clic destro sull’immagine per passare da tonda a quadrata."
+        },
+        "bannerImage": {
+          "name": "Immagine del banner",
+          "description": "Un’immagine dietro il tuo nome e le statistiche. L’ideale è un’immagine larga, circa 1840 x 300.",
+          "choose": "Scegli…",
+          "remove": "Rimuovi l’immagine"
+        },
         "title": "Profilo",
         "compact": {
           "name": "Banner del profilo",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Non è uno Steam ID: 17 cifre che iniziano con 7656119",
     "shortcut-needs-key": "Aggiungi una lettera, una cifra o un tasto F alla scorciatoia. Se l’hai già fatto, la usa già un’altra app.",
     "shortcut-taken": "Un’altra app usa già questa scorciatoia. Scegline un’altra o chiudi quell’app.",
+    "shortcut-own": "AW Next usa già questa scorciatoia per un’altra funzione. Scegline un’altra.",
     "profile-stats-overall": "Completamento complessivo",
     "profile-stats-in-progress": "In corso",
     "profile-stats-not-started": "Non iniziati",

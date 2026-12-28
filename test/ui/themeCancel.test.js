@@ -44,6 +44,7 @@ function panel(savedTheme) {
     closeSettingsPanel: () => {},
     applyThemeValue: (value) => (state.css = cssOf(value)),
     cornerStyle: { apply() {}, isSquare: () => false },
+    profileBannerSetting: { cancel() {} },
     app: { config: { general: { theme: savedTheme } }, onStart() {} },
     window: {},
     document: {},

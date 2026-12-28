@@ -32,6 +32,7 @@ const RULES = [
   { path: 'covers', include: true, mode: 'replace', why: 'cover art the user picked' },
   { path: 'gameIcons', include: true, mode: 'replace', why: 'square logos the user picked' },
   { path: 'backgrounds', include: true, mode: 'replace', why: 'achievement page backgrounds the user picked' },
+  { path: 'profile-banner', include: true, mode: 'replace', why: 'profile banner picture the user picked' },
   { path: 'themes', include: true, mode: 'replace', why: 'user CSS themes' },
   { path: 'theme-packs', include: true, mode: 'replace', why: 'imported and saved .awtheme themes' },
   { path: 'theme-images', include: true, mode: 'replace', why: 'custom theme source pictures' },

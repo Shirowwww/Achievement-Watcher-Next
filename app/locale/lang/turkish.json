@@ -317,6 +317,8 @@
           "moveDescription": "Overlayi sol çubukla taşımak ve sağ çubukla kaydırmak için bu düğmeleri basılı tut.",
           "expand": "Açılır pencereyi duraklat ve büyüt",
           "expandDescription": "Ekrandaki açılır pencereyi duraklatır ve açıklamasıyla birlikte büyük gösterir. Bildirim ayarlarında Duraklat ve büyüt açıkken çalışır.",
+          "window": "AW Next'i göster veya gizle",
+          "windowDescription": "AW Next penceresini her yerden göstermek ve yeniden gizlemek için birlikte basılan düğmeler. Varsayılan olarak yoktur.",
           "none": "Yok"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Uygulama",
       "trophySectionTitle": "Kupalar ve nadirlik",
+      "windowHotkey": {
+        "name": "Uygulama penceresi kısayolu",
+        "description": "AW Next'i her yerden, oyunun üstünde bile gösterir ve yeniden gizler. Varsayılan olarak yoktur.",
+        "clear": "Kısayolu kaldır"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Ekran adı",
+          "description": "Kitaplığının üstünde gösterilen ad. Bilgisayar hesabının adını kullanmak için boş bırak."
+        },
+        "avatarFrame": {
+          "name": "Avatar çerçevesi",
+          "description": "Resminin çevresindeki halka ve gölge. Saydam arka planlı bir resim için kapat. Yuvarlak ve kare arasında geçiş yapmak için resme sağ tıkla."
+        },
+        "bannerImage": {
+          "name": "Başlık resmi",
+          "description": "Adının ve istatistiklerinin arkasındaki resim. En iyisi yaklaşık 1840 x 300 boyutunda geniş bir resimdir.",
+          "choose": "Seç…",
+          "remove": "Resmi kaldır"
+        },
         "title": "Profil",
         "compact": {
           "name": "Profil başlığı",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Steam ID değil: 7656119 ile başlayan 17 rakam",
     "shortcut-needs-key": "Kısayola bir harf, rakam veya F tuşu ekleyin. Eklediyseniz başka bir uygulama onu zaten kullanıyor.",
     "shortcut-taken": "Başka bir uygulama bu kısayolu zaten kullanıyor. Başka bir tane seçin veya o uygulamayı kapatın.",
+    "shortcut-own": "AW Next bu kısayolu zaten başka bir şey için kullanıyor. Başka bir tane seçin.",
     "profile-stats-overall": "Genel tamamlama",
     "profile-stats-in-progress": "Devam ediyor",
     "profile-stats-not-started": "Başlanmadı",

@@ -317,6 +317,8 @@
           "moveDescription": "Halte diese Tasten gedrückt, um das Overlay mit dem linken Stick zu bewegen und mit dem rechten Stick zu scrollen.",
           "expand": "Popup pausieren und vergrößern",
           "expandDescription": "Hält das angezeigte Popup an und zeigt es größer mit seiner Beschreibung. Funktioniert, sobald Pausieren und vergrößern in den Benachrichtigungseinstellungen aktiviert ist.",
+          "window": "AW Next ein- oder ausblenden",
+          "windowDescription": "Gleichzeitig gedrückte Tasten, die das AW-Next-Fenster von überall aus anzeigen und wieder ausblenden. Standardmäßig keine.",
           "none": "Keine"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Anwendung",
       "trophySectionTitle": "Trophäen und Seltenheit",
+      "windowHotkey": {
+        "name": "Tastenkürzel des App-Fensters",
+        "description": "Zeigt AW Next von überall aus an, auch über einem Spiel, und blendet es wieder aus. Standardmäßig keines.",
+        "clear": "Tastenkürzel entfernen"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Anzeigename",
+          "description": "Der Name, der oben in deiner Bibliothek steht. Leer lassen, um den Namen deines Computerkontos zu verwenden."
+        },
+        "avatarFrame": {
+          "name": "Avatarrahmen",
+          "description": "Der Ring und der Schatten um dein Bild. Schalte ihn für ein Bild mit transparentem Hintergrund aus. Rechtsklicke auf das Bild, um zwischen rund und eckig zu wechseln."
+        },
+        "bannerImage": {
+          "name": "Bannerbild",
+          "description": "Ein Bild hinter deinem Namen und deinen Statistiken. Am besten passt ein breites Bild, etwa 1840 x 300.",
+          "choose": "Wählen…",
+          "remove": "Bild entfernen"
+        },
         "title": "Profil",
         "compact": {
           "name": "Profilbanner",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Keine Steam ID: 17 Ziffern, die mit 7656119 beginnen",
     "shortcut-needs-key": "Füge dem Tastenkürzel einen Buchstaben, eine Ziffer oder eine F-Taste hinzu. Falls schon geschehen, nutzt es bereits eine andere App.",
     "shortcut-taken": "Eine andere App nutzt dieses Tastenkürzel bereits. Wähle ein anderes oder schließe diese App.",
+    "shortcut-own": "AW Next verwendet dieses Tastenkürzel bereits für etwas anderes. Wähle ein anderes.",
     "profile-stats-overall": "Gesamtabschluss",
     "profile-stats-in-progress": "In Bearbeitung",
     "profile-stats-not-started": "Nicht begonnen",

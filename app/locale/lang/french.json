@@ -293,6 +293,8 @@
           "moveDescription": "Maintiens ces boutons pour déplacer l’overlay avec le stick gauche et défiler avec le stick droit.",
           "expand": "Mettre en pause et agrandir une popup",
           "expandDescription": "Met en pause la popup à l’écran et l’affiche en grand avec sa description. Fonctionne une fois Pause et agrandissement activé dans les réglages des notifications.",
+          "window": "Afficher ou masquer AW Next",
+          "windowDescription": "Boutons pressés ensemble pour afficher la fenêtre d’AW Next depuis n’importe où, et la masquer à nouveau. Aucun par défaut.",
           "none": "Aucun"
         },
         "priority": {
@@ -456,7 +458,26 @@
       },
       "appSectionTitle": "Application",
       "trophySectionTitle": "Trophées et rareté",
+      "windowHotkey": {
+        "name": "Raccourci de la fenêtre",
+        "description": "Affiche AW Next depuis n’importe où, même par-dessus un jeu, et le masque à nouveau. Aucun par défaut.",
+        "clear": "Supprimer le raccourci"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Nom d’affichage",
+          "description": "Le nom affiché en haut de ta bibliothèque. Laisse vide pour utiliser le nom du compte de l’ordinateur."
+        },
+        "avatarFrame": {
+          "name": "Cadre de l’avatar",
+          "description": "L’anneau et l’ombre autour de ton image. Désactive-le pour une image à fond transparent. Fais un clic droit sur l’image pour passer du rond au carré."
+        },
+        "bannerImage": {
+          "name": "Image de la bannière",
+          "description": "Une image derrière ton nom et tes statistiques. Une image large, d’environ 1840 x 300, convient le mieux.",
+          "choose": "Choisir…",
+          "remove": "Retirer l’image"
+        },
         "title": "Profil",
         "compact": {
           "name": "Bannière du profil",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Pas un Steam ID : 17 chiffres commençant par 7656119",
     "shortcut-needs-key": "Ajoute une lettre, un chiffre ou une touche F au raccourci. Si tu l’as fait, une autre application l’utilise déjà.",
     "shortcut-taken": "Une autre application utilise déjà ce raccourci. Choisis-en un autre ou ferme cette application.",
+    "shortcut-own": "AW Next utilise déjà ce raccourci pour autre chose. Choisis-en un autre.",
     "profile-stats-overall": "Complétion globale",
     "profile-stats-in-progress": "En cours",
     "profile-stats-not-started": "Non commencés",

@@ -73,7 +73,7 @@ const { createControllerInputManager, XINPUT_BUTTONS } = require(MANAGER);
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function pressAndCollect({ toggle, expand, backend = 'xinput', create = createControllerInputManager }, press) {
+async function pressAndCollect({ toggle, expand, window, backend = 'xinput', create = createControllerInputManager }, press) {
   pad.buttons = 0;
   pad.sony = null;
   guideCallback = null;
@@ -82,6 +82,7 @@ async function pressAndCollect({ toggle, expand, backend = 'xinput', create = cr
     getPreferredBackend: () => backend,
     getOverlayToggleBinding: () => toggle,
     getNotificationExpandBinding: () => expand,
+    getWindowBinding: () => window || [],
     onAction: (type) => actions.push(type),
     armedPollIntervalMs: 16,
     hiddenOverlayPollIntervalMs: 16,
@@ -111,6 +112,13 @@ test('a popup combo is read while the overlay waits for the Guide button alone',
     pad.buttons = XINPUT_BUTTONS.BACK | XINPUT_BUTTONS.B;
   });
   assert.deepEqual(actions, ['notification.expand']);
+});
+
+test('the window combo is read while the overlay waits for the Guide button alone', WINDOWS_ONLY, async () => {
+  const actions = await pressAndCollect({ toggle: ['GUIDE'], expand: [], window: ['BACK', 'Y'] }, () => {
+    pad.buttons = XINPUT_BUTTONS.BACK | XINPUT_BUTTONS.Y;
+  });
+  assert.deepEqual(actions, ['window.toggle']);
 });
 
 test('the Guide button alone still opens the overlay once with a popup combo set', WINDOWS_ONLY, async () => {

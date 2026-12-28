@@ -54,6 +54,8 @@ const { playtimePresetFor, playtimePresetValues } = require(path.join(appPath, '
 const notificationPlacement = require(path.join(appPath, 'util/notificationPlacement.js'));
 const settingsPlaytimeText = require(path.join(appPath, 'util/playtimeText.js'));
 const { createShortcutFields } = require(path.join(appPath, 'ui/settingsShortcuts.js'));
+const { createProfileBannerSetting } = require(path.join(appPath, 'ui/settingsProfileBanner.js'));
+const settingsProfileBannerStore = require(path.join(appPath, 'util/profileBannerStore.js'));
 const settingsExpandCard = require(path.join(appPath, 'ui/settingsExpandCard.js'));
 const { describeFolderDiagnosis } = require(path.join(appPath, 'util/folderDiagnosis.js'));
 const clipProfile = require(path.join(appPath, 'util/clipProfile.js'));
@@ -219,7 +221,16 @@ function repaintAccountState(status, paint) {
   if (message) status.attr('class', message.cls).text(message.text);
 }
 
-const SHORTCUT_FIELDS = ['#hotkey', '#hotkey-interact', '#hotkey-keyboard', '#hotkey-expand'];
+const WINDOW_SHORTCUT_FIELD = '#hotkey-window';
+const SHORTCUT_FIELDS = ['#hotkey', '#hotkey-interact', '#hotkey-keyboard', '#hotkey-expand', WINDOW_SHORTCUT_FIELD];
+
+// The window shortcut works everywhere, so it can share its keys with none of the others.
+function heldByAnotherField(value, field) {
+  const keysOf = (text) => String(text || '').toLowerCase().split(/\s*\+\s*/).sort().join('+');
+  return SHORTCUT_FIELDS.some(
+    (other) => other !== field && (field === WINDOW_SHORTCUT_FIELD || other === WINDOW_SHORTCUT_FIELD) && keysOf($(other).text()) === keysOf(value)
+  );
+}
 
 function shortcutMessage(state) {
   if (state === 'needsKey') {
@@ -236,6 +247,13 @@ function shortcutMessage(state) {
       'Une autre application utilise déjà ce raccourci. Choisis-en un autre ou ferme cette application.'
     );
   }
+  if (state === 'own') {
+    return t(
+      'shortcut-own',
+      'AW Next already uses this shortcut for something else. Pick another one.',
+      'AW Next utilise déjà ce raccourci pour autre chose. Choisis-en un autre.'
+    );
+  }
   return '';
 }
 
@@ -243,7 +261,7 @@ const shortcutFields = createShortcutFields({
   nameOf: recordedHotkeyName,
   show: (field, text) => $(field).text(text),
   say: (field, state) => $(`${field}-status`).text(shortcutMessage(state)),
-  probe: (value) => ipcRenderer.invoke('probe-shortcut', value),
+  probe: async (value, field) => (heldByAnotherField(value, field) ? 'own' : ipcRenderer.invoke('probe-shortcut', value)),
   settled: (field, kept) => {
     refreshShortcutHelp();
     // The Notification tab saves itself; the overlay keys wait for the Save button.
@@ -253,9 +271,24 @@ const shortcutFields = createShortcutFields({
 });
 let refreshShortcutHelp = () => {};
 
+const profileBannerSetting = createProfileBannerSetting({
+  store: settingsProfileBannerStore,
+  paint: (url) => window.paintProfileBanner?.(url),
+  showRemove: (shown) => $('#profile-banner-remove').prop('hidden', !shown),
+  pick: () => {
+    const files = remote.dialog.showOpenDialogSync({
+      title: t('choose-background-image', 'Choose background image…', "Choisir une image d'arrière-plan…"),
+      properties: ['openFile'],
+      filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif'] }],
+    });
+    return files && files[0] ? pathToFileURL(files[0]).href : null;
+  },
+});
+
 // Pause and enlarge takes its key only while it is on, so its shortcut is judged only then.
 function checkShortcutField(field) {
-  if (field === '#hotkey-expand' && $('#option_overlayExpand').val() !== 'true') shortcutFields.clear(field);
+  const unused = field === '#hotkey-expand' && $('#option_overlayExpand').val() !== 'true';
+  if (unused || !$(field).text()) shortcutFields.clear(field);
   else shortcutFields.check(field, $(field).text());
 }
 
@@ -731,8 +764,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         ['#option_controllerUi1', '#option_controllerUi2', '#option_controllerUi3', labels.MODE_ALLOWED],
         ['#option_controllerMove1', '#option_controllerMove2', '#option_controllerMove3', labels.MODE_ALLOWED],
         ['#option_controllerExpand1', '#option_controllerExpand2', '#option_controllerExpand3', labels.TOGGLE_ALLOWED],
-      ].forEach(([firstId, secondId, thirdId, allowed]) => {
-        fillControllerBindingSelect($(firstId), allowed, false);
+        ['#option_controllerWindow1', '#option_controllerWindow2', '#option_controllerWindow3', labels.TOGGLE_ALLOWED, true],
+      ].forEach(([firstId, secondId, thirdId, allowed, optional = false]) => {
+        fillControllerBindingSelect($(firstId), allowed, optional);
         fillControllerBindingSelect($(secondId), allowed, true);
         fillControllerBindingSelect($(thirdId), allowed, true);
       });
@@ -869,6 +903,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       setControllerBinding('#option_controllerUi1', '#option_controllerUi2', '#option_controllerUi3', app.config.controller.uiModeBinding);
       setControllerBinding('#option_controllerMove1', '#option_controllerMove2', '#option_controllerMove3', app.config.controller.controlModeBinding);
       setControllerBinding('#option_controllerExpand1', '#option_controllerExpand2', '#option_controllerExpand3', app.config.controller.notificationExpandBinding);
+      setControllerBinding('#option_controllerWindow1', '#option_controllerWindow2', '#option_controllerWindow3', app.config.controller.windowBinding);
       $('#option_controllerLayout').off('.controllerBindings').on('change.controllerBindings', populateControllerBindingOptions);
       populateThemeSelect();
       if (window.AchievementHelp && typeof window.AchievementHelp.render === 'function') {
@@ -906,6 +941,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#hotkey').text(app.config.overlay.hotkey);
       $('#hotkey-interact').text(app.config.overlay.interactHotkey);
       $('#hotkey-keyboard').text(app.config.overlay.keyboardHotkey);
+      $(WINDOW_SHORTCUT_FIELD).text(app.config.general.windowHotkey);
+      $('#option_username').val(app.config.general.username).attr('placeholder', os.userInfo().username);
+      profileBannerSetting.open();
 
       // The look of the in-game notifications, overlay.notification*. The preset dropdown is filled from the bundled preset library.
       const cfgOverlay = app.config.overlay || {};
@@ -1101,6 +1139,13 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const field = this.id === 'btn-hotkey-edit' ? '#hotkey' : `#${this.getAttribute('data-hotkey-target')}`;
       shortcutFields.begin(field, $(field).text());
     });
+    $('#hotkey-window-clear').on('click', () => {
+      shortcutFields.cancel();
+      shortcutFields.clear(WINDOW_SHORTCUT_FIELD);
+      $(WINDOW_SHORTCUT_FIELD).text('');
+    });
+    $('#profile-banner-choose').on('click', () => profileBannerSetting.choose());
+    $('#profile-banner-remove').on('click', () => profileBannerSetting.clear());
     $('#option_overlayExpand').on('change', () => {
       if (settingsReady) checkShortcutField('#hotkey-expand');
     });
@@ -1517,6 +1562,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         dropThemeDraft();
         applyThemeValue(savedTheme);
         cornerStyle.apply(document, cornerStyle.isSquare(app.config.general));
+        profileBannerSetting.cancel();
         // Same for the live library preview: app.config still holds what was saved.
         if (typeof window.applyLibraryChrome === 'function') window.applyLibraryChrome(app.config.achievement);
         // The Custom theme editor saves live; restore the snapshot taken when it opened.
@@ -1568,6 +1614,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       app.config.overlay.hotkey = shortcutFields.value('#hotkey', $('#hotkey').text());
       app.config.overlay.interactHotkey = shortcutFields.value('#hotkey-interact', $('#hotkey-interact').text());
       app.config.overlay.keyboardHotkey = shortcutFields.value('#hotkey-keyboard', $('#hotkey-keyboard').text());
+      app.config.general.windowHotkey = shortcutFields.value(WINDOW_SHORTCUT_FIELD, $(WINDOW_SHORTCUT_FIELD).text());
+      app.config.general.username = String($('#option_username').val()).trim() || os.userInfo().username;
       settingControls.read($, app.config);
       // Same switch as the toolbar picker: apply the view to the tiles already on screen (and
       // re-request their covers if the orientation changed) instead of rebuilding the library.
@@ -1582,6 +1630,13 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       Object.assign(app.config.achievement, readRaritySliders());
       if (typeof window.applyLibraryChrome === 'function') window.applyLibraryChrome(app.config.achievement);
       if (typeof window.applyProfileCompact === 'function') window.applyProfileCompact(app.config.achievement.profileCompact);
+      try {
+        profileBannerSetting.save(ipcRenderer.sendSync('get-user-data-path-sync'));
+      } catch (err) {
+        debug.log(`profile banner picture not saved: ${err}`);
+        remote.dialog.showMessageBox({ type: 'error', message: t('could-not-set-background', 'Could not set background: {error}', "Impossible de définir l'arrière-plan : {error}", { error: err.message || err }) });
+      }
+      if (typeof window.applyProfileLook === 'function') window.applyProfileLook();
       window.awCollections?.paintCrumb();
       // Translated titles are painted, not scanned: switching them on or off needs no rescan.
       if (typeof window.refreshGameTitles === 'function') window.refreshGameTitles();
@@ -1599,6 +1654,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       app.config.controller.uiModeBinding = readControllerBinding('#option_controllerUi1', '#option_controllerUi2', '#option_controllerUi3', bindingDefaults.uiModeBinding);
       app.config.controller.controlModeBinding = readControllerBinding('#option_controllerMove1', '#option_controllerMove2', '#option_controllerMove3', bindingDefaults.controlModeBinding);
       app.config.controller.notificationExpandBinding = readControllerBinding('#option_controllerExpand1', '#option_controllerExpand2', '#option_controllerExpand3', bindingDefaults.notificationExpandBinding);
+      app.config.controller.windowBinding = readControllerBinding('#option_controllerWindow1', '#option_controllerWindow2', '#option_controllerWindow3', bindingDefaults.windowBinding);
       document.dispatchEvent(new Event('controller-settings-changed'));
 
       // The rows are Steam's own libraries: a hidden folder Steam dropped is not saved again.

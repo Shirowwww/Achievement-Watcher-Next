@@ -525,6 +525,7 @@ function createSlotState() {
     modeToggles: {
       ui: { latched: false, releaseCandidateAt: 0, lastAt: 0 },
       expand: { latched: false, releaseCandidateAt: 0, lastAt: 0 },
+      window: { latched: false, releaseCandidateAt: 0, lastAt: 0 },
     },
   };
 }
@@ -2711,12 +2712,21 @@ function createControllerInputManager(options = {}) {
     typeof options.getNotificationExpandBinding === "function"
       ? options.getNotificationExpandBinding
       : () => [];
+  // Empty unless the user picked buttons for the main window.
+  const getWindowBinding =
+    typeof options.getWindowBinding === "function"
+      ? options.getWindowBinding
+      : () => [];
   // One cache per binding kind: each is re-normalized only when its raw (options.ini) value
   // actually changes, instead of on every poll tick for every connected slot.
   const normalizedToggleBinding = createNormalizedBindingCache();
   const normalizedControlModeBinding = createNormalizedBindingCache();
   const normalizedUiModeBinding = createNormalizedBindingCache();
-  const normalizedExpandBinding = createNormalizedBindingCache();
+  // Combos that act on the app itself, read whether the overlay is open or not.
+  const appCombos = [
+    { mode: "expand", action: "notification.expand", raw: getNotificationExpandBinding, normalize: createNormalizedBindingCache() },
+    { mode: "window", action: "window.toggle", raw: getWindowBinding, normalize: createNormalizedBindingCache() },
+  ];
   const isOverlayPresented =
     typeof options.isOverlayPresented === "function"
       ? options.isOverlayPresented
@@ -2931,9 +2941,9 @@ function createControllerInputManager(options = {}) {
     );
   }
 
-  // A popup combo has no event of its own: with one set, the pad is read while the overlay is hidden.
+  // An app combo has no event of its own: with one set, the pad is read while the overlay is hidden.
   function canSleepForGuideOnlyToggle() {
-    return canHandleEventDrivenGuideToggle() && !isOverlayPresented() && !getNotificationExpandBinding()?.length;
+    return canHandleEventDrivenGuideToggle() && !isOverlayPresented() && !appCombos.some((combo) => combo.raw()?.length);
   }
 
   function hasAnyConnectedController() {
@@ -2994,6 +3004,7 @@ function createControllerInputManager(options = {}) {
             getOverlayControlModeBinding?.() ||
               DEFAULT_OVERLAY_CONTROLLER_CONTROL_MODE_BINDING,
             getNotificationExpandBinding?.() || [],
+            getWindowBinding() || [],
           ],
           onGuideButtonChanged: handleGuideButtonChanged,
           debugLoggingEnabled,
@@ -3104,14 +3115,16 @@ function createControllerInputManager(options = {}) {
     }
   }
 
-  // Not tied to the overlay: the popup it acts on is the app's, and the app ignores it when none shows.
-  function processNotificationExpandActions(now) {
-    const raw = getNotificationExpandBinding?.() || [];
-    const binding = normalizedExpandBinding(raw);
-    if (!binding || !binding.length) return;
-    for (const slot of slots) {
-      if (!slot.connected || !slot.current) continue;
-      processModeToggleCombo(slot, "expand", matchesNormalizedBinding(slot.current, binding), now, "notification.expand");
+  // Not tied to the overlay: the app ignores a popup combo when no popup shows.
+  function processAppCombos(now) {
+    for (const { mode, action, raw, normalize } of appCombos) {
+      const buttons = raw();
+      const binding = buttons?.length ? normalize(buttons) : null;
+      if (!binding || !binding.length) continue;
+      for (const slot of slots) {
+        if (!slot.connected || !slot.current) continue;
+        processModeToggleCombo(slot, mode, matchesNormalizedBinding(slot.current, binding), now, action);
+      }
     }
   }
 
@@ -3566,7 +3579,7 @@ function createControllerInputManager(options = {}) {
     }
     processToggleActions(now);
     processModeToggleActions(now);
-    processNotificationExpandActions(now);
+    processAppCombos(now);
     updateControlMode();
     processControlModeActions(now, deltaMs);
     storePreviousButtons();

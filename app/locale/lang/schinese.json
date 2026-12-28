@@ -317,6 +317,8 @@
           "moveDescription": "按住这些按钮，用左摇杆移动覆盖层，用右摇杆滚动。",
           "expand": "暂停并放大弹窗",
           "expandDescription": "暂停屏幕上的弹窗，并连同描述放大显示。需在通知设置中开启“暂停并放大”。",
+          "window": "显示或隐藏 AW Next",
+          "windowDescription": "一起按下即可在任何位置显示 AW Next 窗口，再按一次即可隐藏。默认无。",
           "none": "无"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "应用程序",
       "trophySectionTitle": "奖杯与稀有度",
+      "windowHotkey": {
+        "name": "应用窗口快捷键",
+        "description": "在任何位置显示 AW Next（即使在游戏之上），再按一次即可隐藏。默认无。",
+        "clear": "移除快捷键"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "显示名称",
+          "description": "显示在游戏库顶部的名称。留空则使用电脑账户名称。"
+        },
+        "avatarFrame": {
+          "name": "头像边框",
+          "description": "头像周围的圆环和阴影。如果图片背景透明，请关闭此项。右键单击图片可在圆形和方形之间切换。"
+        },
+        "bannerImage": {
+          "name": "横幅图片",
+          "description": "显示在名称和统计数据后面的图片。约 1840 x 300 的宽幅图片效果最佳。",
+          "choose": "选择…",
+          "remove": "移除图片"
+        },
         "title": "个人资料",
         "compact": {
           "name": "个人资料横幅",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "不是 Steam ID：以 7656119 开头的 17 位数字",
     "shortcut-needs-key": "请在快捷键中加入字母、数字或 F 键。如果已经加入，说明其他应用正在使用它。",
     "shortcut-taken": "其他应用已在使用此快捷键。请换一个，或关闭该应用。",
+    "shortcut-own": "AW Next 已将此快捷键用于其他功能。请换一个。",
     "profile-stats-overall": "总体完成率",
     "profile-stats-in-progress": "进行中",
     "profile-stats-not-started": "未开始",

@@ -317,6 +317,8 @@
           "moveDescription": "Drž tato tlačítka pro pohyb overlaye levou páčkou a rolování pravou páčkou.",
           "expand": "Pozastavit a zvětšit vyskakovací okno",
           "expandDescription": "Pozastaví vyskakovací okno na obrazovce a zobrazí ho zvětšené s popisem. Funguje, když je v nastavení oznámení zapnuto Pozastavit a zvětšit.",
+          "window": "Zobrazit nebo skrýt AW Next",
+          "windowDescription": "Tlačítka stisknutá společně, která odkudkoli zobrazí okno AW Next a zase ho skryjí. Ve výchozím nastavení žádná.",
           "none": "Žádné"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Aplikace",
       "trophySectionTitle": "Trofeje a vzácnost",
+      "windowHotkey": {
+        "name": "Zkratka okna aplikace",
+        "description": "Zobrazí AW Next odkudkoli, i přes hru, a zase ho skryje. Ve výchozím nastavení žádná.",
+        "clear": "Odebrat zkratku"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Zobrazovaný název",
+          "description": "Jméno zobrazené nahoře v knihovně. Když pole necháš prázdné, použije se název účtu počítače."
+        },
+        "avatarFrame": {
+          "name": "Rámeček avataru",
+          "description": "Kroužek a stín kolem tvého obrázku. U obrázku s průhledným pozadím ho vypni. Kliknutím pravým tlačítkem na obrázek přepneš mezi kulatým a čtvercovým."
+        },
+        "bannerImage": {
+          "name": "Obrázek banneru",
+          "description": "Obrázek za tvým jménem a statistikami. Nejlépe se hodí široký, zhruba 1840 x 300.",
+          "choose": "Vybrat…",
+          "remove": "Odebrat obrázek"
+        },
         "title": "Profil",
         "compact": {
           "name": "Banner profilu",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Není to Steam ID: 17 číslic začínajících 7656119",
     "shortcut-needs-key": "Přidejte do zkratky písmeno, číslici nebo klávesu F. Pokud jste to udělali, už ji používá jiná aplikace.",
     "shortcut-taken": "Tuto zkratku už používá jiná aplikace. Vyberte jinou, nebo tu aplikaci zavřete.",
+    "shortcut-own": "AW Next už tuto zkratku používá k něčemu jinému. Vyberte jinou.",
     "profile-stats-overall": "Celkové dokončení",
     "profile-stats-in-progress": "Rozehrané",
     "profile-stats-not-started": "Nezahájené",

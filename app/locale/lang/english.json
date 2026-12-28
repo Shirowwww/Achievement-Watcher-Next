@@ -317,6 +317,8 @@
           "moveDescription": "Hold these buttons to move the overlay with the left stick and scroll with the right stick.",
           "expand": "Pause and enlarge a popup",
           "expandDescription": "Pauses the popup on screen and shows it larger with its description. Works once Pause and enlarge is on in the notification settings.",
+          "window": "Show or hide AW Next",
+          "windowDescription": "Buttons pressed together to show the AW Next window from anywhere, and hide it again. None by default.",
           "none": "None"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Application",
       "trophySectionTitle": "Trophies and rarity",
+      "windowHotkey": {
+        "name": "App window shortcut",
+        "description": "Shows AW Next from anywhere, even over a game, and hides it again. None by default.",
+        "clear": "Remove the shortcut"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Display name",
+          "description": "The name shown at the top of your library. Leave it empty to use your computer account name."
+        },
+        "avatarFrame": {
+          "name": "Avatar frame",
+          "description": "The ring and shadow around your picture. Turn it off for a picture with a transparent background. Right-click the picture to switch between round and square."
+        },
+        "bannerImage": {
+          "name": "Banner picture",
+          "description": "A picture behind your name and stats. A wide one, around 1840 x 300, fits best.",
+          "choose": "Choose…",
+          "remove": "Remove the picture"
+        },
         "title": "Profile",
         "compact": {
           "name": "Profile banner",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Not a Steam ID: 17 digits starting with 7656119",
     "shortcut-needs-key": "Add a letter, digit or F key to the shortcut. If you did, another app already uses it.",
     "shortcut-taken": "Another app already uses this shortcut. Pick another one or close that app.",
+    "shortcut-own": "AW Next already uses this shortcut for something else. Pick another one.",
     "profile-stats-overall": "Overall completion",
     "profile-stats-in-progress": "In progress",
     "profile-stats-not-started": "Not started",

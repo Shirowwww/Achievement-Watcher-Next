@@ -1369,6 +1369,7 @@ ipcMain.on('config-saved', async () => {
   try {
     const channelBefore = updater.currentUpdateChannel();
     await startEngines(); // re-reads options.ini into configJS
+    syncWindowHotkey();
     // A new update channel is checked at once, as Settings promises, not at the next refresh pass.
     if (updater.currentUpdateChannel() !== channelBefore) updater.checkNewChannel();
     if (overlayVisible) {
@@ -2097,6 +2098,7 @@ function handleMonitorMessage(msg) {
     if (msg && Array.isArray(msg.argv)) parseArgs(readWindowArgs(msg.argv));
     else if (msg && msg.overlayControl) handleOverlayControl(msg.overlayControl.action, msg.overlayControl.payload);
     else if (msg && msg.notificationExpand) notificationExpander().toggle();
+    else if (msg && msg.toggleMainWindow) toggleMainWindow();
     else if (msg && msg.registerOverlayHotkey) registerOverlayHotkey(msg.registerOverlayHotkey.hotkey);
     else if (msg && msg.gameActivity) setGameActivity(msg.gameActivity.count);
     else if (msg && msg.artworkPrefetch) prefetchSquareGameLogo(msg.artworkPrefetch);
@@ -5094,7 +5096,7 @@ function keyboardVkForChar() {
   return vkForCharOfLayout;
 }
 
-function registerOverlayHotkey(value) {
+function takeOverlayHotkey(value) {
   let accelerator;
   try {
     accelerator = toAccelerator(value, { vkForChar: keyboardVkForChar() });
@@ -5128,6 +5130,53 @@ function registerOverlayHotkey(value) {
     } catch (err) {
       debug.log(`[hotkey] could not register ${alias}: ${err.message || err}`);
     }
+  }
+}
+
+// The two shortcuts may have swapped keys: the window lets go first, then takes what the overlay freed.
+function registerOverlayHotkey(value) {
+  releaseWindowHotkey();
+  takeOverlayHotkey(value);
+  syncWindowHotkey();
+}
+
+// The user's own shortcut for the main window (Settings > General); none by default.
+let windowHotkeys = [];
+let windowHotkeyPressedAt = 0;
+const toggleMainWindow = mainWindowSurface.createWindowToggle({
+  current: () => MainWin,
+  open: () => createMainWindow(),
+  hide: (win) => hideMainWindowToTray(win),
+});
+
+function onWindowHotkey() {
+  // Every repeat of a held key moves the mark, so holding it counts as one press.
+  const repeated = Date.now() - windowHotkeyPressedAt < OVERLAY_HOTKEY_REPEAT_MS;
+  windowHotkeyPressedAt = Date.now();
+  if (!repeated) toggleMainWindow();
+}
+
+function releaseWindowHotkey() {
+  for (const accelerator of windowHotkeys) globalShortcut.unregister(accelerator);
+  windowHotkeys = [];
+}
+
+function syncWindowHotkey() {
+  releaseWindowHotkey();
+  const value = configJS?.general?.windowHotkey;
+  if (!value) return;
+  try {
+    const options = { vkForChar: keyboardVkForChar() };
+    const accelerator = toAccelerator(value, options);
+    // Registered first, it would take the overlay's own shortcut away.
+    if (accelerator === toAccelerator(configJS.overlay.hotkey, options)) {
+      debug.log(`[hotkey] ${accelerator} already opens the overlay: not used for the window`);
+      return;
+    }
+    windowHotkeys = [accelerator, ...acceleratorAliases(accelerator)].filter((name) => globalShortcut.register(name, onWindowHotkey));
+    debug.log(`[hotkey] main window: ${windowHotkeys.join(', ') || `${accelerator} is already registered by another application`}`);
+  } catch (err) {
+    debug.log(`[hotkey] main window: ${err.message || err}`);
   }
 }
 
@@ -7565,6 +7614,7 @@ try {
         debug.log('[startEngines] failed before startup sync: ' + err.message);
       }
       bootMark('config');
+      syncWindowHotkey();
       logStartupDiagnostics();
       watchGpuHealth();
       try {

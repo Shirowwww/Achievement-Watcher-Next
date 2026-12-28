@@ -317,6 +317,8 @@
           "moveDescription": "Mantén estos botones para mover el overlay con el stick izquierdo y desplazarte con el derecho.",
           "expand": "Pausar y ampliar una ventana emergente",
           "expandDescription": "Pausa la ventana emergente en pantalla y la muestra en grande con su descripción. Funciona cuando Pausar y ampliar está activado en los ajustes de notificaciones.",
+          "window": "Mostrar u ocultar AW Next",
+          "windowDescription": "Botones pulsados juntos para mostrar la ventana de AW Next desde cualquier sitio y volver a ocultarla. Ninguno por defecto.",
           "none": "Ninguno"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Aplicación",
       "trophySectionTitle": "Trofeos y rareza",
+      "windowHotkey": {
+        "name": "Atajo de la ventana de la app",
+        "description": "Muestra AW Next desde cualquier sitio, incluso encima de un juego, y vuelve a ocultarlo. Ninguno por defecto.",
+        "clear": "Quitar el atajo"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Nombre para mostrar",
+          "description": "El nombre que aparece en la parte superior de tu biblioteca. Déjalo vacío para usar el nombre de la cuenta del equipo."
+        },
+        "avatarFrame": {
+          "name": "Marco del avatar",
+          "description": "El anillo y la sombra alrededor de tu imagen. Desactívalo para una imagen con fondo transparente. Haz clic derecho en la imagen para alternar entre redonda y cuadrada."
+        },
+        "bannerImage": {
+          "name": "Imagen del banner",
+          "description": "Una imagen detrás de tu nombre y tus estadísticas. Lo ideal es una imagen ancha, de unos 1840 x 300.",
+          "choose": "Elegir…",
+          "remove": "Quitar la imagen"
+        },
         "title": "Perfil",
         "compact": {
           "name": "Banner del perfil",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "No es un Steam ID: 17 dígitos que empiezan por 7656119",
     "shortcut-needs-key": "Añade una letra, un número o una tecla F al atajo. Si ya lo has hecho, otra aplicación lo está usando.",
     "shortcut-taken": "Otra aplicación ya usa este atajo. Elige otro o cierra esa aplicación.",
+    "shortcut-own": "AW Next ya usa este atajo para otra cosa. Elige otro.",
     "profile-stats-overall": "Finalización global",
     "profile-stats-in-progress": "En curso",
     "profile-stats-not-started": "Sin empezar",

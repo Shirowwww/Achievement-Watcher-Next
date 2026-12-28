@@ -31,4 +31,37 @@ function surface(win, { inactive = false, workAreaFor = null } = {}) {
   return wasHidden;
 }
 
-module.exports = { stayQuiet, surface };
+/*
+  One press shows the window, the next hides it. Windows may refuse the focus to a window raised
+  from a gamepad, so one this toggle raised counts as in front until it is hidden or loses the focus.
+*/
+function createWindowToggle({ current, open, hide }) {
+  let raised = null;
+
+  return function toggle() {
+    const win = current();
+    const usable = win && !win.isDestroyed();
+    if (usable && win.isVisible() && !win.isMinimized() && (win.isFocused() || raised === win)) {
+      raised = null;
+      hide(win);
+      return;
+    }
+    open();
+    const shown = current();
+    if (!shown || shown.isDestroyed()) return;
+    raised = shown;
+    const forget = () => {
+      if (raised === shown) raised = null;
+      shown.removeListener('blur', forget);
+      shown.removeListener('hide', forget);
+    };
+    shown.on('blur', forget);
+    shown.on('hide', forget);
+    if (!shown.isVisible() || shown.isFocused()) return;
+    // Above the others for a moment is enough to end on top without the focus.
+    shown.setAlwaysOnTop(true);
+    shown.setAlwaysOnTop(false);
+  };
+}
+
+module.exports = { stayQuiet, surface, createWindowToggle };

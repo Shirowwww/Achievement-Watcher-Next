@@ -1286,7 +1286,7 @@ const onboardingLibrary = require(path.join(appPath, 'util/libraryRefresh.js'));
       settings.setUserDataPath(ipcRenderer.sendSync('get-user-data-path-sync'));
       await Promise.all([saveFolders(), settings.save(app.config)]);
       ipcRenderer.send('theme-changed', app.config.general.theme);
-      $('#user-info .info .name').text(app.config.general.username);
+      window.applyProfileLook?.();
       setStatus(t.saved, 'success');
       return true;
     } catch (err) {

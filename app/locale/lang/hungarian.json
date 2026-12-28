@@ -317,6 +317,8 @@
           "moveDescription": "Tartsd ezeket a gombokat az overlay mozgatásához a bal karral, a görgetéshez pedig a jobb karral.",
           "expand": "Felugró ablak megállítása és nagyítása",
           "expandDescription": "Megállítja a látható felugró ablakot, és nagyobban, leírással együtt mutatja. Akkor működik, ha az értesítési beállításokban be van kapcsolva a Szüneteltetés és nagyítás.",
+          "window": "AW Next megjelenítése vagy elrejtése",
+          "windowDescription": "Egyszerre nyomott gombok, amelyek bárhonnan megjelenítik az AW Next ablakát, majd újra elrejtik. Alapértelmezés szerint nincs.",
           "none": "Nincs"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Alkalmazás",
       "trophySectionTitle": "Trófeák és ritkaság",
+      "windowHotkey": {
+        "name": "Az alkalmazásablak gyorsbillentyűje",
+        "description": "Bárhonnan megjeleníti az AW Nextet, akár egy játék fölött is, majd újra elrejti. Alapértelmezés szerint nincs.",
+        "clear": "Gyorsbillentyű eltávolítása"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Megjelenítési név",
+          "description": "A könyvtár tetején megjelenő név. Hagyd üresen, ha a számítógépes fiókod nevét szeretnéd használni."
+        },
+        "avatarFrame": {
+          "name": "Avatarkeret",
+          "description": "A képed körüli gyűrű és árnyék. Átlátszó hátterű képnél kapcsold ki. Kattints jobb gombbal a képre a kerek és a szögletes forma közötti váltáshoz."
+        },
+        "bannerImage": {
+          "name": "Szalagkép",
+          "description": "A neved és a statisztikáid mögötti kép. A széles, körülbelül 1840 x 300 méretű illik a legjobban.",
+          "choose": "Tallózás…",
+          "remove": "Kép eltávolítása"
+        },
         "title": "Profil",
         "compact": {
           "name": "Profilszalag",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Nem Steam ID: 17 számjegy, 7656119-cel kezdődik",
     "shortcut-needs-key": "Adj a gyorsbillentyűhöz egy betűt, számjegyet vagy F billentyűt. Ha ezt megtetted, már egy másik alkalmazás használja.",
     "shortcut-taken": "Ezt a gyorsbillentyűt már egy másik alkalmazás használja. Válassz másikat, vagy zárd be azt az alkalmazást.",
+    "shortcut-own": "Az AW Next már másra használja ezt a gyorsbillentyűt. Válassz másikat.",
     "profile-stats-overall": "Összesített teljesítés",
     "profile-stats-in-progress": "Folyamatban",
     "profile-stats-not-started": "Nem kezdett",

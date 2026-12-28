@@ -317,6 +317,8 @@
           "moveDescription": "Segure estes botões para mover o overlay com o stick esquerdo e rolar com o direito.",
           "expand": "Pausar e ampliar um pop-up",
           "expandDescription": "Pausa o pop-up na tela e o mostra maior com a descrição. Funciona quando Pausar e ampliar está ativado nas configurações de notificação.",
+          "window": "Mostrar ou ocultar o AW Next",
+          "windowDescription": "Botões pressionados juntos para mostrar a janela do AW Next de qualquer lugar e ocultá-la de novo. Nenhum por padrão.",
           "none": "Nenhum"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Aplicativo",
       "trophySectionTitle": "Troféus e raridade",
+      "windowHotkey": {
+        "name": "Atalho da janela do app",
+        "description": "Mostra o AW Next de qualquer lugar, mesmo por cima de um jogo, e o oculta de novo. Nenhum por padrão.",
+        "clear": "Remover o atalho"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Nome de exibição",
+          "description": "O nome mostrado no topo da sua biblioteca. Deixe em branco para usar o nome da conta do computador."
+        },
+        "avatarFrame": {
+          "name": "Moldura do avatar",
+          "description": "O anel e a sombra ao redor da sua foto. Desative para uma imagem com fundo transparente. Clique com o botão direito na foto para alternar entre redonda e quadrada."
+        },
+        "bannerImage": {
+          "name": "Imagem do banner",
+          "description": "Uma imagem atrás do seu nome e das estatísticas. Uma imagem larga, em torno de 1840 x 300, se ajusta melhor.",
+          "choose": "Escolher…",
+          "remove": "Remover a imagem"
+        },
         "title": "Perfil",
         "compact": {
           "name": "Banner do perfil",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Não é um Steam ID: 17 dígitos começando com 7656119",
     "shortcut-needs-key": "Adicione uma letra, um número ou uma tecla F ao atalho. Se já fez isso, outro aplicativo já o usa.",
     "shortcut-taken": "Outro aplicativo já usa este atalho. Escolha outro ou feche esse aplicativo.",
+    "shortcut-own": "O AW Next já usa este atalho para outra coisa. Escolha outro.",
     "profile-stats-overall": "Conclusão geral",
     "profile-stats-in-progress": "Em andamento",
     "profile-stats-not-started": "Não iniciados",

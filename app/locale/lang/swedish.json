@@ -317,6 +317,8 @@
           "moveDescription": "Håll in de här knapparna för att flytta overlayen med vänster spak och rulla med höger spak.",
           "expand": "Pausa och förstora en popup",
           "expandDescription": "Pausar popupen som visas och visar den större med sin beskrivning. Fungerar när Pausa och förstora är på i aviseringsinställningarna.",
+          "window": "Visa eller dölj AW Next",
+          "windowDescription": "Knappar som trycks in samtidigt för att visa AW Next-fönstret var du än är och dölja det igen. Inga som standard.",
           "none": "Ingen"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Program",
       "trophySectionTitle": "Troféer och sällsynthet",
+      "windowHotkey": {
+        "name": "Kortkommando för appfönstret",
+        "description": "Visar AW Next var du än är, även ovanpå ett spel, och döljer det igen. Inget som standard.",
+        "clear": "Ta bort kortkommandot"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Visningsnamn",
+          "description": "Namnet som visas högst upp i ditt bibliotek. Lämna tomt för att använda namnet på ditt datorkonto."
+        },
+        "avatarFrame": {
+          "name": "Ram runt avataren",
+          "description": "Ringen och skuggan runt din bild. Stäng av den för en bild med genomskinlig bakgrund. Högerklicka på bilden för att växla mellan rund och fyrkantig."
+        },
+        "bannerImage": {
+          "name": "Bannerbild",
+          "description": "En bild bakom ditt namn och din statistik. En bred bild, omkring 1840 x 300, passar bäst.",
+          "choose": "Välj…",
+          "remove": "Ta bort bilden"
+        },
         "title": "Profil",
         "compact": {
           "name": "Profilbanner",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Inte ett Steam ID: 17 siffror som börjar med 7656119",
     "shortcut-needs-key": "Lägg till en bokstav, siffra eller F-tangent i kortkommandot. Om du gjorde det använder en annan app det redan.",
     "shortcut-taken": "En annan app använder redan det här kortkommandot. Välj ett annat eller stäng den appen.",
+    "shortcut-own": "AW Next använder redan det här kortkommandot till något annat. Välj ett annat.",
     "profile-stats-overall": "Övergripande slutförande",
     "profile-stats-in-progress": "Pågående",
     "profile-stats-not-started": "Inte påbörjade",

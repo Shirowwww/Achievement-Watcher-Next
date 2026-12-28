@@ -5308,6 +5308,19 @@
                     <div class="help" id="hotkey-keyboard-help" data-lang="settings.overlay.keyboardHotkey.description"></div>
                     <div class="shortcut-status" id="hotkey-keyboard-status" aria-live="polite"></div>
                   </li>
+
+                  <li class="hasHelper">
+                    <div class="left"><i class="far fa-window-restore"></i> <span id="hotkey-window-label" data-lang="settings.general.windowHotkey.name"></span></div>
+                    <div class="right">
+                      <div class="hotkey-control">
+                        <span id="hotkey-window" class="hotkey-value" data-lang-attr="data-none:settings.general.controller.bindings.none"></span>
+                        <div class="hotkey-edit" data-hotkey-target="hotkey-window" aria-describedby="hotkey-window-status" role="button" tabindex="0"><i class="fas fa-pen"></i></div>
+                        <div class="hotkey-clear" id="hotkey-window-clear" role="button" tabindex="0" data-lang-attr="title:settings.general.windowHotkey.clear aria-label:settings.general.windowHotkey.clear"><i class="fas fa-times"></i></div>
+                      </div>
+                    </div>
+                    <div class="help" id="hotkey-window-help" data-lang="settings.general.windowHotkey.description"></div>
+                    <div class="shortcut-status" id="hotkey-window-status" aria-live="polite"></div>
+                  </li>
                 </ul>
               </div>
 
@@ -5751,6 +5764,33 @@
                 <div class="title"><i class="fas fa-user-circle"></i> <span id="profile-band-title" data-lang="settings.general.profileBand.title">Profile</span></div>
                 <ul>
                   <li class="hasHelper">
+                    <div class="left"><i class="fas fa-signature"></i> <label for="option_username" data-lang="settings.general.profileBand.displayName.name">Display name</label></div>
+                    <div class="right input-right">
+                      <input type="text" id="option_username" maxlength="64" autocomplete="off" spellcheck="false" />
+                    </div>
+                    <div class="help" data-lang="settings.general.profileBand.displayName.description"></div>
+                  </li>
+                  <li class="hasHelper">
+                    <div class="left"><i class="far fa-circle"></i> <span data-lang="settings.general.profileBand.avatarFrame.name">Avatar frame</span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" id="option_profileAvatarFrame" data-setting="achievement.profileAvatarFrame">
+                        <option value="true" selected data-lang="settings.common.enable">Enabled</option>
+                        <option value="false" data-lang="settings.common.disable">Disabled</option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help" data-lang="settings.general.profileBand.avatarFrame.description"></div>
+                  </li>
+                  <li class="hasHelper">
+                    <div class="left"><i class="far fa-image"></i> <span data-lang="settings.general.profileBand.bannerImage.name">Banner picture</span></div>
+                    <div class="right action-right profile-banner-actions">
+                      <button type="button" id="profile-banner-choose" class="inline-action-btn"><i class="fas fa-folder-open"></i> <span data-lang="settings.general.profileBand.bannerImage.choose">Choose…</span></button>
+                      <button type="button" id="profile-banner-remove" class="inline-action-btn" data-lang-attr="title:settings.general.profileBand.bannerImage.remove aria-label:settings.general.profileBand.bannerImage.remove" hidden><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                    <div class="help" data-lang="settings.general.profileBand.bannerImage.description"></div>
+                  </li>
+                  <li class="hasHelper">
                     <div class="left"><i class="fas fa-compress-alt"></i> <span id="profile-compact-label" data-lang="settings.general.profileBand.compact.name">Profile banner</span></div>
                     <div class="right">
                       <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
@@ -6151,6 +6191,17 @@
                     <select autocomplete="off" class="dropdown controller-binding-button binding-third" id="option_controllerExpand3" data-none="None" data-lang-empty="settings.general.controller.bindings.none"></select>
                   </div>
                   <div class="help" id="controller-expand-binding-help" data-lang="settings.general.controller.bindings.expandDescription"></div>
+                </li>
+                <li class="hasHelper">
+                  <div class="left"><i class="far fa-window-restore"></i> <span id="controller-window-binding-label" data-lang="settings.general.controller.bindings.window">Show or hide AW Next</span></div>
+                  <div class="right controller-binding">
+                    <select autocomplete="off" class="dropdown controller-binding-button binding-first" id="option_controllerWindow1" data-none="None" data-lang-empty="settings.general.controller.bindings.none"></select>
+                    <span class="controller-binding-plus">+</span>
+                    <select autocomplete="off" class="dropdown controller-binding-button binding-second" id="option_controllerWindow2" data-none="None" data-lang-empty="settings.general.controller.bindings.none"></select>
+                    <span class="controller-binding-plus">+</span>
+                    <select autocomplete="off" class="dropdown controller-binding-button binding-third" id="option_controllerWindow3" data-none="None" data-lang-empty="settings.general.controller.bindings.none"></select>
+                  </div>
+                  <div class="help" id="controller-window-binding-help" data-lang="settings.general.controller.bindings.windowDescription"></div>
                 </li>
                 <li class="hasHelper" data-advanced="1">
                   <div class="left"><i class="fas fa-bullseye"></i> <span id="controller-focus-label" data-lang="settings.general.controller.priority.name">Focus overlay when it opens</span></div>

@@ -5,11 +5,12 @@
   A field keeps its previous value until the main process has judged the new one, so a save made in
   the meantime never writes a half-typed or unusable shortcut.
 
-  `deps`: nameOf(event), show(field, text), say(field, 'needsKey' | 'taken' | ''), probe(value) which
-  answers 'free', 'taken', 'unusable' or 'unknown' (electron/shortcutProbe.js), settled(field, kept),
-  log(line).
+  `deps`: nameOf(event), show(field, text), say(field, 'needsKey' | 'taken' | 'own' | ''),
+  probe(value, field) which answers 'own' for a shortcut another field holds, or 'free', 'taken',
+  'unusable' or 'unknown' (electron/shortcutProbe.js), settled(field, kept), log(line).
 */
 const PROMPT = '...';
+const MESSAGES = { unusable: 'needsKey', taken: 'taken', own: 'own' };
 
 function createShortcutFields({ nameOf, show, say, probe, settled, log }) {
   let recording = null;
@@ -67,15 +68,15 @@ function createShortcutFields({ nameOf, show, say, probe, settled, log }) {
     judging.set(field, previous);
     let verdict = null;
     try {
-      verdict = await probe(text);
+      verdict = await probe(text, field);
     } catch (err) {
       log(`[hotkey] could not check ${text}: ${err.message || err}`);
     }
     if (turns.get(field) !== turn) return;
     judging.delete(field);
-    const kept = verdict !== null && verdict !== 'unusable';
+    const kept = verdict !== null && verdict !== 'unusable' && verdict !== 'own';
     show(field, kept ? text : previous);
-    say(field, verdict === 'unusable' ? 'needsKey' : verdict === 'taken' ? 'taken' : '');
+    say(field, MESSAGES[verdict] || '');
     settled(field, kept);
   }
 
@@ -84,8 +85,8 @@ function createShortcutFields({ nameOf, show, say, probe, settled, log }) {
     if (recording && recording.field === field) return;
     const turn = nextTurn(field);
     try {
-      const verdict = await probe(value(field, shown));
-      if (turns.get(field) === turn) say(field, verdict === 'unusable' ? 'needsKey' : verdict === 'taken' ? 'taken' : '');
+      const verdict = await probe(value(field, shown), field);
+      if (turns.get(field) === turn) say(field, MESSAGES[verdict] || '');
     } catch (err) {
       log(`[hotkey] could not check ${field}: ${err.message || err}`);
     }

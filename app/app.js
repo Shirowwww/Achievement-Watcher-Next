@@ -179,6 +179,7 @@ const platformGroups = require(path.join(appPath, 'util/platformGroups.js'));
 const platformOverrideStore = require(path.join(appPath, 'util/platformOverrideStore.js'));
 const gameIconStore = require(path.join(appPath, 'util/gameIconStore.js'));
 const backgroundStore = require(path.join(appPath, 'util/backgroundStore.js'));
+const profileBannerStore = require(path.join(appPath, 'util/profileBannerStore.js'));
 const localIcons = require(path.join(appPath, 'util/localIcons.js'));
 const uninstall = require(path.join(appPath, 'util/uninstall.js'));
 const apiCheckBypass = require(path.join(appPath, 'parser/apiCheckBypass.js'));
@@ -2377,6 +2378,26 @@ function applyProfileCompact(compact) {
 }
 
 window.applyProfileCompact = applyProfileCompact;
+
+function paintProfileName() {
+  $('#user-info .info .name').text(app.config.general.username || os.userInfo().username || '');
+}
+
+function paintProfileBanner(url) {
+  const band = document.getElementById('user-info');
+  band.classList.toggle('has-banner', Boolean(url));
+  if (url) band.style.setProperty('--profile-banner', cssUrl(url));
+  else band.style.removeProperty('--profile-banner');
+}
+
+// Everything of the band the user sets in Settings > Appearance > Profile, besides its height.
+function applyProfileLook() {
+  paintProfileName();
+  $('#user-info').toggleClass('plain-avatar', app.config.achievement.profileAvatarFrame === false);
+  paintProfileBanner(profileBannerStore.get());
+}
+window.applyProfileLook = applyProfileLook;
+window.paintProfileBanner = paintProfileBanner;
 
 // Names the band's two buttons, again on every locale load. The fold
 // button says what a click does, so its name follows the band's current state.
@@ -6962,7 +6983,7 @@ var app = {
         });
     }
 
-    $('#user-info .info .name').text(self.config.general.username || os.userInfo().username || '');
+    applyProfileLook();
 
     // Reuse the loading footer during refreshes.
     $('#main-footer').removeClass('done');

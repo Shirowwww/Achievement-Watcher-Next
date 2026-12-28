@@ -39,7 +39,7 @@ test('every text the page names exists in every language', () => {
     for (const node of root.querySelectorAll('[data-lang-empty]')) keys.add(node.getAttribute('data-lang-empty'));
     for (const node of root.querySelectorAll('[data-lang-attr]')) {
       for (const pair of node.getAttribute('data-lang-attr').split(' ')) {
-        assert.match(pair, /^(title|aria-label|placeholder):[\w.-]+$/);
+        assert.match(pair, /^(title|aria-label|placeholder|data-none):[\w.-]+$/);
         keys.add(pair.split(':')[1]);
       }
     }

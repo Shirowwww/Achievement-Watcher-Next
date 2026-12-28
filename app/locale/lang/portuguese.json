@@ -317,6 +317,8 @@
           "moveDescription": "Mantém estes botões premidos para mover a sobreposição com o stick esquerdo e deslocar com o direito.",
           "expand": "Pausar e ampliar um pop-up",
           "expandDescription": "Pausa o pop-up no ecrã e mostra-o maior com a descrição. Funciona quando Pausar e ampliar está ativado nas definições de notificação.",
+          "window": "Mostrar ou ocultar o AW Next",
+          "windowDescription": "Botões premidos em conjunto para mostrar a janela do AW Next a partir de qualquer lado e voltar a ocultá-la. Nenhum por predefinição.",
           "none": "Nenhum"
         },
         "priority": {
@@ -480,7 +482,26 @@
       },
       "appSectionTitle": "Aplicação",
       "trophySectionTitle": "Troféus e raridade",
+      "windowHotkey": {
+        "name": "Atalho da janela da aplicação",
+        "description": "Mostra o AW Next a partir de qualquer lado, mesmo por cima de um jogo, e volta a ocultá-lo. Nenhum por predefinição.",
+        "clear": "Remover o atalho"
+      },
       "profileBand": {
+        "displayName": {
+          "name": "Nome de exibição",
+          "description": "O nome apresentado no topo da tua biblioteca. Deixa em branco para usar o nome da conta do computador."
+        },
+        "avatarFrame": {
+          "name": "Moldura do avatar",
+          "description": "O anel e a sombra à volta da tua imagem. Desativa para uma imagem com fundo transparente. Clica com o botão direito na imagem para alternar entre redonda e quadrada."
+        },
+        "bannerImage": {
+          "name": "Imagem da faixa",
+          "description": "Uma imagem atrás do teu nome e das estatísticas. Uma imagem larga, com cerca de 1840 x 300, é a que melhor se adapta.",
+          "choose": "Escolher…",
+          "remove": "Remover a imagem"
+        },
         "title": "Perfil",
         "compact": {
           "name": "Faixa do perfil",
@@ -3894,6 +3915,7 @@
     "emu-steamid-invalid": "Não é um Steam ID: 17 dígitos a começar por 7656119",
     "shortcut-needs-key": "Adicione uma letra, um número ou uma tecla F ao atalho. Se já o fez, outra aplicação já o utiliza.",
     "shortcut-taken": "Outra aplicação já utiliza este atalho. Escolha outro ou feche essa aplicação.",
+    "shortcut-own": "O AW Next já utiliza este atalho para outra coisa. Escolha outro.",
     "profile-stats-overall": "Conclusão geral",
     "profile-stats-in-progress": "Em curso",
     "profile-stats-not-started": "Não iniciados",

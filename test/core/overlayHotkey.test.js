@@ -34,3 +34,47 @@ test('the controller reaches the overlay through the same toggle as the keyboard
   // Its "open" carries fromController, which gates the send-Escape-to-the-game option.
   assert.match(watchdog, /case 'overlay\.toggle':\s*\n\s*toggleOverlayForRunningGame\(true\);/);
 });
+
+test('swapping the overlay and window shortcuts registers both, whichever side hears of it first', () => {
+  const between = (from, to) => init.slice(init.indexOf(from), init.indexOf(to, init.indexOf(from)));
+  const block =
+    between('let overlayHotkeyAliases = [];', '// When the overlay hotkey is pressed with no game') +
+    between('function takeOverlayHotkey(', '// Settings asks whether a shortcut can work');
+  const swap = (order) => {
+    const held = new Map();
+    const globalShortcut = {
+      isRegistered: (key) => held.has(key),
+      unregister: (key) => held.delete(key),
+      register: (key, press) => !held.has(key) && Boolean(held.set(key, press)),
+    };
+    const pressed = [];
+    const scope = {
+      globalShortcut,
+      configJS: { overlay: { hotkey: 'A' }, general: { windowHotkey: 'B' } },
+      toAccelerator: (value) => value,
+      acceleratorAliases: () => [],
+      keyboardVkForChar: () => null,
+      debug: { log() {} },
+      notifyMonitorOverlayHotkey: () => pressed.push('overlay'),
+      mainWindowSurface: { createWindowToggle: () => () => pressed.push('window') },
+      OVERLAY_HOTKEY_REPEAT_MS: 0,
+    };
+    const code = `let overlayHotkeyAccelerator = null, overlayHotkeyPressedAt = 0;\n${block}\nreturn { registerOverlayHotkey, syncWindowHotkey };`;
+    const app = new Function(...Object.keys(scope), code)(...Object.values(scope));
+    app.registerOverlayHotkey('A');
+    app.syncWindowHotkey();
+    const steps = {
+      app: () => {
+        Object.assign(scope.configJS, { overlay: { hotkey: 'B' }, general: { windowHotkey: 'A' } });
+        app.syncWindowHotkey();
+      },
+      watchdog: () => app.registerOverlayHotkey('B'),
+    };
+    for (const step of order) steps[step]();
+    held.get('A')?.();
+    held.get('B')?.();
+    return pressed;
+  };
+  assert.deepEqual(swap(['app', 'watchdog']), ['window', 'overlay']);
+  assert.deepEqual(swap(['watchdog', 'app']), ['window', 'overlay']);
+});
