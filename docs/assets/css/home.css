@@ -1912,8 +1912,21 @@ html:not([data-os='linux']) .for-linux {
     aspect-ratio: 4 / 5;
   }
 
+  .hero-side {
+    max-width: 100%;
+  }
+
+  /* A label longer than a narrow phone wraps instead of pushing the page sideways. */
   .hero-cta .btn {
     flex: 1 1 100%;
+    min-width: 0;
+    padding-block: 8px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .hero-cta .btn svg {
+    flex: none;
   }
 
   .sources {
@@ -1953,7 +1966,13 @@ html:not([data-os='linux']) .for-linux {
     grid-column: 1 / -1;
   }
 
+  .custom-switch {
+    display: flex;
+  }
+
   .custom-tab {
     flex: 1 1 0;
+    min-width: 0;
+    padding: 6px 12px;
   }
 }

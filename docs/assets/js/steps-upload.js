@@ -260,7 +260,8 @@
         current.file = file;
         current.set = set;
         current.expanded = false;
-        if (nameBox && !nameBox.value.trim()) nameBox.value = String(set.game.name).trim().slice(0, 80);
+        // The name read from the file before this one is not the sender's: it follows the new file.
+        if (nameBox && (!nameBox.value.trim() || nameBox.value === current.named)) nameBox.value = current.named = String(set.game.name).trim().slice(0, 80);
         loadCoverage();
         drawState();
       })
@@ -289,6 +290,12 @@
     current.busy = true;
     drawState();
     tell(t('steps.uploadSending', 'Sending...'));
+    // The dialog may be closed and opened again, or given another file, before the answer comes.
+    var sent = current;
+    var file = current.file;
+    var answer = function (message, kind) {
+      if (current === sent) tell(message, kind);
+    };
     var abort = window.AbortController ? new AbortController() : null;
     var timer = window.setTimeout(function () {
       if (abort) abort.abort();
@@ -323,25 +330,26 @@
             var later = when(result.response.headers.get('retry-after'));
             if (later) message += ' (' + later + ')';
           }
-          return tell(message, 'bad');
+          return answer(message, 'bad');
         }
-        if (data.status === 'published') return tell(t('steps.uploadPublished', 'Those steps are already in the gallery.'));
-        if (data.status === 'rejected') return tell(t('gallery.uploadRejected', 'That file has already been looked at and was not listed.'));
-        if (data.status === 'pending' && result.response.status === 200) return tell(t('gallery.uploadPending', 'That one is already waiting to be looked at.'));
+        if (data.status === 'published') return answer(t('steps.uploadPublished', 'Those steps are already in the gallery.'));
+        if (data.status === 'rejected') return answer(t('gallery.uploadRejected', 'That file has already been looked at and was not listed.'));
+        if (data.status === 'pending' && result.response.status === 200) return answer(t('gallery.uploadPending', 'That one is already waiting to be looked at.'));
+        answer(t('gallery.uploadQueued', 'Sent. A maintainer looks at it before it appears here.'), 'good');
+        if (current !== sent || current.file !== file) return;
         dialog.querySelectorAll('input[type="text"]').forEach(function (box) {
           box.value = '';
         });
         current.file = null;
         current.set = null;
         input.value = '';
-        tell(t('gallery.uploadQueued', 'Sent. A maintainer looks at it before it appears here.'), 'good');
       })
       .catch(function (err) {
-        tell(t('gallery.uploadFailed', 'It could not be sent:') + ' ' + (err && err.message ? err.message : err), 'bad');
+        answer(t('gallery.uploadFailed', 'It could not be sent:') + ' ' + (err && err.message ? err.message : err), 'bad');
       })
       .then(function () {
         window.clearTimeout(timer);
-        current.busy = false;
+        sent.busy = false;
         drawState();
       });
   }

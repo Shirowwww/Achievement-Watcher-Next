@@ -5988,7 +5988,19 @@ async function libraryReady() {
 async function fetchLinkedSteps(slug) {
   const service = await ipcRenderer.invoke('steps-gallery:fetch', { slug, source: 'service' });
   if (service && (service.ok || service.error === 'refused')) return service;
-  return ipcRenderer.invoke('steps-gallery:fetch', { slug, source: 'site' });
+  const site = await ipcRenderer.invoke('steps-gallery:fetch', { slug, source: 'site' });
+  if (site && site.ok) return site;
+  // The service speaks for removal: the site may simply not have a newer set yet.
+  if (service && service.error === 'removed') return service;
+  return site && site.error === 'removed' ? service : site;
+}
+
+// Why a shared set could not be had, for the link and for the gallery dialog.
+function stepsFetchErrorText(answer) {
+  const error = answer && answer.error;
+  if (error === 'refused') return t('steps-import-refused', 'This file is not an AW Next steps file.', "Ce fichier n'est pas un fichier d'étapes d'AW Next.");
+  if (error === 'removed') return t('steps-gallery-removed', 'These steps are no longer in the gallery.', 'Ces étapes ne sont plus dans la galerie.');
+  return t('steps-gallery-fetch-failed', 'These steps could not be downloaded. Try again later.', "Ces étapes n'ont pas pu être téléchargées. Réessaie plus tard.");
 }
 
 /*
@@ -5999,13 +6011,7 @@ async function importStepsFromLink({ slug, achievement } = {}) {
   const win = remote.getCurrentWindow();
   const warn = (message) => remote.dialog.showMessageBoxSync(win, { type: 'warning', message });
   const answer = await fetchLinkedSteps(slug);
-  if (!answer || !answer.ok) {
-    return warn(
-      answer && answer.error === 'refused'
-        ? t('steps-import-refused', 'This file is not an AW Next steps file.', "Ce fichier n'est pas un fichier d'étapes d'AW Next.")
-        : t('steps-gallery-fetch-failed', 'These steps could not be downloaded. Try again later.', "Ces étapes n'ont pas pu être téléchargées. Réessaie plus tard.")
-    );
-  }
+  if (!answer || !answer.ok) return warn(stepsFetchErrorText(answer));
   const plan = require(path.join(appPath, 'util/stepsLink.js')).planLinkImport({ text: answer.text, achievement, games: await libraryReady() });
   if (!plan.ok) {
     if (plan.error === 'no-game') return warn(t('steps-link-no-game', '{game} is not in your library, so these steps have nowhere to go.', "{game} n'est pas dans ta bibliothèque, ces étapes n'ont donc nulle part où aller.", { game: plan.gameName }));
@@ -10712,11 +10718,7 @@ var app = {
       list: () => ipcRenderer.invoke('steps-gallery:list', { appid: String(game.appid), names }),
       importSet: async (entry) => {
         const answer = await ipcRenderer.invoke('steps-gallery:fetch', { slug: entry.slug, source: entry.source });
-        if (!answer || !answer.ok) {
-          return answer && answer.error === 'refused'
-            ? t('steps-import-refused', 'This file is not an AW Next steps file.', "Ce fichier n'est pas un fichier d'étapes d'AW Next.")
-            : t('steps-gallery-fetch-failed', 'These steps could not be downloaded. Try again later.', "Ces étapes n'ont pas pu être téléchargées. Réessaie plus tard.");
-        }
+        if (!answer || !answer.ok) return stepsFetchErrorText(answer);
         const outcome = importStepsText(game, answer.text);
         if (outcome.ok) {
           remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), { type: 'info', message: outcome.message });

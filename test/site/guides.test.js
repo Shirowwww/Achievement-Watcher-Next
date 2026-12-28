@@ -143,3 +143,15 @@ test('search anchors follow the GFM heading rule Jekyll applies', () => {
   assert.equal(headingId('Simple and Advanced', seen), 'simple-and-advanced-1');
   assert.equal(headingId('Settings, Presets & themes', seen), 'settings-presets--themes');
 });
+
+test('a search result shows the words it found, in every language of the guides', () => {
+  const source = fs.readFileSync(path.join(DOCS, 'assets', 'js', 'guide.js'), 'utf8');
+  const start = source.indexOf('  function fold(');
+  const fold = new Function(`${source.slice(start, source.indexOf('\n  }', start) + 4)} return fold;`)();
+  assert.equal(fold('\u00c9t\u00e9'), 'ete');
+  // The page cuts the text where the folded copy matched: both have to be the same length.
+  for (const file of fs.readdirSync(path.join(DOCS, 'data')).filter((name) => /^search.*\.json$/.test(name))) {
+    const { sections } = JSON.parse(fs.readFileSync(path.join(DOCS, 'data', file), 'utf8'));
+    assert.equal(sections.filter((section) => fold(section.x).length !== (section.x || '').length).length, 0, file);
+  }
+});

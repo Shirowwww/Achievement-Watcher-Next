@@ -940,6 +940,27 @@ html {
     display: none;
   }
 
+  .head-row {
+    gap: 12px;
+  }
+
+  .head-actions .icon-btn {
+    flex: none;
+  }
+
+  /* The language name gives way before the menu button leaves the screen. */
+  .is-compact .head-actions {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .is-compact .lang-slot,
+  .lang-picker,
+  .lang-picker .site-select {
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+
   .foot-blocks {
     grid-template-columns: minmax(0, 1fr);
   }

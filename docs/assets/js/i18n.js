@@ -208,7 +208,10 @@
           window.history.replaceState(null, '', url.toString());
         }
       }
-      choose(code);
+      // One that could not be loaded leaves the page as it was, and the picker has to say so.
+      choose(code).then(function (painted) {
+        if (painted !== code) label();
+      });
     });
 
     function label() {

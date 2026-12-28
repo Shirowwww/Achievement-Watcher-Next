@@ -68,9 +68,9 @@ function entryOf(raw, source) {
 
 function setsFrom(buffer, query, source) {
   const listing = JSON.parse(buffer.toString('utf8'));
-  const sets = listing && Array.isArray(listing.sets) ? listing.sets : [];
+  if (!listing || !Array.isArray(listing.sets)) throw new Error('not a listing');
   // Filtered here too, so both sources answer the same question the same way.
-  return setsForGame(sets, query)
+  return setsForGame(listing.sets, query)
     .map((entry) => entryOf(entry, source))
     .filter(Boolean)
     .slice(0, MAX_SETS);
@@ -114,8 +114,8 @@ async function fetchSet(request, { fetchImpl = globalThis.fetch, timeoutMs = TIM
   let buffer;
   try {
     buffer = await readBody(url, GALLERY_LIMITS.bytes, { fetchImpl, timeoutMs });
-  } catch {
-    return { ok: false, error: 'offline' };
+  } catch (err) {
+    return { ok: false, error: err.status === 404 || err.status === 410 ? 'removed' : 'offline' };
   }
   const read = readStepsPackage(buffer);
   return read.ok ? { ok: true, text: read.text } : { ok: false, error: 'refused' };

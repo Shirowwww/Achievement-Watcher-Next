@@ -142,3 +142,59 @@ test('the website changes language without reloading', { concurrency: 1, timeout
     await closeBrowser(browser, userDataDir);
   }
 });
+
+test('a language that cannot be loaded leaves the picker on the one shown', { concurrency: 1, timeout: 180000 }, async (t) => {
+  const { browser, userDataDir, failures } = await launchBrowser();
+  if (!browser) return t.skip(skipReason(failures));
+  const site = await serveOnOpenPort(start, { port: 0 });
+  try {
+    const page = await browser.newPage();
+    await page.setRequestInterception(true);
+    page.on('request', (request) => (request.url().endsWith('/i18n/fr.json') ? request.abort('failed') : request.continue()));
+    await page.goto(site.url + '/index.html?lang=en', { waitUntil: 'load' });
+    await ready(page);
+    const shown = await page.evaluate(async () => {
+      const picker = document.querySelector('.lang-picker .site-select');
+      picker.value = 'fr';
+      picker.dispatchEvent(new Event('change'));
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return { picker: picker.value, page: document.documentElement.lang };
+    });
+    assert.deepEqual(shown, { picker: 'en', page: 'en' });
+  } finally {
+    site.close();
+    await closeBrowser(browser, userDataDir);
+  }
+});
+
+test('no page scrolls sideways on the narrowest phone, in any language', { concurrency: 1, timeout: 180000 }, async (t) => {
+  const { browser, userDataDir, failures } = await launchBrowser();
+  if (!browser) {
+    t.skip(skipReason(failures));
+    return;
+  }
+  const site = await serveOnOpenPort(start, { port: 0 });
+  try {
+    const page = await browser.newPage();
+    await page.setRequestInterception(true);
+    page.on('request', (request) => (/^(?:data|blob):/.test(request.url()) || request.url().startsWith(site.url) ? request.continue() : request.abort('failed')));
+    await page.setViewport({ width: 320, height: 700 });
+    for (const address of ['/', '/gallery/', '/gallery/themes/', '/gallery/steps/']) {
+      await page.goto(`${site.url}${address}?lang=en`, { waitUntil: 'load' });
+      await page.waitForFunction(() => window.awI18n && document.querySelector('.lang-picker .site-select'), { timeout: 15000 });
+      if (/(?:gallery|themes)\/$/.test(address)) await page.waitForSelector('.preset-card', { timeout: 15000 });
+      const codes = await page.$$eval('.lang-picker option', (options) => options.map((option) => option.value));
+      for (const code of codes) {
+        const width = await page.evaluate(async (wanted) => {
+          await window.awI18n.set(wanted);
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          return document.documentElement.scrollWidth;
+        }, code);
+        assert.ok(width <= 320, `${address} in ${code} is ${width}px wide`);
+      }
+    }
+  } finally {
+    site.close();
+    await closeBrowser(browser, userDataDir);
+  }
+});

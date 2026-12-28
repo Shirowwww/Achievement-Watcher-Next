@@ -3476,6 +3476,7 @@
     "steps-gallery-name-match": "Fait sous une autre source de ce jeu, trouvé par son nom",
     "steps-gallery-import": "Importer",
     "steps-gallery-importing": "Import…",
+    "steps-gallery-removed": "Ces étapes ne sont plus dans la galerie.",
     "steps-gallery-fetch-failed": "Ces étapes n'ont pas pu être téléchargées. Réessaie plus tard.",
     "steps-link-title": "Importer ces étapes dans {game} ?",
     "steps-link-detail": "{counts}, depuis la galerie d'étapes. Les étapes que tu as déjà gardent leurs coches ; les nouvelles arrivent non cochées.",

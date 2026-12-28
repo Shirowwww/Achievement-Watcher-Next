@@ -598,6 +598,8 @@
     var list = panel.querySelector('[data-tag-list]');
     var box = panel.querySelector('[data-upload-tags]');
     var tags = [];
+    // The list a package filled in, to tell it from one the sender changed.
+    var filled = '';
 
     if (!shell || !list || !box) {
       return {
@@ -607,6 +609,8 @@
         clear: function () {
           if (box) box.value = '';
         },
+        fill: function () {},
+        unfill: function () {},
       };
     }
 
@@ -678,6 +682,12 @@
       fill: function (value) {
         if (tags.length) return;
         add(value);
+        filled = tags.join(',');
+      },
+      unfill: function () {
+        if (tags.join(',') === filled) tags = [];
+        filled = '';
+        draw();
       },
     };
   }
@@ -810,6 +820,18 @@
       panel.setAttribute('data-has-file', pending ? 'true' : 'false');
     }
 
+    var filledIn = {};
+
+    // The words of the file being replaced leave with it: the next one was published under them.
+    function unfill() {
+      Object.keys(filledIn).forEach(function (selector) {
+        var box = panel.querySelector(selector);
+        if (box.value === filledIn[selector]) box.value = '';
+      });
+      filledIn = {};
+      tagField.unfill();
+    }
+
     /*
       What the package says about itself, into the boxes that are still empty.
 
@@ -832,6 +854,7 @@
           var value = typeof entry[1] === 'string' ? entry[1].trim() : '';
           if (!box || box.value.trim() || !value) return;
           box.value = value.slice(0, Number(box.getAttribute('maxlength')) || 200);
+          filledIn[entry[0]] = box.value;
         });
 
         if (Array.isArray(manifest.tags)) tagField.fill(manifest.tags.join(','));
@@ -842,6 +865,7 @@
     // The same two refusals the server applies, applied the moment a file is picked rather than
     // after a form has been filled in for nothing.
     function hold(file) {
+      unfill();
       if (!kind.accept.test(file.name)) {
         pending = null;
         drawPending();
@@ -949,6 +973,9 @@
           if (data.status === 'pending' && result.response.status === 200) {
             return tell(t('gallery.uploadPending', 'That one is already waiting to be looked at.'));
           }
+          tell(t('gallery.uploadQueued', 'Sent. A maintainer looks at it before it appears here.'), 'good');
+          // Another file chosen while this one was on its way stays, with its words.
+          if (pending !== file) return;
           // Sent: empty the form and let the file go, so a second submission does not inherit the
           // first one's words or send the same package twice.
           panel.querySelectorAll('input[type="text"]').forEach(function (box) {
@@ -957,7 +984,6 @@
           tagField.clear();
           pending = null;
           input.value = '';
-          tell(t('gallery.uploadQueued', 'Sent. A maintainer looks at it before it appears here.'), 'good');
         })
         .catch(function (err) {
           tell(t('gallery.uploadFailed', 'It could not be sent:') + ' ' + (err && err.message ? err.message : err), 'bad');
@@ -979,6 +1005,7 @@
       clearButton.addEventListener('click', function () {
         pending = null;
         input.value = '';
+        unfill();
         drawPending();
         tell('');
       });
@@ -1010,20 +1037,34 @@
     });
 
     drawPending();
+    // The line naming the file is translated markup: a language switch put "No file chosen yet" back.
+    document.addEventListener('aw-i18n-applied', drawPending);
   }
   // --- where the listing comes from ---------------------------------------------------------
 
   var api = (grid.getAttribute('data-gallery-api') || '').replace(/\/$/, '');
 
-  function listing(url) {
-    return fetch(url, { cache: 'no-cache' }).then(function (response) {
+  // A service that takes the connection and never answers would leave the placeholders up for good.
+  var LISTING_TIMEOUT_MS = 15000;
+  function listingLimit() {
+    return window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(LISTING_TIMEOUT_MS) : undefined;
+  }
+
+  function listing(url, signal) {
+    return fetch(url, { cache: 'no-cache', signal: signal }).then(function (response) {
       if (!response.ok) throw new Error(String(response.status));
       return response.json();
     });
   }
 
+  // One entry a card cannot be drawn from would otherwise take the whole page down with it.
+  function usable(entry) {
+    return Boolean(entry && typeof entry.name === 'string' && Array.isArray(entry.tags) && entry.file && entry.file.path && pictures(entry).length);
+  }
+
   function show(index) {
-    entries = (index && Array.isArray(index[kind.items]) && index[kind.items]) || [];
+    if (!index || !Array.isArray(index[kind.items])) throw new Error('not a listing');
+    entries = index[kind.items].filter(usable);
     if (!entries.length) {
       repaint = empty;
       empty();
@@ -1037,7 +1078,7 @@
   function load() {
     if (!api) return listing('index.json').then(show);
 
-    return listing(api + kind.api)
+    return listing(api + kind.api, listingLimit())
       .then(function (index) {
         show(index);
         setupUpload();
@@ -1057,9 +1098,11 @@
     repaint();
   });
 
-  if (search) search.addEventListener('input', render);
-  if (sortSelect) sortSelect.addEventListener('change', render);
-  document.addEventListener('aw-i18n-applied', function () {
+  // Whatever is on show is drawn again: the cards, or why there are none.
+  function redraw() {
     if (repaint) repaint();
-  });
+  }
+  if (search) search.addEventListener('input', redraw);
+  if (sortSelect) sortSelect.addEventListener('change', redraw);
+  document.addEventListener('aw-i18n-applied', redraw);
 })();

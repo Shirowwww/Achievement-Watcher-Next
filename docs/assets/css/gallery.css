@@ -237,7 +237,7 @@ main > .section:last-child {
 /* Two columns of ordinary prose, stacking on a narrow screen. */
 .split {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: clamp(28px, 5vw, 64px);
   align-items: start;
 }
@@ -303,7 +303,7 @@ main > .section:last-child {
 
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -979,7 +979,7 @@ main > .section:last-child {
 
 /* A set has no picture: the game it belongs to heads the card instead, with its id beside it. */
 .steps-grid {
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
 }
 
 .steps-grid .skeleton-card {

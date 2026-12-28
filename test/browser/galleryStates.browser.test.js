@@ -239,3 +239,234 @@ test('a card sits inside a phone screen with its buttons in reach, and a theme h
   assert.equal(await themes.evaluate(() => document.querySelectorAll('.state-step, .state-label').length), 0, 'a single picture looks as it always did');
   await themes.close();
 }));
+
+// The gallery page with its service answering, so the panel to send a preset is shown.
+async function openWithService(t, context, answer, address = '/gallery/?lang=en') {
+  const server = await serveOnOpenPort(start, { port: 0 });
+  t.after(() => server.close());
+  const page = await context.newPage();
+  await page.setRequestInterception(true);
+  page.on('request', (request) => (hostOf(request.url()) === API_HOST ? answer(request) : request.continue()));
+  await page.goto(`${server.url}${address}`, { waitUntil: 'domcontentloaded' });
+  return page;
+}
+
+const emptyListing = (request) => request.respond({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"presets":[]}' });
+
+// Chooses a package whose manifest says `manifest`: a zip holding that one file, stored.
+const choosePackage = (page, manifest) =>
+  page.evaluate(async (written) => {
+    const data = new TextEncoder().encode(JSON.stringify(written));
+    const name = new TextEncoder().encode('manifest.json');
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(26, name.length, true);
+    const central = new DataView(new ArrayBuffer(46));
+    central.setUint32(0, 0x02014b50, true);
+    central.setUint32(20, data.length, true);
+    central.setUint16(28, name.length, true);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(10, 1, true);
+    end.setUint32(16, 30 + name.length + data.length, true);
+    const files = new DataTransfer();
+    files.items.add(new File([local, name, data, central, name, end], `${written.name}.awpreset`));
+    const input = document.querySelector('[data-gallery-file]');
+    input.files = files.files;
+    input.dispatchEvent(new Event('change'));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }, manifest);
+
+const form = (page) =>
+  page.evaluate(() => ({
+    name: document.querySelector('[data-upload-name]').value,
+    credit: document.querySelector('[data-upload-credit]').value,
+    tags: Array.from(document.querySelectorAll('[data-tag-list] .tag-chip'), (chip) => chip.firstChild.data),
+    chosen: document.querySelector('[data-upload-chosen]').textContent.split(' ')[0],
+  }));
+
+test('changing the preset to send changes what the form says, except the words typed in it', (t) => inContext(t, async (context) => {
+  const page = await openWithService(t, context, emptyListing);
+  await page.waitForFunction(() => !document.querySelector('[data-gallery-upload]').hidden, { timeout: 20000 });
+  await choosePackage(page, { name: 'Neon', author: 'Ann', tags: ['bright'] });
+  assert.deepEqual(await form(page), { name: 'Neon', credit: 'Ann', tags: ['bright'], chosen: 'Neon.awpreset' });
+
+  await choosePackage(page, { name: 'Paper', tags: ['calm'] });
+  assert.deepEqual(await form(page), { name: 'Paper', credit: '', tags: ['calm'], chosen: 'Paper.awpreset' });
+
+  await page.evaluate(() => (document.querySelector('[data-upload-name]').value = 'My own title'));
+  await choosePackage(page, { name: 'Neon', author: 'Ann' });
+  assert.deepEqual(await form(page), { name: 'My own title', credit: 'Ann', tags: [], chosen: 'Neon.awpreset' });
+
+  // The page in another language still shows the file it holds.
+  await page.evaluate(() => window.awI18n.set('fr'));
+  assert.equal((await form(page)).chosen, 'Neon.awpreset');
+}));
+
+test('choosing another steps file renames the set, unless the sender named it', (t) => inContext(t, async (context) => {
+  const server = await serveOnOpenPort(start, { port: 0 });
+  t.after(() => server.close());
+  const page = await context.newPage();
+  await page.setRequestInterception(true);
+  page.on('request', (request) =>
+    hostOf(request.url()) === API_HOST
+      ? request.respond({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"games":[]}' })
+      : request.continue()
+  );
+  await page.goto(`${server.url}/gallery/steps/?lang=en`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.awSteps && window.awSteps.openUpload, { timeout: 20000 });
+  const names = await page.evaluate(async () => {
+    window.awSteps.openUpload('plus');
+    const dialog = document.querySelector('[data-upload-name]').closest('dialog');
+    const input = dialog.querySelector('input[type="file"]');
+    const box = dialog.querySelector('[data-upload-name]');
+    const choose = async (name) => {
+      const set = { format: 'aw-next-achievement-steps', version: 2, game: { appid: '10', name }, achievements: [{ name: 'A', steps: ['One', { text: 'Two' }] }] };
+      const files = new DataTransfer();
+      files.items.add(new File([JSON.stringify(set)], 'steps.json'));
+      input.files = files.files;
+      input.dispatchEvent(new Event('change'));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return box.value;
+    };
+    const first = await choose('Hades');
+    const second = await choose('Celeste');
+    box.value = 'My guide';
+    return [first, second, await choose('Hades')];
+  });
+  assert.deepEqual(names, ['Hades', 'Celeste', 'My guide']);
+}));
+
+test('a gallery service that never answers gives way to the committed listing', (t) => inContext(t, async (context) => {
+  const server = await serveOnOpenPort(start, { port: 0 });
+  t.after(() => server.close());
+  // No steps set is committed yet: that page shows its "Try again" instead of a card.
+  for (const [address, shown] of [['/gallery/', '[data-gallery] .preset-card'], ['/gallery/steps/', '[data-retry]']]) {
+    const page = await context.newPage();
+    // The wait the page asks for, shortened: what is tested is that it ends.
+    await page.evaluateOnNewDocument(() => {
+      const real = AbortSignal.timeout.bind(AbortSignal);
+      AbortSignal.timeout = () => real(300);
+    });
+    await page.setRequestInterception(true);
+    page.on('request', (request) => (hostOf(request.url()) === API_HOST ? undefined : request.continue()));
+    await page.goto(`${server.url}${address}?lang=en`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector(shown, { visible: true, timeout: 8000 });
+    await page.close();
+  }
+}));
+
+const reply = (request, body, status = 200) =>
+  request.respond({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+const PRESET = { slug: 'neon', name: 'Neon', summary: '', tags: ['bright'], file: { path: 'neon.awpreset', bytes: 10, sha256: 'a' }, preview: { file: 'community/blueprint.png', width: 10, height: 10 } };
+
+test('one entry a card cannot be drawn from does not take the listing with it', (t) => inContext(t, async (context) => {
+  const page = await openWithService(t, context, (request) => reply(request, { presets: [PRESET, { slug: 'odd', name: 'Odd' }, null] }));
+  await page.waitForSelector('[data-gallery] .preset-card', { timeout: 20000 });
+  const shown = await page.evaluate(() => ({
+    names: Array.from(document.querySelectorAll('.preset-card h3'), (node) => node.textContent),
+    chips: document.querySelectorAll('[data-gallery-tags] .chip').length,
+    canSend: !document.querySelector('[data-gallery-upload]').hidden,
+  }));
+  assert.deepEqual(shown, { names: ['Neon'], chips: 1, canSend: true });
+}));
+
+test('an answer that is no listing gives way to the committed one', (t) => inContext(t, async (context) => {
+  const page = await openWithService(t, context, (request) => reply(request, { error: 'maintenance' }));
+  await page.waitForSelector('[data-gallery] .preset-card', { timeout: 8000 });
+}));
+
+test('typing in the search keeps the message of a gallery with nothing to search', (t) => inContext(t, async (context) => {
+  const page = await openWithService(t, context, emptyListing);
+  await page.waitForFunction(() => !document.querySelector('[data-gallery-upload]').hidden, { timeout: 20000 });
+  const titles = await page.evaluate(() => {
+    const title = () => document.querySelector('[data-gallery-status] h3').textContent;
+    const before = title();
+    const search = document.querySelector('[data-gallery-search]');
+    search.value = 'neon';
+    search.dispatchEvent(new Event('input'));
+    return [before, title()];
+  });
+  assert.equal(titles[1], titles[0]);
+}));
+
+test('a preset chosen while another is being sent stays chosen, with its words', (t) => inContext(t, async (context) => {
+  let sending = null;
+  const page = await openWithService(t, context, (request) => {
+    if (request.method() === 'POST') sending = request;
+    else if (request.method() === 'OPTIONS') request.respond({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+    else emptyListing(request);
+  });
+  await page.waitForFunction(() => !document.querySelector('[data-gallery-upload]').hidden, { timeout: 20000 });
+  await choosePackage(page, { name: 'Neon' });
+  await page.evaluate(() => document.querySelector('[data-upload-send]').click());
+  for (let wait = 0; !sending && wait < 100; wait += 1) await new Promise((resolve) => setTimeout(resolve, 50));
+  await choosePackage(page, { name: 'Paper', tags: ['calm'] });
+  await reply(sending, { status: 'pending' }, 201);
+  await page.waitForFunction(() => !document.querySelector('[data-gallery-upload]').hasAttribute('data-busy'), { timeout: 8000 });
+  assert.deepEqual(await form(page), { name: 'Paper', credit: '', tags: ['calm'], chosen: 'Paper.awpreset' });
+}));
+
+test('a link to a game says what went wrong when its steps cannot be loaded', (t) => inContext(t, async (context) => {
+  const game = { appid: '10', name: 'Hades', steps: 2, withSteps: 1, achievements: 3, authors: 1 };
+  const page = await openWithService(t, context, (request) => reply(request, request.url().endsWith('/games/10') ? '<html>' : { games: [game] }), '/gallery/steps/?lang=en&game=10');
+  await page.waitForSelector('[data-ach-empty] h3', { visible: true, timeout: 20000 });
+  assert.deepEqual(await page.evaluate(() => [document.querySelector('[data-ach-status]').textContent, document.querySelectorAll('[data-steps-gallery] .bone').length]), ['', 0]);
+
+  // Neither the service nor the committed listing: the page still says so.
+  const offline = await context.newPage();
+  await offline.setRequestInterception(true);
+  offline.on('request', (request) => (hostOf(request.url()) === API_HOST || /steps\/index\.json/.test(request.url()) ? request.abort('failed') : request.continue()));
+  await offline.goto(page.url(), { waitUntil: 'domcontentloaded' });
+  await offline.waitForSelector('[data-games-empty] h3', { visible: true, timeout: 8000 });
+}));
+
+test('the answer to a steps file leaves alone the one chosen since', (t) => inContext(t, async (context) => {
+  let sending = null;
+  const page = await openWithService(
+    t,
+    context,
+    (request) => {
+      if (request.method() === 'POST') sending = request;
+      else if (request.method() === 'OPTIONS') request.respond({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+      else reply(request, { games: [] });
+    },
+    '/gallery/steps/?lang=en'
+  );
+  await page.waitForFunction(() => window.awSteps && window.awSteps.openUpload && window.awSteps.state.online, { timeout: 20000 });
+  const choose = (name) =>
+    page.evaluate(async (game) => {
+      const dialog = document.querySelector('[data-upload-name]').closest('dialog');
+      if (!dialog.open) window.awSteps.openUpload('plus');
+      const files = new DataTransfer();
+      files.items.add(new File([JSON.stringify({ format: 'aw-next-achievement-steps', version: 2, game: { appid: '10', name: game }, achievements: [{ name: 'A', steps: ['One'] }] })], 'steps.json'));
+      const input = dialog.querySelector('input[type="file"]');
+      input.files = files.files;
+      input.dispatchEvent(new Event('change'));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }, name);
+  await choose('Hades');
+  await page.evaluate(() => {
+    document.querySelector('[data-upload-send]').click();
+    document.querySelector('[data-up-close]').click();
+  });
+  for (let wait = 0; !sending && wait < 100; wait += 1) await new Promise((resolve) => setTimeout(resolve, 50));
+  await choose('Celeste');
+  await reply(sending, { status: 'pending' }, 201);
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  const left = await page.evaluate(() => ({ name: document.querySelector('[data-upload-name]').value, status: document.querySelector('[data-up-status]').textContent, canSend: !document.querySelector('[data-upload-send]').disabled }));
+  assert.deepEqual(left, { name: 'Celeste', status: '', canSend: true });
+}));
+
+test('without scripting the galleries say where the files are, not that they are loading', (t) => inContext(t, async (context) => {
+  const server = await serveOnOpenPort(start, { port: 0 });
+  t.after(() => server.close());
+  const page = await context.newPage();
+  await page.setJavaScriptEnabled(false);
+  for (const gallery of ['/gallery/', '/gallery/themes/']) {
+    await page.goto(`${server.url}${gallery}`, { waitUntil: 'domcontentloaded' });
+    const text = await page.$eval('main', (main) => main.innerText);
+    assert.doesNotMatch(text, /Loading|One moment/, gallery);
+    assert.match(text, /With scripting off/, gallery);
+  }
+}));

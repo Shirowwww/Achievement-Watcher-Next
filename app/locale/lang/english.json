@@ -3476,6 +3476,7 @@
     "steps-gallery-name-match": "Made under another source of this game, found by its name",
     "steps-gallery-import": "Import",
     "steps-gallery-importing": "Importing…",
+    "steps-gallery-removed": "These steps are no longer in the gallery.",
     "steps-gallery-fetch-failed": "These steps could not be downloaded. Try again later.",
     "steps-link-title": "Import these steps into {game}?",
     "steps-link-detail": "{counts}, from the steps gallery. Steps you already have keep their ticks; the new ones come unticked.",

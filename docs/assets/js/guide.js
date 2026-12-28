@@ -414,12 +414,13 @@
   var SNIPPET_BEFORE = 50;
   var SNIPPET_LENGTH = 150;
 
-  // Case and accents do not count. Stripping the marks keeps the length of the usual composed text,
-  // which lets a match found in the folded copy be highlighted in the original.
+  // Case and accents do not count. The folded copy keeps the length of the text, so a match found in
+  // it is shown and highlighted in the original: NFC puts back the Japanese marks NFD split off.
   function fold(text) {
     return String(text || '')
       .normalize('NFD')
       .replace(/[̀-ͯ]/g, '')
+      .normalize('NFC')
       .toLowerCase();
   }
 

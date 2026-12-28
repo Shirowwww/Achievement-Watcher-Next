@@ -198,8 +198,14 @@
       .replace(/[^\p{L}\p{N}]+/gu, '');
   }
 
-  function fetchJson(url) {
-    return fetch(url, { cache: 'no-cache' }).then(function (response) {
+  // A service that takes the connection and never answers would leave the placeholders up for good.
+  var LISTING_TIMEOUT_MS = 15000;
+  function listingLimit() {
+    return window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(LISTING_TIMEOUT_MS) : undefined;
+  }
+
+  function fetchJson(url, signal) {
+    return fetch(url, { cache: 'no-cache', signal: signal }).then(function (response) {
       if (!response.ok) throw new Error(String(response.status));
       return response.json();
     });
@@ -227,7 +233,7 @@
 
   function loadDetail(appid) {
     var url = state.online ? api + '/api/steps/games/' + encodeURIComponent(appid) : 'games/' + gameFileKey(appid) + '.json';
-    return fetchJson(url).then(function (detail) {
+    return fetchJson(url, state.online ? listingLimit() : undefined).then(function (detail) {
       if (!detail || !detail.game || !Array.isArray(detail.achievements)) throw new Error('not a game');
       return detail;
     });
@@ -832,12 +838,13 @@
   function drawGame(appid) {
     var game = state.detail ? state.detail.game : findGame(appid, '');
     if (!game) {
-      if (state.games) {
+      if (state.games || state.failed) {
         gameView.hidden = true;
         gridView.hidden = false;
         drawGames();
+        if (state.failed) return;
         emptyBlock($('[data-games-empty]'), t('steps.gameMissingTitle', 'That game is not in the gallery'), t('steps.gameMissingBody', 'Its steps may have been removed. Every game with shared steps is listed here.'));
-      }
+      } else drawAchievements(); // the placeholders, while the listing is on its way
       return;
     }
     drawHead(game);
@@ -879,7 +886,7 @@
       });
     };
     var work = api
-      ? fetchJson(api + '/api/steps/games')
+      ? fetchJson(api + '/api/steps/games', listingLimit())
           .then(function (answer) {
             takeGames(answer, true);
           })
@@ -932,6 +939,10 @@
           var known = findGame(appid, '');
           if (known) {
             $('[data-ach-list]').textContent = '';
+            $('[data-ach-status]').textContent = '';
+            $('[data-files]').querySelectorAll('.bone').forEach(function (bone) {
+              bone.remove();
+            });
             emptyBlock($('[data-ach-empty]'), t('gallery.errorTitle', 'The listing could not be loaded'), t('steps.errorBody', 'Reload the page, or browse the files on GitHub.'));
           } else {
             gameView.hidden = true;

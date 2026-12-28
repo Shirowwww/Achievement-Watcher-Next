@@ -195,3 +195,11 @@ test('reading the gallery refuses redirects, like sending to it', async () => {
   assert.ok(seen.length >= 2);
   assert.ok(seen.every((value) => value === 'error'));
 });
+
+test('a service whose answer is no listing gives way to the one on the site', async () => {
+  const fetchImpl = fakeFetch({ [`${links.SITE}/gallery/steps/index.json`]: LISTING });
+  const maintenance = async (url, options) => (url.startsWith(links.community.galleryService) ? new Response('{"error":"maintenance"}') : fetchImpl(url, options));
+  const answer = await listSets({ appid: '480', names: [] }, { fetchImpl: maintenance });
+  assert.equal(answer.source, 'site');
+  assert.deepEqual(answer.sets.map((set) => set.slug), ['by-id']);
+});
