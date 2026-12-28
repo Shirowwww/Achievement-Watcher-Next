@@ -62,6 +62,8 @@ const COMMUNITY_URLS = [
 
 const CACHE_FILE = 'uplay-catalogue.json';
 const REFRESH_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+// Sooner when only one of the two sources answered.
+const PARTIAL_RETRY_MS = 24 * 60 * 60 * 1000;
 // A product id is a small positive integer. Anything else in a hand-edited README is a typo, and a
 // name long enough to be a paragraph is a parse that went wrong.
 const MAX_PRODUCT_ID = 10_000_000;
@@ -208,11 +210,12 @@ async function refresh({ force = false } = {}) {
       debug.log('[uplay-catalogue] refresh reached neither source - keeping the cached catalogue');
       return store;
     }
-    // Community first so Ubisoft's own spelling overwrites it where both know the product.
-    const products = {};
-    for (const [id, entry] of community) products[id] = entry;
+    // What a source that is down had given stays. Ubisoft's own spelling wins where both know the product.
+    const products = { ...store.products };
+    for (const [id, entry] of community) if (!products[id]?.official) products[id] = entry;
     for (const [id, entry] of vault) products[id] = { ...products[id], ...entry };
-    memory = { format: 1, fetchedAt: Date.now(), products };
+    const complete = vault.size > 0 && community.size > 0;
+    memory = { format: 1, fetchedAt: complete ? Date.now() : Date.now() - REFRESH_AFTER_MS + PARTIAL_RETRY_MS, products };
     writeCache(memory);
     debug.log(`[uplay-catalogue] refreshed: ${Object.keys(products).length} product(s) (${vault.size} from Ubisoft, ${community.size} community)`);
     return memory;

@@ -159,6 +159,9 @@ test('a game GOG could not be asked about keeps its previous copy; a skipped one
   assert.deepEqual(library.games, previous.games);
   assert.equal(client.calls.some((c) => c.url && c.url.includes('/333/')), false);
   assert.equal(library.skip['333'], 99999);
+
+  const french = await gogAccount.importLibrary({ client, userId: USER, owned: [{ productId: '111' }], lang: 'french', previous, now: 1000 });
+  assert.deepEqual(french.games, previous.games, 'in another language too');
 });
 
 test('every game’s client refusing the account means the account must reconnect', async () => {

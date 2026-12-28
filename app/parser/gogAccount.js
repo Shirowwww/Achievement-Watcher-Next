@@ -237,11 +237,11 @@ async function mapLimit(items, limit, fn) {
   return results;
 }
 
-// What the previous import may lend this one: its games only in the same language, its clients and skips always.
-function priorState(previous, userId, locale) {
+// What the previous import of the same account may lend this one. A game in the old language beats no game.
+function priorState(previous, userId) {
   const same = previous && previous.userId === String(userId);
   return {
-    games: new Map((same && previous.locale === locale ? previous.games : []).map((g) => [g.productId, g])),
+    games: new Map((same ? previous.games : []).map((g) => [g.productId, g])),
     clients: (same && previous.clients) || {},
     skip: (same && previous.skip) || {},
   };
@@ -263,7 +263,7 @@ async function importLibrary({ client, userId, owned = null, lang, previous = nu
   if (!USER_ID_RE.test(String(userId || ''))) throw reconnectError();
   const locale = localeFor(lang);
   const list = Array.isArray(owned) && owned.length ? owned.slice(0, MAX_GAMES) : await listOwned(client, userId);
-  const prior = priorState(previous, userId, locale);
+  const prior = priorState(previous, userId);
   const ctx = { userId: String(userId), locale, now, clients: prior.clients, skip: prior.skip };
   let done = 0;
   const results = await mapLimit(list, CONCURRENCY, async (entry) => {

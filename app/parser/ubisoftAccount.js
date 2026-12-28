@@ -134,14 +134,14 @@ async function mapLimit(items, limit, fn) {
 /*
   The whole library through `call(url, { method, body, locale })`, which answers like
   ubisoftAuth.apiRequest. A refused session stops everything (the caller asks for a new sign-in);
-  a game whose achievements could not be read keeps its previous copy from `previous`.
+  a game whose achievements could not be read keeps its copy from `previous`, in another language if need be.
 */
 async function importLibrary({ call, userId, lang, previous = null, now = Date.now(), onProgress = () => {} }) {
   const locale = localeFor(lang);
   const owned = await call(ENTITLEMENTS_URL, { method: 'GET', locale });
   if (!owned.ok) throw Object.assign(new Error(owned.error), { code: owned.error });
   const spaces = indexGameSpaces(owned.body);
-  const kept = new Map((previous && previous.locale === locale ? previous.games : []).map((g) => [g.productId, g]));
+  const kept = new Map((previous ? previous.games : []).map((g) => [g.productId, g]));
   let done = 0;
   let refused = false;
   const games = await mapLimit(spaces, CONCURRENCY, async ({ productId, spaceId }) => {

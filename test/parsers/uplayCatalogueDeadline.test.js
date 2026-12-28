@@ -15,7 +15,8 @@ const appDir = path.join(__dirname, '..', '..', 'app');
 const requestPath = require.resolve('request-zero', { paths: [path.join(appDir, 'parser')] });
 let asked = 0;
 const neverAnswers = () => (asked++, new Promise(() => {}));
-const fakeRequest = Object.assign((...args) => neverAnswers(...args), { getJson: neverAnswers });
+let answer = neverAnswers;
+const fakeRequest = Object.assign((...args) => answer(...args), { getJson: neverAnswers });
 require.cache[requestPath] = { id: requestPath, filename: requestPath, loaded: true, exports: fakeRequest };
 
 const uplayCatalogue = require(path.join(appDir, 'parser', 'uplayCatalogue.js'));
@@ -38,4 +39,37 @@ test('a catalogue refresh ends on its total deadline when no source ever finishe
   } finally {
     mock.timers.reset();
   }
+});
+
+test('one source down keeps what it had given, and is asked again the next day', async (t) => {
+  const { VAULT_URL, REFRESH_AFTER_MS } = uplayCatalogue._internal;
+  let vaultAnswers = true;
+  const vault = [
+    { ubisoftConnectGameId: 12, name: 'Far Cry 6', image: 'https://cdn/box.jpg' },
+    { ubisoftConnectGameId: 99, name: 'Only Official' },
+  ];
+  fakeRequest.getJson = async (url) => {
+    assert.ok(url.startsWith(VAULT_URL));
+    if (!vaultAnswers) throw Object.assign(new Error('HTTP 500'), { code: 500 });
+    return vault;
+  };
+  const community = async () => ({ body: '12 - Far Cry (community)\n7 - Only Community' });
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  answer = community;
+  uplayCatalogue.setUserDataPath(tmp);
+
+  await uplayCatalogue.refresh({ force: true });
+  assert.equal(uplayCatalogue.nameFor('12'), 'Far Cry 6');
+
+  vaultAnswers = false;
+  t.mock.timers.tick(REFRESH_AFTER_MS);
+  await uplayCatalogue.refresh();
+  assert.deepEqual([uplayCatalogue.nameFor('12'), uplayCatalogue.nameFor('99'), uplayCatalogue.nameFor('7')], ['Far Cry 6', 'Only Official', 'Only Community']);
+  assert.equal(uplayCatalogue.artworkFor('12').cover, 'https://cdn/box.jpg');
+
+  vaultAnswers = true;
+  vault.push({ ubisoftConnectGameId: 100, name: 'New Game' });
+  t.mock.timers.tick(24 * 60 * 60 * 1000);
+  await uplayCatalogue.refresh();
+  assert.equal(uplayCatalogue.nameFor('100'), 'New Game');
 });

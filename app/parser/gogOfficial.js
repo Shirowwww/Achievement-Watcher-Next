@@ -12,6 +12,7 @@ const { createNetworkCircuit, isSteamTransportFailure } = require('../util/netwo
 const { appHosts } = require('../util/appHosts.js');
 const { hostPath } = require('../util/winHosts.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
+const { writeFileAtomicSync } = require('../util/replaceFile.js');
 
 // Box art costs two sequential 15s lookups per game. Offline that is 30s each, for a library's
 // worth of games, so an unreachable api.gog.com is asked once and then left alone.
@@ -328,6 +329,11 @@ async function resolveGogImages(productId) {
 
   const img = { header: null, background: null, portrait: null, icon: null };
   let bareLogo = null;
+  // A 404 is an answer; any other failure leaves the set incomplete.
+  let complete = true;
+  const failed = (err) => {
+    if (err.code !== 404) complete = false;
+  };
   const unreachable = imagesCircuit.unavailable();
   if (!unreachable) {
     try {
@@ -338,11 +344,13 @@ async function resolveGogImages(productId) {
       bareLogo = absoluteUrl(links.logo?.href);
       imagesCircuit.recordSuccess();
     } catch (err) {
+      failed(err);
       debug.log(`[${productId}] GOG v2 games lookup failed => ${err.code || err}`);
       if (imagesCircuit.recordFailure(err)) debug.log('[gog-official] api.gog.com is unreachable; not asked again this cooldown');
     }
   }
-  if (!imagesCircuit.unavailable()) {
+  if (imagesCircuit.unavailable()) complete = false;
+  else {
     try {
       const v1 = await request.getJson(`https://api.gog.com/products/${productId}?expand=images`, { timeout: 15000 });
       const images = v1?.images || {};
@@ -352,25 +360,28 @@ async function resolveGogImages(productId) {
       img.icon = absoluteUrl(images.sidebarIcon2x || images.sidebarIcon);
       imagesCircuit.recordSuccess();
     } catch (err) {
+      failed(err);
       debug.log(`[${productId}] GOG products lookup failed => ${err.code || err}`);
       if (imagesCircuit.recordFailure(err)) debug.log('[gog-official] api.gog.com is unreachable; not asked again this cooldown');
     }
   }
 
-  img.header = img.header || bareLogo;
-  if (Object.values(img).some(Boolean)) {
+  if (!complete) {
+    // Offline or half answered: the last set fills what is missing, and is asked again next time.
+    let stale = {};
     try {
-      fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
-      fs.writeFileSync(cacheFile, JSON.stringify({ ...img, layout: IMAGES_CACHE_LAYOUT }, null, 2));
+      stale = JSON.parse(fs.readFileSync(cacheFile, 'utf8')) || {};
+    } catch {
+      /* none kept yet */
+    }
+    for (const key of Object.keys(img)) img[key] = img[key] || stale[key] || null;
+  }
+  img.header = img.header || bareLogo;
+  if (complete && Object.values(img).some(Boolean)) {
+    try {
+      writeFileAtomicSync(cacheFile, JSON.stringify({ ...img, layout: IMAGES_CACHE_LAYOUT }, null, 2));
     } catch {
       /* cache write failure is non-fatal */
-    }
-  } else if (fs.existsSync(cacheFile)) {
-    // offline: serve the stale cache rather than nothing
-    try {
-      return JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
-    } catch {
-      /* fall through */
     }
   }
   return img;

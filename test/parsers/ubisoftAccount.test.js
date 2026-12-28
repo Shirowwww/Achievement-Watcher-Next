@@ -114,6 +114,14 @@ test('a game that failed to load keeps its previous copy', async () => {
   );
 });
 
+test('a game that failed to load in a new language stays in the old one', async () => {
+  const previous = { locale: 'en-US', games: [{ productId: '990002', spaceId: SPACE_B, name: 'Old B', achievements: [{ id: '1', title: 'x', unlockedAt: 9 }] }] };
+  const fake = fakeCall({ entitlements: { ok: true, body: entitlements }, [SPACE_A]: { ok: true, body: graph('Game A', []) } });
+  const library = await account.importLibrary({ call: fake.call, userId: USER, lang: 'french', previous });
+  assert.deepEqual(library.games, previous.games);
+  assert.equal(library.locale, 'fr-FR');
+});
+
 test('a refused session stops the import so the card asks for a new sign-in', async () => {
   const fake = fakeCall({ entitlements: { ok: false, error: 'ubisoft-reconnect' } });
   await assert.rejects(account.importLibrary({ call: fake.call, userId: USER }), { code: 'ubisoft-reconnect' });
