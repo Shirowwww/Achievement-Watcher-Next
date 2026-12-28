@@ -79,6 +79,9 @@ function discover(configFile = kit.userDirFile(), documentsRoots = undefined, re
   return targets;
 }
 
+const discoverAway = (reachable = kit.everyFolder) =>
+  kit.findGames('x360RecompWatch', 'discover', () => discover(undefined, undefined, reachable), reachable.folders ? [undefined, undefined, reachable] : []);
+
 // The list files of a target: one, or one per profile or install of the game.
 function listFiles(data) {
   if (Array.isArray(data.profileFiles) && data.profileFiles.length) return data.profileFiles;
@@ -318,15 +321,15 @@ function detach(appid) {
   profile); a partial one (Documents only) replaces only a title still waiting for its list, so two
   sources of one title never take turns.
 */
-async function rediscover(ctx, found = discover, { full = found === discover } = {}) {
+async function rediscover(ctx, found = discoverAway, { full = found === discoverAway } = {}) {
+  const generation = lifecycle;
   let targets;
   try {
-    targets = found();
+    targets = await found();
   } catch (err) {
     debug.warn(`[x360recomp] rediscovery failed: ${err}`);
     return;
   }
-  const generation = lifecycle;
   for (const record of targets) {
     // A stop() during the await below would otherwise leave this loop attaching orphan watchers.
     if (generation !== lifecycle) return;
@@ -366,7 +369,7 @@ module.exports.start = async (ctx) => {
 
   let targets;
   try {
-    targets = discover();
+    targets = await discoverAway();
   } catch (err) {
     debug.warn(`[x360recomp] discovery failed: ${err}`);
     return;
@@ -381,7 +384,7 @@ module.exports.start = async (ctx) => {
   rediscoverTimer = setInterval(async () => {
     const generation = lifecycle;
     const reachable = await kit.reachableFolders();
-    if (generation === lifecycle) await rediscover(ctx, () => discover(undefined, undefined, reachable), { full: true });
+    if (generation === lifecycle) await rediscover(ctx, () => discoverAway(reachable), { full: true });
   }, FALLBACK_REDISCOVER_MS);
   rediscoverTimer.unref();
   documentsTimer = setInterval(() => rediscover(ctx, () => x360.scanDocuments()), DOCUMENTS_CHECK_MS);

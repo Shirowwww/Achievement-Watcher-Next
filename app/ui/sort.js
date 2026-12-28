@@ -362,6 +362,7 @@ function achievementFromRow(row) {
     displayName: achievement.find('.content .title').text().trim(),
     MaxProgress: bar.attr('data-max'),
     CurProgress: bar.attr('data-current'),
+    type: achievement.find('[data-type]').first().attr('data-type'),
   };
 }
 

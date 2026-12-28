@@ -187,7 +187,7 @@ module.exports.createSwitchCardWatch = (parser) => {
     if (!kit.canStart(ctx, 'trophynx')) return;
     let dataDirs;
     try {
-      dataDirs = discover();
+      dataDirs = await kit.findGames(`${TAG}Watch`, 'discover', () => discover());
     } catch (err) {
       debug.warn(`[${TAG}] discovery failed: ${err}`);
       return;

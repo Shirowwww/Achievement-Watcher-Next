@@ -166,7 +166,7 @@ module.exports.start = async (ctx) => {
 
   let games = [];
   try {
-    games = discoverGames();
+    games = await kit.findGames('recompPortsWatch', 'discoverGames', () => discoverGames());
   } catch (err) {
     debug.warn(`[recompports] discovery failed: ${err}`);
     return;

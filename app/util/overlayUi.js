@@ -110,6 +110,13 @@
     return { own: Boolean(own), tier: own || rarityTier(percent, mode, thresholds) || (percent === null || percent === undefined ? null : 'common') };
   }
 
+  // Rarest first; a row without a trophy grade of its own is the most common.
+  const GRADES = ['platinum', 'gold', 'silver', 'bronze'];
+  function gradeRank(achievement) {
+    const rank = GRADES.indexOf(rarityTiers.trophyGrade(achievement && achievement.type));
+    return rank === -1 ? GRADES.length : rank;
+  }
+
   // The order of two rows under one sort state, pins aside. The game page calls it inside each of
   // its sections, so the overlay and the page order rows by the same rule.
   function compareAchievements(a, b, sortState, getTitle) {
@@ -128,9 +135,10 @@
     if (sortState && sortState.rarity) {
       // Missing rarity always sorts last regardless of direction - there is nothing to compare it
       // against, and burying unranked rows at the bottom beats scattering them through the list.
+      // Among themselves they follow their trophy grade, all a port or a console may give.
       const aRarity = rarityPercent(a);
       const bRarity = rarityPercent(b);
-      if (aRarity === null && bRarity === null) return 0;
+      if (aRarity === null && bRarity === null) return (gradeRank(a) - gradeRank(b)) * sortState.rarity;
       if (aRarity === null) return 1;
       if (bRarity === null) return -1;
       if (aRarity !== bRarity) return (aRarity - bRarity) * sortState.rarity;

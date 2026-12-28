@@ -175,7 +175,7 @@ module.exports.start = async (ctx) => {
 
   let targets = [];
   try {
-    targets = discover();
+    targets = await kit.findGames('xeniaWatch', 'discover', () => discover());
   } catch (err) {
     debug.warn(`[xenia] discovery failed: ${err}`);
   }

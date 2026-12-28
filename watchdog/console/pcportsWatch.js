@@ -166,7 +166,7 @@ module.exports.start = async (ctx) => {
 
   let game;
   try {
-    game = discoverGame();
+    game = await kit.findGames('pcportsWatch', 'discoverGame', () => discoverGame());
   } catch (err) {
     debug.warn(`[pcports] discovery failed: ${err}`);
     return;

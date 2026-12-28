@@ -240,7 +240,7 @@ module.exports.start = async (ctx) => {
 
   let targets = [];
   try {
-    targets = discover();
+    targets = await kit.findGames('shadps4Watch', 'discover', () => discover());
   } catch (err) {
     debug.warn(`[shadps4] discovery failed: ${err}`);
   }

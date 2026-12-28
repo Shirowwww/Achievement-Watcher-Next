@@ -5,6 +5,7 @@
   the library and the notifications agree. An unlock folder that does not exist yet is waited for
   from its nearest existing parent. File events, no polling. Each console's file says what differs:
     tag, parser          its log tag and achievement_source key, and its parser
+    file                 its own file in this folder, for util/discoveryHost.js
     groupsOf(records)    [{ records, folders: [{ dir, recursive }] }], the folders to watch
     onePerGame(records)  the record kept for each game, the first one found by default
     read(data)           { unlocked: Map(id -> time), unstable, silent }, the parser's readUnlocks by default
@@ -178,7 +179,7 @@ function createFolderFollower({ tag, isProgress, recordsName = 'unlock files', w
 }
 
 function createPortTrophyWatch(source) {
-  const { tag, parser, groupsOf, onePerGame = firstPerGame } = source;
+  const { tag, file, parser, groupsOf, onePerGame = firstPerGame } = source;
   const reader = createTrophyReader(source);
   const follower = createFolderFollower(source, reader.check);
 
@@ -204,7 +205,7 @@ function createPortTrophyWatch(source) {
   async function start(ctx) {
     stop();
     if (!kit.canStart(ctx, tag)) return;
-    for (const group of groupsOf(discover())) {
+    for (const group of groupsOf(await kit.findGames(file, 'discover', () => discover()))) {
       try {
         group.records.forEach(reader.seedOnce);
         follower.attach(group.folders, group, ctx);

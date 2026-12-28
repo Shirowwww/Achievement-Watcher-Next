@@ -93,6 +93,7 @@ const { reachesProgressMilestone, onePopupPerStat } = require('./util/progressMi
 const steam = require('./steam.js');
 const track = require('./track.js');
 const { safeEnv } = require('./util/safeEnv.js');
+const discoveryHost = require('./util/discoveryHost.js');
 const subsystemHealth = require('./util/subsystemHealth.js');
 const playtimeMonitor = require('./playtime/monitor.js');
 const { describeActiveGames, runsGame } = require('./playtime/seed.js');
@@ -338,6 +339,9 @@ const CONSOLE_WATCHERS = [
   { name: 'retroachievements', watcher: retroAchievementsWatch },
   { name: 'anadius', watcher: anadiusWatch },
 ];
+
+// Their walks through the game folders run in a process of their own, so nothing here waits for a slow disk.
+discoveryHost.enable();
 
 // Trailing-edge window used to fold a burst of options.ini writes into one watchdog restart.
 const OPTIONS_RELOAD_DEBOUNCE_MS = 1500;

@@ -25,6 +25,9 @@ function watchdogSources(dir = path.join(root, 'watchdog')) {
   return out;
 }
 
+// Its parent is the Watchdog (util/discoveryHost.js), so what it sends never reaches the app.
+const DISCOVERY_WORKER = read('watchdog', 'console', 'discoveryWorker.js');
+
 // The keys of the objects a call sends, comments between the brace and the key allowed.
 function sentKeys(source, callee) {
   const re = new RegExp(`${callee}\\(\\{\\s*(?:\\/\\/[^\\n]*\\n\\s*)*(\\w+)\\s*:`, 'g');
@@ -86,7 +89,7 @@ test('every message the app sends to the Watchdog has a handler there', () => {
 
 test('every message the Watchdog sends to the app has a handler there', () => {
   const sent = new Set();
-  for (const source of watchdogSources()) {
+  for (const source of watchdogSources().filter((text) => text !== DISCOVERY_WORKER)) {
     for (const key of sentKeys(source, 'process\\.send')) sent.add(key);
     // Some modules take `send` as a parameter, or name it `deliver`, falling back on process.send.
     if (/process\.send/.test(source)) for (const key of sentKeys(source, '(?<![.\\w])(?:send|deliver)')) sent.add(key);

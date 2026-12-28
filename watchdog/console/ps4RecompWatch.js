@@ -64,6 +64,7 @@ function groupsOf(records) {
 
 const watch = createPortTrophyWatch({
   tag: 'ps4recomp',
+  file: 'ps4RecompWatch',
   parser: ps4,
   groupsOf,
   // Copies of one port in several folders are one game, as in the library (#266).

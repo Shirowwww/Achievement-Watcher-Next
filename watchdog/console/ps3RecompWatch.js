@@ -17,6 +17,7 @@ ps3.setDataRoot(userDataDir());
 
 module.exports = createPortTrophyWatch({
   tag: 'ps3recomp',
+  file: 'ps3RecompWatch',
   parser: ps3,
   groupsOf: (records) => groupByFolder(records, (data) => (data.progressFile ? [path.dirname(String(data.progressFile))] : [])),
   isProgress: (name) => !name || ps3.isProgressName(name),

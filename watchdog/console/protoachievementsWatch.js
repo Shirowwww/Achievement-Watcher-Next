@@ -118,7 +118,7 @@ module.exports.start = async (ctx) => {
   if (!kit.canStart(ctx, 'markerpatch')) return;
   let game;
   try {
-    game = discoverGame();
+    game = await kit.findGames('protoachievementsWatch', 'discoverGame', () => discoverGame());
   } catch (err) {
     debug.warn(`[${TAG}] discovery failed: ${err}`);
     return;

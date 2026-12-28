@@ -96,7 +96,7 @@ module.exports.start = async (ctx) => {
 
   let files = [];
   try {
-    files = discover();
+    files = await kit.findGames('x360ProfileWatch', 'discover', () => discover());
   } catch (err) {
     debug.warn(`[x360profile] discovery failed: ${err}`);
   }

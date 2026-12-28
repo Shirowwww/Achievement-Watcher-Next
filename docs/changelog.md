@@ -151,6 +151,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **The controller, popups and clips no longer pause after a start or a saved setting.** With a big library or a
+  slow disk, AW Next stopped reading the controller for up to half a minute while it looked for games, so the
+  overlay and window combos did nothing. It now looks in the background.
+- **Sort by rarity uses the bronze, silver and gold tiers when a game has no unlock rates**, as with
+  RecompLauncher games, in the overlay.
 - **The right stick scrolls the overlay again.** Holding the Move & scroll buttons and pushing the right stick
   did nothing; it now scrolls the achievement list.
 - **The game's icon in the overlay too.** When a game gives its achievements no picture, the overlay now shows the

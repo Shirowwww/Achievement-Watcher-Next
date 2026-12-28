@@ -153,7 +153,7 @@ module.exports.start = async (ctx) => {
 
   let targets;
   try {
-    targets = discover();
+    targets = await kit.findGames('xllnWatch', 'discover', () => discover());
   } catch (err) {
     debug.warn(`[xlln] discovery failed: ${err}`);
     return;

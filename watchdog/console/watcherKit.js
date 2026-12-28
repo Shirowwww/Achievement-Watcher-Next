@@ -16,6 +16,7 @@ const { guardWatcher } = require('../util/watchGuard.js');
 const waitForFileStable = require('../util/waitForFileStable.js');
 const { catchUpFiles } = require('../util/rootCatchUp.js');
 const { answering } = require('../util/folderReach.js');
+const { find: findGames } = require('../util/discoveryHost.js');
 const { createChangeCoalescer } = require('../util/changeCoalescer.js');
 const { iconPathOf } = require('../util/iconPath.js');
 const { completionOf } = require('../util/completionPopup.js');
@@ -177,7 +178,8 @@ const everyFolder = () => true;
 // Which of the user's folders answer now, as a filter: one on a NAS that is off would hold the Watchdog.
 async function reachableFolders(configFile = userDirFile()) {
   const up = await answering([...watchedFolders(configFile), ...libraryFolders(configFile)]);
-  return (dir) => up.has(dir);
+  // The list itself too, for a discovery run in its own process (util/discoveryHost.js).
+  return Object.assign((dir) => up.has(dir), { folders: [...up] });
 }
 
 /*
@@ -375,7 +377,7 @@ function createPatchedGameWatcher({ tag, debug, parser, folders, seed, follow })
     if (!canStart(ctx, tag)) return;
     let game;
     try {
-      game = discoverGame();
+      game = await findGames(`${tag}Watch`, 'discoverGame', () => discoverGame());
     } catch (err) {
       debug.warn(`[${tag}] discovery failed: ${err}`);
       return;
@@ -547,6 +549,7 @@ module.exports = {
   portWatchFolders,
   reachableFolders,
   everyFolder,
+  findGames,
   createDuplicateGuard,
   createWatcherList,
   createPatchedGameWatcher,

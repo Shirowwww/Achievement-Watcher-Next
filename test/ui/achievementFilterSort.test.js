@@ -45,6 +45,19 @@ test('rows without rarity go last whatever the direction', () => {
   assert.deepEqual(names(ui.sortAchievements(fixture, { rarity: -1 })), ['done-common', 'flag-only', 'counter', 'done-rare', 'counter-zero', 'plain']);
 });
 
+test('rows without rarity sort by their own trophy grade, after the rated ones', () => {
+  const rows = [
+    { name: 'bronze', type: 'bronze' },
+    { name: 'none' },
+    { name: 'gold', type: 'G' },
+    { name: 'rated', type: 'bronze', rarityPercent: 80 },
+    { name: 'silver', type: 'S' },
+    { name: 'platinum', type: 'platinum' },
+  ];
+  assert.deepEqual(names(ui.sortAchievements(rows, { rarity: 1 })), ['rated', 'platinum', 'gold', 'silver', 'bronze', 'none']);
+  assert.deepEqual(names(ui.sortAchievements(rows, { rarity: -1 })), ['rated', 'none', 'bronze', 'silver', 'gold', 'platinum']);
+});
+
 test('date sort reads unlocked rows only and leaves the undated last', () => {
   assert.deepEqual(names(ui.sortAchievements(fixture, { time: -1 })).slice(0, 2), ['done-common', 'done-rare']);
   assert.deepEqual(names(ui.sortAchievements(fixture, { time: 1 })).slice(0, 2), ['done-rare', 'done-common']);

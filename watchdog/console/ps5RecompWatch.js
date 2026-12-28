@@ -19,6 +19,7 @@ kyty.setIconRoot(path.join(userDataDir(), 'icon_cache', 'kytyps5'));
 
 module.exports = createPortTrophyWatch({
   tag: 'ps5recomp',
+  file: 'ps5RecompWatch',
   parser: ps5,
   groupsOf: (records) => groupByFolder(records, (data) => (data.stores || []).map((store) => store.dir)),
   read: (data) => ({ unlocked: ps5.readUnlocks(data) }),

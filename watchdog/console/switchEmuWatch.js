@@ -176,7 +176,7 @@ async function flush(paths, playtimeChanged, ctx) {
   const keys = paths.map((changed) => pathKey(changed));
   let records = [];
   try {
-    records = discover();
+    records = await kit.findGames('switchEmuWatch', 'discover', () => discover());
   } catch (err) {
     debug.warn(`[${TAG}] discovery failed: ${err}`);
   }
@@ -258,14 +258,16 @@ function emulatorsToWatch(found) {
   return out;
 }
 
+const findEmulators = () => saves.findEmulators(kit.watchedFolders());
+
 module.exports.start = async (ctx) => {
   module.exports.stop();
   if (!kit.canStart(ctx, 'switchEmu')) return;
   let emulators;
   let records;
   try {
-    emulators = saves.findEmulators(kit.watchedFolders());
-    records = discover();
+    emulators = await kit.findGames('switchEmuWatch', 'emulators', findEmulators);
+    records = await kit.findGames('switchEmuWatch', 'discover', () => discover());
   } catch (err) {
     debug.warn(`[${TAG}] discovery failed: ${err}`);
     return;
@@ -292,4 +294,4 @@ module.exports.stop = () => {
   watchers.closeAll();
 };
 
-module.exports._internal = { discover, seed, handleRecord, flush, baselineKey };
+module.exports._internal = { discover, emulators: findEmulators, seed, handleRecord, flush, baselineKey };
