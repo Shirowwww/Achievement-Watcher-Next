@@ -188,7 +188,7 @@ const rarityCache = require(path.join(appPath, 'util/rarity.js'));
 const rarityPrefetch = require(path.join(appPath, 'util/rarityPrefetch.js'));
 const { resolveGameRarityContext } = rarityCache;
 const { growingList } = require(path.join(appPath, 'util/growingList.js'));
-const { calculateTrophyStats, gamePoints, listUnlockedByRarity, platinumEarnedAt, gradeBreakdown, sumGradeBreakdowns } = require(path.join(appPath, 'util/trophyStats.js'));
+const { calculateTrophyStats, gamePoints, pointsOfRow, rateIn, listUnlockedByRarity, platinumEarnedAt, gradeBreakdown, sumGradeBreakdowns } = require(path.join(appPath, 'util/trophyStats.js'));
 const { levelFor, rankFor, POINTS, RAREST_POINTS, GOLD_MAX_PERCENT, SILVER_MAX_PERCENT } = require(path.join(appPath, 'util/profileLevel.js'));
 const { derivedPlatinumRate } = require(path.join(appPath, 'util/platinumRate.js'));
 const platinumLike = require(path.join(appPath, 'util/platinumLike.js'));
@@ -535,7 +535,10 @@ function trophyRarityOf(game) {
 }
 
 window.forgetTrophyRates = (cacheId) => {
-  if (trophyRates.delete(String(cacheId))) refreshProfileStats();
+  if (trophyRates.delete(String(cacheId))) {
+    refreshProfileStats();
+    repaintPoints();
+  }
 };
 
 /*
@@ -732,20 +735,21 @@ const isRetroAchievementsGame = (game) => String((game && game.source) || '') ==
 
 const achievementRowTag = (className, text, icon) => `<span class="ach-ra-tag ${className}"><i class="fas fa-${icon}" aria-hidden="true"></i> ${escapeHtml(text)}</span>`;
 
-// The small tags under a RetroAchievements row: points, type (also while locked, so a missable one
-// is seen before it is missed) and the hardcore mark. Settings > Achievement tags rules the type alone.
-function retroAchievementsRowTags(achievement) {
+// The small tags a row takes from its own list: its role (also while locked, so a missable one is seen
+// before it is missed), and on RetroAchievements its points and hardcore mark. Settings > Achievement tags rules the role alone.
+function ownRowTags(game, achievement) {
+  const isRetro = isRetroAchievementsGame(game);
   const tag = achievementRowTag;
   const typeLabels = {
     progression: t('ra-type-progression', 'Progression', 'Progression'),
     win_condition: t('ra-type-win-condition', 'Win condition', 'Condition de victoire'),
     missable: t('ra-type-missable', 'Missable', 'Manquable'),
   };
-  const type = achievementTagsShown(achievement.Achieved) ? raStatus.achievementType(achievement.type) : '';
+  const type = achievementTagsShown(achievement.Achieved) ? raStatus.roleOf(achievement) : '';
   const tags = [];
-  if (Number(achievement.points) > 0) tags.push(tag('ach-ra-points', t('ra-points', '{n} pts', '{n} pts', { n: Number(achievement.points) }), 'star'));
+  if (isRetro && Number(achievement.points) > 0) tags.push(tag('ach-ra-points', t('ra-points', '{n} pts', '{n} pts', { n: Number(achievement.points) }), 'star'));
   if (type) tags.push(tag(`ach-ra-type ach-ra-${type}`, typeLabels[type], type === 'missable' ? 'exclamation-triangle' : 'flag'));
-  if (achievement.Achieved && achievement.Hardcore === true) tags.push(tag('ach-ra-hardcore', t('ra-hardcore', 'Hardcore', 'Hardcore'), 'skull'));
+  if (isRetro && achievement.Achieved && achievement.Hardcore === true) tags.push(tag('ach-ra-hardcore', t('ra-hardcore', 'Hardcore', 'Hardcore'), 'skull'));
   return tags.length ? `<div class="ach-ra-tags">${tags.join('')}</div>` : '';
 }
 
@@ -1033,6 +1037,30 @@ function renderGameLevelPoints(game) {
     .text(t('ra-points-earned', '{earned} / {total} points', '{earned} / {total} points', { earned: formatCount(earned), total: formatCount(total) }));
 }
 
+// The points of each row on the open page, drawn again when its rates or the level setting change.
+function paintRowPoints(game) {
+  const rows = $('#achievement .achievement[data-name]:not(.removed)');
+  rows.find('.level-points').remove();
+  if (!game || !levelEnabled()) return;
+  const rates = trophyRarityOf(game);
+  const byName = new Map(game.achievement.list.filter(Boolean).map((achievement) => [String(achievement.name), achievement]));
+  const hint = escapeHtml(t('profile-points-each', 'Points for each unlock', 'Points par déblocage'));
+  rows.each(function () {
+    const achievement = byName.get(this.getAttribute('data-name'));
+    if (!achievement) return;
+    const points = pointsOfRow(game, achievement, rateIn(rates, achievement), linkedTrophyType);
+    $(this)
+      .find('.row-extras')
+      .append(`<span class="level-points" title="${hint}"><i class="fas fa-bolt" aria-hidden="true"></i> ${escapeHtml(t('ra-points', '{n} pts', '{n} pts', { n: formatCount(points) }))}</span>`);
+  });
+}
+
+function repaintPoints() {
+  const game = openGame();
+  renderGameLevelPoints(game);
+  if (game?.achievement?.list) paintRowPoints(game);
+}
+
 // What an unlock of each tier brings, by its trophy or its unlock rate: [{ tier, text }], bronze first.
 function pointsPerTier() {
   const labels = trophyLabels();
@@ -1144,7 +1172,7 @@ function renderProfileTrophies(installedOnly) {
   reportProfilePoints(showLevel ? points : null);
   $('#profile-stats-level, #profile-stats-rank, #profile-stats-points').prop('hidden', !showLevel);
   // A rate, a solo platinum or the setting changed: the open page follows the profile.
-  renderGameLevelPoints(openGame());
+  repaintPoints();
   button.toggleClass('has-level', showLevel).find('.profile-level, .profile-rank').prop('hidden', !showLevel);
   if (!trophiesEnabled()) {
     button.prop('hidden', true);
@@ -10566,7 +10594,7 @@ var app = {
                                     : ''
                                 }
                                 ${descHtml}
-                                ${isRetro && !isRemoved ? retroAchievementsRowTags(achievement) : ''}
+                                ${isRemoved ? '' : ownRowTags(game, achievement)}
                                 <div class="progressBar" data-current="${progress.current}" data-max="${progressMax}" data-percent="${
           progress.percent
         }" data-label="${barLabel}">
@@ -10585,6 +10613,7 @@ var app = {
                               </div>
                               <div class="community"><i class="fab fa-steam"></i> <span class="data">--</span> <span class="global-stat">${globalStatLabel}</span></div>
                               <div class="at-unlock" hidden></div>
+                              <div class="row-extras"></div>
                             </div>
                         </div>
 
@@ -10613,6 +10642,8 @@ var app = {
       lockRows.push(...removedRows.lock);
       if (unlockRows.length) unlock.append(unlockRows.join(''));
       if (lockRows.length) lock.append(lockRows.join(''));
+      paintRowPoints(game);
+      window.paintCaptureButtons?.(String(game.appid));
       if (platinumRow) paintLinkedPlatinumRate(game).catch((err) => debug.log(`[psn] platinum rate not painted: ${err.message || err}`));
 
       // Paints the first candidate that actually decodes and reports whether one did. A row stays

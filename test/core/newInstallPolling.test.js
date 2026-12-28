@@ -95,6 +95,7 @@ function trayPoll(overrides = {}) {
     GAME_END_PREFETCH_DELAY_MS: 0,
     refreshPass: { noteGameEnded: () => (calls.passNotified += 1) },
     updater: { noteGameEnded: () => (calls.updaterNotified += 1) },
+    overlayView: { forget() {} },
   });
   vm.runInContext(
     `let bgAutoFixInFlight = false;

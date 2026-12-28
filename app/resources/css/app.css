@@ -4162,6 +4162,48 @@ body.is-resizing #game-list {
   display: none;
 }
 
+/* The row's captures and the points it brings to the level, on one line under its date and rate. */
+.achievement .stats .row-extras {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 210px;
+  margin-left: auto;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.achievement .stats .row-extras:empty {
+  display: none;
+}
+
+.achievement .stats .level-points i {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.achievement .stats .ach-capture {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 24px;
+  /* The button is taller than the line it sits on; the row is not. */
+  margin: -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.achievement .stats .ach-capture:hover,
+.achievement .stats .ach-capture:focus-visible {
+  color: var(--text);
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
+}
+
 /* Rarity tiers - layered on top of the .rare glow base.
    gold <3% (bright yellow-gold), silver <6% (bright silver), bronze <=10% (copper). */
 .achievement.rare.rarity-gold .box {
@@ -17307,7 +17349,8 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
     padding: 2px 0;
   }
 
-  .achievement .stats .at-unlock {
+  .achievement .stats .at-unlock,
+  .achievement .stats .row-extras {
     width: auto;
     margin: 0;
   }

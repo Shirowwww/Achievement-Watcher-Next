@@ -40,6 +40,11 @@
     hidden: 'Hidden',
     hiddenDescription: 'Hidden - click to reveal',
     na: 'N/A',
+    rowPoints: '{n} pts',
+    rowPointsHint: 'Points for each unlock',
+    roleMissable: 'Missable',
+    roleProgression: 'Progression',
+    roleWin: 'Win condition',
     title: 'Achievements',
     search: 'Search achievements…',
     filterAll: 'All',
@@ -550,6 +555,24 @@
       .join('');
   }
 
+  // The same bolt as beside the game's points in the main window.
+  const POINTS_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.6 1H5L3.4 8.6h3.7L5.8 15l6.8-8.9H8.4L9.6 1Z" fill="currentColor"/></svg>';
+
+  // What the achievement brings to the profile level; the app only sends it while the level is shown.
+  function pointsHtml(achievement) {
+    const points = Number(achievement.levelPoints);
+    if (!(points > 0)) return '';
+    return `<span class="points-badge" title="${ui.escapeHtml(overlayStrings.rowPointsHint)}">${POINTS_ICON}${ui.escapeHtml(overlayStrings.rowPoints.replace('{n}', points))}</span>`;
+  }
+
+  // What the game's own list says of it (missable, needed to win), by the "Achievement tags" setting.
+  function roleHtml(achievement) {
+    const shown = currentGame.tagsShown;
+    if (shown === 'off' || (shown === 'unlocked' && !achievement.Achieved)) return '';
+    const label = { missable: overlayStrings.roleMissable, progression: overlayStrings.roleProgression, win_condition: overlayStrings.roleWin }[achievement.shownRole];
+    return label ? `<span class="role-badge ${achievement.shownRole}">${ui.escapeHtml(label)}</span>` : '';
+  }
+
   // Steps the player wrote under an achievement in the main window (parser/achievementSteps.js).
   // The overlay shows and ticks them; adding, renaming and removing stay in the main window.
   function stepsOf(achievement) {
@@ -790,6 +813,7 @@
       const badgeText = own || grading.mode === 'trophy'
         ? [trophyLabels[tier] || tier, rarity === null || rarity === undefined ? '' : `${rarity.toFixed(1)}%`].filter(Boolean).join(' ')
         : rarity === null || rarity === undefined ? '' : `${rarity.toFixed(1)}%`;
+      const badges = [pointsHtml(achievement), roleHtml(achievement)].join('');
       const rarityHtml = tier ? `<span class="rarity-badge ${tier}">★ ${ui.escapeHtml(badgeText)}</span>` : '';
 
       const dateHtml = achieved && achievement.UnlockTime ? `<div class="unlock-date">${ui.escapeHtml(ui.formatTimestamp(achievement.UnlockTime, overlayLang, overlayStrings.na))}</div>` : '';
@@ -804,7 +828,7 @@
       row.innerHTML =
         `<div class="overlay-icon"><img alt="" /></div>` +
         `<div class="overlay-info"><div class="overlay-name" title="${displayName}">${displayName}</div>` +
-        `<div class="overlay-desc${masked ? ' masked-desc' : ''}" title="${description}">${description}</div>${progressHtml(progress)}${stepsHtml(achievement)}${rarityHtml}</div>` +
+        `<div class="overlay-desc${masked ? ' masked-desc' : ''}" title="${description}">${description}</div>${progressHtml(progress)}${stepsHtml(achievement)}<div class="overlay-badges">${rarityHtml}${badges}</div></div>` +
         `<div class="overlay-status">${statusHtml}</div>`;
       bindSteps(row, achievement);
       bindPin(row, achievement);
@@ -1193,22 +1217,28 @@
       loadTableData(game);
       return;
     }
+    // Closing: how the list stands now is what the next opening of this game finds.
+    if (!game && currentGame && window.api.rememberView) {
+      window.api.rememberView({ appid: String(currentGame.appid), filter, sort: sortState, scroll: query ? 0 : $('overlayBody').scrollTop });
+    }
+    const view = (game && game.view) || {};
     if (window.CaptureViewer) window.CaptureViewer.close();
     query = '';
     revealedDescriptions = new Set();
     openSteps = new Set();
-    filter = 'all';
-    sortState = unsorted();
+    filter = view.filter || 'all';
+    sortState = { ...unsorted(), ...view.sort };
     $('overlay-search').value = '';
     $('overlay-search-box').classList.remove('has-text');
     document.querySelectorAll('.filter-pill').forEach((pill) => {
-      pill.classList.toggle('active', pill.dataset.filter === 'all');
+      pill.classList.toggle('active', pill.dataset.filter === filter);
     });
     if (window.__overlayGamepad && window.__overlayGamepad.resetForReopen) {
       window.__overlayGamepad.resetForReopen();
     }
     if (overlayActions) overlayActions.reset();
     loadTableData(game);
+    $('overlayBody').scrollTop = view.scroll || 0;
   });
 
   if (window.api.onOverlayNotice) {

@@ -72,7 +72,7 @@ async function openGame(t, game, choice) {
       window.drawRows = () => {
         for (const id of ['unlock', 'lock']) document.querySelector(`#${id} ul`).textContent = '';
         for (const row of shown.achievement.list) {
-          const tags = isRetroAchievementsGame(shown) ? retroAchievementsRowTags(row) : '';
+          const tags = ownRowTags(shown, row);
           $(row.Achieved ? '#unlock ul' : '#lock ul').append(
             `<li><div class="achievement" data-name="${row.name}" data-achieved="${row.Achieved ? 1 : 0}"><div class="content"><div class="description">Text</div>${tags}</div></div></li>`
           );

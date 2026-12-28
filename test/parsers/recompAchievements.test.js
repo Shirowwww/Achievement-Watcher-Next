@@ -51,6 +51,7 @@ test('an installed recomp lists its achievements, with what is unlocked and when
       ['2', 'Castle Crasher', 'Beat the final boss'],
     ]
   );
+  assert.deepEqual(game.achievement.list.map((a) => a.role), ['progression', 'win_condition'], "the list's own tags, whatever the spelling");
   assert.deepEqual(recomp.getAchievements(record.data), [{ id: '1', achieved: true, earned_time: 1764000000 }], "a maker's test unlock is not the player's");
 });
 

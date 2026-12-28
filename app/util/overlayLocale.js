@@ -16,6 +16,15 @@ const CAPTURE_KEYS = {
   captureFolder: 'capture-viewer-folder',
 };
 
+// The points and the tags of a row, as on the game page.
+const ROW_KEYS = {
+  rowPoints: 'ra-points',
+  rowPointsHint: 'profile-points-each',
+  roleMissable: 'ra-type-missable',
+  roleProgression: 'ra-type-progression',
+  roleWin: 'ra-type-win-condition',
+};
+
 // The achievement menu and its date card say what the main window's menu and date prompt say.
 const ACTION_KEYS = [
   'cancel',
@@ -40,9 +49,9 @@ const ACTION_KEYS = [
   'relock-ach-running-unknown',
 ];
 
-function captureStrings(dialogs) {
+function sharedStrings(dialogs) {
   const out = {};
-  for (const [key, dialogKey] of Object.entries(CAPTURE_KEYS)) {
+  for (const [key, dialogKey] of Object.entries({ ...CAPTURE_KEYS, ...ROW_KEYS })) {
     if (dialogs && typeof dialogs[dialogKey] === 'string' && dialogs[dialogKey]) out[key] = dialogs[dialogKey];
   }
   for (const key of ACTION_KEYS) {
@@ -80,7 +89,7 @@ function loadOverlayLocale({ localeDir, lang } = {}) {
         unpin: data && data.dialogs && data.dialogs['ach-unpin-menu'],
         manualUnlock: data && data.contextMenu && data.contextMenu.manualUnlock,
       },
-      captureStrings(data && data.dialogs),
+      sharedStrings(data && data.dialogs),
       data && data.overlay
     ),
     // Grade names for the overlay's trophy mode, from the same dialogs keys the profile uses.

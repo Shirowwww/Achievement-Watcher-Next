@@ -55,5 +55,5 @@ test('the overlay masks the description, keeps it out of search and reveals it p
 test('the host sends the show-hidden option with the game', () => {
   const source = fs.readFileSync(path.join(appDir, 'electron', 'init.js'), 'utf8');
   assert.match(source, /configJS\.achievement\.showHidden/);
-  assert.match(source, /'show-overlay', info\.game \? \{ \.\.\.info\.game, showHidden \}/);
+  assert.match(source, /'show-overlay', info\.game \? \{ \.\.\.info\.game, showHidden, /);
 });

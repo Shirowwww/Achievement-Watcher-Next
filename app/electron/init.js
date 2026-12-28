@@ -227,6 +227,7 @@ function watchGpuHealth() {
 }
 
 // Defer updates while games run and check again when the last one exits.
+const overlayView = require('./overlayView.js').createOverlayView({ isGameRunning: () => isGameRunning() });
 function setGameActivity(count) {
   const wasRunning = isGameRunning();
   gamesRunning = Math.max(0, Number(count) || 0);
@@ -239,6 +240,7 @@ function setGameActivity(count) {
     if (filePrefetch) filePrefetch.noteEviction();
     return;
   }
+  overlayView.forget();
   // A little after the exit, once the game's memory is free again; skipped if another one started.
   const prefetchTimer = setTimeout(() => prefetchWindowFiles('game-ended'), GAME_END_PREFETCH_DELAY_MS);
   if (typeof prefetchTimer.unref === 'function') prefetchTimer.unref();
@@ -5219,7 +5221,8 @@ function sendOverlayPayloads(info) {
 function sendOverlayGame(info) {
   // The overlay masks hidden descriptions exactly like the main window, so it needs the same option.
   const showHidden = !!(configJS && configJS.achievement && configJS.achievement.showHidden);
-  overlayWindow.webContents.send('show-overlay', info.game ? { ...info.game, showHidden } : info.game);
+  const tagsShown = configJS && configJS.achievement && configJS.achievement.achievementTags;
+  overlayWindow.webContents.send('show-overlay', info.game ? { ...info.game, showHidden, tagsShown, view: overlayView.recall(info.game.appid) } : info.game);
   if (!info.game) overlayWindow.webContents.send('overlay-notice', { kind: info.loading ? 'loading' : 'noAchievements', name: info.gameName || '' });
 }
 
@@ -5291,10 +5294,21 @@ function dressWithTranslation(game) {
   if (game.achievement) mt.applyToList(game.achievement.list, mt.shownTexts(userData, configJS, game.appid), { names: mt.settingsOf(configJS).names });
 }
 
+function attachOverlayPoints(game) {
+  try {
+    if (game) require('./overlayPoints.js').attachPoints(game, { config: configJS, userData });
+  } catch (err) {
+    debug.log(`[overlay] points not worked out: ${err.message || err}`);
+  }
+}
+
 // The overlay's own copy of a game, with everything the page draws around its achievements.
 function dressOverlayGame(game) {
   if (game) dressWithTranslation(game);
   attachOverlayRarity(game);
+  attachOverlayPoints(game);
+  const { roleOf } = require('../util/retroAchievementsStatus.js');
+  for (const achievement of game?.achievement?.list || []) if (achievement) achievement.shownRole = roleOf(achievement);
   markOverlaySoloAside(game);
   attachOverlayLocalIcons(game);
   if (game) {
@@ -6546,6 +6560,10 @@ ipcMain.on('overlay-preview', (event, appid) => {
 
 // The overlay header's × button (and Escape, which shares this path). Closing the window is all
 // that is needed: its 'closed' handler reports the new state to the monitor, whatever triggered it.
+ipcMain.on('overlay-view', (event, view) => {
+  if (overlayWindow && !overlayWindow.isDestroyed() && event.sender === overlayWindow.webContents) overlayView.remember(view);
+});
+
 ipcMain.on('overlay-close', () => {
   hideOverlayWindow('close');
 });

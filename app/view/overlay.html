@@ -710,6 +710,14 @@
         white-space: nowrap;
       }
 
+      .overlay-badges {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 6px;
+      }
+
+      .points-badge,
+      .role-badge,
       .rarity-badge {
         display: inline-flex;
         align-items: center;
@@ -721,6 +729,20 @@
         font-weight: 700;
         background: var(--bg-soft);
         border: 1px solid var(--border);
+      }
+
+      .points-badge,
+      .role-badge {
+        color: var(--muted);
+      }
+
+      .points-badge svg {
+        width: 10px;
+        height: 10px;
+      }
+
+      .role-badge.missable {
+        color: #ffb454;
       }
 
       .rarity-badge.gold {

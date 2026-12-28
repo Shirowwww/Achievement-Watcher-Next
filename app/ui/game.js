@@ -447,6 +447,36 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
         .filter(([, items]) => items.length > 0)
         .map(([label, items]) => ({ label, click: () => openCaptureViewer(row, items) }));
 
+    // A button per kind of capture an unlocked row has, as in the overlay.
+    let shownCaptures = {};
+    window.paintCaptureButtons = async (appid) => {
+      shownCaptures = {};
+      if (!$('#unlock .achievement[data-name]').length) return;
+      const captures = await capturesOfOpenGame(appid);
+      if ($('#achievement .wrapper > .header').attr('data-appid') !== appid) return;
+      const rowsByName = indexAchievementRows($);
+      shownCaptures = captures;
+      const { t } = require(require('path').join(require('@electron/remote').app.getAppPath(), 'locale/t.js'));
+      const kinds = [
+        ['clip', 'fa-video', t('capture-show-clip', 'Show clip', 'Voir le clip')],
+        ['screenshot', 'fa-camera', t('capture-show-screenshot', 'Show screenshot', 'Voir la capture')],
+      ];
+      for (const [name, list] of Object.entries(captures)) {
+        const extras = $(rowsByName.get(name) || []).filter('[data-achieved="1"]').find('.row-extras');
+        extras.find('.ach-capture').remove();
+        for (const [kind, icon, label] of kinds) {
+          if (!list.some((item) => item.kind === kind)) continue;
+          $(`<button type="button" class="ach-capture"><i class="fas ${icon}" aria-hidden="true"></i></button>`).attr({ 'data-kind': kind, title: label, 'aria-label': label }).prependTo(extras);
+        }
+      }
+    };
+    $('#achievement .achievement-list').on('click', '.ach-capture', function (event) {
+      event.stopPropagation();
+      const row = $(this).closest('.achievement');
+      const kind = this.getAttribute('data-kind');
+      openCaptureViewer(row, (shownCaptures[row.attr('data-name')] || []).filter((item) => item.kind === kind));
+    });
+
     // Right-click an achievement row to mark it as manually unlocked (or clear the override).
     $('#achievement .achievement-list').on('contextmenu', '.achievement', function (event) {
       const row = $(this);

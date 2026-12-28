@@ -36,6 +36,14 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Very rare achievements bring more points.** Under 5% of players, the rarer the achievement, the more it
   adds to your level and rank: from 90 points up to 285 at 0.5% or less, still under a platinum. The other
   achievements keep their points, so no level or rank goes down.
+- **Screenshots and clips one click away.** On a game's page, an unlocked achievement that has a screenshot or a
+  clip shows a small camera or video icon that opens it, as the overlay already did.
+- **The points of every achievement.** With Profile level on, each achievement says how many points it brings,
+  on the game's page and in the overlay, locked ones included.
+- **Missable and Win condition tags for RecompLauncher games.** The tags RecompLauncher gives its achievements
+  show on the game's page. The overlay shows them too, for RetroAchievements games as well.
+- **The overlay remembers where you were.** Close it and open it again while the game runs: the filter, the sort
+  and the scroll are as you left them. The next session starts fresh.
 - **Bronze, silver and gold for RecompLauncher games.** Their achievements take a tier from the points
   RecompLauncher gives them: 5 or 10 is bronze, 25 silver, 50 gold. The library, the overlay, the popups and
   their sounds, the captures and your level all follow it. A list without points stays as it was.

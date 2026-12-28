@@ -8,14 +8,18 @@
 
 const TYPES = new Set(['progression', 'win_condition', 'missable']);
 
-// The API spells the type "win_condition"; a cached or hand-written one may differ in case or separator.
+// The API spells the type "win_condition", RecompLauncher "win"; a cached or hand-written one may differ in case or separator.
 function achievementType(value) {
   const type = String(value ?? '')
     .trim()
     .toLowerCase()
     .replace(/[\s-]+/g, '_');
+  if (type === 'win') return 'win_condition';
   return TYPES.has(type) ? type : '';
 }
+
+// The role an achievement's own list gives it, whatever the source: a source whose `type` holds a trophy grade puts it in `role`.
+const roleOf = (achievement) => achievementType(achievement && (achievement.role || achievement.type));
 
 function pointsSummary(list) {
   let earned = 0;
@@ -47,4 +51,4 @@ function gameStatus(list) {
   return wonOnce && progression.every((row) => row.Achieved) ? 'beaten' : '';
 }
 
-module.exports = { achievementType, pointsSummary, gameStatus };
+module.exports = { achievementType, roleOf, pointsSummary, gameStatus };

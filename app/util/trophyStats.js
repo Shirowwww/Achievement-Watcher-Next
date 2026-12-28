@@ -101,6 +101,12 @@ function rateIn(rates, achievement) {
 // What one achievement brings to the level; a platinum trophy counts with its game, not here.
 const pointsOf = (type, percent) => (type === 'P' ? 0 : pointsForUnlock(NATIVE_GRADES[type], percent));
 
+// What one row of a list says it brings: its platinum shows what the whole game's is worth.
+function pointsOfRow(game, achievement, percent, trophyTypeOf = null) {
+  const type = nativeTypeOf(game, achievement, trophyTypeOf);
+  return type === 'P' ? POINTS.platinum : pointsOf(type, percent);
+}
+
 /*
   What one game brings to the profile's points, and all it can: { earned, total }. Takes the options of
   calculateTrophyStats. What a solo platinum leaves out is only in the total once earned, so a finished one is full.
@@ -236,4 +242,4 @@ function sumGradeBreakdowns(games, { installedOnly = false, trophyTypeOf = null 
   return out.games ? out : null;
 }
 
-module.exports = { gamePoints, gradeBreakdown, sumGradeBreakdowns, calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, startedGames, defaultIsStarted, RAREST_COUNT };
+module.exports = { gamePoints, pointsOfRow, rateIn, gradeBreakdown, sumGradeBreakdowns, calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, startedGames, defaultIsStarted, RAREST_COUNT };

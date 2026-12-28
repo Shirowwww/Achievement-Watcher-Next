@@ -21,6 +21,8 @@ contextBridge.exposeInMainWorld('api', {
   onOverlay: (callback) => ipcRenderer.on('show-overlay', (event, data) => callback(data)),
   // Why no list is shown: { kind: 'loading' | 'noAchievements', name }.
   onOverlayNotice: (callback) => ipcRenderer.on('overlay-notice', (event, data) => callback(data)),
+  // How the list was left, for the next opening while the same game runs.
+  rememberView: (view) => ipcRenderer.send('overlay-view', view),
   onOverlayLanguage: (callback) => ipcRenderer.on('overlay-language', (event, data) => callback(data)),
   onOverlayTheme: (callback) => ipcRenderer.on('overlay-theme', (event, data) => callback(data)),
   onControllerConfig: (callback) => ipcRenderer.on('overlay-controller-config', (event, data) => callback(data)),

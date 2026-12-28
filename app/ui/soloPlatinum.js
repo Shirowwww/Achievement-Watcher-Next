@@ -141,16 +141,13 @@ window.repaintAchievementTags = () => {
   const game = openGame();
   if (!game) return;
   $('#achievement .achievement .ach-ra-tags').remove();
-  if (!isRetroAchievementsGame(game)) {
-    const known = tagsOfGames.get(String(game.appid));
-    if (known) paintAchievementTags(known.tags);
-    return;
-  }
   const byName = new Map(achievementsOf(game).map((achievement) => [String(achievement.name), achievement]));
   $('#achievement .achievement[data-name]:not(.removed)').each(function () {
     const achievement = byName.get(this.getAttribute('data-name'));
-    if (achievement) $(this).find('.content .description').first().after(retroAchievementsRowTags(achievement));
+    if (achievement) $(this).find('.content .description').first().after(ownRowTags(game, achievement));
   });
+  const known = tagsOfGames.get(String(game.appid));
+  if (known) paintAchievementTags(known.tags);
 };
 
 function changeSoloPlatinum(change) {
