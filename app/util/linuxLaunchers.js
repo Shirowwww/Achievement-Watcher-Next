@@ -12,9 +12,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const yaml = require('js-yaml');
 const { winToUnix } = require(path.join(__dirname, 'winHosts.js'));
-const { lutrisGameDirs, bottlesPrefixes } = require(path.join(__dirname, 'winePrefixes.js'));
+const { lutrisGameDirs, bottlesPrefixes, readYaml } = require(path.join(__dirname, 'winePrefixes.js'));
 
 const FLATPAK = {
   heroic: 'com.heroicgameslauncher.hgl',
@@ -24,14 +23,6 @@ const FLATPAK = {
 function readJson(file) {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch {
-    return null;
-  }
-}
-
-function readYaml(file) {
-  try {
-    return yaml.load(fs.readFileSync(file, 'utf8'));
   } catch {
     return null;
   }

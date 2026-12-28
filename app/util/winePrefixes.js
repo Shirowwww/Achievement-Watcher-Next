@@ -30,6 +30,15 @@ function readText(p) {
   }
 }
 
+// Loaded on first use: only a Linux launcher's own files are YAML here.
+function readYaml(file) {
+  try {
+    return require('js-yaml').load(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
 function isPrefix(p) {
   return isDir(path.join(p, 'drive_c')) && fs.existsSync(path.join(p, 'user.reg'));
 }
@@ -129,8 +138,8 @@ function lutrisPrefixes(ctx) {
       continue;
     }
     for (const name of names) {
-      const match = /^\s*prefix:\s*['"]?(.+?)['"]?\s*$/m.exec(readText(path.join(dir, name)) || '');
-      if (match) out.push({ path: match[1].replace(/^~(?=\/)/, ctx.home), kind: 'lutris' });
+      const prefix = readYaml(path.join(dir, name))?.game?.prefix;
+      if (typeof prefix === 'string') out.push({ path: prefix.replace(/^~(?=\/)/, ctx.home), kind: 'lutris' });
     }
   }
   return out;
@@ -162,21 +171,15 @@ function heroicPrefixes(ctx) {
   return out;
 }
 
-// A top-level `key: value` of a small YAML file, enough for the two Bottles settings read here.
-function yamlValue(file, key) {
-  const match = new RegExp(`^${key}:\\s*['"]?(.+?)['"]?\\s*$`, 'm').exec(readText(file) || '');
-  return match ? match[1] : null;
-}
-
 // Bottles in their default folder, in a custom one (data.yml), or moved elsewhere (placeholder.yml).
 function bottlesPrefixes(ctx) {
   const { data } = xdgDirs(ctx);
   const bases = [path.join(data, 'bottles'), path.join(ctx.home, '.var', 'app', 'com.usebottles.bottles', 'data', 'bottles')];
-  const roots = [...bases.map((base) => path.join(base, 'bottles')), ...bases.map((base) => yamlValue(path.join(base, 'data.yml'), 'custom_bottles_path'))];
+  const roots = [...bases.map((base) => path.join(base, 'bottles')), ...bases.map((base) => readYaml(path.join(base, 'data.yml'))?.custom_bottles_path)];
   return roots
     .filter(Boolean)
     .flatMap(listDirs)
-    .map((dir) => ({ path: yamlValue(path.join(dir, 'placeholder.yml'), 'Path') || dir, kind: 'bottles' }));
+    .map((dir) => ({ path: readYaml(path.join(dir, 'placeholder.yml'))?.Path || dir, kind: 'bottles' }));
 }
 
 // VODKA's Linux launcher (GTA VI): a prefix per runner in its data folder, or where its settings put it.
@@ -229,4 +232,4 @@ function discoverPrefixes({ env = process.env, home = os.homedir(), extra = [], 
   return prefixes;
 }
 
-module.exports = { discoverPrefixes, steamRoots, isPrefix, lutrisGameDirs, bottlesPrefixes, compatdataDirs, steamAppidForPath };
+module.exports = { discoverPrefixes, readYaml, steamRoots, isPrefix, lutrisGameDirs, bottlesPrefixes, compatdataDirs, steamAppidForPath };

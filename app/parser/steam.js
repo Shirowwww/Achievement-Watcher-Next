@@ -162,7 +162,8 @@ async function scanAppidRoots(roots) {
   });
 
   let data = [];
-  for (let dir of await glob(search, { onlyDirectories: true, absolute: true })) {
+  // A root that cannot be listed (a NAS that is off) only costs its own folders, not every other root's.
+  for (let dir of await glob(search, { onlyDirectories: true, absolute: true, suppressErrors: true })) {
     let game = {
       appid: path.parse(dir).name,
       data: {

@@ -88,7 +88,7 @@ module.exports.scan = async () => {
 
   // <user>/<appid>/ under the emulator's save root of every host (see util/winHosts.js).
   const patterns = hostPaths('APPDATA', 'NemirtingasEpicEmu').map((root) => `${glob.convertPathToPattern(root)}/*/*/`);
-  const directories = patterns.length > 0 ? await glob(patterns, { onlyDirectories: true, absolute: true }) : [];
+  const directories = patterns.length > 0 ? await glob(patterns, { onlyDirectories: true, absolute: true, suppressErrors: true }) : [];
   const games = directories
     .map((gameDir) => ({
       appid: path.parse(gameDir).name,

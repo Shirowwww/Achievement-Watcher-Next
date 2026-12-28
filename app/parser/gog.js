@@ -145,7 +145,7 @@ module.exports.getCachedData = async (cfg) => {
 
 async function globDirs(roots, suffix) {
   const patterns = roots.map((root) => `${glob.convertPathToPattern(root)}/${suffix}`);
-  return patterns.length > 0 ? glob(patterns, { onlyDirectories: true, absolute: true }) : [];
+  return patterns.length > 0 ? glob(patterns, { onlyDirectories: true, absolute: true, suppressErrors: true }) : [];
 }
 
 /*

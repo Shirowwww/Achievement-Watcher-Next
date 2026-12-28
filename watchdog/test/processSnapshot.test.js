@@ -43,13 +43,20 @@ test('a process path resolves for the current process and never throws for a dea
 
 test('the system query lists the same processes as the ToolHelp snapshot', { skip: WINDOWS_ONLY }, () => {
   const key = (entry) => `${entry.pid}:${entry.process}`;
-  // Processes come and go between two reads, so compare against a read taken on either side.
-  const before = new Set(snapshot.listToolHelpSync().map(key));
-  const listed = snapshot.listSync().map(key);
-  const after = new Set(snapshot.listToolHelpSync().map(key));
-  for (const row of listed) assert.ok(before.has(row) || after.has(row), `unexpected row ${row}`);
-  const seen = new Set(listed);
-  for (const row of before) if (after.has(row)) assert.ok(seen.has(row), `missing row ${row}`);
+  // Processes come and go between two reads, so compare against a read taken on either side. One that
+  // lived only in the middle read differs by chance; a real difference is there every time.
+  const differences = () => {
+    const before = new Set(snapshot.listToolHelpSync().map(key));
+    const listed = new Set(snapshot.listSync().map(key));
+    const after = new Set(snapshot.listToolHelpSync().map(key));
+    return [...[...listed].filter((row) => !before.has(row) && !after.has(row)), ...[...before].filter((row) => after.has(row) && !listed.has(row))];
+  };
+  let found = differences();
+  for (let i = 0; i < 4 && found.length > 0; i++) {
+    const again = new Set(differences());
+    found = found.filter((row) => again.has(row));
+  }
+  assert.deepEqual(found, []);
 });
 
 test('a process started or ended between two polls is seen by the next one', { skip: WINDOWS_ONLY }, async () => {

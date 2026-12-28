@@ -165,6 +165,7 @@ async function installedGames(dir, config) {
         onlyFiles: true,
         absolute: true,
         deep: 5,
+        suppressErrors: true,
       });
     } catch {
       continue;

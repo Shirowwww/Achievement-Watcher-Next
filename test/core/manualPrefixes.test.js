@@ -7,6 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const manualPrefixes = require('../../app/util/manualPrefixes.js');
+const { whileLocked } = require('../helpers/failingFile.js');
 const { discoverPrefixes } = require('../../app/util/winePrefixes.js');
 
 function makePrefix(root) {
@@ -58,4 +59,15 @@ test('discovery lists the saved prefixes and drops the ones that are gone', (t) 
     found.filter((entry) => entry.kind === 'manual').map((entry) => fs.realpathSync(entry.path)),
     [prefix]
   );
+});
+
+test('a list locked for a moment keeps the prefixes it holds', (t) => {
+  const { root, userData } = sandbox(t);
+  const first = makePrefix(path.join(root, 'first'));
+  const second = makePrefix(path.join(root, 'second'));
+  manualPrefixes.add(first, { userData });
+
+  assert.throws(() => whileLocked(manualPrefixes.listFile(userData), () => manualPrefixes.add(second, { userData })));
+
+  assert.deepEqual(manualPrefixes.list({ userData }), [first]);
 });

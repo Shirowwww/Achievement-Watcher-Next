@@ -24,12 +24,13 @@ function knownUserData() {
 function list({ userData = knownUserData() } = {}) {
   if (!userData) return [];
   try {
-    const saved = JSON.parse(fs.readFileSync(listFile(userData), 'utf8'));
-    return Array.isArray(saved) ? saved.filter((dir) => typeof dir === 'string' && path.isAbsolute(dir)).slice(0, MAX_PREFIXES) : [];
+    return usable(JSON.parse(fs.readFileSync(listFile(userData), 'utf8')));
   } catch {
     return [];
   }
 }
+
+const usable = (saved) => (Array.isArray(saved) ? saved.filter((dir) => typeof dir === 'string' && path.isAbsolute(dir)).slice(0, MAX_PREFIXES) : []);
 
 /*
   Adds the folder the user picked. Picking the prefix's drive_c, or a folder inside it, means the
@@ -48,10 +49,9 @@ function add(picked, { userData = knownUserData() } = {}) {
   } catch {
     return { ok: false, reason: 'not-a-prefix' };
   }
-  const saved = list({ userData });
+  const { readJsonStoreSync, writeFileAtomicSync } = require('./replaceFile.js');
+  const saved = usable(readJsonStoreSync(listFile(userData)));
   if (!saved.includes(real)) {
-    const { writeFileAtomicSync } = require('./replaceFile.js');
-    fs.mkdirSync(path.dirname(listFile(userData)), { recursive: true });
     writeFileAtomicSync(listFile(userData), JSON.stringify([...saved, real].slice(-MAX_PREFIXES), null, 2));
   }
   return { ok: true, path: real, added: !saved.includes(real) };

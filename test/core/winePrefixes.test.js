@@ -36,6 +36,22 @@ test('a Lutris that keeps its game configs in its data folder still names its pr
   assert.deepEqual(found.map((p) => p.path), [prefix]);
 });
 
+// Lutris and Bottles save with PyYAML: an accent is escaped, and a long line is cut at a space.
+test('a prefix with an accent or a long path is found as the launchers write it', () => {
+  const home = makeTempDir('aw-lutris-yaml-');
+  const accent = makePrefix(path.join(home, 'Jeux vid\u00e9o', 'witcher'));
+  const long = makePrefix(path.join(home, 'Disque de jeux', 'Prefixes', 'Assassins Creed Odyssey Gold Edition'));
+  const moved = makePrefix(path.join(home, 'D\u00e9plac\u00e9'));
+  const quoted = (text) => JSON.stringify(text).replaceAll('\u00e9', '\\xE9');
+  const games = path.join(home, '.config', 'lutris', 'games');
+  write(path.join(games, 'accent.yml'), `game:\n  exe: x.exe\n  prefix: ${quoted(accent)}\n`);
+  write(path.join(games, 'long.yml'), `game:\n  exe: x.exe\n  prefix: ${long.replace(' Gold', '\n    Gold')}\n`);
+  write(path.join(home, '.local', 'share', 'bottles', 'bottles', 'Moved', 'placeholder.yml'), `Path: ${quoted(moved)}\n`);
+
+  const found = discoverPrefixes({ env: {}, home }).filter((p) => p.kind === 'lutris' || p.kind === 'bottles');
+  assert.deepEqual(found.map((p) => p.path).sort(), [accent, long, moved].sort());
+});
+
 test('Bottles in a custom folder and a bottle moved elsewhere are both found', LINUX_ONLY, () => {
   const home = makeTempDir('aw-bottles-custom-');
   const base = path.join(home, '.local', 'share', 'bottles');
