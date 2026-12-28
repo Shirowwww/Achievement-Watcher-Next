@@ -8,8 +8,8 @@ const fs = require('fs');
 const path = require('path');
 const AdmZip = require('adm-zip');
 const semver = require('semver');
-const { sanitizePresetName } = require('./customPreset.js');
-const { isInside, safePackagePath } = require('./presetPackage.js');
+const { sanitizePresetName, numberedPresetName } = require('./customPreset.js');
+const { isInside, safePackagePath, writeWholeFile } = require('./presetPackage.js');
 const { imageInfo } = require('./imageSize.js');
 const { LAYER_IDS, IMAGE_LAYER_IDS, BUILTIN_COLORS, sanitizeCustomTheme, statsColors, defaultCustomTheme } = require('./themeLayers.js');
 
@@ -75,8 +75,9 @@ function cleanTags(value) {
   return out;
 }
 
+// No leading dot: the theme list skips such folders, where imports are being built.
 function sanitizeThemeName(raw) {
-  return sanitizePresetName(raw).slice(0, LIMITS.nameLength).trim();
+  return sanitizePresetName(raw).slice(0, LIMITS.nameLength).replace(/^[. ]+/, '');
 }
 
 // An asset name as it may appear in `theme.json` and under `assets/`: one flat segment, since a
@@ -177,6 +178,26 @@ function validateManifest(raw, { appVersion = '' } = {}) {
   };
 }
 
+// One layer picture, read and checked: the single rule Save, Export and the picker share. Throws the
+// reason it cannot be taken.
+function readImageAsset(file) {
+  let data;
+  try {
+    const stat = fs.statSync(file);
+    if (!stat.isFile()) throw new Error('missing-asset');
+    if (stat.size > LIMITS.fileBytes) throw new Error('asset-too-large');
+    data = fs.readFileSync(file);
+  } catch (err) {
+    throw new Error(err.message === 'asset-too-large' ? 'asset-too-large' : 'missing-asset', { cause: err });
+  }
+  const info = imageInfo(data);
+  if (!info) throw new Error('not-an-image');
+  if (info.width > LIMITS.imageDimension || info.height > LIMITS.imageDimension || info.width * info.height > LIMITS.imagePixels) {
+    throw new Error('image-too-large');
+  }
+  return { data, info };
+}
+
 // Writing
 
 // Write `theme` out as a package. Every image is copied in under a name derived from its layer,
@@ -194,21 +215,7 @@ function exportTheme({ theme, name, destination, meta = {}, appVersion = '', bas
     const known = assets.get(file);
     if (known) return known.name;
 
-    let data;
-    try {
-      const stat = fs.statSync(file);
-      if (!stat.isFile()) throw new Error('missing-asset');
-      if (stat.size > LIMITS.fileBytes) throw new Error('asset-too-large');
-      data = fs.readFileSync(file);
-    } catch (err) {
-      throw new Error(err.message === 'asset-too-large' ? 'asset-too-large' : 'missing-asset', { cause: err });
-    }
-
-    const info = imageInfo(data);
-    if (!info) throw new Error('not-an-image');
-    if (info.width > LIMITS.imageDimension || info.height > LIMITS.imageDimension || info.width * info.height > LIMITS.imagePixels) {
-      throw new Error('image-too-large');
-    }
+    const { data, info } = readImageAsset(file);
     if (assets.size >= LIMITS.assets) throw new Error('too-many-files');
     total += data.length;
     if (total > LIMITS.totalBytes) throw new Error('package-too-large');
@@ -259,7 +266,7 @@ function exportTheme({ theme, name, destination, meta = {}, appVersion = '', bas
     // between the check and the write would otherwise go in unvalidated.
     for (const asset of assets.values()) zip.addFile(`${ASSETS_DIR}/${asset.name}`, asset.data);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
-    zip.writeZip(destination);
+    writeWholeFile(destination, zip.toBuffer());
   } catch (err) {
     return fail(String(err.message || err));
   }
@@ -553,7 +560,7 @@ function deleteInstalledTheme(userDataPath, name) {
 // "Name", then "Name (2)", "Name (3)"... - the same shape the preset and sound importers use.
 function nextFreeName(root, name, taken) {
   for (let i = 2; i < 100; i += 1) {
-    const candidate = sanitizeThemeName(`${name} (${i})`);
+    const candidate = numberedPresetName(name, i);
     if (candidate && !taken.has(candidate.toLowerCase()) && !fs.existsSync(path.join(root, candidate))) return candidate;
   }
   return '';
@@ -563,6 +570,8 @@ function nextFreeName(root, name, taken) {
 // the same name means: 'fail', 'rename' or 'replace'. `takenNames` covers names living outside
 // this folder (built-ins, user CSS themes). Built in a staging folder and moved in one rename.
 function installThemePackage({ file, userDataPath, appVersion = '', duplicate = 'fail', reservedNames = [], takenNames = [] }) {
+  // Required here: the gallery service copies this file without replaceFile.js and never installs.
+  const { renameRetry } = require('./replaceFile.js');
   const read = readThemePackage(file, { appVersion });
   if (!read.ok) return read;
 
@@ -607,14 +616,14 @@ function installThemePackage({ file, userDataPath, appVersion = '', duplicate = 
     fs.writeFileSync(path.join(staged, THEME_INSTALLED_FILE), JSON.stringify({ ...manifest, name }, null, 2), 'utf8');
 
     if (fs.existsSync(destination)) {
-      fs.renameSync(destination, backup);
+      renameRetry(destination, backup);
       backedUp = true;
     }
     try {
-      fs.renameSync(staged, destination);
+      renameRetry(staged, destination);
     } catch (err) {
       if (backedUp) {
-        fs.renameSync(backup, destination);
+        renameRetry(backup, destination);
         backedUp = false;
       }
       throw err;
@@ -633,7 +642,7 @@ function installThemePackage({ file, userDataPath, appVersion = '', duplicate = 
     if (backedUp) {
       try {
         fs.rmSync(destination, { recursive: true, force: true });
-        fs.renameSync(backup, destination);
+        renameRetry(backup, destination);
         backedUp = false;
       } catch {}
     }
@@ -650,6 +659,7 @@ function installThemePackage({ file, userDataPath, appVersion = '', duplicate = 
 // installs into. Layer pictures (in the shared `theme-images` folder while editing) are copied in
 // under a per-layer name, as an export does, instead of left pointing back at that shared folder.
 function saveThemeAs({ userDataPath, name, theme, meta = {}, appVersion = '', base = '', overwrite = false, reservedNames = [] }) {
+  const { renameRetry } = require('./replaceFile.js');
   const themeName = sanitizeThemeName(name);
   if (!themeName) return fail('invalid-name');
   if (reservedNames.map((n) => String(n).toLowerCase()).includes(themeName.toLowerCase())) {
@@ -672,21 +682,7 @@ function saveThemeAs({ userDataPath, name, theme, meta = {}, appVersion = '', ba
     const known = assets.get(file);
     if (known) return known.name;
 
-    let data;
-    try {
-      const stat = fs.statSync(file);
-      if (!stat.isFile()) throw new Error('missing-asset');
-      if (stat.size > LIMITS.fileBytes) throw new Error('asset-too-large');
-      data = fs.readFileSync(file);
-    } catch (err) {
-      throw new Error(err.message === 'asset-too-large' ? 'asset-too-large' : 'missing-asset', { cause: err });
-    }
-
-    const info = imageInfo(data);
-    if (!info) throw new Error('not-an-image');
-    if (info.width > LIMITS.imageDimension || info.height > LIMITS.imageDimension || info.width * info.height > LIMITS.imagePixels) {
-      throw new Error('image-too-large');
-    }
+    const { data, info } = readImageAsset(file);
     if (assets.size >= LIMITS.assets) throw new Error('too-many-files');
     total += data.length;
     if (total > LIMITS.totalBytes) throw new Error('package-too-large');
@@ -743,14 +739,14 @@ function saveThemeAs({ userDataPath, name, theme, meta = {}, appVersion = '', ba
     fs.writeFileSync(path.join(staged, THEME_INSTALLED_FILE), JSON.stringify(manifest, null, 2), 'utf8');
 
     if (existed) {
-      fs.renameSync(destination, backup);
+      renameRetry(destination, backup);
       backedUp = true;
     }
     try {
-      fs.renameSync(staged, destination);
+      renameRetry(staged, destination);
     } catch (err) {
       if (backedUp) {
-        fs.renameSync(backup, destination);
+        renameRetry(backup, destination);
         backedUp = false;
       }
       throw err;
@@ -762,7 +758,7 @@ function saveThemeAs({ userDataPath, name, theme, meta = {}, appVersion = '', ba
     if (backedUp) {
       try {
         fs.rmSync(destination, { recursive: true, force: true });
-        fs.renameSync(backup, destination);
+        renameRetry(backup, destination);
         backedUp = false;
       } catch {}
     }
@@ -784,6 +780,7 @@ module.exports = {
   ASSETS_DIR,
   LIMITS,
   saveThemeAs,
+  readImageAsset,
   sanitizeThemeName,
   safeAssetName,
   validateManifest,

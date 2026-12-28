@@ -1046,7 +1046,7 @@ const { launchViaWindowsShell, isElevationDeclinedError } = require('../util/win
 const { lazyRequire } = require('../util/lazyRequire.js');
 const fs = require('fs');
 const ipc = require(path.join(__dirname, 'ipc.js'));
-const { writeFileAtomicSync, readFileRetrySync } = require(path.join(__dirname, '../util/replaceFile.js'));
+const { writeFileAtomicSync, readFileRetrySync, unlinkForce, removeTreeForce } = require(path.join(__dirname, '../util/replaceFile.js'));
 const notificationSounds = require(path.join(__dirname, '../util/notificationSounds.js'));
 const userThemes = require(path.join(__dirname, '../util/userThemes.js'));
 const themeLayers = require(path.join(__dirname, '../util/themeLayers.js'));
@@ -8261,34 +8261,41 @@ function copyPresetAsset(dir, name, sourceDir, check, label) {
 }
 
 // A font or logo the previous save carried and this one no longer names would otherwise stay in the
-// preset forever, and travel with every export of it.
-function dropStalePresetAssets(dir, next) {
+// preset forever, and travel with every export of it. Listed before the save, removed once it is done.
+function stalePresetAssets(dir, next) {
   try {
     const previous = JSON.parse(fs.readFileSync(path.join(dir, PRESET_OPTIONS_FILE), 'utf8'));
     const assetNames = (values) => ['bgImage', 'fontFile', 'logoImage'].map((key) => values[key]).concat(presetAssets.canvasFiles(values.canvas), presetAssets.canvasFonts(values.canvas));
-    const kept = new Set(assetNames(next));
-    for (const old of assetNames(previous)) {
-      if (typeof old !== 'string' || !old || kept.has(old)) continue;
-      const target = path.join(dir, old);
-      if (path.dirname(path.resolve(target)) === path.resolve(dir)) fs.rmSync(target, { force: true });
-    }
-  } catch {}
+    return filesNoLongerNamed(dir, assetNames(previous), assetNames(next));
+  } catch {
+    return [];
+  }
+}
+
+function filesNoLongerNamed(dir, before, after) {
+  const kept = new Set(after.map((name) => String(name).toLowerCase()));
+  return before
+    .filter((old) => typeof old === 'string' && old && !kept.has(old.toLowerCase()))
+    .map((old) => path.join(dir, old))
+    .filter((target) => path.dirname(path.resolve(target)) === path.resolve(dir));
 }
 
 function writeCustomPreset(name, opts) {
   const dir = path.join(usersPresetsDir(), name);
   const values = customPresetNumbers(opts);
   fs.mkdirSync(dir, { recursive: true });
-  dropStalePresetAssets(dir, values);
+  const stale = stalePresetAssets(dir, values);
   fs.rmSync(path.join(dir, presetLayer.LAYER_FILE), { force: true });
   copyPresetImage(dir, values.bgImage);
   copyPresetAsset(dir, values.fontFile, userPresetFontsDir(), presetAssets.checkFont, 'font');
   copyPresetAsset(dir, values.logoImage, userPresetImagesDir(), presetAssets.checkLogo, 'logo');
   for (const file of presetAssets.canvasFiles(values.canvas)) copyPresetAsset(dir, file, userPresetImagesDir(), presetAssets.checkLogo, 'picture');
   for (const file of presetAssets.canvasFonts(values.canvas)) copyPresetAsset(dir, file, userPresetFontsDir(), presetAssets.checkFont, 'font');
+  // First, as it marks the preset as the builder's: a save cut short can be done again or deleted.
+  writeFileAtomicSync(path.join(dir, PRESET_OPTIONS_FILE), JSON.stringify({ name, ...values }, null, 2));
   writeFileAtomicSync(path.join(dir, 'index.html'), buildCustomPresetHtml(opts));
   writeFileAtomicSync(path.join(dir, 'style.css'), buildCustomPresetCss(opts));
-  writeFileAtomicSync(path.join(dir, PRESET_OPTIONS_FILE), JSON.stringify({ name, ...values }, null, 2));
+  stale.forEach(unlinkForce);
   invalidateNotificationPresetFolders();
   return dir;
 }
@@ -8410,16 +8417,14 @@ function readLayeredPreset(name) {
   }
 }
 
-function dropStaleLayerAssets(dir, next) {
+function staleLayerAssets(dir, next) {
   try {
     const previous = presetLayer.layerAssets(JSON.parse(fs.readFileSync(path.join(dir, presetLayer.LAYER_FILE), 'utf8')));
-    const kept = new Set([next.fontFile, next.logoImage, ...next.canvasImages, ...next.canvasFonts]);
-    for (const old of [previous.fontFile, previous.logoImage, ...previous.canvasImages, ...previous.canvasFonts]) {
-      if (!old || kept.has(old)) continue;
-      const target = path.join(dir, old);
-      if (path.dirname(path.resolve(target)) === path.resolve(dir)) fs.rmSync(target, { force: true });
-    }
-  } catch {}
+    const assetNames = (assets) => [assets.fontFile, assets.logoImage, ...assets.canvasImages, ...assets.canvasFonts];
+    return filesNoLongerNamed(dir, assetNames(previous), assetNames(next));
+  } catch {
+    return [];
+  }
 }
 
 function writeLayeredPreset(name, request) {
@@ -8430,13 +8435,14 @@ function writeLayeredPreset(name, request) {
   // The scratch preview folder is reused between a layered and an ordinary draft.
   for (const stale of ['index.html', 'style.css', PRESET_OPTIONS_FILE]) fs.rmSync(path.join(dir, stale), { force: true });
   const assets = presetLayer.layerAssets(layer);
-  dropStaleLayerAssets(dir, assets);
+  const outdated = staleLayerAssets(dir, assets);
   copyPresetAsset(dir, assets.fontFile, userPresetFontsDir(), presetAssets.checkFont, 'font');
   copyPresetAsset(dir, assets.logoImage, userPresetImagesDir(), presetAssets.checkLogo, 'logo');
   for (const file of assets.canvasImages) copyPresetAsset(dir, file, userPresetImagesDir(), presetAssets.checkLogo, 'picture');
   for (const file of assets.canvasFonts) copyPresetAsset(dir, file, userPresetFontsDir(), presetAssets.checkFont, 'font');
   const stored = { name, base: layer.base, sections: layer.sections, options: presetLayer.layerOptions(layer), ...(layer.card ? { card: layer.card } : {}) };
   writeFileAtomicSync(path.join(dir, presetLayer.LAYER_FILE), JSON.stringify(stored, null, 2));
+  outdated.forEach(unlinkForce);
   invalidateNotificationPresetFolders();
   return dir;
 }
@@ -8496,7 +8502,8 @@ ipcMain.handle('delete-custom-preset', async (event, name) => {
   try {
     if (path.dirname(path.resolve(dir)) !== path.resolve(usersPresetsDir())) return { ok: false, error: 'outside-users-presets' };
     if (!managedPresetMarker(safe)) return { ok: false, error: 'not-generated-here' };
-    fs.rmSync(dir, { recursive: true, force: true });
+    // A background picture copied from a read-only file is read-only too.
+    removeTreeForce(dir);
     gamePreset.removePreset(safe);
     movePresetAnchor(safe, '');
     invalidateNotificationPresetFolders();
@@ -8530,7 +8537,9 @@ ipcMain.handle('rename-custom-preset', async (event, request = {}) => {
     if (path.dirname(path.resolve(target)) !== path.resolve(usersPresetsDir())) return { ok: false, error: 'outside-users-presets' };
     if (!managedPresetMarker(from)) return { ok: false, error: 'not-generated-here' };
     // Case-insensitive on Windows, so "Slate" to "slate" is the same folder and is allowed through.
-    if (fs.existsSync(target) && target.toLowerCase() !== source.toLowerCase()) return { ok: false, error: 'name-taken' };
+    // A bundled preset holds its name too, or the renamed folder would hide it.
+    const holder = findNotificationPresetFolder(to) || (fs.existsSync(target) ? target : '');
+    if (holder && holder.toLowerCase() !== source.toLowerCase()) return { ok: false, error: 'name-taken' };
     fs.renameSync(source, target);
     gamePreset.renamePreset(from, to);
     movePresetAnchor(from, to);

@@ -13,7 +13,7 @@ const sanTheme = require('./sanTheme.js');
 const sanEngine = require('./sanEngine/index.js');
 const sanRuntime = require('./sanEngine/runtime.js');
 const engine = require('./sanEngine/engine.js');
-const { sanitizePresetName, PRESET_PACKAGE_FILE } = require('./customPreset.js');
+const { sanitizePresetName, numberedPresetName, PRESET_PACKAGE_FILE } = require('./customPreset.js');
 const { fontKind } = require('./presetSchema.js');
 const { renameRetry } = require('./replaceFile.js');
 const { safePackagePath, isInside, installSideFile, PRESET_PACKAGE_FORMAT, PRESET_PACKAGE_FORMAT_VERSION } = require('./presetPackage.js');
@@ -473,7 +473,7 @@ function installSounds(customisation, { soundsDir, lookupFile, lookupFolder, cre
 // The name itself, then "name (2)", "name (3)"... Callers pick the first one that suits them.
 function nameCandidates(name) {
   const candidates = [name];
-  for (let i = 2; i < 100; i += 1) candidates.push(sanitizePresetName(`${name} (${i})`));
+  for (let i = 2; i < 100; i += 1) candidates.push(numberedPresetName(name, i));
   return candidates;
 }
 

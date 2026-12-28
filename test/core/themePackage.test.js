@@ -691,6 +691,28 @@ test('a failed install leaves the theme that was there exactly as it was', (t) =
   );
 });
 
+test('an antivirus holding a fresh theme file for a moment fails neither an install nor a save', (t) => {
+  const dirs = workspace(t);
+  const file = path.join(dirs.out, 'scanned.awtheme');
+  writeZip(file, { 'manifest.json': manifest({ name: 'Installed' }), 'theme.json': JSON.stringify(minimalTheme()) });
+  const realRename = fs.renameSync;
+  let refusals = 0;
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (refusals-- > 0) throw Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' });
+    return realRename(from, to);
+  });
+
+  for (const write of [
+    () => themePackage.installThemePackage({ file, userDataPath: dirs.userData, appVersion: APP_VERSION }),
+    () => themePackage.saveThemeAs({ userDataPath: dirs.userData, name: 'Saved', theme: minimalTheme(), appVersion: APP_VERSION }),
+  ]) {
+    refusals = 2;
+    const res = write();
+    assert.equal(res.ok, true, res.error);
+  }
+  assert.deepEqual(fs.readdirSync(path.join(dirs.userData, 'theme-packs')).sort(), ['Installed', 'Saved']);
+});
+
 // Electron's Node refuses to delete a read-only file, after deleting the files listed before it.
 function refuseReadOnly(t, name) {
   const realRemove = fs.rmSync;
@@ -829,4 +851,27 @@ test('a name that is not a name is refused on the way out as well as on the way 
   assert.equal(themePackage.sanitizeThemeName('  My Theme  '), 'My Theme');
   assert.equal(themePackage.sanitizeThemeName('a/b\\c:d'), 'abcd');
   assert.ok(themePackage.sanitizeThemeName('x'.repeat(200)).length <= LIMITS.nameLength);
+});
+
+test('a theme with a name of full length can be kept beside the one it clashes with', (t) => {
+  const dirs = workspace(t);
+  const file = path.join(dirs.out, 'long.awtheme');
+  writeZip(file, { 'manifest.json': manifest({ name: 'x'.repeat(LIMITS.nameLength) }), 'theme.json': JSON.stringify(minimalTheme()) });
+  const install = () => themePackage.installThemePackage({ file, userDataPath: dirs.userData, appVersion: APP_VERSION, duplicate: 'rename' });
+  assert.equal(install().ok, true);
+
+  const second = install();
+
+  assert.equal(second.ok, true, second.error);
+  assert.match(second.name, /^x+ \(2\)$/);
+  assert.equal(themePackage.listInstalledThemes(dirs.userData).length, 2);
+});
+
+test('a theme whose name starts with a dot is saved where the list finds it', (t) => {
+  const dirs = workspace(t);
+
+  const saved = themePackage.saveThemeAs({ userDataPath: dirs.userData, name: '.dark', theme: minimalTheme(), appVersion: APP_VERSION });
+
+  assert.equal(saved.ok, true, saved.error);
+  assert.deepEqual(themePackage.listInstalledThemes(dirs.userData).map((theme) => theme.name), [saved.name]);
 });

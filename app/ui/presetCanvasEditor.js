@@ -586,7 +586,7 @@ function createCanvasEditor(options) {
     const node = el('div', 'pd-cv-sel is-card');
     node.dataset.id = CARD_ID;
     place(node, g, cardBox(g));
-    if (options.fixedCard && options.fixedCard()) return node;
+    if (isLayer() || (options.fixedCard && options.fixedCard())) return node;
     for (const key of Object.keys(HANDLES)) {
       const handle = el('span', 'pd-cv-h');
       handle.dataset.h = key;
@@ -1138,6 +1138,8 @@ function createCanvasEditor(options) {
 
   overlay.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || !current) return;
+    // The panel stays on the element whose field is being typed in, whatever is picked meanwhile.
+    if (props.contains(document.activeElement)) document.activeElement.blur();
     // Picking repaints the overlay, so the stage below could no longer tell this was a pick and
     // would clear it again.
     if (event.target.closest('[data-id], [data-h], .pd-cv-rot')) event.stopPropagation();
@@ -1336,7 +1338,7 @@ function createCanvasEditor(options) {
   async function addImage() {
     const picked = await options.importImage();
     if (!picked) return;
-    if (picked.refused) return void options.status(label('imageRefused'), 'error');
+    if (picked.refused) return void options.status(picked.message || label('imageRefused'), 'error');
     const ar = picked.width > 0 && picked.height > 0 ? picked.width / picked.height : 1;
     const w = ar >= 1 ? 80 : Math.round(80 * ar);
     const h = ar >= 1 ? Math.round(80 / ar) : 80;
@@ -2613,6 +2615,11 @@ function createCanvasEditor(options) {
 
   function onKey(event) {
     if (!options.active()) return;
+    // A drag holds its element by position: removing or pasting one meanwhile would hand it another.
+    if (drag) {
+      event.preventDefault();
+      return void event.stopPropagation();
+    }
     const focused = document.activeElement;
     // An open colour picker spends its own keys, Escape included: it closes the picker alone.
     if (focused && focused.closest && focused.closest('.aw-color-popover')) return;
@@ -2707,6 +2714,7 @@ function createCanvasEditor(options) {
     if (full) timeline.fold();
     else {
       selected = null;
+      picks = [];
       cropping = false;
       timeline.rest();
       holdMarquees(frameDocument(), false);

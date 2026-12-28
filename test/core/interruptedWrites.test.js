@@ -116,6 +116,42 @@ test('a game logo cut while the disk is full is cut again, whole', (t) => {
   assert.equal(fs.readFileSync(cut(), 'utf8'), 'a whole square');
 });
 
+test('a package exported over an earlier one is whole, or the earlier one stays', (t) => {
+  const { exportPreset, readPackage } = util('presetPackage.js');
+  const { exportTheme, readThemePackage } = util('themePackage.js');
+  const root = makeTempDir('aw-interrupted-');
+  put(root, 'Mine/index.html', '<html lang="en"></html>');
+  const preset = path.join(root, 'mine.awpreset');
+  const theme = path.join(root, 'mine.awtheme');
+  const exports = [
+    () => exportPreset({ presetDir: path.join(root, 'Mine'), name: 'Mine', destination: preset }),
+    () => exportTheme({ theme: util('themeLayers.js').defaultCustomTheme(), name: 'Mine', destination: theme }),
+  ];
+  for (const run of exports) assert.equal(run().ok, true);
+
+  // adm-zip wrote through writeSync and never looked at how much of it had gone in.
+  const realWriteSync = fs.writeSync;
+  const short = t.mock.method(fs, 'writeSync', (fd, data) => realWriteSync(fd, data, 0, 5, 0));
+  whileDiskFull(t, () => {
+    for (const run of exports) assert.equal(run().ok, false, 'a failed export is said to have worked');
+  });
+  short.mock.restore();
+
+  assert.equal(readPackage(preset).ok, true);
+  assert.equal(readThemePackage(theme).ok, true);
+  assert.deepEqual(fs.readdirSync(root).sort(), ['Mine', 'mine.awpreset', 'mine.awtheme']);
+});
+
+test('a sound cut short by a full disk is not left for the next import', (t) => {
+  const { installSideFile } = util('presetPackage.js');
+  const root = makeTempDir('aw-interrupted-');
+
+  whileDiskFull(t, () => installSideFile(root, 'chime.wav', Buffer.from('a whole sound')));
+
+  assert.deepEqual(fs.readdirSync(root), []);
+  assert.equal(installSideFile(root, 'chime.wav', Buffer.from('a whole sound')).name, 'chime.wav');
+});
+
 // init.js does not load outside Electron: the functions are lifted out and run here.
 function lift(names, context) {
   const source = fs.readFileSync(path.join(app, 'electron', 'init.js'), 'utf8');
@@ -130,12 +166,18 @@ function lift(names, context) {
   return sandbox;
 }
 
-test('a preset saved again keeps its design', (t) => {
-  const root = makeTempDir('aw-interrupted-');
-  const main = lift(['dropStalePresetAssets', 'writeCustomPreset'], {
+function presetWriter(root) {
+  return lift(['stalePresetAssets', 'filesNoLongerNamed', 'writeCustomPreset', 'staleLayerAssets', 'writeLayeredPreset'], {
     usersPresetsDir: () => root,
     customPresetNumbers: (values) => values,
-    presetLayer: { LAYER_FILE: 'layer.json' },
+    unlinkForce: util('replaceFile.js').unlinkForce,
+    presetLayer: {
+      LAYER_FILE: 'layer.json',
+      normalizeLayer: (request) => request,
+      layerAssets: (layer) => ({ fontFile: '', logoImage: layer.options.logoImage, canvasImages: [], canvasFonts: [] }),
+      layerOptions: (layer) => layer.options,
+    },
+    layerBaseFolder: () => root,
     presetAssets: { canvasFiles: () => [], canvasFonts: () => [] },
     PRESET_OPTIONS_FILE: 'preset.json',
     copyPresetImage() {},
@@ -146,6 +188,43 @@ test('a preset saved again keeps its design', (t) => {
     buildCustomPresetCss: () => 'body { color: red }',
     invalidateNotificationPresetFolders() {},
   });
+}
+
+test('a save the disk refuses leaves a preset its pictures', (t) => {
+  const root = makeTempDir('aw-interrupted-');
+  const main = presetWriter(root);
+  main.writeCustomPreset('Mine', { bgImage: 'forest.png' });
+  main.writeLayeredPreset('Layered', { base: 'Xbox', options: { logoImage: 'me.png' } });
+  const pictures = [put(root, 'Mine/forest.png', 'picture'), put(root, 'Layered/me.png', 'logo')];
+
+  whileDiskFull(t, () => main.writeCustomPreset('Mine', { bgImage: 'lake.png' }));
+  whileDiskFull(t, () => main.writeLayeredPreset('Layered', { base: 'Xbox', options: { logoImage: '' } }));
+  for (const picture of pictures) assert.ok(fs.existsSync(picture), `${path.basename(picture)} is gone`);
+
+  main.writeCustomPreset('Mine', { bgImage: 'lake.png' });
+  main.writeLayeredPreset('Layered', { base: 'Xbox', options: { logoImage: '' } });
+  for (const picture of pictures) assert.ok(!fs.existsSync(picture), `${path.basename(picture)} stays with the preset`);
+});
+
+test('a first save the disk stops half way can still be saved again or deleted', (t) => {
+  const root = makeTempDir('aw-interrupted-');
+  const main = presetWriter(root);
+  const realWrite = fs.writeFileSync;
+  const full = t.mock.method(fs, 'writeFileSync', (target, ...rest) => {
+    if (String(target).includes('style.css')) throw Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' });
+    realWrite(target, ...rest);
+  });
+
+  assert.throws(() => main.writeCustomPreset('Mine', { color: 'red' }), /ENOSPC/);
+  full.mock.restore();
+
+  // Without this file the app takes it for a hand-made preset: listed, but neither saved over nor deleted.
+  assert.ok(fs.existsSync(path.join(root, 'Mine', 'preset.json')));
+});
+
+test('a preset saved again keeps its design', (t) => {
+  const root = makeTempDir('aw-interrupted-');
+  const main = presetWriter(root);
   main.writeCustomPreset('Mine', { color: 'red' });
 
   whileDiskFull(t, () => main.writeCustomPreset('Mine', { color: 'blue' }));

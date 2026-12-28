@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const AdmZip = require('adm-zip');
 const semver = require('semver');
-const { customPresetNumbers, sanitizePresetName, PRESET_OPTIONS_FILE, PRESET_PACKAGE_FILE } = require('./customPreset.js');
+const { customPresetNumbers, sanitizePresetName, numberedPresetName, PRESET_OPTIONS_FILE, PRESET_PACKAGE_FILE } = require('./customPreset.js');
 const { SOUND_EXT_RE } = require('./notificationSounds.js');
 const presetAssets = require('./presetSchema.js');
 
@@ -164,6 +164,28 @@ function cleanTags(value) {
 
 function fail(error, extra = {}) {
   return { ok: false, error, ...extra };
+}
+
+/*
+  A file that lands whole or not at all, on a full disk too. Plain fs and not replaceFile.js, which
+  the gallery service does not carry.
+*/
+function writeWholeFile(file, data) {
+  const temporary = `${file}.${process.pid}.tmp`;
+  try {
+    fs.writeFileSync(temporary, data);
+    try {
+      fs.renameSync(temporary, file);
+    } catch (err) {
+      if (!fs.existsSync(file)) throw err;
+      // Windows does not rename over a read-only file.
+      fs.chmodSync(file, 0o666);
+      fs.renameSync(temporary, file);
+    }
+  } catch (err) {
+    fs.rmSync(temporary, { force: true });
+    throw err;
+  }
 }
 
 /*
@@ -341,7 +363,7 @@ function exportPreset({ presetDir, name, destination, options = null, meta = {},
       packed.add(extraName.toLowerCase());
     }
     fs.mkdirSync(path.dirname(destination), { recursive: true });
-    zip.writeZip(destination);
+    writeWholeFile(destination, zip.toBuffer());
   } catch (err) {
     return fail(String(err.message || err));
   }
@@ -439,7 +461,7 @@ function readPackage(file, { appVersion = '' } = {}) {
 // "Name", then "Name (2)", "Name (3)"… - the same shape the sound and theme-image importers use.
 function nextFreeName(presetsDir, name, taken) {
   for (let i = 2; i < 100; i += 1) {
-    const candidate = sanitizePresetName(`${name} (${i})`);
+    const candidate = numberedPresetName(name, i);
     if (candidate && !taken.has(candidate.toLowerCase()) && !fs.existsSync(path.join(presetsDir, candidate))) return candidate;
   }
   return '';
@@ -458,7 +480,7 @@ function installSideFile(dir, name, data) {
   for (let i = 2; i < 100; i += 1) {
     const dest = path.join(dir, base);
     if (!fs.existsSync(dest)) {
-      fs.writeFileSync(dest, data);
+      writeWholeFile(dest, data);
       return { name: base, created: true };
     }
     try {
@@ -479,6 +501,8 @@ function installSideFile(dir, name, data) {
   storage exactly as it was - a replaced preset is only deleted once its replacement is in place.
 */
 function installPackage({ file, presetsDir, soundsDir, appVersion = '', duplicate = 'fail', reservedNames = [], takenNames = [] }) {
+  // Required here: the gallery service copies this file without replaceFile.js and never installs.
+  const { renameRetry } = require('./replaceFile.js');
   const read = readPackage(file, { appVersion });
   if (!read.ok) return read;
 
@@ -559,14 +583,14 @@ function installPackage({ file, presetsDir, soundsDir, appVersion = '', duplicat
     }
 
     if (fs.existsSync(destination)) {
-      fs.renameSync(destination, backup);
+      renameRetry(destination, backup);
       backedUp = true;
     }
     try {
-      fs.renameSync(stagedPreset, destination);
+      renameRetry(stagedPreset, destination);
     } catch (err) {
       if (backedUp) {
-        fs.renameSync(backup, destination);
+        renameRetry(backup, destination);
         backedUp = false;
       }
       throw err;
@@ -579,7 +603,7 @@ function installPackage({ file, presetsDir, soundsDir, appVersion = '', duplicat
     if (backedUp) {
       try {
         fs.rmSync(destination, { recursive: true, force: true });
-        fs.renameSync(backup, destination);
+        renameRetry(backup, destination);
         backedUp = false;
       } catch {}
     }
@@ -598,6 +622,7 @@ module.exports = {
   // rule that an imported file never overwrites a different file the user already has.
   isInside,
   installSideFile,
+  writeWholeFile,
   PRESET_PACKAGE_FILE,
   PRESET_PACKAGE_FORMAT,
   PRESET_PACKAGE_FORMAT_VERSION,

@@ -489,3 +489,100 @@ test('a progress popup drawn without its bar can have it added back from the lay
   assert.ok(toggle, 'the bar it switches on has no control');
   assert.equal(toggle.parentNode.getAttribute('data-states'), 'progress');
 });
+
+test('the name proposed for a copy or a layer is never one that exists', () => {
+  const between = (from, to) => designerJs.slice(designerJs.indexOf(from), designerJs.indexOf(to, designerJs.indexOf(from)));
+  const full = 'y'.repeat(48);
+  const known = ['Slate', 'Slate (2)', 'Xbox', 'Xbox custom', full];
+  const names = new Function(
+    'managedPresetNames',
+    'presetGenerator',
+    'document',
+    `${between('const PRESET_NAME_LENGTH', 'const isEditablePreset')} return { freePresetName, presetNameTaken };`
+  )(() => known.slice(0, 2), require(path.join(appRoot, 'util', 'customPreset.js')), { querySelectorAll: () => known.map((value) => ({ value })) });
+
+  assert.equal(names.freePresetName('Slate'), 'Slate (3)');
+  assert.equal(names.freePresetName(full), `${'y'.repeat(44)} (2)`);
+  assert.equal(names.presetNameTaken('xbox CUSTOM'), true);
+
+  // Both places that write a name for the user ask first.
+  assert.match(between("$('#btn-duplicate-preset').click(", 'updateCreateButtonMode();'), /val\(freePresetName\(source\)\)/);
+  assert.match(between('async function beginLayer(', 'preset-layer-named'), /presetNameTaken\(custom\) \? freePresetName\(custom\) : custom/);
+});
+
+const sourceBetween = (from, to) => {
+  const start = designerJs.indexOf(from);
+  const end = designerJs.indexOf(to, start);
+  assert.ok(start !== -1 && end > start, `${from} was found`);
+  return designerJs.slice(start, end);
+};
+
+test('undo right after an edit takes back that edit alone, and redo brings it back', () => {
+  let design = { radius: 1 };
+  const san = { on: false, flush() {}, undo: () => false, redo: () => false, canUndo: () => false };
+  const chain = new Proxy(function () {}, { get: () => () => chain });
+  const history = new Function(
+    'presetPanel', '$', 'readPresetOptions', 'writePresetOptions', 'san', 'nothing',
+    `const layerSections = new Set(), canvasEditor = null, sanItems = null;
+    const refreshPresetSounds = nothing, refreshPresetImages = nothing, refreshPresetFonts = nothing;
+    const updatePreviewStyles = nothing, replayPreview = nothing, filterDesigner = nothing, saveSanCanvasSoon = nothing;
+    ${sourceBetween('const presetHistory = presetPanel.createHistory(', "$('#btn-preset-undo, #pd-cv-undo').click(")}
+    sanLookHistory = () => (san.on ? san : null);
+    return { recordPresetHistory, resetPresetHistory, settlePresetHistory, stepPresetHistory };`
+  )(require(path.join(appRoot, 'util', 'presetPanel.js')), () => chain, () => design, (values) => (design = values), san, () => {});
+
+  for (const overSanCard of [false, true]) {
+    san.on = overSanCard;
+    design = { radius: 1 };
+    history.resetPresetHistory();
+    design = { radius: 2 };
+    history.recordPresetHistory();
+    history.settlePresetHistory();
+    design = { radius: 3 };
+    history.recordPresetHistory();
+    // No wait: the edit has not settled into a step of its own yet.
+    history.stepPresetHistory(true);
+    assert.equal(design.radius, 2, `undo, SAN card: ${overSanCard}`);
+    history.stepPresetHistory(false);
+    assert.equal(design.radius, 3, `redo, SAN card: ${overSanCard}`);
+  }
+});
+
+test('a picture, a font or a logo brought in is a step undo takes back', async () => {
+  const clicks = {};
+  const steps = [];
+  const element = (selector) =>
+    new Proxy({}, { get: (target, name) => (name === 'click' ? (run) => (clicks[selector] = run) : name === 'val' ? () => 'color' : () => element(selector)) });
+  new Function(
+    '$', 'ipcRenderer', 'recordPresetHistory', 'nothing',
+    `const presetImageUris = new Map(), debug = { log(err) { throw err; } }, t = nothing, setPresetStatus = nothing;
+    const refreshPresetImages = nothing, refreshPresetFonts = nothing, refreshPresetControls = nothing, updatePreviewStyles = nothing, replayPreview = nothing;
+    ${sourceBetween("$('#btn-import-preset-image').click(", '// The one property the card cannot show')}`
+  )((selector) => element(selector), { invoke: async (channel) => (channel === 'import-preset-image' ? { ok: true, name: 'a.png' } : { ok: true, name: 'a' }) }, () => steps.push(1), () => {});
+
+  for (const kind of ['image', 'font', 'logo']) {
+    steps.length = 0;
+    await clicks[`#btn-import-preset-${kind}`].call(null, { preventDefault() {} });
+    assert.equal(steps.length, 1, kind);
+  }
+});
+
+test('importing a preset asks before it replaces a design that was not saved', async () => {
+  const from = { 'btn-import-preset': '// The theme is kept whole', 'btn-import-san': '// A package of several themes', 'btn-import-san-setup': 'async function showImportedSanPreset' };
+  for (const [button, end] of Object.entries(from)) {
+    const start = designerJs.indexOf(`$('#${button}').click(`);
+    const next = designerJs.indexOf(end, start);
+    const code = designerJs.slice(start, next > start ? next : designerJs.indexOf('\n  });', start) + 6);
+    let click = null;
+    const asked = [];
+    const element = new Proxy({}, { get: (target, name) => (name === 'click' ? (run) => (click = run) : () => element) });
+    new Function('$', 'ipcRenderer', 'confirmReplaceDesign', 'nothing', `const debug = { log(err) { throw err; } }, setPresetStatus = nothing, importErrorText = nothing, t = nothing; ${code}`)(
+      () => element,
+      { invoke: async (channel) => (asked.push(channel), { canceled: true }) },
+      () => (asked.push('question'), false),
+      () => {}
+    );
+    await click.call(null);
+    assert.deepEqual(asked, ['question'], button);
+  }
+});

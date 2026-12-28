@@ -3457,6 +3457,8 @@
     "gallery-publish-published": "Déjà dans la galerie.",
     "gallery-publish-rejected": "Déjà relu, et pas retenu.",
     "gallery-publish-refused": "La galerie ne peut pas prendre ce fichier.",
+    "theme-image-refused": "Cette image ne peut pas être utilisée. Utilise une image PNG, JPEG, GIF, WebP ou BMP plus petite.",
+    "file-write-failed": "Le fichier n'a pas pu être enregistré : le disque est plein ou l'écriture a été refusée.",
     "gallery-publish-offline": "La galerie est injoignable. Tu peux l’enregistrer dans un fichier et le partager plus tard.",
     "gallery-publish-files": "{count} fichier(s) dans le paquet",
     "gallery-publish-images": "{count} image(s)",

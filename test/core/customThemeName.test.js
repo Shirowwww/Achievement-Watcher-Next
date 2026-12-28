@@ -41,6 +41,10 @@ test('the two sanitizers agree on every name', () => {
     '<script>alert(1)</script>',
     'Thème français',
     '主题',
+    '.hidden',
+    ' . . dots',
+    `${'x'.repeat(47)}\u{1F600}`,
+    `${'x'.repeat(47)}. tail`,
   ];
   for (const name of names) {
     assert.equal(

@@ -642,29 +642,29 @@ ipcMain.handle('import-preset-image', async () => {
       properties: ['openFile', 'dontAddToRecent'],
       filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif'] }],
     });
-    if (res.canceled || !res.filePaths || !res.filePaths.length) return null;
+    if (res.canceled || !res.filePaths || !res.filePaths.length) return { ok: false, canceled: true };
     const src = res.filePaths[0];
     const dir = userPresetImagesDir();
     fs.mkdirSync(dir, { recursive: true });
     const ext = path.extname(src);
     const stem = path.basename(src, ext);
     let base = stem + ext;
-    if (!presetSchema.ASSET_RE.test(base)) return null;
+    if (!presetSchema.ASSET_RE.test(base)) return { ok: false, error: 'invalid-name' };
     let dest = path.join(dir, base);
     let i = 1;
     while (fs.existsSync(dest)) {
       try {
-        if (fs.readFileSync(dest).equals(fs.readFileSync(src))) return base;
+        if (fs.readFileSync(dest).equals(fs.readFileSync(src))) return { ok: true, name: base };
       } catch {}
       base = `${stem} (${i++})${ext}`;
-      if (!presetSchema.ASSET_RE.test(base)) return null;
+      if (!presetSchema.ASSET_RE.test(base)) return { ok: false, error: 'invalid-name' };
       dest = path.join(dir, base);
     }
     fs.copyFileSync(src, dest);
-    return base;
+    return { ok: true, name: base };
   } catch (err) {
     debug.log('[preset-image] ' + (err.message || err));
-    return null;
+    return { ok: false, error: String(err.message || err) };
   }
 });
 
@@ -736,11 +736,13 @@ ipcMain.handle('pick-theme-image', async (event, layer) => {
       title: t('choose-theme-image', 'Choose a background image', 'Choisir une image de fond'),
       properties: ['openFile', 'dontAddToRecent'],
       filters: [
-        { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'svg'] },
+        { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif'] },
       ],
     });
     if (res.canceled || !res.filePaths || !res.filePaths.length) return { ok: false, canceled: true };
     const src = res.filePaths[0];
+    // Throws what Save would refuse: the dialog filter does not stop a typed file name.
+    themePackage.readImageAsset(src);
     const dir = themeLayers.themeImagesDir(userData);
     fs.mkdirSync(dir, { recursive: true });
     const ext = path.extname(src).toLowerCase() || '.png';

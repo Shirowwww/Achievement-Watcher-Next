@@ -110,6 +110,48 @@ test('an imported preset is listed and deletable, not an orphan in the preset fo
   assert.match(remove[0], /path\.dirname\(path\.resolve\(dir\)\) !== path\.resolve\(usersPresetsDir\(\)\)/);
 });
 
+test('a preset whose picture is read-only is deleted whole', async (t) => {
+  const os = require('node:os');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-preset-delete-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const folder = path.join(root, 'Mine');
+  fs.mkdirSync(folder);
+  for (const name of ['aw-preset.json', 'forest.png', 'index.html']) fs.writeFileSync(path.join(folder, name), 'x');
+  fs.chmodSync(path.join(folder, 'forest.png'), 0o444);
+  // Electron's Node stops on a read-only file, after the ones before it; the Node of the tests may not.
+  const realRemove = fs.rmSync;
+  t.mock.method(fs, 'rmSync', (target, options) => {
+    for (const name of fs.readdirSync(target)) {
+      if (!(fs.statSync(path.join(target, name)).mode & 0o200)) throw Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' });
+      realRemove(path.join(target, name));
+    }
+    realRemove(target, options);
+  });
+  const { removeTreeForce } = require(path.join(appRoot, 'util', 'replaceFile.js'));
+  const handler = /ipcMain\.handle\('delete-custom-preset'[\s\S]*?\n\}\);/.exec(mainProcessSource())[0];
+  const scope = {
+    fs,
+    path,
+    removeTreeForce,
+    sanitizePresetName: (name) => name,
+    PREVIEW_PRESET_NAME: '__aw-preview__',
+    usersPresetsDir: () => root,
+    managedPresetMarker: (name) => fs.existsSync(path.join(root, name, 'aw-preset.json')),
+    gamePreset: { removePreset() {} },
+    movePresetAnchor() {},
+    invalidateNotificationPresetFolders() {},
+    debug: { log() {} },
+  };
+  let remove = null;
+  new Function('ipcMain', ...Object.keys(scope), handler)({ handle: (channel, fn) => (remove = fn) }, ...Object.values(scope));
+
+  const res = await remove({}, 'Mine');
+  t.mock.restoreAll();
+
+  assert.deepEqual(res, { ok: true, name: 'Mine' });
+  assert.equal(fs.existsSync(folder), false);
+});
+
 test('an imported preset does not load meaningless slider values or arm an overwrite', () => {
   const init = mainProcessSource();
   const reader = /ipcMain\.handle\('read-custom-preset'[\s\S]*?\n\}\);/.exec(init);

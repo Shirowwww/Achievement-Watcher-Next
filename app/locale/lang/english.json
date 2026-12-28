@@ -3457,6 +3457,8 @@
     "gallery-publish-published": "This is already in the gallery.",
     "gallery-publish-rejected": "This was already looked at and was not listed.",
     "gallery-publish-refused": "The gallery cannot take this file.",
+    "theme-image-refused": "That picture cannot be used. Use a smaller PNG, JPEG, GIF, WebP or BMP picture.",
+    "file-write-failed": "The file could not be saved: the disk is full or writing was refused.",
     "gallery-publish-offline": "The gallery could not be reached. You can save it as a file and share it later.",
     "gallery-publish-files": "{count} file(s) in the package",
     "gallery-publish-images": "{count} image(s)",

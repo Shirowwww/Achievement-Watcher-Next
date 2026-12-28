@@ -331,12 +331,12 @@ function sanitizeCustomTheme(raw) {
 function sanitizeCustomThemeName(raw) {
   return String(raw == null ? '' : raw)
     .trim()
-    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
+    .replace(/[<>:"/\\|?*\x00-\x1f]|\p{Cs}/gu, '')
     .replace(/\s+/g, ' ')
-    .replace(/[. ]+$/, '')
     .trim()
     .slice(0, 48)
-    .trim();
+    .replace(/\p{Cs}$/u, '')
+    .replace(/^[. ]+|[. ]+$/g, '');
 }
 
 // The name is stored beside the layer model, not inside it, so sanitizeCustomTheme keeps

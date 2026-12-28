@@ -1873,15 +1873,23 @@ function presetSound(presetDir) {
 
 // Folder-safe, readable preset name. Returns '' for anything unusable. Shared with the package
 // importer so a name that arrives from someone else's machine can never resolve differently.
+// The name must be the folder's exactly: the disk changes half an emoji, and Windows drops an end dot.
+const PRESET_NAME_LENGTH = 48;
 function sanitizePresetName(raw) {
   return String(raw || '')
     .trim()
-    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
+    .replace(/[<>:"/\\|?*\x00-\x1f]|\p{Cs}/gu, '')
     .replace(/\s+/g, ' ')
-    .replace(/[. ]+$/, '')
     .trim()
-    .slice(0, 48)
-    .trim();
+    .slice(0, PRESET_NAME_LENGTH)
+    .replace(/\p{Cs}$/u, '')
+    .replace(/[. ]+$/, '');
+}
+
+// "Name (2)" and up: a long name gives up its end, or the number would be cut and name the original.
+function numberedPresetName(name, number) {
+  const suffix = ` (${number})`;
+  return sanitizePresetName(sanitizePresetName(name).slice(0, PRESET_NAME_LENGTH - suffix.length)) + suffix;
 }
 
 module.exports = {
@@ -1917,4 +1925,5 @@ module.exports = {
   generatedPresetsDir,
   presetSound,
   sanitizePresetName,
+  numberedPresetName,
 };

@@ -27,6 +27,7 @@ const emulatorFixEligibility = require(path.join(appPath, 'util/emulatorFixEligi
 const { panelToClose } = require(path.join(appPath, 'util/panelEscape.js'));
 const { focusTrapTarget } = require(path.join(appPath, 'util/panelFocus.js'));
 const { t } = require(path.join(appPath, 'locale/t.js'));
+const { writeFailureText } = require(path.join(appPath, 'util/writeFailure.js'));
 const { steppedIndex } = require(path.join(appPath, 'util/selectStep.js'));
 const { recordedKeyName: recordedHotkeyName } = require(path.join(appPath, 'util/hotkeyAccelerator.js'));
 // Renamed from the module's own name: the main window loads app.js and every ui/*.js as classic
@@ -4413,6 +4414,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
             renderCustomThemeLayers(draft);
           }
           scheduleCustomThemeSave();
+        } else if (result && !result.canceled) {
+          const refused = t('theme-image-refused', 'That picture cannot be used. Use a smaller PNG, JPEG, GIF, WebP or BMP picture.', 'Cette image ne peut pas être utilisée. Utilise une image PNG, JPEG, GIF, WebP ou BMP plus petite.');
+          setThemeSaveStatus(writeFailureText(result.error, t) || refused, 'error');
         }
       } catch (err) {
         debug.log(`theme image pick failed: ${err}`);
@@ -4567,6 +4571,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           'Un thème intégré garde son nom. Donne-lui un nom à toi dans l’éditeur ci-dessous, puis exporte-le.'
         );
       }
+      const unwritten = writeFailureText(error, t);
+      if (unwritten) return unwritten;
       const invalid = t('import-theme-invalid', 'This file is not a valid theme package.', 'Ce fichier n’est pas un paquet de theme valide.');
       return error ? `${invalid} (${error})` : invalid;
     }

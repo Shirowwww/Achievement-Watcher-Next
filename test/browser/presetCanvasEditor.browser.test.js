@@ -1,0 +1,147 @@
+'use strict';
+
+// The preset editor's canvas in a real browser (skipped with none): the real editor over the real
+// markup and card, the rest of the designer standing still behind it.
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+
+const { sharedBrowser } = require('../helpers/chromium');
+
+const inContext = sharedBrowser();
+const appDir = path.join(__dirname, '..', '..', 'app');
+const customPreset = require(path.join(appDir, 'util', 'customPreset.js'));
+const read = (file) => fs.readFileSync(path.join(appDir, file), 'utf8');
+
+const ADDRESS = 'http://editor.test/';
+const MODULES = ['util/presetSchema.js', 'util/intlFormat.js', 'ui/domEl.js', 'ui/presetEditorHelp.js', 'ui/presetTimeline.js', 'ui/presetCanvasTiers.js', 'ui/presetCanvasEditor.js'];
+
+function designerMarkup() {
+  const html = read('view/app.html');
+  const start = html.indexOf('<section class="content" data-view="presets">');
+  return html.slice(start, html.indexOf('\n            </section>', start)).replace(/style="display: none"/g, '');
+}
+
+function page() {
+  const { CANVAS_EDIT_ROOM, CANVAS_PART_SELECTORS, CANVAS_STYLE_SELECTORS } = customPreset;
+  const modules = MODULES.map((file) => `defs[${JSON.stringify(path.basename(file))}] = function (module, exports, require) {${read(file)}\n};`).join('\n');
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${read('resources/css/app.css')}</style>
+<style>
+  #settings { display: block !important; position: fixed; inset: 0; overflow: auto; }
+  #settings .content { display: block !important; }
+  #pd-stage { width: 700px; height: 350px; }
+  #pd-frame { width: 500px; height: 200px; border: 0; }
+</style></head><body><section id="settings"><div class="content-host">${designerMarkup()}</div></section>
+<script>
+  const defs = {};
+  const loaded = { 'customPreset.js': { ...${JSON.stringify({ CANVAS_EDIT_ROOM, CANVAS_PART_SELECTORS, CANVAS_STYLE_SELECTORS })}, canvasIconMask: () => '' } };
+  function load(name) {
+    const key = name.split('/').pop();
+    if (!loaded[key]) {
+      const module = { exports: {} };
+      defs[key](module, module.exports, load);
+      loaded[key] = module.exports;
+    }
+    return loaded[key];
+  }
+  ${modules}
+  localStorage.setItem('aw-pd-tour-seen', '1');
+  window.boot = (card, layer) => new Promise((resolve) => {
+    const frame = Object.assign(document.createElement('iframe'), { id: 'pd-frame', srcdoc: card });
+    frame.onload = () => {
+      window.editor = load('presetCanvasEditor.js').createCanvasEditor({
+        root: document.getElementById('options-notify-designer'), stage: document.getElementById('pd-stage'), input: document.getElementById('pd-canvas'),
+        frame: () => frame, enabled: () => window.editor.isFull(), active: () => true, isLayer: () => layer, apply() {}, status() {}, resizeCard() {},
+        assetUrl: () => '', markPseudo: () => '', importImage: async () => null, importFont: async () => null,
+      });
+      resolve();
+    };
+    document.getElementById('pd-frame-wrap').replaceChildren(frame);
+  });
+  window.show = (layout) => { document.getElementById('pd-canvas').value = JSON.stringify(layout); window.editor.refresh(); };
+  window.layout = () => JSON.parse(document.getElementById('pd-canvas').value || '{}');
+</script></body></html>`;
+}
+
+const shape = (x, y) => ({ kind: 'shape', shape: 'rect', x, y, w: 60, h: 30 });
+const words = (text, x, y) => ({ kind: 'text', text, x, y, w: 100, size: 16 });
+
+// The editor open on `items`, with what a test does by hand.
+async function openEditor(context, items, { layer = false } = {}) {
+  const tab = await context.newPage();
+  await tab.setViewport({ width: 1400, height: 900 });
+  await tab.setRequestInterception(true);
+  tab.on('request', (request) => (request.url() === ADDRESS ? request.respond({ contentType: 'text/html; charset=utf-8', body: page() }) : request.abort()));
+  await tab.goto(ADDRESS);
+  await tab.evaluate((card, isLayer) => window.boot(card, isLayer), customPreset.buildPresetPreviewHtml({}, { editing: true, entrances: false, assetUrl: () => '' }), layer);
+  const show = (list) => tab.evaluate((shown) => window.show(shown), { move: {}, items: list });
+  await show(items);
+  await tab.evaluate(() => window.editor.setFull(true));
+  await tab.waitForSelector('.pd-cv-overlay [data-id="i:0"]');
+  const centre = (id) =>
+    tab.evaluate((wanted) => {
+      const box = document.querySelector(`.pd-cv-overlay [data-id="${wanted}"]`).getBoundingClientRect();
+      return [box.x + box.width / 2, box.y + box.height / 2];
+    }, id);
+  return {
+    tab,
+    show,
+    centre,
+    click: async (id) => tab.mouse.click(...(await centre(id))),
+    items: () => tab.evaluate(() => window.layout().items),
+    selectAll: async () => {
+      await tab.keyboard.down('Control');
+      await tab.keyboard.press('a');
+      await tab.keyboard.up('Control');
+    },
+  };
+}
+
+test('Delete after the editor is closed leaves the preset shown next alone', (t) =>
+  inContext(t, async (context) => {
+    const { tab, show, items, selectAll } = await openEditor(context, [shape(20, 20), shape(200, 60)]);
+    await selectAll();
+    await tab.click('#pd-cv-close');
+    await show([shape(5, 5), words('Another preset', 100, 40)]);
+    await tab.keyboard.press('Delete');
+    assert.equal((await items()).length, 2);
+    assert.deepEqual(await tab.evaluate(() => window.layout().hidden || []), []);
+  }));
+
+test('a click on another element takes the panel to it, even from a field', (t) =>
+  inContext(t, async (context) => {
+    const { tab, click, items } = await openEditor(context, [words('First', 20, 20), words('Second', 200, 60)]);
+    await click('i:0');
+    await tab.click('#pd-cv-props [data-prop="text"]');
+    await click('i:1');
+    assert.equal(await tab.$eval('#pd-cv-props [data-prop="text"]', (field) => field.value), 'Second');
+    await tab.keyboard.press('Delete');
+    assert.deepEqual((await items()).map((item) => item.text), ['First'], 'and the keys act on it');
+  }));
+
+test('Delete while an element is dragged does not send another one flying', (t) =>
+  inContext(t, async (context) => {
+    const { tab, centre, items } = await openEditor(context, [shape(20, 20), shape(200, 60)]);
+    const [x, y] = await centre('i:0');
+    await tab.mouse.move(x, y);
+    await tab.mouse.down();
+    await tab.mouse.move(x + 10, y + 10);
+    await tab.keyboard.press('Delete');
+    await tab.mouse.move(x + 40, y + 40);
+    await tab.mouse.up();
+    const { x: left, y: top } = (await items()).at(-1);
+    assert.deepEqual([left, top], [200, 60]);
+  }));
+
+test('the card of a bundled preset, whose size is its own, offers no handle to stretch it', (t) =>
+  inContext(t, async (context) => {
+    for (const layer of [false, true]) {
+      const { tab } = await openEditor(context, [shape(20, 20)], { layer });
+      await tab.$eval('.pd-cv-layer-row [data-id="card"]', (row) => row.click());
+      await tab.waitForSelector('.pd-cv-sel.is-card', { timeout: 5000 });
+      assert.equal((await tab.$$('.pd-cv-sel.is-card .pd-cv-h')).length > 0, !layer);
+      await tab.close();
+    }
+  }));

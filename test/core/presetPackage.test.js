@@ -544,6 +544,22 @@ test('a replace that cannot complete restores the preset it was replacing', (t) 
   assert.deepEqual(fs.readdirSync(dirs.presets), ['Keeper']);
 });
 
+test('an antivirus holding a fresh preset file for a moment does not fail the install', (t) => {
+  const dirs = makeWorkspace(t);
+  const file = writeZip(path.join(dirs.out, 'r.awpreset'), { 'manifest.json': manifest({ name: 'Scanned' }), 'preset/index.html': INDEX_HTML });
+  const realRename = fs.renameSync;
+  let refused = 0;
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (refused++ < 2) throw Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' });
+    return realRename(from, to);
+  });
+
+  const res = presetPackage.installPackage({ file, presetsDir: dirs.presets, soundsDir: dirs.sounds, appVersion: APP_VERSION });
+
+  assert.equal(res.ok, true, res.error);
+  assert.deepEqual(fs.readdirSync(dirs.presets), ['Scanned']);
+});
+
 // Electron's Node refuses to delete a read-only file, after deleting the files listed before it.
 function refuseReadOnly(t, name) {
   const realRemove = fs.rmSync;
@@ -860,4 +876,48 @@ test('a preset with no sound of its own is not given the exporter\u2019s', (t) =
   const installed = path.join(dirs.presets, 'Shared Preset');
   assert.equal(JSON.parse(fs.readFileSync(path.join(installed, 'aw-preset.json'), 'utf8')).sound, '');
   assert.equal(customPreset.presetSound(installed), '', 'an opinionless preset was pinned to a sound');
+});
+
+test('a preset with a name of full length can be kept beside the one it clashes with', (t) => {
+  const dirs = makeWorkspace(t);
+  const name = 'A preset name that fills all of the forty eight.'.slice(0, 47) + 'x';
+  assert.equal(name.length, 48);
+  const file = writeZip(path.join(dirs.out, 'long.awpreset'), { 'manifest.json': manifest({ name }), 'preset/index.html': INDEX_HTML });
+  const install = (duplicate) => presetPackage.installPackage({ file, presetsDir: dirs.presets, soundsDir: dirs.sounds, appVersion: APP_VERSION, duplicate });
+  assert.equal(install('fail').name, name);
+
+  const second = install('rename');
+  const third = install('rename');
+
+  assert.equal(second.ok, true, second.error);
+  assert.match(second.name, / \(2\)$/);
+  assert.match(third.name, / \(3\)$/);
+  assert.ok(second.name.length <= 48);
+  assert.equal(fs.readdirSync(dirs.presets).length, 3);
+});
+
+test('a preset is stored under exactly the name it is given, wherever a long one is cut', (t) => {
+  const { sanitizePresetName } = require(path.join(appRoot, 'util', 'customPreset.js'));
+  const dirs = makeWorkspace(t);
+
+  for (const raw of [`${'e'.repeat(47)}\u{1F600}`, `${'d'.repeat(47)}. and more`, `${'s'.repeat(47)}  end`, `lone \ud83d half`]) {
+    const name = sanitizePresetName(raw);
+    fs.mkdirSync(path.join(dirs.presets, name));
+    assert.ok(fs.readdirSync(dirs.presets).includes(name), `${JSON.stringify(raw)} is listed as ${JSON.stringify(fs.readdirSync(dirs.presets))}`);
+    assert.doesNotMatch(name, /[. ]$/);
+    assert.equal(sanitizePresetName(name), name, 'reading it back gives another name');
+  }
+});
+
+test('a package is exported over a read-only file of the same name', (t) => {
+  const dirs = makeWorkspace(t);
+  writeSourcePreset(dirs.source);
+  const file = path.join(dirs.out, 'again.awpreset');
+  fs.writeFileSync(file, 'old');
+  fs.chmodSync(file, 0o444);
+
+  const out = presetPackage.exportPreset({ presetDir: dirs.source, name: 'Again', destination: file, appVersion: APP_VERSION });
+
+  assert.equal(out.ok, true, out.error);
+  assert.equal(presetPackage.readPackage(file, { appVersion: APP_VERSION }).ok, true);
 });

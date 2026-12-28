@@ -41,6 +41,7 @@ function createPresetDesigner({
   const presetTemplates = require(path.join(appPath, 'util/presetTemplates.js'));
   const presetPanel = require(path.join(appPath, 'util/presetPanel.js'));
   const presetLayerTool = require(path.join(appPath, 'util/presetLayer.js'));
+  const { writeFailureText } = require(path.join(appPath, 'util/writeFailure.js'));
 
   // Value formatting for the readout beside each slider. Purely cosmetic: the stored value is
   // always what the schema says.
@@ -1113,14 +1114,18 @@ function createPresetDesigner({
     const self = $(this);
     self.css('pointer-events', 'none');
     try {
-      const name = await ipcRenderer.invoke('import-preset-image');
-      if (name) {
+      const res = await ipcRenderer.invoke('import-preset-image');
+      if (res && res.ok) {
+        const { name } = res;
         presetImageUris.delete(name);
         await refreshPresetImages(name);
         // Picking a picture without switching to the mode that draws it would do nothing visible.
         if ($('#pd-bgMode').val() !== 'image') $('#pd-bgMode').val('image');
         updatePreviewStyles(refreshPresetControls());
         replayPreview();
+        recordPresetHistory();
+      } else if (res && !res.canceled) {
+        setPresetStatus(writeFailureText(res.error, t) || `${$('#pd-status').attr('data-fail') || ''}: ${res.error}`, 'error');
       }
     } catch (err) {
       debug.log(err);
@@ -1130,7 +1135,9 @@ function createPresetDesigner({
 
   // A font or a logo: the main process checks what the file really is before it keeps a copy, and
   // says why when it refuses.
-  function refusalText(kind) {
+  function refusalText(kind, error) {
+    const unwritten = writeFailureText(error, t);
+    if (unwritten) return unwritten;
     if (kind === 'font') {
       return t(
         'preset-font-refused',
@@ -1155,9 +1162,10 @@ function createPresetDesigner({
         await refreshPresetFonts(res.name);
         updatePreviewStyles(refreshPresetControls());
         replayPreview();
+        recordPresetHistory();
         setPresetStatus('');
       } else if (res && !res.canceled) {
-        setPresetStatus(refusalText('font'), 'error');
+        setPresetStatus(refusalText('font', res.error), 'error');
       }
     } catch (err) {
       debug.log(err);
@@ -1175,9 +1183,10 @@ function createPresetDesigner({
         await refreshPresetImages(null, res.name);
         updatePreviewStyles(refreshPresetControls());
         replayPreview();
+        recordPresetHistory();
         setPresetStatus('');
       } else if (res && !res.canceled) {
-        setPresetStatus(refusalText('logo'), 'error');
+        setPresetStatus(refusalText('logo', res.error), 'error');
       }
     } catch (err) {
       debug.log(err);
@@ -1244,10 +1253,13 @@ function createPresetDesigner({
     clearTimeout(historyTimer);
     historyTimer = setTimeout(() => {
       historyTimer = null;
-      if (!presetHistory.record(JSON.stringify(readPresetOptions()))) return;
-      if (sanLookHistory()) noteSanStep('items');
+      keepPresetStep();
       updateHistoryButtons();
     }, 400);
+  }
+
+  function keepPresetStep() {
+    if (presetHistory.record(JSON.stringify(readPresetOptions())) && sanLookHistory()) noteSanStep('items');
   }
 
   // Starting again from a saved preset, a template or a reset is a new history, not a step in the
@@ -1267,7 +1279,7 @@ function createPresetDesigner({
     if (historyTimer === null) return;
     clearTimeout(historyTimer);
     historyTimer = null;
-    presetHistory.record(JSON.stringify(readPresetOptions()));
+    keepPresetStep();
   }
 
   // The design as it was loaded, started or saved, to tell whether replacing it loses work.
@@ -1277,7 +1289,7 @@ function createPresetDesigner({
     cleanDesign = designKey();
   }
 
-  // Asked before a load, a starting point or a surprise replaces changes nobody saved.
+  // Asked before a load, an import, a starting point or a surprise replaces changes nobody saved.
   function confirmReplaceDesign() {
     if (cleanDesign === null || designKey() === cleanDesign) return true;
     const question = t('pd-replace-title', 'Replace your changes?', 'Remplacer tes modifications ?');
@@ -1295,9 +1307,8 @@ function createPresetDesigner({
   }
 
   function stepPresetHistory(back) {
-    // A pending record would otherwise land on top of the step just taken.
-    clearTimeout(historyTimer);
-    historyTimer = null;
+    // An edit made just before is a step of its own: dropped, undo went past it with no way back.
+    settlePresetHistory();
     const look = sanLookHistory();
     if (look) {
       // A look change still waiting to be saved is the latest step: it goes in first.
@@ -1425,7 +1436,7 @@ function createPresetDesigner({
   async function importCanvasImage() {
     const res = await ipcRenderer.invoke('import-preset-logo', 'picture');
     if (!res || res.canceled) return null;
-    if (!res.ok) return { refused: true };
+    if (!res.ok) return { refused: true, message: writeFailureText(res.error, t) };
     await refreshPresetImages(null, null);
     const size = await new Promise((resolve) => {
       const image = new Image();
@@ -1441,7 +1452,7 @@ function createPresetDesigner({
     const res = await ipcRenderer.invoke('import-preset-font');
     if (!res || res.canceled) return null;
     if (!res.ok) {
-      setPresetStatus(refusalText('font'), 'error');
+      setPresetStatus(refusalText('font', res.error), 'error');
       return null;
     }
     await refreshPresetFonts(null);
@@ -1749,6 +1760,18 @@ function createPresetDesigner({
   // regenerating its files from the controls would destroy artwork they cannot reproduce.
   let generatedPresets = [];
   const managedPresetNames = () => generatedPresets.map((preset) => preset.name);
+  // Every preset the menus offer: a proposed name must not write over one of them.
+  const PRESET_NAME_LENGTH = 48;
+  const LAYER_SUFFIX = ' custom';
+  function presetNameTaken(name) {
+    const listed = [...document.querySelectorAll('#option_overlayPreset option')].map((option) => option.value);
+    return [...managedPresetNames(), ...listed].some((known) => known.toLowerCase() === name.toLowerCase());
+  }
+  function freePresetName(source) {
+    let number = 2;
+    while (presetNameTaken(presetGenerator.numberedPresetName(source, number))) number += 1;
+    return presetGenerator.numberedPresetName(source, number);
+  }
   const isEditablePreset = (name) =>
     generatedPresets.some((preset) => preset.editable && preset.name.toLowerCase() === String(name || '').toLowerCase());
 
@@ -1865,6 +1888,8 @@ function createPresetDesigner({
         updateCreateButtonMode();
         presetGallery.forget(res.name);
         setPresetStatus(`${$('#pd-status').attr('data-renamed') || ''} ${res.name}`.trim(), 'ok');
+      } else if (res && res.error === 'name-taken') {
+        setPresetStatus(t('import-preset-duplicate-message', 'A preset named "{name}" is already installed.', 'Un preset nommé « {name} » est déjà installé.', { name: to }), 'error');
       } else {
         setPresetStatus((($('#pd-status').attr('data-fail') || '') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
       }
@@ -2074,7 +2099,8 @@ function createPresetDesigner({
   // A new layer over a base, under a name of its own, its controls seeded from what the base draws.
   async function beginLayer(name) {
     if (!(await openLayerBase(name, []))) return false;
-    const named = `${name} custom`.slice(0, 48);
+    const custom = `${name.slice(0, PRESET_NAME_LENGTH - LAYER_SUFFIX.length)}${LAYER_SUFFIX}`;
+    const named = presetNameTaken(custom) ? freePresetName(custom) : custom;
     $('#pd-name').val(named);
     // The name was typed for the user: said, so it does not read as the preset being renamed.
     const saved = t(
@@ -2321,14 +2347,10 @@ function createPresetDesigner({
       setPresetStatus($('#pd-status').attr('data-err') || '', 'error');
       return;
     }
-    let candidate = `${source} (2)`;
-    for (let index = 2; index < 100 && managedPresetNames().some((name) => name.toLowerCase() === candidate.toLowerCase()); index += 1) {
-      candidate = `${source} (${index + 1})`;
-    }
     // The copy, once created, starts with the original's own position.
     duplicatedFrom = String($('#pd-load').val() || '') || (layerMode ? layerMode.base : '');
     $('#pd-load').val('');
-    $('#pd-name').val(candidate.slice(0, 48));
+    $('#pd-name').val(freePresetName(source));
     updateCreateButtonMode();
     updateDeleteButtonVisibility();
     setPresetStatus(`${$('#pd-status').attr('data-duplicated') || ''} ${$('#pd-name').val()}`.trim(), 'info');
@@ -2505,6 +2527,8 @@ function createPresetDesigner({
         'Ce paquet de preset a été créé par une version plus récente d’AW Next.'
       );
     }
+    const unwritten = writeFailureText(error, t);
+    if (unwritten) return unwritten;
     const invalid = t('import-preset-invalid', 'This file is not a valid preset package.', 'Ce fichier n’est pas un paquet de preset valide.');
     return error ? `${invalid} (${error})` : invalid;
   }
@@ -2621,6 +2645,7 @@ function createPresetDesigner({
   });
 
   $('#btn-import-preset').click(async function () {
+    if (!confirmReplaceDesign()) return;
     const self = $(this);
     self.css('pointer-events', 'none');
     try {
@@ -2957,6 +2982,7 @@ function createPresetDesigner({
   }
 
   $('#btn-import-san').click(async function () {
+    if (!confirmReplaceDesign()) return;
     const self = $(this);
     self.css('pointer-events', 'none');
     try {
@@ -3011,7 +3037,7 @@ function createPresetDesigner({
           error === 'no-theme-in-package'
             ? t('import-san-package-none', 'This file holds no theme AW Next can import.', 'Ce fichier ne contient aucun thème qu’AW Next peut importer.')
             : t('import-san-invalid', 'This file is not a Steam Achievement Notifier theme.', 'Ce fichier n’est pas un thème Steam Achievement Notifier.');
-        setPresetStatus(error && error !== 'no-theme-in-package' ? `${invalid} (${error})` : invalid, 'error');
+        setPresetStatus(writeFailureText(error, t) || (error && error !== 'no-theme-in-package' ? `${invalid} (${error})` : invalid), 'error');
       }
     } catch (err) {
       debug.log(err);
@@ -3029,7 +3055,7 @@ function createPresetDesigner({
     const installed = (res && res.installed) || [];
     if (!installed.length) {
       const invalid = t('import-san-invalid', 'This file is not a Steam Achievement Notifier theme.', 'Ce fichier n’est pas un thème Steam Achievement Notifier.');
-      return setPresetStatus(res && res.error ? `${invalid} (${res.error})` : invalid, 'error');
+      return setPresetStatus(writeFailureText(res && res.error, t) || (res && res.error ? `${invalid} (${res.error})` : invalid), 'error');
     }
     await showImportedSanPreset(installed[0].name);
     const names = installed.map((one) => one.name).join(', ');
@@ -3049,6 +3075,7 @@ function createPresetDesigner({
 
   // SAN's own settings on this PC: no file to pick, and a second run refreshes the same presets.
   $('#btn-import-san-setup').click(async function () {
+    if (!confirmReplaceDesign()) return;
     const self = $(this);
     self.css('pointer-events', 'none');
     try {
