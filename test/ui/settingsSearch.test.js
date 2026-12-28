@@ -6,13 +6,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const htmlParser = require(path.join(__dirname, '..', '..', 'app', 'node_modules', 'node-html-parser'));
 
-/*
-  The settings panel is translated POSITIONALLY: locale/loader.js binds most labels with
-  `li:nth-child(n)` inside a list, and the two elements the search feature adds sit right next to
-  bindings that use a bare `span` selector. Both make ordinary-looking markup edits able to silently
-  break the UI in every language, so the contract is pinned here instead of being rediscovered.
-*/
-
 const appDir = path.join(__dirname, '..', '..', 'app');
 const searchRules = require(path.join(appDir, 'util', 'settingsSearch.js'));
 const root = htmlParser.parse(fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8'));
@@ -51,17 +44,10 @@ test('the settings search field exists and is wired to the panel', () => {
   const js = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
   assert.match(js, /#settings-search-input/, 'settings.js must handle the search input');
   assert.match(js, /search-hidden/, 'filtering must hide rows with a class, never remove them');
-  assert.doesNotMatch(js, /\$\('#settings[^']*'\)[^\n]*\.remove\(\)/, 'rows must never be removed: nth-child i18n counts them');
-});
-
-test('the header title binding still resolves to exactly one span', () => {
-  // loader.js: $('#settings .box .header span').text(template.settings.title)
-  const header = settings.querySelector('.box .header');
-  assert.strictEqual(header.querySelectorAll('span').length, 1, 'a second span in the header would be overwritten by the title');
+  assert.doesNotMatch(js, /\$\('#settings[^']*'\)[^\n]*\.remove\(\)/, 'rows must never be removed: saving reads every control');
 });
 
 test('each nav entry keeps exactly one span for its label and a non-span counter', () => {
-  // loader.js: $("#settingNav li[data-view='…'] span").text(…) - a counter <span> would be clobbered.
   const items = settings.querySelectorAll('#settingNav li[data-view]');
   assert.ok(items.length >= 7, 'the settings nav must list every tab');
   for (const item of items) {

@@ -29,6 +29,7 @@ const { panelToClose } = require(path.join(appPath, 'util/panelEscape.js'));
 const { focusTrapTarget, openPrompt, strayEscapeTarget } = require(path.join(appPath, 'util/panelFocus.js'));
 const { t } = require(path.join(appPath, 'locale/t.js'));
 const { writeFailureText } = require(path.join(appPath, 'util/writeFailure.js'));
+const { labelledOption, emptyOption } = require(path.join(appPath, 'locale/labels.js'));
 const { steppedIndex } = require(path.join(appPath, 'util/selectStep.js'));
 const { recordedKeyName: recordedHotkeyName } = require(path.join(appPath, 'util/hotkeyAccelerator.js'));
 // Renamed from the module's own name: the main window loads app.js and every ui/*.js as classic
@@ -42,7 +43,9 @@ const libraryRefresh = require(path.join(appPath, 'util/libraryRefresh.js'));
 const { renamedSound, tierSound, profileVolume, TIER_SOUND_KEYS, TIER_VOLUME_KEYS, EMULATOR_VOLUME_KEYS } = require(path.join(appPath, 'util/notificationSounds.js'));
 const interfaceMode = require(path.join(appPath, 'util/interfaceMode.js'));
 const updateChannel = require(path.join(appPath, 'util/updateChannel.js'));
-const settingsContainers = require(path.join(appPath, 'util/settingsContainers.js'));
+const settingControls = require(path.join(appPath, 'util/settingControls.js'));
+// Saved as they change; the other tabs wait for the Save button.
+const AUTOSAVED_TABS = "#settings .content[data-view='notification'], #settings .content[data-view='captures']";
 const cornerStyle = require(path.join(appPath, 'util/cornerStyle.js'));
 const settingsCaptures = require(path.join(appPath, 'ui/settingsCaptures.js'));
 const settingsDependencies = require(path.join(appPath, 'util/settingsDependencies.js'));
@@ -221,7 +224,7 @@ function ensureFrame(wrap, { id = '', title = '' } = {}) {
   return frame;
 }
 
-// Labels set imperatively (outside loader.js's DOM walk): painted now, then on every locale load.
+// Labels app.html cannot name with data-lang: painted now, then on every locale load.
 function registerLocaleRefresh(apply) {
   document.addEventListener('locale-labels-changed', () => apply());
   apply();
@@ -290,8 +293,8 @@ let settingsReady = false;
 let notifAutosaveTimer = null;
 const SETTINGS_SAVE_TIMEOUT_MS = 30000;
 
-// Simple hides tabs/rows with a class, never detaches them: loader.js binds `li:nth-child(n)`, so
-// moving rows would re-label the UI. Switching mode never writes or resets a hidden control's value.
+// Simple hides tabs/rows with a class, never detaches them: a hidden control keeps its value, and
+// saving still reads it.
 function currentInterfaceMode() {
   return interfaceMode.resolve(typeof app !== 'undefined' ? app.config : null);
 }
@@ -727,7 +730,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const previous = select.val();
       select.empty();
       if (includeNone) {
-        select.append($('<option>').attr('value', '').text(select.attr('data-none') || '-'));
+        select.append(emptyOption(select[0]));
       }
       allowedButtons.forEach((button) => {
         select.append(
@@ -875,37 +878,16 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const entry = $('#settingNav li.active')[0];
       if (entry) entry.focus({ preventScroll: true });
 
-      for (let option in app.config.achievement) {
-        if ($(`#option_${option} option[value="${app.config.achievement[option]}"]`).length > 0) {
-          $(`#option_${option}`).val(app.config.achievement[option].toString()).change();
-        }
-      }
+      settingControls.fill($, app.config);
       fillLibraryChromeUi();
       translationSettings.fill(machineTranslation.settingsOf(app.config), app.config.achievement.lang);
-      if (!app.config.general) app.config.general = {};
       $('#option_startWithWindows').val(String(app.config.general.startWithWindows !== false)).change();
-      $('#option_disableHardwareAccel').val(String(app.config.general.disableHardwareAccel === true)).change();
-      $('#option_disableAutoRefresh').val(String(app.config.achievement.disableAutoRefresh === true)).change();
-      $('#option_closeToTray').val(String(app.config.general.closeToTray !== false)).change();
-      $('#option_minimizeToTrayOnPlay').val(String(app.config.general.minimizeToTrayOnPlay === true)).change();
-      $('#option_keepWindowInMemory').val(String(app.config.general.keepWindowInMemory === true)).change();
-      $('#option_uninstallContextMenu').val(String(app.config.general.uninstallContextMenu !== false)).change();
-      $('#option_squareCorners').val(String(cornerStyle.isSquare(app.config.general))).change();
-      $('#option_autoUpdate').val(String(app.config.general.autoUpdate === true)).change();
       $('#option_updateChannel').val(updateChannel.normalizeChannel(app.config.general.updateChannel, runningVersion())).change();
-      if (!app.config.controller) app.config.controller = {};
-      $('#option_controllerEnabled').val(String(app.config.controller.enabled === true)).change();
-      $('#option_controllerAppNavigation').val(String(app.config.controller.appNavigation !== false)).change();
-      $('#option_controllerBackend').val(app.config.controller.backend || 'auto').change();
-      $('#option_controllerLayout').val(app.config.controller.layout || 'auto');
       populateControllerBindingOptions();
-      const shownBinding = (key) => app.config.controller[key] || settings.DEFAULT_CONTROLLER_BINDINGS[key];
-      setControllerBinding('#option_controllerToggle1', '#option_controllerToggle2', '#option_controllerToggle3', shownBinding('toggleBinding'));
-      setControllerBinding('#option_controllerUi1', '#option_controllerUi2', '#option_controllerUi3', shownBinding('uiModeBinding'));
-      setControllerBinding('#option_controllerMove1', '#option_controllerMove2', '#option_controllerMove3', shownBinding('controlModeBinding'));
-      setControllerBinding('#option_controllerExpand1', '#option_controllerExpand2', '#option_controllerExpand3', shownBinding('notificationExpandBinding'));
-      $('#option_controllerFocusOverlay').val(String(app.config.controller.focusOverlay === true)).change();
-      $('#option_controllerSendEscape').val(String(app.config.controller.sendEscapeOnControllerOpen === true)).change();
+      setControllerBinding('#option_controllerToggle1', '#option_controllerToggle2', '#option_controllerToggle3', app.config.controller.toggleBinding);
+      setControllerBinding('#option_controllerUi1', '#option_controllerUi2', '#option_controllerUi3', app.config.controller.uiModeBinding);
+      setControllerBinding('#option_controllerMove1', '#option_controllerMove2', '#option_controllerMove3', app.config.controller.controlModeBinding);
+      setControllerBinding('#option_controllerExpand1', '#option_controllerExpand2', '#option_controllerExpand3', app.config.controller.notificationExpandBinding);
       $('#option_controllerLayout').off('.controllerBindings').on('change.controllerBindings', populateControllerBindingOptions);
       populateThemeSelect();
       if (window.AchievementHelp && typeof window.AchievementHelp.render === 'function') {
@@ -926,19 +908,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         })
         .catch((err) => debug.log(`startup:get-start-with-windows failed: ${err}`));
 
-      for (let option in app.config.achievement_source) {
-        // steamHiddenLibraries is a list of paths, not a select value; a quote in one would break the selector.
-        if (typeof app.config.achievement_source[option] === 'object') continue;
-        if ($(`#option_${option} option[value="${app.config.achievement_source[option]}"]`).length > 0) {
-          $(`#option_${option}`).val(app.config.achievement_source[option].toString()).change();
-        }
-      }
-
-      for (let option in app.config.emulator) {
-        if ($(`#option_${option} option[value="${app.config.emulator[option]}"]`).length > 0) {
-          $(`#option_${option}`).val(app.config.emulator[option].toString()).change();
-        }
-      }
       $('#option_autoApplyNewGamesUplay').val(String(app.config.emulator.autoApplyNewGames === true));
       if (app.config.emulator) {
         $('#emulator-login-user').val(app.config.emulator.loginAccountName || '');
@@ -957,28 +926,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#hotkey-interact').text(app.config.overlay.interactHotkey);
       $('#hotkey-keyboard').text(app.config.overlay.keyboardHotkey);
 
-      for (let option in app.config.notification) {
-        if ($(`#option_${option} option[value="${app.config.notification[option]}"]`).length > 0) {
-          $(`#option_${option}`).val(app.config.notification[option].toString()).change();
-        }
-      }
-
-      for (let option in app.config.notification_toast) {
-        if ($(`#option_${option} option[value="${app.config.notification_toast[option]}"]`).length > 0) {
-          $(`#option_${option}`).val(app.config.notification_toast[option].toString()).change();
-        }
-      }
-
-      for (let option in app.config.notification_transport) {
-        if ($(`#option_${option} option[value="${app.config.notification_transport[option]}"]`).length > 0) {
-          $(`#option_${option}`).val(app.config.notification_transport[option].toString()).change();
-        }
-      }
-
-      // Overlay (in-game) notification controls - enable lives in notification_transport, the look in
-      // overlay.notification*. The preset dropdown is filled from the bundled preset library.
+      // The look of the in-game notifications, overlay.notification*. The preset dropdown is filled from the bundled preset library.
       const cfgOverlay = app.config.overlay || {};
-      $('#option_notifMode').val(app.config.notification_transport.mode || 'auto').change();
       // Linux: one delivery route per notification profile (util/notificationRoute.js).
       const routes = app.config.notification_route || {};
       $('#options-notify-routes select[data-route-profile]').each(function () {
@@ -1007,8 +956,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const cfgPlaytimeTexts = settingsPlaytimeText.playtimeTextsOf(app.config.notification);
       for (const [name, key] of Object.entries(settingsPlaytimeText.PLAYTIME_TEXT_KEYS)) $('#option_' + key).val(cfgPlaytimeTexts[name]);
       const cfgSouvenir = app.config.souvenir || {};
-      $('#option_souvenirScreenshot').val(String(cfgSouvenir.screenshot === true)).change();
-      $('#option_souvenirHdr').val(cfgSouvenir.hdr === 'off' ? 'off' : 'auto').change();
       const souvenirDir = cfgSouvenir.dir && cfgSouvenir.dir.trim() ? cfgSouvenir.dir : souvenirDefaultDir();
       settingsCaptures.fill($, cfgSouvenir);
       void settingsCaptures.showSize($, ipcRenderer, localeText);
@@ -1070,7 +1017,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           ]) {
             const typeSel = $(id);
             typeSel.empty();
-            typeSel.append($('<option>').attr('value', '').text(typeSel.attr('data-lang-same') || ''));
+            typeSel.append(emptyOption(typeSel[0]));
             list.forEach((name) => {
               typeSel.append($('<option>').attr('value', name).text(name));
             });
@@ -1127,6 +1074,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         });
       Promise.all([userDirsShown, libraryDirsShown]).then(() => takeLibrarySnapshot(foldersFromDom()));
 
+      $('#footer-version').text(runningVersion());
       // Debug tab diagnostics: major versions only to stay one short row; the tooltip carries the
       // exact build numbers for a bug report. Wrapped so a failure here can't block Settings opening.
       try {
@@ -1522,8 +1470,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       for (const key of LIBRARY_TOGGLES) $(`#option_${key}`).val(String(settings[key] !== false)).change();
       for (const key of LIBRARY_EFFECTS) $(`#option_${key}`).val(settingsLibraryChrome.effectToSelect(settings[key])).change();
       $('#option_libraryPlaytimeUnits').val(settingsLibraryChrome.normalizePlaytimeUnits(settings.libraryPlaytimeUnits)).change();
-      $('#option_libraryGamePage').val(String(settings.libraryGamePage !== false)).change();
-      $('#option_libraryPerfectGlow').val(['all', 'base', 'off'].includes(settings.libraryPerfectGlow) ? settings.libraryPerfectGlow : 'all').change();
       previewLibraryChrome();
     }
 
@@ -1641,33 +1587,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       app.config.overlay.hotkey = shortcutFields.value('#hotkey', $('#hotkey').text());
       app.config.overlay.interactHotkey = shortcutFields.value('#hotkey-interact', $('#hotkey-interact').text());
       app.config.overlay.keyboardHotkey = shortcutFields.value('#hotkey-keyboard', $('#hotkey-keyboard').text());
-      $(settingsContainers.rightsOf(settingsContainers.GENERAL))
-        .children('select')
-        .each(function () {
-          try {
-            // These General-tab selects persist under `general`, not `achievement` - handled explicitly below.
-            if (
-              $(this)[0].id === 'option_startWithWindows' ||
-              $(this)[0].id === 'option_disableHardwareAccel' ||
-              $(this)[0].id === 'option_closeToTray' ||
-              $(this)[0].id === 'option_minimizeToTrayOnPlay' ||
-              $(this)[0].id === 'option_keepWindowInMemory' ||
-              $(this)[0].id === 'option_uninstallContextMenu' ||
-              $(this)[0].id === 'option_autoUpdate' ||
-              $(this)[0].id === 'option_updateChannel' ||
-              $(this)[0].id === 'option_theme' ||
-              $(this)[0].id === 'rarityThresholdsChoice'
-            )
-              return;
-            if ($(this)[0].id !== '' && $(this).val() !== '') {
-              app.config.achievement[$(this)[0].id.replace('option_', '')] =
-                $(this).val() === 'true' ? true : $(this).val() === 'false' ? false : $(this).val();
-            }
-          } catch (e) {
-            debug.log(e);
-            debug.log('error while reading general settings ui');
-          }
-        });
+      settingControls.read($, app.config);
       // Same switch as the toolbar picker: apply the view to the tiles already on screen (and
       // re-request their covers if the orientation changed) instead of rebuilding the library.
       if (typeof window.applyLibraryView === 'function') window.applyLibraryView(app.config.achievement.libraryLayout, previousLayout);
@@ -1676,17 +1596,11 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       app.config.translation = translationSettings.read();
       const translationChanged = translationBefore !== JSON.stringify(app.config.translation);
       // Read on the next game opened (app.js, showGameOverview); the tiles' top-left button follows it now.
-      app.config.achievement.libraryGamePage = $('#option_libraryGamePage').val() !== 'false';
       if (typeof window.paintTileEntryButtons === 'function') window.paintTileEntryButtons();
-      app.config.achievement.libraryPerfectGlow = $('#option_libraryPerfectGlow').val() || 'all';
       if (typeof window.paintPerfectTiles === 'function') window.paintPerfectTiles();
       Object.assign(app.config.achievement, readRaritySliders());
       if (typeof window.applyLibraryChrome === 'function') window.applyLibraryChrome(app.config.achievement);
-      // Profile card (Appearance): outside the General containers, so it is read here.
-      app.config.achievement.profileCompact = $('#option_profileCompact').val() === 'true';
       if (typeof window.applyProfileCompact === 'function') window.applyProfileCompact(app.config.achievement.profileCompact);
-      app.config.achievement.profileCountAllGames = $('#option_profileCountAllGames').val() === 'true';
-      app.config.achievement.showCollectionPath = $('#option_showCollectionPath').val() !== 'false';
       window.awCollections?.paintCrumb();
       // Translated titles are painted, not scanned: switching them on or off needs no rescan.
       if (typeof window.refreshGameTitles === 'function') window.refreshGameTitles();
@@ -1695,76 +1609,21 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // The open game page drops the line now; switching it back on shows it from the next page opened.
       if (app.config.achievement.showUnlockRate === false) $('#achievement .stats .at-unlock').prop('hidden', true);
       if (typeof window.repaintAchievementTags === 'function') window.repaintAchievementTags();
-      if (!app.config.general) app.config.general = {};
-      app.config.general.disableHardwareAccel = $('#option_disableHardwareAccel').val() === 'true';
-      app.config.achievement.disableAutoRefresh = $('#option_disableAutoRefresh').val() === 'true';
-      app.config.general.closeToTray = $('#option_closeToTray').val() !== 'false';
-      app.config.general.minimizeToTrayOnPlay = $('#option_minimizeToTrayOnPlay').val() === 'true';
-      app.config.general.keepWindowInMemory = $('#option_keepWindowInMemory').val() === 'true';
-      app.config.general.uninstallContextMenu = $('#option_uninstallContextMenu').val() !== 'false';
-      app.config.general.autoUpdate = $('#option_autoUpdate').val() === 'true';
       app.config.general.updateChannel = updateChannel.normalizeChannel($('#option_updateChannel').val(), runningVersion());
       app.config.general.theme = $('#option_theme').val() || 'default';
-      app.config.general.squareCorners = $('#option_squareCorners').val() === 'true';
       cornerStyle.apply(document, app.config.general.squareCorners);
 
-      if (!app.config.controller) app.config.controller = {};
-      app.config.controller.enabled = $('#option_controllerEnabled').val() === 'true';
-      app.config.controller.appNavigation = $('#option_controllerAppNavigation').val() === 'true';
-      app.config.controller.backend = $('#option_controllerBackend').val() || 'auto';
-      app.config.controller.layout = $('#option_controllerLayout').val() || 'auto';
       const bindingDefaults = settings.DEFAULT_CONTROLLER_BINDINGS;
       app.config.controller.toggleBinding = readControllerBinding('#option_controllerToggle1', '#option_controllerToggle2', '#option_controllerToggle3', bindingDefaults.toggleBinding);
       app.config.controller.uiModeBinding = readControllerBinding('#option_controllerUi1', '#option_controllerUi2', '#option_controllerUi3', bindingDefaults.uiModeBinding);
       app.config.controller.controlModeBinding = readControllerBinding('#option_controllerMove1', '#option_controllerMove2', '#option_controllerMove3', bindingDefaults.controlModeBinding);
       app.config.controller.notificationExpandBinding = readControllerBinding('#option_controllerExpand1', '#option_controllerExpand2', '#option_controllerExpand3', bindingDefaults.notificationExpandBinding);
-      app.config.controller.focusOverlay = $('#option_controllerFocusOverlay').val() === 'true';
-      app.config.controller.sendEscapeOnControllerOpen = $('#option_controllerSendEscape').val() === 'true';
       document.dispatchEvent(new Event('controller-settings-changed'));
 
-      $(settingsContainers.rightsOf(settingsContainers.SOURCE))
-        .children('select')
-        .each(function () {
-          try {
-            if ($(this)[0].id !== '' && $(this).val() !== '') {
-              app.config.achievement_source[$(this)[0].id.replace('option_', '')] =
-                $(this).val() === 'true' ? true : $(this).val() === 'false' ? false : $(this).val();
-            }
-          } catch (e) {
-            debug.log(e);
-            debug.log('error while reading ach source settings ui');
-          }
-        });
-
-      // Both live in the Steam account card, not in #options-source, so the sweep above never sees
-      // them. Read by id instead: the pair belongs next to the account that makes them work.
-      app.config.achievement_source.steamAccountOwned = $('#option_steamAccountOwned').val() === 'true';
-      app.config.achievement_source.steamAccountFamily = $('#option_steamAccountFamily').val() === 'true';
       // The rows are Steam's own libraries: a hidden folder Steam dropped is not saved again.
       const hiddenLibraries = readHiddenSteamLibraries();
       if (hiddenLibraries) app.config.achievement_source.steamHiddenLibraries = hiddenLibraries;
 
-      // #options-uplay carries the Uplay loader's own settings and was never collected here, so a
-      // change to one was read back on the next open and silently reverted.
-      $('#options-emulator .right, #options-emulator2 .right, #options-uplay .right')
-        .children('select')
-        .each(function () {
-          try {
-            if ($(this)[0].id === 'option_goldbergDownloadIcons') return;
-            // A mirror of option_autoApplyNewGames, kept in step by its own change handler. Reading
-            // it here would invent an emulator.autoApplyNewGamesUplay key that nothing consumes.
-            if ($(this)[0].id === 'option_autoApplyNewGamesUplay') return;
-            if ($(this)[0].id !== '' && $(this).val() !== '') {
-              app.config.emulator[$(this)[0].id.replace('option_', '')] =
-                $(this).val() === 'true' ? true : $(this).val() === 'false' ? false : $(this).val();
-            }
-          } catch (e) {
-            debug.log(e);
-            debug.log('error while reading emulator settings ui');
-          }
-        });
-      app.config.achievement.goldbergDownloadIcons = $('#option_goldbergDownloadIcons').val() === 'true';
-      app.config.emulator.mode = 'regular';
       // Steam login fields (username plain, password AES-encrypted on disk by settings.js).
       if (app.config.emulator) {
         app.config.emulator.loginAccountName = $('#emulator-login-user').val().trim();
@@ -1777,44 +1636,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         const savePath = String($('#emulator-identity-saves').val() || '').trim();
         app.config.emulator.savePath = path.isAbsolute(savePath) ? savePath : '';
       }
-
-      $('#options-notify-common .right')
-        .children('select')
-        .each(function () {
-          try {
-            // groupToast and urgent sit in the common group visually but persist under
-            // notification_toast.
-            if ($(this)[0].id === 'option_groupToast' || $(this)[0].id === 'option_urgent') return;
-            if ($(this)[0].id !== '' && $(this).val() !== '') {
-              app.config.notification[$(this)[0].id.replace('option_', '')] =
-                $(this).val() === 'true' ? true : $(this).val() === 'false' ? false : $(this).val();
-            }
-          } catch (e) {
-            debug.log(e);
-            debug.log('error while reading notification common settings ui');
-          }
-        });
-
-      if ($('#option_groupToast').val() !== '') {
-        app.config.notification_toast.groupToast = $('#option_groupToast').val() === 'true';
-      }
-      if ($('#option_urgent').val() !== '') {
-        app.config.notification_toast.urgent = $('#option_urgent').val() === 'true';
-      }
-
-      $('#options-notify-transport .right')
-        .children('select')
-        .each(function () {
-          try {
-            if ($(this)[0].id !== '' && $(this).val() !== '') {
-              app.config.notification_transport[$(this)[0].id.replace('option_', '')] =
-                $(this).val() === 'true' ? true : $(this).val() === 'false' ? false : $(this).val();
-            }
-          } catch (e) {
-            debug.log(e);
-            debug.log('error while reading notification transport settings ui');
-          }
-        });
 
       app.config.steam.main = $('#options-mainSteam .right select').val();
 
@@ -1992,8 +1813,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const setStatus = (text, cls = '') => status.removeClass('success error running').addClass(cls).text(text || '');
       let lastStatus = null;
 
-      // Static card labels, kept out of loader.js's fragile nth-child i18n; registered so a
-      // language change repaints them.
       registerLocaleRefresh(function applyEpicLabels() {
         $('#epic-connect-title').text(t('epic-title', 'Epic Games account', 'Compte Epic Games'));
         $('#epic-connect-desc').text(
@@ -2683,8 +2502,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
             'Nécessite un compte Steam connecté. Les jeux installés sur ce PC et ceux partagés via la famille Steam ne sont jamais masqués.'
           )
         );
-        // These two select labels are the same Enabled/Disabled ones loader.js sets on every other
-        // select; reading them back avoids two more translations saying the same thing.
         const common = (window.appLocale && window.appLocale.settings && window.appLocale.settings.common) || {};
         $('#steam-hide-stale option[value="true"]').text(common.enable || 'Enabled');
         $('#steam-hide-stale option[value="false"]').text(common.disable || 'Disabled');
@@ -4965,8 +4782,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     $('#settings').on('change.helpPreview', 'select', refreshHelpPreview);
 
-    // Cards fold under their header; collapse state is per section and persisted. Nothing is moved
-    // or removed, since the i18n loader binds labels positionally.
+    // Cards fold under their header; collapse state is per section and persisted.
     const sectionRules = require(path.join(appPath, 'util/settingsSections.js'));
     const SECTION_STATE_KEY = 'settingsCollapsedSections';
     const SECTION_DEFAULTS_KEY = 'settingsSectionDefaults';
@@ -5119,8 +4935,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       toggleSection($(this).closest('.settings-section'));
     });
 
-    // Typing filters every tab at once; rows are hidden with a class, never removed, since
-    // positional i18n requires the DOM structure to survive.
+    // Typing filters every tab at once; rows are hidden with a class, never removed, so
+    // saving still reads them.
     const searchRules = require(path.join(appPath, 'util/settingsSearch.js'));
 
     function clearSettingsSearch() {
@@ -5215,14 +5031,14 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     // readers on it (consoles and ports too) and report the game count.
     async function reportFolderScan(dir) {
       const result = $('#folder-action-result');
-      result.text(result.attr('data-running') || t('scanning', 'Scanning…', 'Analyse…'));
+      result.text(localeText('onboarding.smartRunning'));
       try {
         const found = await achievements.previewWatchedFolder(dir, app.config.achievement_source || {});
         const count = Array.isArray(found) ? found.length : 0;
         result.text(
           count > 0
-            ? `${result.attr('data-done') || t('scan-complete', 'Scan complete.', 'Analyse terminée.')} (${count})`
-            : result.attr('data-invalid') || t('no-game-found', 'No game found.', 'Aucun jeu trouvé.')
+            ? `${localeText('onboarding.smartDone')} (${count})`
+            : localeText('onboarding.invalidFolder')
         );
       } catch (err) {
         debug.log(err);
@@ -5487,7 +5303,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const controls = $('#smartFind, #findAllExe, #addCustomDir, #btn-settings-save');
       controls.css('pointer-events', 'none');
       $('#wrap-dirlist .loading-overlay').show();
-      showFolderResult($('#folder-action-result').attr('data-running') || '');
+      showFolderResult(localeText('onboarding.smartRunning'));
       try {
         const message = await work();
         showFolderStep(0);
@@ -5507,8 +5323,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     }
 
     $('#smartFind').click(function () {
-      const result = $('#folder-action-result');
-      return runFolderAction(async () => `${result.attr('data-done') || ''} (${await smartFindFolders()})`);
+      return runFolderAction(async () => `${localeText('onboarding.smartDone')} (${await smartFindFolders()})`);
     });
 
     // Find all: the folders Smart Find detects, then the executable of every game that has none.
@@ -5570,7 +5385,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       }
       // Emptied once the list is read: two games brought back quickly would each add every row.
       listEl.empty();
-      emptyEl.text(entries.length === 0 ? listEl.attr('data-empty') || '' : '');
+      emptyEl.text(entries.length === 0 ? localeText('settings.advanced.blacklistEmpty') : '');
       const unresolved = [];
       for (const entry of entries) {
         const li = $('<li>');
@@ -5583,7 +5398,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         // Worded, not a bare icon: an undo arrow alone did not say it brings the game back.
         $('<button type="button" class="inline-action-btn"><i class="fas fa-undo"></i> <span></span></button>')
           .find('span')
-          .text(listEl.attr('data-restore') || '')
+          .text(localeText('settings.advanced.blacklistRestore'))
           .end()
           .on('click', async function () {
             const btn = $(this);
@@ -6266,19 +6081,13 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     function updateDeleteSoundButton() {
       $('#btn-delete-sound').prop('hidden', !userSounds.has(String($('#option_overlaySound').val() || '')));
     }
-    // loader.js repaints the Random entry but not "None", so a list built before the locale (or
-    // under another language) would keep an empty first option.
-    registerLocaleRefresh(() => {
-      const sel = $('#option_overlaySound');
-      sel.find('option[value=""]').text(sel.attr('data-lang-none') || '');
-    });
     // The sound dropdown is rebuilt from several places (first paint, import, delete); they must all
     // produce the same list, or one of them silently drops the "Random sound" entry.
     function fillSoundDropdown(sounds, selected) {
       const sel = $('#option_overlaySound');
       sel.empty();
-      sel.append($('<option>').attr('value', '').text(sel.attr('data-lang-none') || ''));
-      sel.append($('<option>').attr('value', RANDOM_SOUND_VALUE).text(sel.attr('data-lang-random') || ''));
+      sel.append(emptyOption(sel[0]));
+      sel.append(labelledOption(RANDOM_SOUND_VALUE, 'settings.notification.option.overlayRandomSound'));
       (sounds || []).forEach((n) => sel.append($('<option>').attr('value', n).text(n.replace(/\.[^.]+$/, ''))));
       if (selected != null) sel.val(selected);
       updateDeleteSoundButton();
@@ -6290,8 +6099,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         const sel = $(this);
         const wanted = String(sel.val() || sel.attr('data-value') || '');
         sel.empty();
-        sel.append($('<option>').attr('value', '').text(sel.attr('data-lang-same') || ''));
-        sel.append($('<option>').attr('value', NO_SOUND_VALUE).text($('#option_overlaySound').attr('data-lang-none') || ''));
+        sel.append(emptyOption(sel[0]));
+        sel.append(labelledOption(NO_SOUND_VALUE, 'settings.notification.option.soundNone'));
         (sounds || []).forEach((n) => sel.append($('<option>').attr('value', n).text(n.replace(/\.[^.]+$/, ''))));
         const shown = (sounds || []).includes(wanted) ? wanted : renamedSound(wanted) || wanted;
         sel.val(sel.find(`option[value="${CSS.escape(shown)}"]`).length ? shown : '');
@@ -6488,11 +6297,10 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       copyText(OBS_SOURCE_URL).then((written) => {
         // Say what happened: the clipboard can be held by another process, and a tick that appears
         // anyway teaches people to paste an address that was never copied.
-        const done = String(label.attr('data-lang-copied') || '');
-        if (written && done) label.text(done);
+        if (written) label.text(localeText('settings.notification.option.obsSource.copied'));
         button.toggleClass('primary', written === true);
         setTimeout(() => {
-          label.text(String(label.attr('data-lang-copy') || label.text()));
+          label.text(localeText('settings.notification.option.obsSource.copy'));
           button.removeClass('primary');
         }, 2000);
       });
@@ -6530,10 +6338,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
   });
 })(window.jQuery, window, document);
 
-function boolifyValue(v) {
-  return v === 'true' ? true : v === 'false' ? false : v;
-}
-
 // The folder the Watchdog saves shots to when none is chosen (souvenir.js defaultDir()).
 function souvenirDefaultDir() {
   return settingsCaptureDir('pictures');
@@ -6556,27 +6360,9 @@ function resolveSoundFile(name) {
   return path.join(appPath, 'sounds', name);
 }
 
-// Read every Notifications-tab control back into app.config. Mirrors the per-section logic of the
-// OK-save handler but scoped to the notification view so it can run on every change (auto-save).
+// Read every control of the auto-saved tabs (notifications, captures) back into app.config.
 function readNotificationSettings() {
-  $('#options-notify-common .right')
-    .children('select')
-    .each(function () {
-      // persist under notification_toast (handled below)
-      if (this.id === 'option_groupToast' || this.id === 'option_urgent') return;
-      if (this.id !== '' && $(this).val() !== '') app.config.notification[this.id.replace('option_', '')] = boolifyValue($(this).val());
-    });
-  $('#options-notify-transport .right')
-    .children('select')
-    .each(function () {
-      if (this.id !== '' && $(this).val() !== '') app.config.notification_transport[this.id.replace('option_', '')] = boolifyValue($(this).val());
-    });
-  // Group-by-game and urgent sit in the common group visually but persist under notification_toast.
-  if ($('#option_groupToast').val() !== '') app.config.notification_toast.groupToast = boolifyValue($('#option_groupToast').val());
-  if ($('#option_urgent').val() !== '') app.config.notification_toast.urgent = boolifyValue($('#option_urgent').val());
-
-  // Overlay (in-game) notification - enable in notification_transport, look in overlay.notification*.
-  app.config.notification_transport.mode = $('#option_notifMode').val() || 'auto';
+  settingControls.read($, app.config, AUTOSAVED_TABS);
   if (process.platform === 'linux') {
     const routes = { ...app.config.notification_route };
     $('#options-notify-routes select[data-route-profile]').each(function () {
@@ -6629,8 +6415,6 @@ function readNotificationSettings() {
 
   // Souvenir screenshot - dir is set by its own folder-picker button and preserved here.
   if (!app.config.souvenir) app.config.souvenir = {};
-  app.config.souvenir.screenshot = $('#option_souvenirScreenshot').val() === 'true';
-  app.config.souvenir.hdr = $('#option_souvenirHdr').val() === 'off' ? 'off' : 'auto';
   Object.assign(app.config.souvenir, readClipSettings(), settingsCaptures.read($));
 }
 

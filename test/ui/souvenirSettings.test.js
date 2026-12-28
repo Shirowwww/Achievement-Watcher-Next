@@ -11,7 +11,6 @@ const appDir = path.join(root, 'app');
 const htmlParser = require(path.join(appDir, 'node_modules', 'node-html-parser'));
 
 const html = fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8');
-const loader = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
 const settingsUi = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
 const settings = require(path.join(appDir, 'settings.js'));
 const ini = require(path.join(appDir, 'util', 'ini.js'));
@@ -42,11 +41,9 @@ test('the souvenir section keeps capture simple and offers both folder actions',
 });
 
 test('opening the folder is wired up and translated', () => {
-  assert.match(loader, /\$\('#souvenir-open-label'\)\.text\(clear\(opt\.souvenirOpenDir\)\)/);
   assert.match(settingsUi, /\$\('#btn-souvenir-open'\)\.click/);
   // The folder only exists once a screenshot has been saved, so the click has to create it first.
   assert.match(settingsUi, /mkdirSync\(dir, \{ recursive: true \}\)[\s\S]{0,120}openPath\(dir\)/);
-
 });
 
 test('HDR handling defaults to Automatic and persists only Automatic or Off', async (t) => {

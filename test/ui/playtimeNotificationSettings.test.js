@@ -71,7 +71,7 @@ test('a preset of its own for each playtime popup survives the save and a reload
   assert.equal(playtimePresetFor(reloaded.overlay, 'end'), 'Glass');
 });
 
-test('the playtime card is its own list, bound and read by id, after the rows bound by position', () => {
+test('the playtime card is its own list, read by id', () => {
   const html = read('app', 'view', 'app.html');
   const card = html.match(/<ul id="options-notify-playtime">([\s\S]*?)<\/ul>/);
   assert.ok(card, 'the playtime card exists');
@@ -82,15 +82,8 @@ test('the playtime card is its own list, bound and read by id, after the rows bo
   // Usable in Simple mode: nothing in the card is gated as advanced.
   const cardBlock = html.slice(html.lastIndexOf('<div class="arrow-list', html.indexOf('<ul id="options-notify-playtime">')), html.indexOf('<ul id="options-notify-playtime">'));
   assert.doesNotMatch(cardBlock + card[1], /data-advanced/);
-  // The rows bound by nth-child are untouched.
   const common = html.match(/<ul id="options-notify-common">([\s\S]*?)<\/ul>/)[1];
   assert.equal([...common.matchAll(/<li\b/g)].length, 11);
-
-  const loader = read('app', 'locale', 'loader.js');
-  for (const id of ['overlay-playtime-title', 'lbl-overlayPresetPlaytimeLaunch', 'lbl-overlayPresetPlaytimeEnd', 'lbl-playtimeLaunch', 'lbl-playtimeEnd', 'playtime-text-help']) {
-    assert.match(loader, new RegExp(`\\$\\('#${id}'\\)`), `${id} is labelled by id`);
-  }
-  assert.doesNotMatch(loader, /options-notify-playtime[^\n]*nth-child/);
 
   const ui = read('app', 'ui', 'settings.js');
   assert.match(ui, /Object\.assign\(app\.config\.overlay, playtimePresetValues\(\$\('#option_overlayPresetPlaytimeLaunch'\)\.val\(\), \$\('#option_overlayPresetPlaytimeEnd'\)\.val\(\)\)\)/);

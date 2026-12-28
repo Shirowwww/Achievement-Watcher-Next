@@ -27,7 +27,7 @@ test('the Import and Export buttons sit in the preset designer actions', () => {
     assert.equal(button.tagName, 'BUTTON');
   }
   // Both labels are localized through their own span, like every other button in this card.
-  const labels = new Set(actions.querySelectorAll('[data-lang]').map((node) => node.getAttribute('data-lang')));
+  const labels = new Set(actions.querySelectorAll('[data-lang]').map((node) => node.getAttribute('data-lang').replace('settings.notification.option.designer.', '')));
   assert.ok(labels.has('importLabel'));
   assert.ok(labels.has('exportLabel'));
 });
@@ -168,11 +168,10 @@ test('an imported preset does not load meaningless slider values or arm an overw
   assert.match(designerJs, /if \(opts\.editable === false\) \{/, 'the builder still loads defaults over an imported preset');
   // The name field is cleared, so Create makes a new preset instead of replacing the artwork.
   assert.match(designerJs, /if \(opts\.editable === false\) \{\s*exitLayerMode\(\);\s*\$\('#pd-name'\)\.val\(''\);/);
-  assert.match(designerJs, /attr\('data-imported-only'\)/, 'nothing explains why the controls did not move');
+  assert.match(designerJs, /wording\('importedOnly'\)/, 'nothing explains why the controls did not move');
 
   const english = JSON.parse(read('locale', 'lang', 'english.json'));
   assert.ok(String(english.settings.notification.option.designer.importedOnly || '').trim());
-  assert.match(read('locale', 'loader.js'), /attr\('data-imported-only', clear\(c\.importedOnly\)\)/);
 });
 
 test('deleting a preset never moves the user onto an unrelated one', () => {
@@ -205,7 +204,7 @@ test('a refresh rebuilds the per-type preset menus, not just the main one', () =
     tests still show Shirow" looked like from the outside.
   */
   assert.match(helper[0], /for \(const id of OVERLAY_PRESET_TYPE_IDS\)/, 'the per-type menus are not rebuilt');
-  assert.match(helper[0], /typeSel\.attr\('data-lang-same'\)/, 'the "same as main" entry is lost on refresh');
+  assert.match(helper[0], /typeSel\.append\(emptyOption\(typeSel\[0\]\)\)/, 'the "same as main" entry is lost on refresh');
   assert.match(helper[0], /if \(next !== kept\) typeSel\.change\(\);/, 'a stale override is not persisted after a reset');
 
   // The list must cover exactly the overrides the settings form and options.ini carry.
@@ -333,8 +332,8 @@ test('the starting points have a heading, and the sentence under it', () => {
 
   const title = head.querySelector('.pd-start-title');
   const intro = head.querySelector('.pd-start-intro');
-  assert.equal(title.getAttribute('data-lang'), 'templates.title', 'the heading is not bound to the locale');
-  assert.equal(intro.getAttribute('data-lang'), 'templates.intro', 'the sentence is not bound to the locale');
+  assert.equal(title.getAttribute('data-lang'), 'settings.notification.option.designer.templates.title', 'the heading is not bound to the locale');
+  assert.equal(intro.getAttribute('data-lang'), 'settings.notification.option.designer.templates.intro', 'the sentence is not bound to the locale');
   assert.equal(intro.tagName, 'P', 'the sentence is a paragraph, not another label');
 
   // Both are already translated everywhere, so no row goes out in English.

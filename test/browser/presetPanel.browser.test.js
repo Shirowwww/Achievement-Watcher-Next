@@ -12,6 +12,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 
 const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium');
+const { pageLocaleScript } = require('../helpers/pageLocale');
 
 const appDir = path.join(__dirname, '..', '..', 'app');
 const schema = require(path.join(appDir, 'util', 'presetSchema.js'));
@@ -32,6 +33,7 @@ function buildHarness() {
     </style></head><body>
     ${html.slice(start, end)}
     <script>${fs.readFileSync(path.join(appDir, 'ui', 'lib', 'jquery-3.7.1.min.js'), 'utf8')}</script>
+    <script>${pageLocaleScript()}</script>
     <script>
       const module = { exports: {} };
       ${fs.readFileSync(path.join(appDir, 'util', 'presetPanel.js'), 'utf8')}
@@ -55,17 +57,8 @@ test('the designer filter hides controls without ever moving one', { concurrency
     const page = await browser.newPage();
     await page.goto('file://' + harness.replace(/\\/g, '/'));
 
-    // The labels come from the locale at runtime, and the harness has no locale. Fill them from
-    // English so the filter has real words to match, exactly as the loader does.
-    const english = JSON.parse(fs.readFileSync(path.join(appDir, 'locale', 'lang', 'english.json'), 'utf8'));
-    await page.evaluate((designer) => {
-      document.querySelectorAll('#options-notify-designer [data-lang]').forEach((node) => {
-        const value = String(node.getAttribute('data-lang'))
-          .split('.')
-          .reduce((current, key) => (current == null ? current : current[key]), designer);
-        if (typeof value === 'string') node.textContent = value;
-      });
-    }, english.settings.notification.option.designer);
+    // The filter needs real words to match.
+    await page.evaluate(() => require('labels.js').paintLabels(document, window.appLocale));
 
     const signature = () =>
       page.evaluate(() =>

@@ -60,21 +60,11 @@ test('the mode switch sits in the settings header, beside the title and outside 
   assert.equal(document.querySelectorAll('#settings-mode').length, 1, 'exactly one switch');
   // Right of the title, left of the search: the header's own order is what puts it there.
   const headerHtml = header.outerHTML;
-  assert.ok(headerHtml.indexOf('<span></span>') < headerHtml.indexOf('id="settings-mode"'), 'the switch follows the title');
+  assert.ok(headerHtml.indexOf('id="settings-title"') < headerHtml.indexOf('id="settings-mode"'), 'the switch follows the title');
   assert.ok(headerHtml.indexOf('id="settings-mode"') < headerHtml.indexOf('id="settings-search"'), 'the search stays last');
   const buttons = control.querySelectorAll('.settings-mode-switch button');
   assert.deepEqual(buttons.map((b) => b.getAttribute('data-mode')), ['simple', 'advanced']);
   assert.equal(control.getAttribute('role'), 'radiogroup');
-});
-
-test('nothing the switch adds to the header can break the positional title binding', () => {
-  // locale/loader.js binds the panel title with `#settings .box .header span`, so the header must
-  // contain exactly one <span> - the title itself. The switch labels itself with <b> for this.
-  const header = document.querySelector('#settings .box .header');
-  const spans = header.querySelectorAll('span');
-  assert.equal(spans.length, 1, 'the header must keep exactly one <span>: the title');
-  assert.equal(spans[0].text.trim(), '', 'and it must be the empty one the loader fills');
-  assert.ok(document.querySelector('#settings-mode b#settings-mode-simple'), 'the switch labels use <b>');
 });
 
 test('switching applies immediately and is written to disk, not left for the Save button', () => {
@@ -179,8 +169,7 @@ test('the settings footer keeps only this app, and the upstream lineage moved to
   const notice = document.querySelector('#settings .box .footer .notice');
   assert.equal(notice.querySelectorAll('p').length, 1, 'the footer is one line about this app');
   assert.ok(notice.querySelector('.notice-brand'), 'the product name stays');
-  // The divider after the brand is drawn, not typed: a character element here would shift the span
-  // indices the loader uses for the version label and the version number.
+  // The divider after the brand is drawn, not typed.
   const css = fs.readFileSync(path.join(appDir, 'resources', 'css', 'app.css'), 'utf8');
   const brandRule = css.slice(css.indexOf('#settings .box .notice .notice-brand {'));
   assert.match(brandRule.slice(0, brandRule.indexOf('}')), /border-right:/, 'the brand is separated by a rule, not a glyph');
@@ -200,11 +189,6 @@ test('the settings footer keeps only this app, and the upstream lineage moved to
     const url = key.split('.').reduce((value, part) => value[part], links);
     assert.ok(url.includes(upstream), `${key} must resolve to ${upstream}`);
   }
-  // Both labels are now bound by id, so no positional selector survives their move.
-  const loader = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
-  assert.match(loader, /#lineage-fork-label'\)\.text\(clear\(template\.settings\.common\.fork/);
-  assert.match(loader, /#lineage-original-label'\)\.text\(clear\(template\.settings\.common\.original/);
-  assert.doesNotMatch(loader, /footer \.notice p:nth-child\(2\)/, 'the old positional binding must be gone');
 });
 
 test('Help is not gated: reading about a feature must not require turning the feature on', () => {
@@ -353,8 +337,7 @@ test('Simple keeps folder management but not the raw built-in scan paths', () =>
   // Only the plain sentence is shown, in both modes; the list of emulator .ini file names is gone.
   assert.ok(!document.querySelector('#folder-add-info').closest(`[${interfaceMode.ADVANCED_ATTRIBUTE}]`), 'the plain sentence stays');
   assert.equal(document.querySelector('#folder-add-info-detail'), null, 'the .ini list is not shown any more');
-  const loader = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
-  assert.match(loader, /#folder-add-info'\)\.text\(clear\(addInfo\[0\]\)\)/, 'line one goes to the plain paragraph');
+  assert.equal(document.querySelector('#folder-add-info').getAttribute('data-lang'), 'settings.folder.addInfo.0');
 });
 
 test('advanced-only rows inside kept tabs are marked, and only ever inside kept tabs', () => {
@@ -423,13 +406,5 @@ test('every bundled locale labels every step of the guide', () => {
   for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
     const locale = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
     assert.equal(locale.onboarding.steps.length, english.onboarding.steps.length, file);
-  }
-});
-
-test('the nav switch is labelled through the locale layer, by id', () => {
-  const loader = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
-  for (const id of ['settings-mode-label', 'settings-mode-simple', 'settings-mode-advanced']) {
-    assert.ok(document.querySelector(`#${id}`), `#${id} must exist`);
-    assert.match(loader, new RegExp(`#${id}'\\)\\.text\\(clear\\(template\\.settings\\.interfaceMode`), `#${id} must be bound`);
   }
 });

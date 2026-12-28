@@ -18,11 +18,10 @@ test('the title bar shows a focus ring inside its own shadow root', () => {
 });
 
 test('window buttons are named by a translated tooltip in every language', () => {
-  const loader = read('locale/loader.js');
-  for (const selector of ['#btn-settings', '#btn-minimize', '#btn-maximize', '#btn-close']) {
-    assert.ok(loader.includes(`'${selector}'`), `${selector} is never named`);
+  const titleBar = read('components/titleBar/titleBar.js');
+  for (const id of ['btn-settings', 'btn-minimize', 'btn-maximize', 'btn-close', 'btn-refresh']) {
+    assert.match(titleBar, new RegExp(`id="${id}"[^>]* data-lang-attr="title:([\\w.]+) aria-label:\\1"`), `${id} is never named`);
   }
-  assert.match(loader, /button\.setAttribute\('aria-label', clear\(label\)\)/);
 
   const langDir = path.join(appDir, 'locale', 'lang');
   const files = fs.readdirSync(langDir).filter((file) => file.endsWith('.json'));

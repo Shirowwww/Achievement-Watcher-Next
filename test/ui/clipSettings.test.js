@@ -11,7 +11,6 @@ const appDir = path.join(root, 'app');
 const htmlParser = require(path.join(appDir, 'node_modules', 'node-html-parser'));
 
 const html = fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8');
-const loader = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
 const settingsUi = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
 const settings = require(path.join(appDir, 'settings.js'));
 const ini = require(path.join(appDir, 'util', 'ini.js'));
@@ -68,7 +67,6 @@ test('the clip card has its own save folder, laid out like the screenshot one', 
   assert.ok(row.querySelector('#clip-dir-display'));
   assert.ok(row.querySelector('#btn-clip-open'));
   assert.ok(row.querySelector('#clip-dir-help'));
-  assert.match(loader, /\$\('#clip-dir-help'\)\.text\(String\(opt\.clipDirHelp \|\| ''\)\)/);
   assert.match(settingsUi, /\$\('#btn-clip-dir'\)\.click\(/);
   assert.match(settingsUi, /\$\('#btn-clip-open'\)\.click\(/);
   assert.match(settingsUi, /clipDir: \(app\.config\.souvenir && app\.config\.souvenir\.clipDir\) \|\| ''/, 'a save must keep the picked folder');
@@ -78,19 +76,13 @@ test('the clip card has its own save folder, laid out like the screenshot one', 
   assert.match(css, /#settings #options-notify-souvenir li \.right\.action-right,\s*#settings #options-notify-clip li \.right\.action-right \{[^}]*flex-wrap: nowrap;/);
 });
 
-test('every clip label is translated and every control is saved', () => {
-  for (const id of ['clip', 'clipSeconds', 'clipBefore', 'clipCodec', 'clipResolution', 'clipFps', 'clipQuality', 'clipAudio', 'clipMic', 'clipCombine', 'clipEstimate']) {
-    assert.match(loader, new RegExp(`row\\('#lbl-${id}', '${id}'`), `${id} needs its label bound`);
-  }
-  // stripTags would erase the <folder>\<game> placeholders of the folder help.
-  assert.doesNotMatch(loader, /clear\(opt\.souvenirDirHelp\)/);
+test('every clip control is saved', () => {
   assert.match(settingsUi, /Object\.assign\(app\.config\.souvenir, readClipSettings\(\), settingsCaptures\.read\(\$\)\)/);
   assert.match(settingsUi, /clipCombine: \$\('#option_clipCombine'\)\.val\(\)/, 'the clips-per-unlock choice is saved');
   assert.match(settingsUi, /\$\('#option_clipCombine'\)\.val\(cfgClip\.clipCombine\)/, 'and shown again');
   assert.match(settingsUi, /clipMic: \$\('#option_clipMic'\)\.val\(\)/, 'the microphone choice is saved');
   assert.match(settingsUi, /\$\('#option_clipMic'\)\.val\(String\(cfgClip\.clipMic\)\)/, 'and shown again');
   assert.match(settingsUi, /\$\('#option_clipSeconds, #option_clipBefore'\)\.on\('change', autosaveNotifications\)/);
-
 });
 
 test('the driver replay rows come last, on Windows only, off by default, bound and saved', () => {
@@ -102,7 +94,6 @@ test('the driver replay rows come last, on Windows only, off by default, bound a
   assert.deepEqual(values(list, 'option_clipReplay'), ['off', 'nvidia', 'amd']);
   for (const id of ids) assert.equal(list.querySelector(`#${id} option[selected]`).getAttribute('value'), id === 'option_clipReplay' ? 'off' : 'false');
   for (const id of ['clipReplay', 'clipReplayDelete', 'clipReplayHistory']) {
-    assert.match(loader, new RegExp(`row\\('#lbl-${id}', '${id}', '${id}Desc'\\)`));
     assert.match(settingsUi, new RegExp(`${id}: \\$\\('#option_${id}'\\)\\.val\\(\\)`), `${id} is saved`);
   }
   const css = fs.readFileSync(path.join(appDir, 'resources', 'css', 'app.css'), 'utf8');

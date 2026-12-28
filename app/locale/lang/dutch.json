@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Waar er naar prestatiebestanden wordt gezocht:",
+      "headline": "Waar er naar prestatiebestanden wordt gezocht",
       "default": "Mappen die automatisch worden gecontroleerd",
       "defaultInfo": "AW Next houdt deze emulatormappen al zelf in de gaten. Hier hoef je niets toe te voegen of te wijzigen.",
       "custom": "Jouw mappen",

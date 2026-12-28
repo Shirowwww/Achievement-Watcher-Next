@@ -13,11 +13,11 @@ const template = `
     <ul id="watchdog-status" class="sf-indicator"><span class="status-chip"><span class="status-dot status-orange status-pulse"></span></span><span class="status-text"></span> <span id="start-watchdog"></span><span id="update-status" hidden><i class="fas fa-arrow-alt-circle-down" aria-hidden="true"></i><span class="update-text"></span><span class="update-track"><span class="update-fill"></span></span><span id="update-cancel" role="button" tabindex="0"><i class="fas fa-times" aria-hidden="true"></i></span></span></ul>
     </div>
     <ul id="window-controls">
-      <li id="btn-close" role="button" tabindex="0"><i class="fas fa-times"></i></li>
-      <li id="btn-maximize" role="button" tabindex="0"><i class="far fa-window-maximize"></i></li>
-      <li id="btn-minimize" role="button" tabindex="0"><i class="far fa-window-minimize"></i></li>
-      <li id="btn-settings" role="button" tabindex="0"><i class="fas fa-cog"></i></li>
-      <li id="btn-refresh" role="button" tabindex="0"><i class="fas fa-sync-alt"></i></li>
+      <li id="btn-close" role="button" tabindex="0" data-lang-attr="title:windowControls.close aria-label:windowControls.close"><i class="fas fa-times"></i></li>
+      <li id="btn-maximize" role="button" tabindex="0" data-lang-attr="title:windowControls.maximize aria-label:windowControls.maximize"><i class="far fa-window-maximize"></i></li>
+      <li id="btn-minimize" role="button" tabindex="0" data-lang-attr="title:windowControls.minimize aria-label:windowControls.minimize"><i class="far fa-window-minimize"></i></li>
+      <li id="btn-settings" role="button" tabindex="0" data-lang-attr="title:settings.title aria-label:settings.title"><i class="fas fa-cog"></i></li>
+      <li id="btn-refresh" role="button" tabindex="0" data-lang-attr="title:refreshLibrary aria-label:refreshLibrary"><i class="fas fa-sync-alt"></i></li>
     </ul>
 `;
 

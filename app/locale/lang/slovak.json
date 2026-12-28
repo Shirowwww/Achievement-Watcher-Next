@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Kde hľadať súbory úspechov :",
+      "headline": "Kde hľadať súbory úspechov",
       "default": "Automaticky kontrolované priečinky",
       "defaultInfo": "AW Next tieto priečinky emulátorov už sleduje sám. Nemusíte tu nič pridávať ani meniť.",
       "custom": "Vaše priečinky",

@@ -7,7 +7,6 @@ const { test } = require('node:test');
 
 const root = path.join(__dirname, '..', '..');
 const html = fs.readFileSync(path.join(root, 'app', 'view', 'app.html'), 'utf8');
-const loader = fs.readFileSync(path.join(root, 'app', 'locale', 'loader.js'), 'utf8');
 const localeDir = path.join(root, 'app', 'locale', 'lang');
 
 test('all 17 Help topics are populated, rendered and localized', () => {
@@ -21,14 +20,12 @@ test('all 17 Help topics are populated, rendered and localized', () => {
     assert.match(html, new RegExp(`id="${id}"`), `${key}: missing DOM list`);
     for (const [file, locale] of locales) {
       if (key === 'uplay') {
-        assert.match(loader, /bindHelpList\(\s*'help-uplay-list',\s*uplayHelp\s*\?/s, 'uplay: missing derived locale binding');
         const uplay = locale.settings.emulator && locale.settings.emulator.uplay;
         assert.ok(
           uplay && [uplay.packageHelp, [uplay.import, uplay.restore].filter(Boolean).join(' / '), uplay.repairHelp].filter(Boolean).length >= 2,
           `${file}: incomplete settings.emulator.uplay help`
         );
       } else {
-        assert.match(loader, new RegExp(`bindHelpList\\('${id}', help\\.${key}\\)`), `${key}: missing locale binding`);
         assert.ok(Array.isArray(locale.settings.help[key]) && locale.settings.help[key].length >= 2, `${file}: incomplete help.${key}`);
       }
     }
@@ -40,15 +37,12 @@ test('every topic sits in one localized group', () => {
   const groups = ['start', 'problems', 'emulators', 'personalize'];
   for (const group of groups) {
     assert.match(html, new RegExp(`data-help-group="${group}"`), `${group}: missing group section`);
-    assert.match(loader, new RegExp(`bindHelpText\\('help-group-${group}', help\\.groups\\.${group}\\)`), `${group}: missing heading binding`);
   }
   // No topic may fall outside a group, or it would render above every heading with no context.
   const grouped = html.split('data-help-group=').slice(1).join('');
   for (const id of Object.keys(helpModule.HELP_LISTS)) {
     assert.ok(grouped.includes(`id="${id}"`), `${id}: topic is not inside a group`);
   }
-  // The notification topic reuses the settings tab's own label rather than a title of its own.
-  assert.match(loader, /bindHelpText\('help-notif-title', template\.settings\.sideMenu && template\.settings\.sideMenu\.notification\)/);
   for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
     const locale = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
     for (const group of groups) {
@@ -60,18 +54,16 @@ test('every topic sits in one localized group', () => {
 test('Help facts stay aligned with the current implementation', () => {
   const helpModule = require('../../app/ui/help.js');
   const english = JSON.parse(fs.readFileSync(path.join(localeDir, 'english.json'), 'utf8'));
-  const settingsDefaults = fs.readFileSync(path.join(root, 'app', 'settings.js'), 'utf8');
+  const settings = require('../../app/settings.js');
   const mainProcess = fs.readFileSync(path.join(root, 'app', 'electron', 'init.js'), 'utf8');
   const steamParser = fs.readFileSync(path.join(root, 'app', 'parser', 'steam.js'), 'utf8');
   const userThemes = fs.readFileSync(path.join(root, 'app', 'util', 'userThemes.js'), 'utf8');
 
-  assert.match(settingsDefaults, /BACK\+START\+LEFT_SHOULDER/);
-  assert.match(settingsDefaults, /LEFT_SHOULDER\+X/);
-  assert.match(settingsDefaults, /LEFT_SHOULDER\+RIGHT_SHOULDER/);
+  assert.deepEqual(settings.DEFAULT_CONTROLLER_BINDINGS, { ...settings.DEFAULT_CONTROLLER_BINDINGS, toggleBinding: 'BACK+START+LEFT_SHOULDER', uiModeBinding: 'LEFT_SHOULDER+X', controlModeBinding: 'LEFT_SHOULDER+RIGHT_SHOULDER' });
   assert.match(mainProcess, /CommandOrControl\+Alt\+Shift\+Up/);
   assert.match(mainProcess, /CommandOrControl\+Alt\+Shift\+5/);
   // Click-through is now a setting whose default the help names.
-  assert.match(settingsDefaults, /DEFAULT_INTERACT_HOTKEY = 'Ctrl\+Alt\+Shift\+C'/);
+  assert.equal(settings.DEFAULT_INTERACT_HOTKEY, 'Ctrl+Alt+Shift+C');
   assert.match(steamParser, /DESC_RECHECK_MS = 3 \* 24 \* 60 \* 60 \* 1000/);
   assert.match(userThemes, /path\.join\(String\(userDataPath \|\| ''\), 'themes'\)/);
 

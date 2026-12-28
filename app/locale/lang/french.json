@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Où chercher les données des succès:",
+      "headline": "Où chercher les données des succès",
       "default": "Dossiers vérifiés automatiquement",
       "defaultInfo": "AW Next surveille déjà ces dossiers d’émulateurs tout seul. Rien à ajouter ni à régler ici.",
       "custom": "Tes dossiers",

@@ -70,6 +70,6 @@ test('the saved choice is applied at startup, read on save and previewed on chan
   const ui = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
   const startup = app.slice(app.indexOf('const savedTheme = '), app.indexOf("ipcRenderer.send('theme-applied')"));
   assert.match(startup, /cornerStyle\.apply\(document, cornerStyle\.isSquare\(app\.config\.general\)\)/, 'applied before the window is shown');
-  assert.match(ui, /app\.config\.general\.squareCorners = \$\('#option_squareCorners'\)\.val\(\) === 'true'/);
+  assert.match(fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8'), /id="option_squareCorners" data-setting="general\.squareCorners"/);
   assert.match(ui, /\$\('#option_squareCorners'\)\.on\('change'/);
 });

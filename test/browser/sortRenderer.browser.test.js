@@ -8,6 +8,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { sharedBrowser } = require('../helpers/chromium');
 const { functionSource } = require('../helpers/liftSource');
+const { pageLocaleScript } = require('../helpers/pageLocale');
 
 const inContext = sharedBrowser();
 
@@ -30,6 +31,7 @@ function buildHarness() {
     <div id="unlock" class="achievement-list"><div class="header"><span class="title"><i class="fas fa-unlock"></i> <span></span></span><span class="sort-ach"><button type="button" class="one-list-toggle" aria-pressed="false"></button><div class="percentage sort" role="button"></div><div class="time sort" role="button"></div></span></div><ul><li><div class="achievement" data-index="0"><div class="stats"><span class="time" data-time="1"></span></div></div></li></ul></div>
     <div id="lock" class="achievement-list"><div class="header"><span class="sort-ach"><div class="alpha sort" role="button"></div><div class="percentage sort" role="button"></div></span></div><ul></ul></div>
     <script>${jquery}</script>
+    <script>${pageLocaleScript()}</script>
     ${helpers}
     <script>
       window.profileStatsRefreshes = [];
@@ -255,13 +257,13 @@ test('the library sort menu picks, flips and clears from the keyboard and the po
       assert.equal(moved.focus, 'percent', 'the arrows move between rows');
       assert.deepEqual(picked.stored, ['percent', 'desc'], 'a new criterion starts in its own direction');
       assert.deepEqual([picked.open, picked.expanded, picked.focus], [false, 'false', 'button'], 'a pick closes and gives focus back');
-      assert.match(picked.name, /Progression : élevée → faible/);
+      assert.match(picked.name, /Progress: high → low/);
       assert.deepEqual(order, ['b', 'c', 'a', 'd'], 'the library is sorted by it');
       assert.deepEqual(flipped.stored, ['percent', 'asc'], 'the reverse button flips the checked criterion');
       assert.deepEqual([flipped.open, flipped.checked, flipped.reversed], [true, ['percent'], true], 'and leaves the menu open');
       assert.deepEqual([escaped.open, escaped.expanded, escaped.focus], [false, 'false', 'button'], 'Escape closes and returns focus');
       assert.deepEqual(cleared.stored, ['none', null], '"No sort" clears the sort');
-      assert.match(cleared.name, /Sans tri/);
+      assert.match(cleared.name, /No sort/);
     } finally {
       fs.rmSync(harnessDir, { recursive: true, force: true });
     }
@@ -405,9 +407,9 @@ test('every achievement sort button is named, active or not', { concurrency: 1, 
         return { idle, afterClick: names() };
       });
 
-      assert.deepEqual(result.idle, ['Rareté : plus rare → plus commun', 'Succès : récent → ancien']);
+      assert.deepEqual(result.idle, ['Rarity: rarest → most common', 'Achievement: newest → oldest']);
       assert.ok(result.afterClick.every(Boolean), `every button keeps a name: ${JSON.stringify(result.afterClick)}`);
-      assert.equal(result.afterClick[1], 'Succès : récent → ancien');
+      assert.equal(result.afterClick[1], 'Achievement: newest → oldest');
     } finally {
       fs.rmSync(harnessDir, { recursive: true, force: true });
     }

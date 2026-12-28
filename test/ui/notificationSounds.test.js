@@ -49,13 +49,11 @@ test('the random sound is chosen from the sound list, not from a row of its own'
   const root = path.join(__dirname, '..', '..', 'app');
   const settings = fs.readFileSync(path.join(root, 'ui', 'settings.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'view', 'app.html'), 'utf8');
-  const loader = fs.readFileSync(path.join(root, 'locale', 'loader.js'), 'utf8');
   const schema = require('../../app/util/presetSchema.js');
 
   // The row is gone, everywhere.
   assert.doesNotMatch(html, /option_overlayRandomSound/, 'the standalone random-sound row is still in app.html');
   assert.doesNotMatch(settings, /option_overlayRandomSound/, 'ui/settings.js still reads the standalone random-sound row');
-  assert.doesNotMatch(loader, /lbl-overlayRandomSound/, 'the locale loader still labels the removed row');
 
   // The sentinel can never be mistaken for a sound file.
   const sentinel = /const RANDOM_SOUND_VALUE = '([^']+)';/.exec(settings);
@@ -63,9 +61,7 @@ test('the random sound is chosen from the sound list, not from a row of its own'
   assert.doesNotMatch(sentinel[1], schema.SOUND_RE, `"${sentinel[1]}" would also validate as a sound filename`);
 
   // It is offered in the list, and labelled from the locale rather than hard-coded.
-  assert.match(settings, /sel\.append\(\$\('<option>'\)\.attr\('value', RANDOM_SOUND_VALUE\)/, 'the sound list does not offer Random');
-  assert.match(loader, /data-lang-random/, 'the Random label is never published to the sound select');
-  assert.match(settings, /data-lang-random/, 'the sound list does not read the Random label');
+  assert.match(settings, /sel\.append\(labelledOption\(RANDOM_SOUND_VALUE, 'settings\.notification\.option\.overlayRandomSound'\)\)/, 'the sound list does not offer Random');
 
   // Saving writes the flag the notification path reads, and never stores the sentinel as a filename.
   assert.match(settings, /app\.config\.overlay\.randomSound = chosenSound === RANDOM_SOUND_VALUE;/, 'picking Random no longer sets the flag');
@@ -137,5 +133,5 @@ test('the sound row can delete an imported sound and only an imported one', () =
 
   // Every rebuild of the dropdown goes through one helper, so none of them can drop "Random sound".
   assert.match(settings, /function fillSoundDropdown\(sounds, selected\)/, 'the dropdown is still rebuilt by hand in several places');
-  assert.equal(settings.match(/data-lang-random/g).length, 1, 'the Random entry is appended from more than one place');
+  assert.equal(settings.match(/labelledOption\(RANDOM_SOUND_VALUE/g).length, 1, 'the Random entry is appended from more than one place');
 });

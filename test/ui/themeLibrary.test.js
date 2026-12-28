@@ -2,8 +2,8 @@
 
 /*
   Import Theme / Export Theme in Settings, and the frame that shows a theme before it is applied.
-  The renderer is not testable in jsdom, so what these pin is the contract around it: the markup the
-  locale loader binds by id, the IPC channels the buttons call, and the rule that an imported theme
+  The renderer is not testable in jsdom, so what these pin is the contract around it: the markup, the
+  IPC channels the buttons call, and the rule that an imported theme
   is never applied by anything but the picker.
 */
 
@@ -19,7 +19,6 @@ const { parse } = require(path.join(appDir, 'node_modules', 'node-html-parser'))
 const html = fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8');
 const document = parse(html);
 const settings = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
-const loader = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
 // The main process is init.js plus the other electron/*.js files that register handlers.
 const { mainProcessSource } = require('../helpers/mainProcessSource.js');
 const main = mainProcessSource();
@@ -61,53 +60,12 @@ test('the theme card appears for every theme the app can write out', () => {
   assert.ok(picker.indexOf('refreshThemeLibraryControls()') > -1, 'the picker must refresh the card');
 });
 
-/*
-  The locale loader binds the Settings rows by nth-child, so anything added to one of those lists
-  shifts every label after it. The theme card is a sibling card bound by id instead, which is why
-  it can exist at all - and this is the test that keeps it that way.
-*/
-test('the theme card adds no row to a list the locale loader counts', () => {
-  // Scoped to the theme picker's own list: Appearance holds other cards now (Library tiles), and
-  // each is a SEPARATE .arrow-list, which is the arrangement this test exists to enforce.
-  // Its other rows (Square corners) are bound by id, which the next test checks.
+test('the theme card stands beside the theme picker, not inside its list', () => {
   const themeList = document.querySelector('#option_theme').closest('ul');
   const rows = themeList.querySelectorAll('li');
   assert.ok(rows[0].querySelector('#option_theme'), 'the theme picker is the first row');
   for (const row of rows) assert.equal(row.querySelector('#theme-library'), null, 'the theme card is not one of its rows');
-  assert.equal(document.querySelector('#theme-library').closest('ul'), null, 'the card must not be inside a bound list');
-});
-
-/*
-  Nothing in Appearance may be bound positionally. The loader translates this whole tab by id, so a
-  card added here - or a row added to one - can never shift another card's labels.
-*/
-test('every Appearance row is bound by id, never by position', () => {
-  const appearance = document.querySelector('section[data-view="appearance"]');
-
-  for (const row of appearance.querySelectorAll('.arrow-list ul li')) {
-    const label = row.querySelector('.left span[id]');
-    assert.ok(label, `an Appearance row has an unbindable label: ${row.textContent.trim().slice(0, 40)}`);
-    assert.ok(loader.includes(`#${label.getAttribute('id')}`), `${label.getAttribute('id')} is never written by the locale loader`);
-  }
-});
-
-test('every string in the theme card is bound by the locale loader', () => {
-  const bound = [
-    ['#theme-library-title', 'title'],
-    ['#theme-library-desc', 'description'],
-    ['#btn-import-theme span', 'import'],
-    ['#btn-export-theme span', 'export'],
-    ['#btn-delete-theme span', 'delete'],
-    ['#theme-preview-title', 'previewTitle'],
-    ['#theme-preview-cancel span', 'previewCancel'],
-    ['#theme-preview-apply span', 'previewApply'],
-  ];
-
-  for (const [selector, key] of bound) {
-    assert.ok(document.querySelector(selector), `${selector} is missing from app.html`);
-    assert.ok(loader.includes(`$('${selector}')`), `${selector} is not bound in loader.js`);
-    assert.ok(loader.includes(`library.${key}`), `${key} is not read by loader.js`);
-  }
+  assert.equal(document.querySelector('#theme-library').closest('ul'), null);
 });
 
 test('the preview frame is a document, not a place a theme can run something', () => {
@@ -240,11 +198,6 @@ test('the Custom theme is named by its author, in a required field', () => {
   assert.ok(field.hasAttribute('required'), 'the name is required');
   assert.ok(card.querySelector('#theme-customizer-name-label'), 'the field has no label');
   assert.ok(card.querySelector('#theme-customizer-name-hint'), 'the field has no hint to show when it is empty');
-
-  // Bound by id, so it shifts none of the nth-child bindings the locale loader counts on.
-  assert.equal(document.querySelector('#theme-customizer-name').closest('ul'), null);
-  assert.match(loader, /\$\('#theme-customizer-name-label'\)\.text/);
-  assert.match(loader, /\$\('#theme-customizer-name'\)\.attr\('placeholder'/);
   const theme = english.settings.general.theme;
   assert.ok(String(theme.customName || '').trim(), 'settings.general.theme.customName has no English value');
   assert.ok(String(theme.customNamePlaceholder || '').trim(), 'settings.general.theme.customNamePlaceholder has no English value');
@@ -261,7 +214,6 @@ test('Save writes a theme of the user own, and never overwrites one silently', (
   assert.ok(field.querySelector('#theme-customizer-name'), 'there is nowhere to name the theme');
   assert.ok(field.querySelector('#btn-save-theme'), 'Save must sit with the name it uses');
   assert.ok(field.querySelector('#theme-save-status'), 'a save says what it did');
-  assert.match(loader, /\$\('#btn-save-theme span'\)\.text/, 'the button label is not bound to the locale');
 
   // The two-step: the first call carries no policy, and only an explicit Replace calls back with one.
   assert.match(settings, /invoke\('save-theme-as', request\)/, 'the first save must not carry a policy');

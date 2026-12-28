@@ -348,15 +348,15 @@ account tokens use a separate encrypted cache.
 
 ## UI and localization
 
-The renderer is a long-lived HTML/JavaScript application. Some locale bindings depend on DOM order,
-so changing settings markup can shift text onto the wrong control even when the JSON keys are right.
-Update the view, `app/locale/loader.js` and every locale together, then run the full app suite.
+The renderer is a long-lived HTML/JavaScript application. Each element names its text with
+`data-lang` (`app/locale/labels.js`), so moving or adding a settings row touches the view and the
+locale files only. `test/core/pageLabels.test.js` fails on a name with no text in some language.
 
 The settings panel has two display modes, Simple and Advanced (`[general] interfaceMode`), decided by
 the pure module `app/util/interfaceMode.js`: the Advanced-only tabs, the `data-advanced` attribute
 for rows inside the tabs Simple keeps, and the Game Health checks Simple leaves out.
-`app/ui/settings.js` toggles the `mode-hidden` class, never removes markup, because the positional
-locale bindings would break. The mode changes no parser, watcher or stored value, and an unset or
+`app/ui/settings.js` toggles the `mode-hidden` class, never removes markup, because saving
+reads every control. The mode changes no parser, watcher or stored value, and an unset or
 unrecognized value resolves to Advanced. A new settings tab needs its `data-view` in one of the two
 lists in `interfaceMode.js`; `test/ui/interfaceMode.test.js` fails otherwise.
 

@@ -56,22 +56,22 @@ const SOURCE_GATES = ['isConsoleSystem', 'isManualGame', 'isUbisoftSource', 'isL
 
 test('playtime can be edited and reset on every game, console ones included', () => {
   // Console games once had neither entry: both sat in the PC emulator block.
-  for (const marker of ['editPlaytimeMenuItem(appid, ctxGame)', 'data-ctx-resetplaytime']) {
+  for (const marker of ['editPlaytimeMenuItem(appid, ctxGame)', "localeText('contextMenu.resetPlaytime')"]) {
     const chain = enclosingBlocks(marker);
     const gate = chain.find((line) => line.startsWith('if') && SOURCE_GATES.some((name) => line.includes(name)));
     assert.equal(gate, undefined, `${marker} is gated by: ${gate}`);
   }
-  assert.equal((source.match(/data-ctx-resetplaytime/g) || []).length, 1, 'one reset-playtime entry for all games');
+  assert.equal((source.match(/contextMenu\.resetPlaytime/g) || []).length, 1, 'one reset-playtime entry for all games');
 });
 
 test('console games get the folders and links submenus, but not the Steam caches', () => {
   // The links themselves (RPCS3 Wiki for a PS3 game) come from util/gameLinks.js, tested on its own.
-  for (const marker of ["attr('data-ctx-installloc')", "label: t('achievement-data-folders'", 'for (const link of helpLinks({']) {
+  for (const marker of ["localeText('contextMenu.openInstallLocation')", "label: t('achievement-data-folders'", 'for (const link of helpLinks({']) {
     const chain = enclosingBlocks(marker);
     assert.ok(!chain.some((line) => line.includes('isConsoleSystem')), `${marker} is hidden from console games: ${chain.slice(0, 3).join(' <- ')}`);
   }
-  assert.equal((source.match(/attr\('data-ctx-installloc'\)/g) || []).length, 1, 'one install-folder entry for all games');
-  assert.ok(enclosingBlocks("attr('data-ctx-iconcache')").some((line) => line === 'if (!isConsoleSystem) {'));
+  assert.equal((source.match(/contextMenu\.openInstallLocation/g) || []).length, 1, 'one install-folder entry for all games');
+  assert.ok(enclosingBlocks("localeText('contextMenu.openIconCache')").some((line) => line === 'if (!isConsoleSystem) {'));
 });
 
 test('manual games retain the guarded uninstall submenu', () => {

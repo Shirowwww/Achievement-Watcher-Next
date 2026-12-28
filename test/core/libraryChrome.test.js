@@ -128,19 +128,17 @@ test('every view sizes itself from the two multipliers', () => {
 test('the settings file is normalized on load, not only when the sliders move', () => {
   // options.ini stores numbers as strings and can be hand-edited, so app.config must already hold a
   // clamped number by the time the renderer reads it - the renderer never re-clamps on its own.
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const settings = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'settings.js'), 'utf8');
+  const { normalize, defaults } = require('../../app/settings.js');
+  const damaged = Object.fromEntries(libraryChrome.TOGGLES.map((toggle) => [toggle.key, 'maybe']));
+  const read = normalize({ achievement: { libraryTileScale: '99', libraryDensity: 'wide', ...damaged } }).achievement;
 
-  assert.match(settings, /libraryChrome\.normalizeTileScale\(options\.achievement\.libraryTileScale\)/);
-  assert.match(settings, /libraryChrome\.normalizeDensity\(options\.achievement\.libraryDensity\)/);
-  assert.match(settings, /for \(const toggle of libraryChrome\.TOGGLES\)/, 'the toggles must be normalized from one list');
+  assert.equal(read.libraryTileScale, libraryChrome.normalizeTileScale(99));
+  assert.equal(read.libraryDensity, 1);
   for (const toggle of libraryChrome.TOGGLES) {
-    assert.match(settings, new RegExp(`${toggle.key}: ${toggle.shownByDefault !== false}`), `${toggle.key} has no shipped default`);
+    assert.equal(read[toggle.key], toggle.shownByDefault !== false, `${toggle.key} falls back to its default`);
+    assert.equal(defaults().achievement[toggle.key], toggle.shownByDefault !== false, `${toggle.key} has no shipped default`);
   }
-  assert.match(settings, /options\.achievement\[toggle\.key\] = toggle\.shownByDefault !== false/, 'normalized to each toggle default');
-  assert.match(settings, /libraryTileScale: 1,/);
-  assert.match(settings, /libraryDensity: 1,/);
+  assert.deepEqual([defaults().achievement.libraryTileScale, defaults().achievement.libraryDensity], [1, 1]);
 });
 
 test('a number written as a string by options.ini still reads as a number', () => {

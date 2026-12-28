@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Where to look for achievement files:",
+      "headline": "Where to look for achievement files",
       "default": "Folders checked automatically",
       "defaultInfo": "AW Next already watches these emulator folders on its own. Nothing to add or change here.",
       "custom": "Your folders",

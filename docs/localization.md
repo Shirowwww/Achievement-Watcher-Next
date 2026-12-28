@@ -24,9 +24,8 @@ How AW Next is translated, what stays in English, and what a contributor has to 
 
 Anything a user reads on screen. There are three routes into the locale files:
 
-1. **Markup with a stable id or list position.** `app/view/app.html` carries English text as the
-   reference copy and `app/locale/loader.js` overwrites it for the selected language. A new row
-   needs its binding in the loader in the same change.
+1. **`data-lang="dotted.path"` in the markup.** Each element of `app/view/app.html` names its own
+   text, and `app/locale/loader.js` writes it for the selected language.
 2. **`t('slug', 'English', 'Français')`** for strings built in JavaScript: dialogs, menus, busy
    labels. The slug resolves to `dialogs.<slug>` in the locale files, which are the source of truth.
    The two literals are a safety net for a catastrophic locale failure, not a translation.
@@ -177,8 +176,9 @@ depends on: one key, one English string, wherever it appears.
 2. Add a real translation to the other 27 files. The loader would show the English text for a
    missing or empty key, but the parity tests fail on one, so a gap never ships.
 3. A `t()` slug belongs under `dialogs`. Keep the placeholder set identical to English.
-4. Markup with a position in a list needs its `nth-child` selector in `app/locale/loader.js` updated
-   in the same change. Obsolete rows are hidden, never deleted or reordered.
+4. In `app/view/app.html` the element names its text: `data-lang="settings.general.theme.name"`, or
+   `data-lang-attr="title:refreshLibrary aria-label:refreshLibrary"` for its attributes
+   (`app/locale/labels.js` lists the four forms). Text written at runtime comes from `localeText()`.
 5. A `watchdog.*` key is mirrored into `watchdog/locale.json` with `node tools/sync-watchdog-locale.js`
    (`--check` reports drift; `npm test` fails on it).
 6. Run the checks:

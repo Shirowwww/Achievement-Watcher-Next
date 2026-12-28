@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Mistä saavutustiedostoja etsitään:",
+      "headline": "Mistä saavutustiedostoja etsitään",
       "default": "Automaattisesti tarkistettavat kansiot",
       "defaultInfo": "AW Next seuraa näitä emulaattorikansioita jo itse. Tähän ei tarvitse lisätä tai muuttaa mitään.",
       "custom": "Omat kansiosi",

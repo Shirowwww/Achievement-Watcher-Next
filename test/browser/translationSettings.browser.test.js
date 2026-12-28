@@ -18,7 +18,7 @@ test('the translator picked is kept while the language is one this computer cann
     const read = await page.evaluate((code) => {
       const module = { exports: {} };
       // eslint-disable-next-line no-new-func
-      new Function('module', 'require', code)(module, () => ({ ipcRenderer: { invoke: async () => ({ ok: true }) } }));
+      new Function('module', 'require', code)(module, () => ({ localeText: (key) => key, ipcRenderer: { invoke: async () => ({ ok: true }) } }));
       const card = module.exports.createTranslationSettings(window.$, { openExternal() {}, supports: (provider, lang) => lang !== 'tchinese', formatNumber: String });
       const saved = { provider: 'local', names: true, deeplKey: '', geminiKey: '' };
       const readFor = (lang) => {

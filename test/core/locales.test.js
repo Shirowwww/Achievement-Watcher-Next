@@ -115,52 +115,13 @@ test('the Help panel is translated instead of silently copying English prose', (
   }
 });
 
-test('every template.* path referenced by the locale loader exists in the locale files', () => {
-  const loaderSrc = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'locale', 'loader.js'), 'utf8');
-  const refs = new Set();
-  const re = /\btemplate\.([A-Za-z0-9_.]+)/g;
-  let match;
-  while ((match = re.exec(loaderSrc))) refs.add(match[1]);
-  assert.ok(refs.size > 50, 'the loader must reference a meaningful set of template paths');
-  const english = JSON.parse(fs.readFileSync(path.join(localeDir, 'english.json'), 'utf8'));
-  for (const ref of refs) {
-    assert.notStrictEqual(valueAt(english, ref), undefined, `template.${ref} must exist in english.json`);
-  }
-  for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
-    const locale = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
-    for (const ref of refs) {
-      const value = valueAt(locale, ref);
-      assert.notStrictEqual(value, undefined, `${file}: template.${ref} must exist`);
-      if (typeof value === 'string') assert.ok(value.trim(), `${file}: template.${ref} must be translated`);
-    }
-  }
-});
-
-test('locale-backed menu and status labels have no embedded English fallbacks', () => {
-  const sources = [
-    path.join(__dirname, '..', '..', 'app', 'app.js'),
-    path.join(__dirname, '..', '..', 'app', 'ui', 'game.js'),
-    path.join(__dirname, '..', '..', 'app', 'ui', 'settings.js'),
-  ].map((file) => fs.readFileSync(file, 'utf8'));
-
-  for (const source of sources) {
-    assert.doesNotMatch(
-      source,
-      /attr\(['"]data-(?:ctx|lang|configured|fallback|running|done|empty|restore|err|ok|fail)[^'"\r\n]*['"]\)\s*\|\|\s*(?:['"`])[^'"`\r\n]+(?:['"`])/,
-      'a localized data attribute must not fall back to a hard-coded label'
-    );
-  }
-});
-
 test('native menus and dialogs do not bypass the locale layer', () => {
   const appSource = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'app.js'), 'utf8');
   const mainSource = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
-  const loaderSource = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'locale', 'loader.js'), 'utf8');
 
   assert.doesNotMatch(appSource, /buttons:\s*\[\s*['"]/, 'native dialog buttons must resolve through t()');
   assert.doesNotMatch(mainSource, /label:\s*['"]Reload['"]/, 'standard debug menu actions must use a localized Electron role');
   assert.doesNotMatch(mainSource, /showErrorBox\(\s*['"]/, 'startup errors must resolve through t()');
-  assert.doesNotMatch(loaderSource, /nav-group-help[^\r\n]*\|\|\s*['"]Help['"]/, 'Help navigation must use its locale value');
 });
 
 test('every t() key used in the app resolves under dialogs in every bundled locale', () => {

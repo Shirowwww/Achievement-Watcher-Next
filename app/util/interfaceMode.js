@@ -14,9 +14,8 @@ const SIMPLE = 'simple';
 const ADVANCED = 'advanced';
 const MODES = [SIMPLE, ADVANCED];
 
-// Class the renderer puts on anything Simple mode hides. Rows are hidden, never removed: the
-// settings panel is translated positionally (locale/loader.js binds `li:nth-child(n)`), so the DOM
-// order has to survive every mode switch. Same reason obsolete rows are hidden rather than deleted.
+// Class the renderer puts on anything Simple mode hides. Rows are hidden, never removed:
+// saving reads every control, shown or not.
 const HIDDEN_CLASS = 'mode-hidden';
 
 // Attribute marking a single row or card that only Simple mode hides, inside a tab it still shows.

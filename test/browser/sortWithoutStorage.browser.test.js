@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { sharedBrowser } = require('../helpers/chromium');
+const { pageLocaleScript } = require('../helpers/pageLocale');
 
 const inContext = sharedBrowser();
 const app = path.join(__dirname, '..', '..', 'app');
@@ -51,6 +52,7 @@ for (const [name, breakStorage] of Object.entries(STORAGE)) {
       page.on('request', (request) => request.respond({ contentType: 'text/html', body: PAGE }));
       await page.goto('https://app.test/');
       await page.evaluate(breakStorage);
+      await page.addScriptTag({ content: pageLocaleScript() });
       for (const file of SCRIPTS) await page.addScriptTag({ content: fs.readFileSync(path.join(app, file), 'utf8') });
       const result = await page.evaluate(async () => {
         const attempt = (run) => {

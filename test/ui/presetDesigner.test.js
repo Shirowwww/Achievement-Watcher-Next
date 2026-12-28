@@ -24,6 +24,9 @@ const localeDir = path.join(appRoot, 'locale', 'lang');
 
 const valueAt = (object, dotted) => dotted.split('.').reduce((node, key) => (node == null ? node : node[key]), object);
 
+// Where the page's labels of this tab live in the locale files.
+const WORDING = 'settings.notification.option.designer.';
+
 test('the designer has a tab of its own, listed under Notification', () => {
   assert.ok(designer, 'no preset designer section');
 
@@ -47,11 +50,7 @@ test('the designer has a tab of its own, listed under Notification', () => {
   assert.ok(interfaceMode.SIMPLE_VIEWS.includes('presets'));
   assert.ok(interfaceMode.isViewVisible('presets', interfaceMode.SIMPLE));
 
-  // Every label in the tab, including both card headers and the nav entry, is bound in one pass.
-  const loader = fs.readFileSync(path.join(appRoot, 'locale', 'loader.js'), 'utf8');
-  assert.match(loader, /\$\("#settings \.content\[data-view='presets'\] \[data-lang\]"\)\.each/);
-  // The side menu gets a label of its own: the card title is twice as long as anything else there.
-  assert.match(loader, /\$\("#settingNav li\[data-view='presets'\] span"\)\.text\(clear\(template\.settings\.sideMenu\.presets\)\)/);
+  // The side menu has its own column width, so its label has to stay short.
   for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
     const localeSettings = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8')).settings;
     const label = localeSettings.sideMenu.presets;
@@ -248,7 +247,7 @@ test('dropdowns offer exactly the values the schema accepts', () => {
 });
 
 test('every label in the designer resolves in every bundled locale', () => {
-  const keys = designer.querySelectorAll('[data-lang]').map((node) => node.getAttribute('data-lang'));
+  const keys = designer.querySelectorAll(`[data-lang^="${WORDING}"]`).map((node) => node.getAttribute('data-lang').slice(WORDING.length));
   assert.ok(keys.length > 90, 'the designer should be fully labelled from the locale');
   // Every property, group and dropdown value is named.
   for (const property of schema.PRESET_PROPERTIES) {
@@ -267,25 +266,13 @@ test('every label in the designer resolves in every bundled locale', () => {
       assert.equal(typeof value, 'string', `${file}: designer.${key} is missing`);
       assert.ok(value.trim(), `${file}: designer.${key} must be translated`);
     }
-    // The runtime-worded controls the loader parks on data attributes.
-    for (const key of ['create', 'update', 'editNew', 'namePlaceholder', 'errName', 'created', 'updated', 'loaded', 'deleted', 'renamed', 'imported', 'importedOnly', 'exported', 'resetDone', 'failed', 'value.appSound']) {
-      assert.ok(String(valueAt(block, key) || '').trim(), `${file}: designer.${key} must be translated`);
-    }
-    // ...and the two whose label is an attribute rather than the element's text.
-    for (const attribute of ['data-lang-placeholder', 'data-lang-title']) {
-      for (const node of designer.querySelectorAll(`[${attribute}]`)) {
-        const key = node.getAttribute(attribute);
-        assert.ok(String(valueAt(block, key) || '').trim(), `${file}: designer.${key} must be translated`);
-      }
-    }
   }
 });
 
 /*
   The control panel is nine groups and sixty-odd properties, so it needs a way through it. What is
-  asserted here is the part that can silently rot: the controls exist, the loader labels them, and
-  the filter hides rather than moves - the designer is bound by id and by position, so a filter that
-  reordered anything would break the locale and the schema parity at once.
+  asserted here is the part that can silently rot: the controls exist, and the filter hides
+  rather than moves.
 
   There used to be a chip per group above the group headers as well. It was a third route to the
   same nine sections, sitting directly on top of the nine headers it scrolled to, and every one of
@@ -300,9 +287,9 @@ test('the control panel can be searched and stepped back', () => {
 
   // The two icon-only buttons say what they are to a screen reader and on hover.
   for (const id of ['btn-preset-undo', 'btn-preset-redo']) {
-    assert.ok(designer.querySelector(`#${id}`).getAttribute('data-lang-title'), `#${id} has no label`);
+    assert.ok(designer.querySelector(`#${id}`).getAttribute('data-lang-attr')?.startsWith(`title:${WORDING}`), `#${id} has no label`);
   }
-  assert.equal(designer.querySelector('#pd-search').getAttribute('data-lang-placeholder'), 'search');
+  assert.equal(designer.querySelector('#pd-search').getAttribute('data-lang-attr'), `placeholder:${WORDING}search`);
 
   // Both mechanics live in one module, driven against this markup by the browser test rather than
   // written inline where only a source match could check them.
@@ -462,29 +449,13 @@ test('scale and position are mirrored from the app settings, never duplicated', 
   assert.match(designerJs, /\$\('#option_overlayScale'\)\.val\(String\(\$\(this\)\.val\(\)\)\)\.change\(\)/);
 });
 
-// The designer reports what it just did through one element, #pd-status, reading each message off
-// a data attribute the locale loader is supposed to have put there. Nothing connects the two ends:
-// an unbound message resolves to '' and the status still renders - picking "Slate" once printed a
-// bare green "Slate" with no explanation, and "Surprise me" reported nothing at all.
-test('every #pd-status message the designer reads is bound by the locale loader', () => {
-  const loaderJs = fs.readFileSync(path.join(appRoot, 'locale', 'loader.js'), 'utf8');
-
-  const read = new Set([...designerJs.matchAll(/\$\('#pd-status'\)\s*\.attr\('(data-[\w-]+)'/g)].map((m) => m[1]));
-  const statusBinding = loaderJs.slice(loaderJs.indexOf("$('#pd-status')"));
-  const bound = new Set([...statusBinding.slice(0, statusBinding.indexOf(';')).matchAll(/\.attr\('(data-[\w-]+)'/g)].map((m) => m[1]));
-
-  assert.ok(read.size >= 10, `expected the designer to read several status messages, saw ${read.size}`);
-  const unbound = [...read].filter((name) => !bound.has(name));
-  assert.deepEqual(unbound, [], `these #pd-status messages are read but never localized: ${unbound.join(', ')}`);
-});
-
 test('a progress popup drawn without its bar can have it added back from the layout editor', () => {
   const adder = designer.querySelector('.pd-cv-add #pd-cv-add-progress');
   assert.ok(adder, 'no progress bar button among the additions');
   assert.ok(adder.hasAttribute('hidden'), 'the button shows before the editor decides it applies');
   // Not one of the item adders: it switches the design's own bar on rather than adding an item.
   assert.equal(adder.getAttribute('data-cv-add'), undefined);
-  assert.equal(adder.querySelector('[data-lang]').getAttribute('data-lang'), 'canvas.part.progress');
+  assert.equal(adder.querySelector('[data-lang]').getAttribute('data-lang'), `${WORDING}canvas.part.progress`);
   const toggle = designer.querySelector('.pd-field[data-key="showProgress"] select#pd-showProgress');
   assert.ok(toggle, 'the bar it switches on has no control');
   assert.equal(toggle.parentNode.getAttribute('data-states'), 'progress');

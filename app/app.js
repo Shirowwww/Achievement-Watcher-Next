@@ -213,6 +213,7 @@ const { parseUnlockTimeSeconds } = require(path.join(appPath, 'util/unlockTime.j
 const counterUnit = require(path.join(appPath, 'util/counterUnit.js'));
 const links = require(path.join(appPath, 'util/links.js'));
 const { localeText } = require(path.join(appPath, 'locale/t.js'));
+const { setLabel } = require(path.join(appPath, 'locale/labels.js'));
 // `t` and `escapeHtml` come from ui/settings.js; classic scripts share their lexical scope.
 let debug = new (require(path.join(appPath, 'util/logger.js')))({
   console: isDev,
@@ -430,9 +431,7 @@ function renderProfileStats(stats, { animate = false } = {}) {
   const values = [String(stats.totalUnlocked), trophies ? String(stats.total) : `${stats.completed}/${stats.total}`, String(stats.average)];
   $('#profile-completion-average').attr('data-scope', completionScopeText(stats.started));
   const nodes = profileStatsElements();
-  const gamesLabel = nodes.stats.find('li:nth-child(2) span:eq(1)')[0];
-  const gamesText = localeText(trophies ? 'profileChips.games' : 'profileChips.perfectGames');
-  if (gamesLabel && gamesText && gamesLabel.textContent !== gamesText) gamesLabel.textContent = gamesText;
+  setLabel(document.getElementById('profile-games-label'), trophies ? 'profileChips.games' : 'profileChips.perfectGames');
   nameCompactChips();
   const pending = $('#home').hasClass('library-pending');
   let changed = false;
@@ -823,7 +822,7 @@ function psnPlatinumRow(game, baseGroup) {
     : '';
   // The same figure as a platinum tied to an achievement: grade, then the share of players.
   const communityHtml = `<div class="community"><i class="fab fa-playstation"></i> <span class="data">${escapeHtml(trophyLabels().platinum)}</span> <span class="global-stat">${escapeHtml(
-    $('#achievement .achievements').data('lang-globalStat') || ''
+    localeText('globalStat')
   )}</span></div>`;
   const html = `<li>
       <div class="achievement psn-platinum ps-trophy rare rarity-platinum" data-trophy="platinum" data-index="-1"${groupAttr} data-achieved="${achieved ? 1 : 0}">
@@ -5569,7 +5568,7 @@ ipcRenderer.on('reset-watchdog-status', () => {
 });
 
 // Accessible names must be derived, not authored: Settings rows label controls with a neighbouring
-// <span> instead of <label> (i18n is positional, markup can't change). Re-run on every language change.
+// <span> instead of <label>. Re-run on every language change.
 window.refreshAccessibleNames = () => {
   document.documentElement.lang = intlFormat.toBcp47(uiLang()) || 'en';
   applyExternalLinks();
@@ -7445,7 +7444,7 @@ var app = {
             emulatorMenu.append(
               new MenuItem({
                 icon: menuIcon('file-text.png'),
-                label: $('#game-list').attr('data-ctx-crackfix') || '',
+                label: localeText('contextMenu.crackfix'),
                 async click() {
                   // Hoisted so the catch's "pixeldrain captcha → apply a manually-downloaded file" flow
                   // can reach the resolved game / fix / install dir.
@@ -7883,7 +7882,7 @@ var app = {
           manageItems.push(
             new MenuItem({
               icon: menuIcon('cross.png'),
-              label: $('#game-list').attr('data-contextMenu0'),
+              label: localeText('removeFromList'),
               click: () => removeGamesFromLibrary([appid]),
             })
           );
@@ -8143,7 +8142,7 @@ var app = {
             editPlaytimeMenuItem(appid, ctxGame),
             editLastPlayedMenuItem(appid, ctxGame),
             new MenuItem({
-              label: $('#game-list').attr('data-ctx-resetplaytime') || '',
+              label: localeText('contextMenu.resetPlaytime'),
               async click() {
                 if (!confirmPlaytimeReset(appid, ctxGame)) return;
                 self.css('pointer-events', 'none');
@@ -8158,8 +8157,8 @@ var app = {
             progressMenu.append(
               new MenuItem({
                 label: progressMute.isMuted(appid)
-                  ? $('#game-list').attr('data-ctx-unmuteprogress') || ''
-                  : $('#game-list').attr('data-ctx-muteprogress') || '',
+                  ? localeText('contextMenu.unmuteProgress')
+                  : localeText('contextMenu.muteProgress'),
                 click(item) {
                   saveGameChoice(item.label, () => progressMute.toggle(appid));
                 },
@@ -8269,7 +8268,7 @@ var app = {
               if (!isManualGame) emulatorMenu.append(
                 new MenuItem({
                   icon: menuIcon('image.png'),
-                  label: $('#game-list').attr('data-contextMenu1'),
+                  label: localeText('buildIconPrefetchCache'),
                   async click() {
                     self.css('pointer-events', 'none');
                     self.addClass('wait');
@@ -8298,7 +8297,7 @@ var app = {
             emulatorMenu.append(
               new MenuItem({
                 icon: menuIcon('file-text.png'),
-                label: $('#game-list').attr('data-ctx-genjson') || '',
+                label: localeText('contextMenu.generateAchievementsJson'),
                 async click() {
                   self.css('pointer-events', 'none');
                   try {
@@ -8368,7 +8367,7 @@ var app = {
             emulatorMenu.append(
               new MenuItem({
                 icon: menuIcon('file-text.png'),
-                label: $('#game-list').attr('data-ctx-diagnose') || '',
+                label: localeText('contextMenu.diagnose'),
                 async click() {
                   try {
                     const game = gameList.find((g) => g.appid == appid);
@@ -8398,7 +8397,7 @@ var app = {
               emulatorMenu.append(
                 new MenuItem({
                   icon: menuIcon('folder-open.png'),
-                  label: $('#game-list').attr('data-ctx-backupgbe') || '',
+                  label: localeText('contextMenu.backupGBE'),
                   async click() {
                     try {
                       const picked = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
@@ -8447,7 +8446,7 @@ var app = {
               emulatorMenu.append(
                 new MenuItem({
                   icon: menuIcon('redo-alt.png'),
-                  label: $('#game-list').attr('data-ctx-restoregbe') || '',
+                  label: localeText('contextMenu.restoreGBE'),
                   async click() {
                     try {
                       let backup = findLatestGbeBackup({ ...backupGame, appid });
@@ -8517,7 +8516,7 @@ var app = {
               emulatorMenu.append(
                 new MenuItem({
                   icon: menuIcon('cross.png'),
-                  label: $('#game-list').attr('data-ctx-removeawconfig') || '',
+                  label: localeText('contextMenu.removeAwConfig'),
                   async click() {
                     try {
                       const dirs = gbeSteamSettingsDirsFor(backupGame);
@@ -8604,8 +8603,8 @@ var app = {
                   label: replacingCrack
                     ? t('replace-crack-menu', 'Replace the crack with the emulator fix…', 'Remplacer le crack par le fix émulateur…')
                     : (gbeExistingFix
-                        ? $('#game-list').attr('data-ctx-reinstallgbe') || $('#game-list').attr('data-ctx-installgbe')
-                        : $('#game-list').attr('data-ctx-installgbe')) || '',
+                        ? localeText('contextMenu.reinstallGBE')
+                        : localeText('contextMenu.installGBE')),
                   async click(menuItem) {
                     if (menuItem) gbeInstallItem = menuItem;
                     let fixRecord = null;
@@ -9050,7 +9049,7 @@ var app = {
               if (!isManualGame) emulatorMenu.append(
                 new MenuItem({
                   icon: menuIcon('file-text.png'),
-                  label: $('#game-list').attr('data-ctx-removedrm') || '',
+                  label: localeText('contextMenu.removeDRM'),
                   async click() {
                     try {
                       const game = gameList.find((g) => g.appid == appid);
@@ -9179,9 +9178,7 @@ var app = {
               emulatorMenu.append(
                 new MenuItem({
                   icon: menuIcon('file-text.png'),
-                  label:
-                    $('#game-list').attr('data-ctx-installuplayr2') ||
-                    t('apply-emulator-fix-uplay-r2', 'Apply the Ubisoft achievement fix…', 'Appliquer le correctif de succès Ubisoft…'),
+                  label: t('apply-emulator-fix-uplay-r2', 'Apply the Ubisoft achievement fix…', 'Appliquer le correctif de succès Ubisoft…'),
                   async click() {
                     try {
                       const game = gameList.find((g) => g.appid == appid);
@@ -9246,9 +9243,7 @@ var app = {
               emulatorMenu.append(
                 new MenuItem({
                   icon: menuIcon('file-text.png'),
-                  label:
-                    $('#game-list').attr('data-ctx-diagnoseuplayr2') ||
-                    t('diagnose-uplay-r2-setup', 'Diagnose Uplay R1/R2 setup', 'Diagnostiquer la configuration Uplay R1/R2'),
+                  label: t('diagnose-uplay-r2-setup', 'Diagnose Uplay R1/R2 setup', 'Diagnostiquer la configuration Uplay R1/R2'),
                   async click() {
                     try {
                       const game = gameList.find((g) => g.appid == appid);
@@ -9315,9 +9310,7 @@ var app = {
                   emulatorMenu.append(
                     new MenuItem({
                       icon: menuIcon('redo-alt.png'),
-                      label:
-                        $('#game-list').attr('data-ctx-restoreuplayr2') ||
-                        t('restore-uplay-r2-config', 'Restore the previous Uplay R1/R2 configuration…', 'Restaurer la configuration Uplay R1/R2 précédente…'),
+                      label: t('restore-uplay-r2-config', 'Restore the previous Uplay R1/R2 configuration…', 'Restaurer la configuration Uplay R1/R2 précédente…'),
                       async click() {
                         await restoreUplayR2Backup(restoreDir, appid);
                       },
@@ -9397,7 +9390,7 @@ var app = {
             folderMenu.append(
               new MenuItem({
                 icon: menuIcon('folder-open.png'),
-                label: $('#game-list').attr('data-ctx-installloc') || '',
+                label: localeText('contextMenu.openInstallLocation'),
                 click() {
                   remote.shell.openPath(gameForDir.gameDir);
                 },
@@ -9471,7 +9464,7 @@ var app = {
             cacheMenu.append(
               new MenuItem({
                 icon: menuIcon('folder-open.png'),
-                label: $('#game-list').attr('data-ctx-iconcache') || '',
+                label: localeText('contextMenu.openIconCache'),
                 click() {
                   remote.shell.openPath(appIconCacheDir(getUserDataPath(), catalogAppid || appid));
                 },
@@ -9480,7 +9473,7 @@ var app = {
             cacheMenu.append(
               new MenuItem({
                 icon: menuIcon('folder-open.png'),
-                label: $('#game-list').attr('data-ctx-dbcache') || '',
+                label: localeText('contextMenu.openDbCache'),
                 click() {
                   remote.shell.showItemInFolder(
                     path.join(getUserDataPath(), 'steam_cache', 'schema', `${app.config.achievement.lang}`, `${catalogAppid || appid}.db`)
@@ -9522,7 +9515,6 @@ var app = {
           // Uninstall (opt-in via Settings > General): Steam only when the client confirms the AppID,
           // otherwise a real local uninstaller or recoverable Recycle Bin removal. Removing the AW entry stays separate.
           if (app.config?.general?.uninstallContextMenu !== false) {
-            const uninstallCtx = $('#game-list');
             const uninstallGame = gameList.find((g) => g.appid == appid);
             // A ROM's folder is wherever the file was saved, Downloads often: only the file itself goes.
             const uninstallRom = uninstallGame && uninstallGame.romPath ? uninstallGame.romPath : null;
@@ -9542,7 +9534,7 @@ var app = {
                 uninstallMenu.append(
                   new MenuItem({
                     icon: menuIcon('steam.png'),
-                    label: uninstallCtx.attr('data-ctx-uninstall-steam') || (t('uninstall-via-steam', 'Uninstall via Steam…', 'Désinstaller via Steam…')),
+                    label: localeText('contextMenu.uninstallViaSteam'),
                     async click() {
                       const gameName = gameList.find((g) => g.appid == appid)?.name || String(appid);
                       const confirm = await remote.dialog.showMessageBox(remote.getCurrentWindow(), {
@@ -9599,7 +9591,7 @@ var app = {
                 uninstallMenu.append(
                   new MenuItem({
                     icon: menuIcon('file-text.png'),
-                    label: uninstallCtx.attr('data-ctx-uninstall-run') || (t('run-game-uninstaller', 'Run game uninstaller…', 'Lancer le désinstalleur du jeu…')),
+                    label: localeText('contextMenu.runUninstaller'),
                     async click() {
                       const gameName = gameList.find((g) => g.appid == appid)?.name || String(appid);
                       const confirm = await remote.dialog.showMessageBox(remote.getCurrentWindow(), {
@@ -9694,9 +9686,7 @@ var app = {
                 uninstallMenu.append(
                   new MenuItem({
                     icon: menuIcon('folder-open.png'),
-                    label:
-                      uninstallCtx.attr('data-ctx-uninstall-delete') ||
-                      (t('delete-game-folder-recycle-bin', 'Delete game folder (Recycle Bin)…', 'Supprimer le dossier du jeu (Corbeille)…')),
+                    label: localeText('contextMenu.deleteFolder'),
                     async click() {
                       const gameName = gameList.find((g) => g.appid == appid)?.name || String(appid);
                       const confirm = await remote.dialog.showMessageBox(remote.getCurrentWindow(), {
@@ -9846,7 +9836,7 @@ var app = {
               manageItems.push(
                 new MenuItem({
                   icon: menuIcon('cross.png'),
-                  label: uninstallCtx.attr('data-ctx-uninstall-group') || (t('uninstall', 'Uninstall', 'Désinstaller')),
+                  label: localeText('contextMenu.uninstallGroup'),
                   submenu: uninstallMenu,
                 })
               );
@@ -9855,7 +9845,7 @@ var app = {
 
           // Native Electron menu labels treat a lone "&" as an accelerator marker (swallowed at
           // render time), so it's doubled here; locale strings keep the single "&" since they're also used in HTML.
-          const groupLabel = (attribute) => ($('#game-list').attr(attribute) || '').replace(/&/g, '&&');
+          const groupLabel = (key) => localeText(`contextMenu.${key}`).replace(/&/g, '&&');
           if (playtimeItems.length) {
             if (progressMenu.items.length) progressMenu.append(new MenuItem({ type: 'separator' }));
             for (const item of playtimeItems) progressMenu.append(item);
@@ -9871,12 +9861,12 @@ var app = {
           if (emulatorMenu.items.length && !interfaceIsSimple() && isPcSource(ctxGame))
             menu.append(
               new MenuItem({
-                label: isUbisoftSource ? 'Ubisoft Connect' : groupLabel('data-ctx-group-emulator'),
+                label: isUbisoftSource ? 'Ubisoft Connect' : groupLabel('groupEmulator'),
                 submenu: emulatorMenu,
               })
             );
-          if (folderMenu.items.length) menu.append(new MenuItem({ label: groupLabel('data-ctx-group-folders'), submenu: folderMenu }));
-          if (linkMenu.items.length) menu.append(new MenuItem({ label: groupLabel('data-ctx-group-links'), submenu: linkMenu }));
+          if (folderMenu.items.length) menu.append(new MenuItem({ label: groupLabel('groupFolders'), submenu: folderMenu }));
+          if (linkMenu.items.length) menu.append(new MenuItem({ label: groupLabel('groupLinks'), submenu: linkMenu }));
 
           // Cover art management (re-download / alternate AppID / local image)
           const coverGame = gameList.find((g) => g.appid == appid);
@@ -10034,7 +10024,7 @@ var app = {
                 })
               );
             }
-            menu.append(new MenuItem({ label: groupLabel('data-ctx-group-cover'), submenu: coverMenu }));
+            menu.append(new MenuItem({ label: groupLabel('groupCover'), submenu: coverMenu }));
             menu.append(new MenuItem({ label: t('manual-game-platform', 'Platform', 'Plateforme'), submenu: platformMenuFor(coverGame) }));
           }
 
@@ -10311,15 +10301,12 @@ var app = {
       unlock.empty();
       lock.empty();
 
-      const hiddenDescLabel = $('#lock').data('lang-hiddenDesc') || 'Hidden description';
+      const hiddenDescLabel = localeText('hiddenDescriptionPlaceholder');
 
       // Every lookup below used to run once per achievement: a jQuery selector plus a data() parse,
       // a locale lookup and a file URL rebuild, several hundred times before a single row was shown.
-      const globalStatLabel = $('#achievement .achievements').data('lang-globalStat');
-      const manualTitle = escapeHtml(
-        $('#achievement .achievement-list').attr('data-lang-manualUnlocked') ||
-          t('manuallyUnlocked', 'Manually unlocked', 'Débloqué manuellement')
-      );
+      const globalStatLabel = localeText('globalStat');
+      const manualTitle = escapeHtml(localeText('contextMenu.manualUnlocked'));
       const loadingIcon = cssUrl(pathToFileURL(path.join(appPath, 'resources/img/loading.gif')).href);
       // A source with no picture of its own for a locked achievement repeats the unlocked one, or has
       // none: that picture is greyed while locked, as Steam's locked pictures are.
@@ -10572,8 +10559,8 @@ var app = {
         let template = `
               <li>
                 <div class="notice">
-                  <p>${$('#unlock').data('lang-noneUnlocked')}</p>
-                  <p class="notice-aside">${$('#unlock').data('lang-noneUnlockedHint')} <a href="${links.docs('troubleshooting', uiLang())}" target="_blank">${$('#unlock').data('lang-troubleshoot')} ↗</a></p>
+                  <p>${localeText('noneUnlocked')}</p>
+                  <p class="notice-aside">${localeText('noneUnlockedHint')} <a href="${links.docs('troubleshooting', uiLang())}" target="_blank">${localeText('settings.help.troubleshootTitle')} ↗</a></p>
                   </div>
               </li>`;
         // Above the locked rows the one-list mode may already have moved here (ui/sort.js).

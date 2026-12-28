@@ -187,7 +187,6 @@ test('turning automatic repair on says what to expect from the antivirus first',
 test('a setting that was already on gets the warning once, when it acts', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'app.js'), 'utf8');
   const achievements = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'parser', 'achievements.js'), 'utf8');
-  const settingsJs = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'settings.js'), 'utf8');
   const settingsUi = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'ui', 'settings.js'), 'utf8');
 
   // Every automatic write into a game folder announces itself and obeys a no.
@@ -202,7 +201,7 @@ test('a setting that was already on gets the warning once, when it acts', () => 
   assert.match(app, /app\.config\.emulator\.autoApplyNotice === true\) return true;/, 'never a second time, and the repair still runs');
   assert.match(app, /if \(!keepOn\) app\.config\.emulator\.autoApplyNewGames = false;/, 'turning it off has to stick');
   // Absent means "not yet told", and the Settings confirmation counts as told.
-  assert.match(settingsJs, /typeof options\.emulator\.autoApplyNotice !== 'boolean'\) options\.emulator\.autoApplyNotice = false;/);
+  assert.equal(require('../../app/settings.js').normalize({ emulator: { autoApplyNewGames: true } }).emulator.autoApplyNotice, false);
   assert.match(settingsUi, /app\.config\.emulator\.autoApplyNotice = true;/);
 });
 

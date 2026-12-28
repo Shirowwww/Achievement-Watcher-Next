@@ -65,10 +65,7 @@ test('uninstalling with "delete my data" removes our folders and spares the 1.6.
   assert.doesNotMatch(nsh, /RMDir \/r "\$APPDATA\\Achievement Watcher"/, 'the 1.6.8 folder belongs to another application and must survive');
 });
 
-test('the Settings About block is compact and matches what the locale loader binds', () => {
-  // app/locale/loader.js still addresses the first row purely by position. Reordering it without
-  // updating those selectors shifts every label silently - the labels are not defaulted in markup,
-  // so a mismatch ships as blank text rather than as an error.
+test('the Settings About block is compact and names the product', () => {
   const root = htmlParser.parse(appHtml);
   const notice = root.querySelector('#settings .footer .notice');
   assert.ok(notice, 'the Settings About block must exist');
@@ -79,15 +76,12 @@ test('the Settings About block is compact and matches what the locale loader bin
   const brand = rows[0].querySelector('.notice-brand');
   assert.ok(brand, 'the row names the product');
   assert.equal(brand.text.trim(), 'Achievement Watcher Next');
-  // The brand must not be a <span>: the loader indexes spans in this row by position.
-  assert.equal(brand.rawTagName, 'strong', 'the product name must not shift the span indices the loader uses');
   assert.equal(rows[0].querySelectorAll('span').length, 3, 'the row keeps: version label, version number, update status');
 
   // The repository link text is user-facing, so it must not spell out the old project slug.
   assert.doesNotMatch(notice.text, /achievement-watcher-3\.0/i, 'the About block must not show the old repository slug');
 
-  // The upstream credits live at the foot of the Advanced tab now, bound by id rather than by
-  // position - so this block can grow or shrink again without touching them.
+  // The upstream credits live at the foot of the Advanced tab now.
   const lineageRow = root.querySelector('#advanced-lineage');
   assert.ok(lineageRow, 'the lineage must still be credited somewhere');
   const lineage = lineageRow.querySelectorAll('a');
@@ -98,12 +92,6 @@ test('the Settings About block is compact and matches what the locale loader bin
   assert.equal(lineage[1].getAttribute('data-aw-link'), 'upstream.fork', 'the fork link');
   assert.ok(!lineage[2].getAttribute('data-aw-link'), 'the localized "Original" label slot');
   assert.equal(lineage[3].getAttribute('data-aw-link'), 'upstream.original', 'the original project link');
-
-  const loader = read('app', 'locale', 'loader.js');
-  assert.match(loader, /#lineage-fork-label'\)\.text\(clear\(template\.settings\.common\.fork\)\)/, 'Fork is bound by id');
-  assert.match(loader, /#lineage-original-label'\)\.text\(clear\(template\.settings\.common\.original\)\)/, 'Original is bound by id');
-  assert.doesNotMatch(loader, /notice p:nth-child\(2\)/, 'nothing may still bind the removed second About row');
-  assert.doesNotMatch(loader, /notice p:nth-child\(3\)/, 'the third About row is gone; nothing may still bind it');
 });
 
 test('no stale product branding is left in the localized UI', () => {
@@ -147,8 +135,7 @@ test('help links point at this project, not the upstream wiki', () => {
   assert.doesNotMatch(links.troubleshooting, /\/blob\/main\/docs\//, 'in-app help must not link into the repository docs folder');
 
   // Its label is localized rather than the old hard-coded "Wiki".
-  assert.match(appJs, /data\('lang-troubleshoot'\)/, 'the link label must come from the locale');
-  assert.match(read('app', 'locale', 'loader.js'), /'lang-troubleshoot', clear\(template\.settings\.help\.troubleshootTitle\)/, 'the loader must supply that label');
+  assert.match(appJs, /localeText\('settings\.help\.troubleshootTitle'\)\} ↗/, 'the link label must come from the locale');
 
   // The sentence in front of the link has to stand on its own now: it used to run into the label
   // ("...section of the" + "Wiki"), which only read correctly because the label was a noun.

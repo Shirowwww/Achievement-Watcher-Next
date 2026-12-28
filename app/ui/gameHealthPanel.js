@@ -35,8 +35,7 @@ function ghUsesGenerator() {
   return !!(app.config && app.config.emulator && app.config.emulator.steamSettingsMode === 'advanced');
 }
 
-// Tab labels re-applied on every open, not once at startup: the panel outlives a language change,
-// and locale/loader.js doesn't know about these tabs, so a one-shot binding would freeze them.
+// Tab labels re-applied on every open, not once at startup: the panel outlives a language change.
 function applyGameConfigTabLabels() {
   $('#game-config-tab-health').text(t('game-config-tab-health', 'Health', 'État'));
   $('#game-config-tab-exe').text(t('game-config-tab-exe', 'Executable', 'Exécutable'));

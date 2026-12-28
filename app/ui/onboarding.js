@@ -380,10 +380,7 @@ const onboardingLibrary = require(path.join(appPath, 'util/libraryRefresh.js'));
   }
 
   function enabledSourceCount() {
-    return SOURCE_ROWS.filter((row) => {
-      const raw = $(`#onboard-src-${row.key}`).val();
-      return row.tri ? (parseInt(raw, 10) || 0) > 0 : boolValue(raw);
-    }).length;
+    return SOURCE_KEYS.filter((key) => Boolean(chosenSource(key))).length;
   }
 
   function updateSourcesCount() {
@@ -719,67 +716,37 @@ const onboardingLibrary = require(path.join(appPath, 'util/libraryRefresh.js'));
     }
   }
 
-  /*
-    The sources step. Each key is a real achievement_source setting, so the labels and descriptions
-    are read straight from the Settings translations rather than duplicated: a brand name needs no
-    translation, and every description here is already carried by all 28 locales.
-
-    `tri` marks the sources that store a numbered level (util/sourceLevels.js) instead of a boolean;
-    their lists match the Settings ones value for value, so a saved level always shows as itself.
-  */
-  const SOURCE_ROWS = [
-    { key: 'legitSteam', tri: true, fallback: 0 },
-    { key: 'xboxPc', tri: true, fallback: 2 },
-    { key: 'epicOfficial', tri: true, fallback: 2 },
-    { key: 'gogOfficial', tri: true, fallback: 2 },
-    { key: 'ubisoftOfficial', tri: true, fallback: 3 },
-    { key: 'ea', tri: true, fallback: 2 },
-    { key: 'rockstarOfficial', fallback: true },
-    { key: 'steamEmu', fallback: true },
-    { key: 'greenLuma', fallback: true },
-    { key: 'lumaPlay', fallback: true },
-    { key: 'runeUplay', fallback: true },
-    { key: 'socialClub', fallback: true },
-    { key: 'gog', fallback: true },
-    { key: 'epic', fallback: true },
-    { key: 'rpcs3', fallback: true },
-    { key: 'shadps4', fallback: true },
-    { key: 'kytyps5', fallback: true },
-    { key: 'ps5recomp', fallback: true },
-    { key: 'ps4recomp', fallback: true },
-    { key: 'ps3recomp', fallback: true },
-    { key: 'x360recomp', fallback: true },
-    { key: 'xenia', fallback: true },
-    { key: 'trophynx', fallback: true },
-    { key: 'switchEmu', fallback: true },
-    { key: 'xlln', fallback: true },
-    { key: 'markerpatch', fallback: true },
-    { key: 'madnesspatch', fallback: true },
-    { key: 'pcports', fallback: true },
-    { key: 'retroAchievements', fallback: true },
-    { key: 'psnLibrary', fallback: true },
-    { key: 'importCache', fallback: true },
-  ];
+  // The sources step: each list of the page is named after its achievement_source setting, and its
+  // description is read straight from the Settings translations.
+  const SOURCE_KEYS = $('#onboarding select[id^="onboard-src-"]')
+    .map((_, select) => select.id.slice('onboard-src-'.length))
+    .get();
+  const SOURCE_DEFAULTS = settings.defaults().achievement_source;
+  // A level is stored as a number, an on/off as a boolean.
+  const chosenSource = (key) => {
+    const raw = $(`#onboard-src-${key}`).val();
+    return typeof SOURCE_DEFAULTS[key] === 'number' ? parseInt(raw, 10) || 0 : boolValue(raw);
+  };
 
   function translateSourceRows(t) {
     const settingsSource = t.sourceText || {};
     const levelLabels = onboardingSourceLevels.levelLabels(settingsSource);
-    for (const row of SOURCE_ROWS) {
-      const entry = settingsSource[row.key] || {};
-      $(`#onboard-src-${row.key}-hint`).text(entry.description || '');
-      const levels = onboardingSourceLevels.STORE_LEVELS[row.key];
+    for (const key of SOURCE_KEYS) {
+      const entry = settingsSource[key] || {};
+      $(`#onboard-src-${key}-hint`).text(entry.description || '');
+      const levels = onboardingSourceLevels.STORE_LEVELS[key];
       if (levels) {
         // The same scale and words as the store rows in Settings > Sources.
-        for (const [value, level] of levels) $(`#onboard-src-${row.key} option[value='${value}']`).text(levelLabels[level]);
+        for (const [value, level] of levels) $(`#onboard-src-${key} option[value='${value}']`).text(levelLabels[level]);
       } else {
-        $(`#onboard-src-${row.key} option[value='true']`).text(t.enabled);
-        $(`#onboard-src-${row.key} option[value='false']`).text(t.disabled);
+        $(`#onboard-src-${key} option[value='true']`).text(t.enabled);
+        $(`#onboard-src-${key} option[value='false']`).text(t.disabled);
       }
     }
     // Rows with a translated Settings name expose a label slot; brand names stay in the markup.
-    for (const row of SOURCE_ROWS) {
-      const name = (settingsSource[row.key] || {}).name;
-      if (name) $(`#onboard-src-${row.key}-name`).text(name);
+    for (const key of SOURCE_KEYS) {
+      const name = (settingsSource[key] || {}).name;
+      if (name) $(`#onboard-src-${key}-name`).text(name);
     }
     const official = settingsSource.officialPlatforms || {};
     if (official.title) $('#onboard-sources-official-title').text(official.title);
@@ -792,12 +759,12 @@ const onboardingLibrary = require(path.join(appPath, 'util/libraryRefresh.js'));
     populateMainSteamSelect(app.config.steam?.main || '0');
     $('#onboard-notification-mode').val(app.config.notification_transport?.mode || 'auto');
     $('#onboard-playtime').val(String(app.config.notification?.playtime ?? true));
-    for (const row of SOURCE_ROWS) {
+    for (const key of SOURCE_KEYS) {
       // A value with no option (an old on/off where a level is stored now) would leave the list
       // empty, and saving an empty list switches the source off: it shows the row's default instead.
-      const select = $(`#onboard-src-${row.key}`);
-      const stored = String(app.config.achievement_source?.[row.key] ?? row.fallback);
-      select.val(select.find(`option[value='${stored}']`).length ? stored : String(row.fallback));
+      const select = $(`#onboard-src-${key}`);
+      const stored = String(app.config.achievement_source[key]);
+      select.val(select.find(`option[value='${stored}']`).length ? stored : String(SOURCE_DEFAULTS[key]));
     }
     $('#onboard-auto-fix').val(String(app.config.emulator?.autoApplyNewGames ?? false));
     $('#onboard-hidden').val(String(app.config.achievement?.showHidden ?? false));
@@ -918,7 +885,7 @@ const onboardingLibrary = require(path.join(appPath, 'util/libraryRefresh.js'));
 
   // The sources the guide will save, so a folder is read by the readers the library will use.
   function chosenSources() {
-    return Object.fromEntries(SOURCE_ROWS.map((row) => [row.key, !sourceIsOff(row.key)]));
+    return Object.fromEntries(SOURCE_KEYS.map((key) => [key, !sourceIsOff(key)]));
   }
 
   // What the library will list from one folder: its readers in its order, appid save roots included.
@@ -1308,9 +1275,8 @@ const onboardingLibrary = require(path.join(appPath, 'util/libraryRefresh.js'));
       app.config.overlay.notificationPreset = $('#onboard-notification-preset').val() || app.config.overlay.notificationPreset || 'AW Next';
       app.config.general.theme = $('#onboard-theme').val() || 'default';
       app.config.notification.playtime = boolValue($('#onboard-playtime').val());
-      for (const row of SOURCE_ROWS) {
-        const raw = $(`#onboard-src-${row.key}`).val();
-        app.config.achievement_source[row.key] = row.tri ? parseInt(raw, 10) || 0 : boolValue(raw);
+      for (const key of SOURCE_KEYS) {
+        app.config.achievement_source[key] = chosenSource(key);
       }
       // Simple never offered the row (see applyModeToGuide), so the stored value stays as it was.
       if (!onboardingInterfaceMode.isSimple(chosenInterfaceMode)) app.config.emulator.autoApplyNewGames = boolValue($('#onboard-auto-fix').val());

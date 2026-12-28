@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Her ser AW Next etter prestasjonsfiler:",
+      "headline": "Her ser AW Next etter prestasjonsfiler",
       "default": "Mapper som sjekkes automatisk",
       "defaultInfo": "AW Next overvåker allerede disse emulatormappene av seg selv. Du trenger ikke å legge til eller endre noe her.",
       "custom": "Dine mapper",

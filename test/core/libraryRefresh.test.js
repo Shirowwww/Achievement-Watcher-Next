@@ -141,5 +141,5 @@ test('the toolbar picker and the Settings row switch the view through the same c
   assert.match(settings, /window\.applyLibraryView\(app\.config\.achievement\.libraryLayout, previousLayout\)/);
   // The form overwrites the config, so the previous view is read first or covers never reload.
   const collect = settings.slice(settings.indexOf('const previousLayout = app.config.achievement.libraryLayout;'), settings.indexOf('window.applyLibraryView'));
-  assert.ok(collect.includes('rightsOf(settingsContainers.GENERAL)'), 'the previous view must be read before the form overwrites it');
+  assert.ok(collect.includes('settingControls.read($, app.config)'), 'the previous view must be read before the form overwrites it');
 });

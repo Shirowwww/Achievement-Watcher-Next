@@ -13,7 +13,6 @@ const settings = require(path.join(appDir, 'settings.js'));
 const libraryChrome = require(path.join(appDir, 'util', 'libraryChrome.js'));
 const { tiltFor, coverUrlOf, MAX_TILT_DEG } = require(path.join(appDir, 'ui', 'libraryDepth.js'));
 const html = fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8');
-const localeLoader = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
 
 const rect = { left: 100, top: 50, width: 200, height: 100 };
 
@@ -125,7 +124,7 @@ test('turning an effect off is one class on the library, which the renderer can 
   for (const effect of libraryChrome.EFFECTS) assert.ok(depthSource.includes(`'${effect.offClass}'`), `${effect.offClass} unknown to libraryDepth.js`);
 });
 
-test('the two rows sit in the Library tiles card and are bound by id', () => {
+test('the two rows sit in the Library tiles card', () => {
   const document = htmlParser.parse(html);
   const card = document.querySelector('#library-tiles');
   for (const id of ['option_libraryTilt', 'option_libraryAmbient']) {
@@ -135,9 +134,6 @@ test('the two rows sit in the Library tiles card and are bound by id', () => {
       control.querySelectorAll('option').map((option) => option.getAttribute('value')),
       ['false', 'subtle', 'true', 'strong']
     );
-  }
-  for (const id of ['library-tilt-label', 'library-tilt-help', 'library-ambient-label', 'library-ambient-help']) {
-    assert.match(localeLoader, new RegExp(`#${id}`));
   }
   assert.ok(document.querySelector('#home > #library-ambient'), 'the ambient layer lives in the home view');
   assert.match(html, /<script src="\.\.\/ui\/libraryDepth\.js"/);

@@ -95,14 +95,13 @@ test('every store row lists its levels in the shared order, in Settings and in t
   }
 });
 
-test('the guide stores the numbered levels as numbers and every saved value shows as itself', () => {
-  const onboarding = fs.readFileSync(path.join(APP, 'ui', 'onboarding.js'), 'utf8');
+test('the guide stores a numbered level as a number, and its default is one of its options', () => {
+  const initial = settings.defaults().achievement_source;
   for (const [key, levels] of Object.entries(STORE_LEVELS)) {
+    // onboarding.js tells a level from a switch by the type of this default.
     const numbered = levels.every(([value]) => /^\d$/.test(value));
-    const row = new RegExp(`\\{ key: '${key}'(, tri: true)?, fallback: ([^ }]+) \\}`).exec(onboarding);
-    assert.ok(row, `${key} is a guide row`);
-    assert.equal(!!row[1], numbered, `${key} ${numbered ? 'stores a level' : 'stores a switch'}`);
-    assert.ok(levels.some(([value]) => value === String(row[2]).replace(/'/g, '')), `${key}: its fallback ${row[2]} is one of its options`);
+    assert.equal(typeof initial[key], numbered ? 'number' : 'boolean', key);
+    assert.ok(levels.some(([value]) => value === String(initial[key])), `${key}: its default ${initial[key]} is one of its options`);
   }
 });
 

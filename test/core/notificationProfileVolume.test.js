@@ -58,5 +58,7 @@ test('the toast, the popup and the Settings rows all go through the per-kind vol
   for (const id of ['Rare', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Progress', 'Xenia', 'Rpcs3', 'Shadps4', 'Kytyps5']) {
     assert.match(html, new RegExp(`id="option_overlayVolume${id}"`));
   }
-  assert.match(read('app/settings.js'), /PROFILE_VOLUME_KEYS\) options\.overlay\[key\] = notificationSounds\.normalizeProfileVolume/);
+  const { normalize } = require('../../app/settings.js');
+  const saved = normalize({ overlay: Object.fromEntries(PROFILE_VOLUME_KEYS.map((key) => [key, '999'])) }).overlay;
+  for (const key of PROFILE_VOLUME_KEYS) assert.equal(saved[key], 200, `${key} is cleaned when it is read`);
 });

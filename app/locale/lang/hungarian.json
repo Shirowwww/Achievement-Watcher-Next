@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Hol keresse a teljesítményfájlokat :",
+      "headline": "Hol keresse a teljesítményfájlokat",
       "default": "Automatikusan ellenőrzött mappák",
       "defaultInfo": "Az AW Next ezeket az emulátormappákat már magától figyeli. Itt nincs mit hozzáadni vagy módosítani.",
       "custom": "A saját mappáid",

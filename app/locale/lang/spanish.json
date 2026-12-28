@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Dónde buscar los archivos de logros :",
+      "headline": "Dónde buscar los archivos de logros",
       "default": "Carpetas revisadas automáticamente",
       "defaultInfo": "AW Next ya vigila estas carpetas de emuladores por su cuenta. Aquí no hay nada que añadir ni cambiar.",
       "custom": "Tus carpetas",

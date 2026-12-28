@@ -143,7 +143,7 @@ function applyRarity(entries) {
 // `appid` may list the library id and the rarity id: they differ for a manual entry (#248).
 function showUnlockRates(appid) {
   if (window.app?.config?.achievement?.showUnlockRate === false) return;
-  const template = String($('#achievement .achievements').data('lang-globalStatAtUnlock') || '');
+  const template = localeText('globalStatAtUnlock');
   let rates;
   try {
     const remote = require('@electron/remote');
@@ -494,7 +494,7 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
             click: () => askUnlockDate(appid, source, [name], row.find('.content .title').first().text().trim()),
           },
           {
-            label: $('#game-list').attr('data-ctx-clearmanualunlock') || '',
+            label: localeText('contextMenu.clearManualUnlock'),
             click: () => window.app?.manualUnlockAction?.(appid, source, name, 'clear-manual'),
           }
         );
@@ -502,7 +502,7 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
         const { t } = require(require('path').join(remote.app.getAppPath(), 'locale/t.js'));
         items.push(
           {
-            label: $('#game-list').attr('data-ctx-manualunlock') || '',
+            label: localeText('contextMenu.manualUnlock'),
             click: () => window.app?.manualUnlockAction?.(appid, source, name, 'mark-unlocked'),
           },
           {

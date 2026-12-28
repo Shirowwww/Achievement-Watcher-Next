@@ -64,7 +64,7 @@ test('the fold button keeps describing what a click does after the repaint', () 
   assert.equal(folded['#profile-compact-toggle'].title, 'Afficher le profil complet');
 });
 
-test('the locale loader repaints the profile band with the other out-of-DOM text', () => {
+test('the profile band is repainted with the other text written outside the page', () => {
   assert.match(loaderSource, /document\.dispatchEvent\(new Event\(LOCALE_CHANGED\)\)/);
   assert.match(appSource, /document\.addEventListener\('locale-labels-changed', refreshProfileBandLabels\);/);
   assert.match(extractFunction(appSource, 'applyProfileCompact'), /refreshProfileBandLabels\(\);/);

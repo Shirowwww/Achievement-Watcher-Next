@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Her skal der ledes efter præstationsfiler:",
+      "headline": "Her skal der ledes efter præstationsfiler",
       "default": "Mapper, der tjekkes automatisk",
       "defaultInfo": "AW Next overvåger allerede disse emulatormapper af sig selv. Du behøver ikke tilføje eller ændre noget her.",
       "custom": "Dine mapper",

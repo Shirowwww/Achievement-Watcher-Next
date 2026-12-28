@@ -39,7 +39,7 @@ test('a value that is not a boolean reads as on', () => {
   assert.equal(config.achievement.libraryGamePage, true);
 });
 
-test('the Settings row offers Enable first and is translated by its own ids', () => {
+test('the Settings row offers Enable first', () => {
   const root = htmlParser.parse(read('view', 'app.html'));
   const select = root.querySelector('#option_libraryGamePage');
   assert.ok(select, 'the row exists');
@@ -47,12 +47,7 @@ test('the Settings row offers Enable first and is translated by its own ids', ()
     select.querySelectorAll('option').map((option) => option.getAttribute('value')),
     ['true', 'false']
   );
-  assert.ok(root.querySelector('#library-gamepage-label') && root.querySelector('#library-gamepage-help'));
-  assert.match(read('locale', 'loader.js'), /\['#library-gamepage-label', '#library-gamepage-help', '#option_libraryGamePage', lib\.gamePage, 'enable', 'disable'\]/);
-
-  const ui = read('ui', 'settings.js');
-  assert.match(ui, /\$\('#option_libraryGamePage'\)\.val\(String\(settings\.libraryGamePage !== false\)\)/);
-  assert.match(ui, /app\.config\.achievement\.libraryGamePage = \$\('#option_libraryGamePage'\)\.val\(\) !== 'false';/);
+  assert.equal(select.getAttribute('data-setting'), 'achievement.libraryGamePage');
 });
 
 test('with the page off, a game opens on its list', () => {
@@ -77,5 +72,5 @@ test('with the page off, the tile button opens the game page, and its icon and n
   assert.deepEqual(entryFor(true), { icon: 'fas fa-trophy', label: 'Achievements' });
   assert.match(app, /<button type="button" class="achievement-button" data-game-title="\$\{escapeHtml\(tileTitle\)\}" title="\$\{escapeHtml\(tileEntry\.label\)\}"/);
   // Saving Settings repaints the tiles already on screen.
-  assert.match(read('ui', 'settings.js'), /libraryGamePage = \$\('#option_libraryGamePage'\)\.val\(\) !== 'false';\s*if \(typeof window\.paintTileEntryButtons === 'function'\) window\.paintTileEntryButtons\(\);/);
+  assert.match(read('ui', 'settings.js'), /settingControls\.read\(\$, app\.config\);[\s\S]*if \(typeof window\.paintTileEntryButtons === 'function'\) window\.paintTileEntryButtons\(\);/);
 });

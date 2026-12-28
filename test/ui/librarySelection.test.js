@@ -75,5 +75,5 @@ test('a selection of games is removed from AW Next with a single library reload'
   const loopEnd = remove.indexOf('} catch');
   assert.equal((remove.match(/app\.onStart\(\)/g) || []).length, 1, 'one reload in the whole function');
   assert.ok(remove.indexOf('app.onStart()') > loopEnd, 'the reload comes after every game is removed');
-  assert.match(app, /data-contextMenu0'\),\s*click: \(\) => removeGamesFromLibrary\(\[appid\]\)/, 'the single-game item shares the same path');
+  assert.match(app, /localeText\('removeFromList'\),\s*click: \(\) => removeGamesFromLibrary\(\[appid\]\)/, 'the single-game item shares the same path');
 });

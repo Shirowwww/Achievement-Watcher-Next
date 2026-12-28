@@ -36,8 +36,9 @@ test('the choice survives a save and a reload', async () => {
 test('Settings saves the row and the header reads it when it refreshes', () => {
   const ui = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
   const app = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
-  const save = ui.indexOf("app.config.achievement.profileCountAllGames = $('#option_profileCountAllGames').val() === 'true'");
+  const save = ui.indexOf("settingControls.read($, app.config);");
   assert.ok(save > 0, 'read on save');
+  assert.match(fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8'), /id="option_profileCountAllGames" data-setting="achievement\.profileCountAllGames"/);
   assert.ok(ui.indexOf('window.refreshProfileStats()', save) > save, 'the header is repainted after the read');
   assert.match(app, /profileCountAllGames === true/);
 });

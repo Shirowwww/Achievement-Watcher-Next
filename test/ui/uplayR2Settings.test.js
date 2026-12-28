@@ -18,11 +18,13 @@ const { rendererSource } = require('../helpers/rendererSource.js');
 // app.js and the ui/*.js scripts share one global scope, so the renderer's source is all of them.
 const appSource = rendererSource();
 const settingsSource = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
-const loaderSource = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
 
 test('the Uplay switches are saved, and the mirrored one invents no config key', () => {
-  assert.match(settingsSource, /#options-uplay \.right/, 'the Uplay list must be collected when settings are saved');
-  assert.match(settingsSource, /option_autoApplyNewGamesUplay'\) return;/);
+  const mirrored = document.querySelector('#option_autoApplyNewGamesUplay');
+  for (const select of document.querySelectorAll('#options-uplay select')) {
+    if (select !== mirrored) assert.ok(select.getAttribute('data-setting'), `${select.id} must be saved with the settings`);
+  }
+  assert.equal(mirrored.getAttribute('data-setting') || null, null, 'the switch it mirrors saves for both');
   assert.match(settingsSource, /\.not\(this\)\.val\(value\)/, 'both views stay synchronized');
 });
 
@@ -105,13 +107,13 @@ test('every visible Uplay settings label is locale-bound', () => {
     'repair-all-uplay-r2-label',
     'repair-all-uplay-r2-row-label',
   ]) {
-    assert.match(loaderSource, new RegExp(`#${id}`), `${id} must be bound by locale/loader.js`);
+    assert.ok(document.querySelector(`#${id}`).getAttribute('data-lang'), `${id} is not translated`);
   }
   // The repair sentence is the tab's intro, once: the rows below no longer repeat it.
-  assert.equal(loaderSource.split('.text(clear(uplay.repairHelp))').length - 1, 1, 'repairHelp is bound to one element only');
+  assert.equal(document.querySelectorAll('[data-lang="settings.emulator.uplay.repairHelp"]').length, 1);
   assert.ok(document.querySelector('#repair-all-uplay-r2-help').hasAttribute('hidden'));
   // The row label already names what is repaired; the button beside it, in a fixed-width action
   // column, gets the short verb instead - the full sentence wrapped onto two lines in every locale.
-  assert.match(loaderSource, /#repair-all-uplay-r2-label'\)\.text\(clear\(uplay\.repairConfirm\)\)/);
-  assert.match(loaderSource, /#repair-all-uplay-r2-row-label'\)\.text\(clear\(uplay\.repair\)\)/);
+  assert.equal(document.querySelector('#repair-all-uplay-r2-label').getAttribute('data-lang'), 'settings.emulator.uplay.repairConfirm');
+  assert.equal(document.querySelector('#repair-all-uplay-r2-row-label').getAttribute('data-lang'), 'settings.emulator.uplay.repair');
 });

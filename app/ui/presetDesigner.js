@@ -17,6 +17,11 @@ const appPath = remote.app.getAppPath();
 const settingsRarityTiers = require('../util/rarityTiers.js');
 const { iconCacheRoot } = require('../util/dataLayout.js');
 const notificationInsets = require('../util/notificationInsets.js');
+const { localeText } = require('../locale/t.js');
+const { emptyOption, setLabel } = require('../locale/labels.js');
+
+const WORDING = 'settings.notification.option.designer';
+const wording = (key) => localeText(`${WORDING}.${key}`);
 
 // What it needs from the settings page: its jQuery, the app state and logger, and a few helpers.
 function createPresetDesigner({
@@ -326,7 +331,7 @@ function createPresetDesigner({
   function fillAssetMenu(sel, files, keep) {
     if (!sel.length) return;
     sel.empty();
-    sel.append($('<option>').attr('value', '').text(sel.attr('data-lang-none') || ''));
+    sel.append(emptyOption(sel[0]));
     const names = files.map((entry) => entry.name);
     if (keep && !names.includes(keep)) names.push(keep);
     names.sort((a, b) => a.localeCompare(b));
@@ -1125,7 +1130,7 @@ function createPresetDesigner({
         replayPreview();
         recordPresetHistory();
       } else if (res && !res.canceled) {
-        setPresetStatus(writeFailureText(res.error, t) || `${$('#pd-status').attr('data-fail') || ''}: ${res.error}`, 'error');
+        setPresetStatus(writeFailureText(res.error, t) || `${wording('failed')}: ${res.error}`, 'error');
       }
     } catch (err) {
       debug.log(err);
@@ -1200,8 +1205,7 @@ function createPresetDesigner({
     if (chosen) previewSoundAtVolume(chosen);
   });
 
-  // Filters by hiding, never moving a control (same rule as Settings search, for the same
-  // positional-i18n reason); the filter logic itself lives in util/presetPanel.js.
+  // The filter logic itself lives in util/presetPanel.js.
   function filterDesigner(query) {
     const result = presetPanel.filterFields($, '#options-notify-designer', query);
     $('#pd-no-match').prop('hidden', !result.filtering || result.total > 0);
@@ -1749,7 +1753,7 @@ function createPresetDesigner({
         const sel = $('#pd-sound');
         const keep = selected != null ? selected : sel.val() || '';
         sel.empty();
-        sel.append($('<option>').attr('value', '').text(sel.attr('data-lang-app') || ''));
+        sel.append(emptyOption(sel[0]));
         (sounds || []).forEach((name) => sel.append($('<option>').attr('value', name).text(name.replace(/\.[^.]+$/, ''))));
         sel.val((sounds || []).includes(keep) ? keep : '');
       })
@@ -1780,8 +1784,7 @@ function createPresetDesigner({
   function updateCreateButtonMode() {
     const name = ($('#pd-name').val() || '').trim();
     const known = Boolean(name) && isEditablePreset(name);
-    const label = known ? $('#pd-lbl-create').attr('data-update') : $('#pd-lbl-create').attr('data-create');
-    if (label) $('#pd-lbl-create').text(label);
+    setLabel($('#pd-lbl-create')[0], `${WORDING}.${known ? 'update' : 'create'}`);
     $('#btn-create-preset').find('i').attr('class', known ? 'fas fa-save' : 'fas fa-plus');
   }
 
@@ -1794,7 +1797,7 @@ function createPresetDesigner({
     }
     const sel = $('#pd-load');
     sel.empty();
-    sel.append($('<option>').attr('value', '').text(sel.attr('data-new') || ''));
+    sel.append(emptyOption(sel[0]));
     generatedPresets.forEach((preset) => sel.append($('<option>').attr('value', preset.name).text(preset.name)));
     sel.val(managedPresetNames().includes(selected) ? selected : '');
     sel.data('shown', String(sel.val() || ''));
@@ -1836,7 +1839,7 @@ function createPresetDesigner({
       const typeSel = $(id);
       const kept = typeSel.val();
       typeSel.empty();
-      typeSel.append($('<option>').attr('value', '').text(typeSel.attr('data-lang-same') || ''));
+      typeSel.append(emptyOption(typeSel[0]));
       names.forEach((n) => typeSel.append($('<option>').attr('value', n).text(n)));
       const next = names.includes(kept) ? kept : '';
       typeSel.val(next);
@@ -1857,7 +1860,7 @@ function createPresetDesigner({
       setPresetStatus(
         to
           ? t('preset-rename-same', 'Type a new name in the Name field first, then press Rename.', 'Tape d’abord un nouveau nom dans le champ Nom, puis appuie sur Renommer.')
-          : $('#pd-status').attr('data-err') || '',
+          : wording('errName'),
         'error'
       );
       $('#pd-name').trigger('focus');
@@ -1887,15 +1890,15 @@ function createPresetDesigner({
         $('#pd-name').val(res.name);
         updateCreateButtonMode();
         presetGallery.forget(res.name);
-        setPresetStatus(`${$('#pd-status').attr('data-renamed') || ''} ${res.name}`.trim(), 'ok');
+        setPresetStatus(`${wording('renamed')} ${res.name}`.trim(), 'ok');
       } else if (res && res.error === 'name-taken') {
         setPresetStatus(t('import-preset-duplicate-message', 'A preset named "{name}" is already installed.', 'Un preset nommé « {name} » est déjà installé.', { name: to }), 'error');
       } else {
-        setPresetStatus((($('#pd-status').attr('data-fail') || '') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
+        setPresetStatus((wording('failed') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
       }
     } catch (err) {
       debug.log(err);
-      setPresetStatus((($('#pd-status').attr('data-fail') || '') + ': ' + err).trim(), 'error');
+      setPresetStatus((wording('failed') + ': ' + err).trim(), 'error');
     }
     self.css('pointer-events', 'initial');
   });
@@ -1927,13 +1930,13 @@ function createPresetDesigner({
         leaveImportedPreset();
         await presetPlacement.removed(name);
         presetGallery.forget(name);
-        setPresetStatus(`${$('#pd-status').attr('data-deleted') || ''} ${name}`.trim(), 'ok');
+        setPresetStatus(`${wording('deleted')} ${name}`.trim(), 'ok');
       } else {
-        setPresetStatus((($('#pd-status').attr('data-fail') || '') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
+        setPresetStatus((wording('failed') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
       }
     } catch (err) {
       debug.log(err);
-      setPresetStatus((($('#pd-status').attr('data-fail') || '') + ': ' + err).trim(), 'error');
+      setPresetStatus((wording('failed') + ': ' + err).trim(), 'error');
     }
     self.css('pointer-events', 'initial');
   });
@@ -1943,7 +1946,7 @@ function createPresetDesigner({
   // gone wrong is otherwise only recoverable by reloading a saved preset.
   $('#btn-reset-preset').click(function () {
     applyDesignToControls({});
-    setPresetStatus($('#pd-status').attr('data-reset') || '', 'info');
+    setPresetStatus(wording('resetDone'), 'info');
   });
 
   /*
@@ -2135,7 +2138,7 @@ function createPresetDesigner({
 
   function fillLayerBases(names, keep) {
     const sel = $('#pd-layer-base');
-    sel.empty().append($('<option>').attr('value', '').text(sel.attr('data-lang-none') || ''));
+    sel.empty().append(emptyOption(sel[0]));
     names.forEach((name) => sel.append($('<option>').attr('value', name).text(name)));
     sel.val(names.includes(keep) ? keep : '');
   }
@@ -2183,14 +2186,14 @@ function createPresetDesigner({
     try {
       $('#pd-load').val('');
       if (!(await beginLayer(name))) {
-        setPresetStatus($('#pd-status').attr('data-fail') || '', 'error');
+        setPresetStatus(wording('failed'), 'error');
         $(this).val('');
         return;
       }
       setPresetStatus('');
     } catch (err) {
       debug.log(err);
-      setPresetStatus($('#pd-status').attr('data-fail') || '', 'error');
+      setPresetStatus(wording('failed'), 'error');
     }
   });
 
@@ -2301,7 +2304,7 @@ function createPresetDesigner({
     const undoable = !layerMode;
     exitLayerMode();
     applyDesignToControls(options, { undoable });
-    setPresetStatus(`${$('#pd-status').attr('data-template') || ''} ${name}`.trim(), 'info');
+    setPresetStatus(`${wording('templates.applied')} ${name}`.trim(), 'info');
   });
 
   // "Start from" folds away once a design is under way. Remembered on this PC only: a per-viewer
@@ -2335,7 +2338,7 @@ function createPresetDesigner({
     const undoable = !layerMode;
     exitLayerMode();
     applyDesignToControls(presetTemplates.randomPresetOptions(), { undoable });
-    setPresetStatus($('#pd-status').attr('data-randomized') || '', 'info');
+    setPresetStatus(wording('templates.randomized'), 'info');
   });
 
   // Riffs on a preset without overwriting it: keeps the design, frees the name, and clears the
@@ -2344,7 +2347,7 @@ function createPresetDesigner({
   $('#btn-duplicate-preset').click(function () {
     const source = ($('#pd-name').val() || '').trim() || String($('#pd-load').val() || '');
     if (!source) {
-      setPresetStatus($('#pd-status').attr('data-err') || '', 'error');
+      setPresetStatus(wording('errName'), 'error');
       return;
     }
     // The copy, once created, starts with the original's own position.
@@ -2353,7 +2356,7 @@ function createPresetDesigner({
     $('#pd-name').val(freePresetName(source));
     updateCreateButtonMode();
     updateDeleteButtonVisibility();
-    setPresetStatus(`${$('#pd-status').attr('data-duplicated') || ''} ${$('#pd-name').val()}`.trim(), 'info');
+    setPresetStatus(`${wording('templates.duplicated')} ${$('#pd-name').val()}`.trim(), 'info');
   });
 
   // Puts a managed preset into the designer's controls. Returns 'editable', 'layer', 'imported' or
@@ -2419,12 +2422,12 @@ function createPresetDesigner({
     }
     try {
       const outcome = await loadPresetIntoBuilder(name);
-      if (outcome === 'failed') setPresetStatus($('#pd-status').attr('data-fail') || '', 'error');
-      else if (outcome === 'imported') setPresetStatus((sanSettings ? $('#pd-san-loaded').text() : $('#pd-status').attr('data-imported-only')) || '', 'info');
-      else setPresetStatus(`${$('#pd-status').attr('data-loaded') || ''} ${name}`.trim(), 'info');
+      if (outcome === 'failed') setPresetStatus(wording('failed'), 'error');
+      else if (outcome === 'imported') setPresetStatus(sanSettings ? $('#pd-san-loaded').text() : wording('importedOnly'), 'info');
+      else setPresetStatus(`${wording('loaded')} ${name}`.trim(), 'info');
     } catch (err) {
       debug.log(err);
-      setPresetStatus($('#pd-status').attr('data-fail') || '', 'error');
+      setPresetStatus(wording('failed'), 'error');
     }
   });
 
@@ -2461,11 +2464,11 @@ function createPresetDesigner({
         if (options.sound) data.soundPath = resolveSoundFile(options.sound);
         ipcRenderer.send('spawn-overlay-notification', data);
       } else {
-        setPresetStatus((($('#pd-status').attr('data-fail') || '') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
+        setPresetStatus((wording('failed') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
       }
     } catch (e) {
       debug.log(e);
-      setPresetStatus((($('#pd-status').attr('data-fail') || '') + ': ' + e).trim(), 'error');
+      setPresetStatus((wording('failed') + ': ' + e).trim(), 'error');
     }
     self.css('pointer-events', 'initial');
   });
@@ -2475,10 +2478,9 @@ function createPresetDesigner({
 
   $('#btn-create-preset').click(async function () {
     const self = $(this);
-    const status = $('#pd-status');
     const name = ($('#pd-name').val() || '').trim();
     if (!name) {
-      setPresetStatus(status.attr('data-err') || '', 'error');
+      setPresetStatus(wording('errName'), 'error');
       return;
     }
     self.css('pointer-events', 'none');
@@ -2495,16 +2497,16 @@ function createPresetDesigner({
         if (duplicatedFrom && !res.replaced) await presetPlacement.copied(duplicatedFrom, res.name);
         else await presetPlacement.refresh(res.name);
         duplicatedFrom = '';
-        const done = res.replaced ? status.attr('data-updated') : status.attr('data-ok');
+        const done = wording(res.replaced ? 'updated' : 'created');
         setPresetStatus(`${done || ''} ${res.name}`.trim(), 'ok');
       } else if (res && res.error === 'name-taken') {
         setPresetStatus(t('import-preset-duplicate-message', 'A preset named "{name}" is already installed.', 'Un preset nommé « {name} » est déjà installé.', { name }), 'error');
       } else {
-        setPresetStatus(((status.attr('data-fail') || '') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
+        setPresetStatus((wording('failed') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
       }
     } catch (e) {
       debug.log(e);
-      setPresetStatus(((status.attr('data-fail') || '') + ': ' + e).trim(), 'error');
+      setPresetStatus((wording('failed') + ': ' + e).trim(), 'error');
     }
     self.css('pointer-events', 'initial');
   });
@@ -2546,18 +2548,18 @@ function createPresetDesigner({
   $('#btn-export-preset').click(async function () {
     const request = presetExportRequest();
     if (!request.name) {
-      setPresetStatus($('#pd-status').attr('data-err') || '', 'error');
+      setPresetStatus(wording('errName'), 'error');
       return;
     }
     const self = $(this);
     self.css('pointer-events', 'none');
     try {
       const res = await ipcRenderer.invoke('export-preset', request);
-      if (res && res.ok) setPresetStatus(`${$('#pd-status').attr('data-exported') || ''} ${res.name}`.trim(), 'ok');
-      else if (!res || !res.canceled) setPresetStatus(writeFailureText(res && res.error, t) || (($('#pd-status').attr('data-fail') || '') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
+      if (res && res.ok) setPresetStatus(`${wording('exported')} ${res.name}`.trim(), 'ok');
+      else if (!res || !res.canceled) setPresetStatus(writeFailureText(res && res.error, t) || (wording('failed') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
     } catch (err) {
       debug.log(err);
-      setPresetStatus((($('#pd-status').attr('data-fail') || '') + ': ' + err).trim(), 'error');
+      setPresetStatus((wording('failed') + ': ' + err).trim(), 'error');
     }
     self.css('pointer-events', 'initial');
   });
@@ -2573,7 +2575,7 @@ function createPresetDesigner({
   $('#btn-publish-preset').on('click', async function () {
     const request = presetExportRequest();
     if (!request.name) {
-      setPresetStatus($('#pd-status').attr('data-err') || '', 'error');
+      setPresetStatus(wording('errName'), 'error');
       return;
     }
     const self = $(this);
@@ -2581,7 +2583,7 @@ function createPresetDesigner({
     try {
       const ready = await ipcRenderer.invoke('preset-gallery:prepare', request);
       if (!ready || !ready.ok) {
-        setPresetStatus((($('#pd-status').attr('data-fail') || '') + (ready && ready.error ? ': ' + ready.error : '')).trim(), 'error');
+        setPresetStatus((wording('failed') + (ready && ready.error ? ': ' + ready.error : '')).trim(), 'error');
         return;
       }
       setPresetStatus('');
@@ -2603,7 +2605,7 @@ function createPresetDesigner({
       });
     } catch (err) {
       debug.log(err);
-      setPresetStatus((($('#pd-status').attr('data-fail') || '') + ': ' + err).trim(), 'error');
+      setPresetStatus((wording('failed') + ': ' + err).trim(), 'error');
     } finally {
       self.prop('disabled', Boolean(layerMode));
     }
@@ -2688,13 +2690,13 @@ function createPresetDesigner({
         // Selecting it in code fires no change event, so load it into the controls explicitly or
         // the designer keeps showing whatever draft was there before the import.
         await loadPresetIntoBuilder(res.name);
-        setPresetStatus(`${$('#pd-status').attr('data-imported') || ''} ${res.name}`.trim(), 'ok');
+        setPresetStatus(`${wording('imported')} ${res.name}`.trim(), 'ok');
       } else if (!res || !res.canceled) {
         setPresetStatus(importErrorText(res), 'error');
       }
     } catch (err) {
       debug.log(err);
-      setPresetStatus((($('#pd-status').attr('data-fail') || '') + ': ' + err).trim(), 'error');
+      setPresetStatus((wording('failed') + ': ' + err).trim(), 'error');
     }
     self.css('pointer-events', 'initial');
   });
@@ -2837,7 +2839,7 @@ function createPresetDesigner({
       return null;
     });
     if (!res || !res.ok) {
-      setPresetStatus($('#pd-status').attr('data-fail') || '', 'error');
+      setPresetStatus(wording('failed'), 'error');
       return;
     }
     presetGallery.forget(name);
@@ -2855,10 +2857,10 @@ function createPresetDesigner({
       if (res && res.ok) {
         presetGallery.forget(name);
         setPresetStatus(`${$('#pd-san-saved').text()} ${name}`.trim(), 'ok');
-      } else setPresetStatus($('#pd-status').attr('data-fail') || '', 'error');
+      } else setPresetStatus(wording('failed'), 'error');
     } catch (err) {
       debug.log(err);
-      setPresetStatus($('#pd-status').attr('data-fail') || '', 'error');
+      setPresetStatus(wording('failed'), 'error');
     } finally {
       $('#pd-san-look').removeClass('is-busy');
     }
@@ -2958,7 +2960,7 @@ function createPresetDesigner({
       return null;
     });
     if (!res || !res.ok) {
-      setPresetStatus($('#pd-status').attr('data-fail') || '', 'error');
+      setPresetStatus(wording('failed'), 'error');
       return;
     }
     presetGallery.forget(name);
@@ -2978,7 +2980,7 @@ function createPresetDesigner({
     await refreshOverlayPresetMenu(name);
     await refreshGeneratedPresetList(name);
     await loadPresetIntoBuilder(name);
-    setPresetStatus(`${$('#pd-status').attr('data-imported') || ''} ${name}`.trim(), 'ok');
+    setPresetStatus(`${wording('imported')} ${name}`.trim(), 'ok');
   }
 
   $('#btn-import-san').click(async function () {
@@ -3041,7 +3043,7 @@ function createPresetDesigner({
       }
     } catch (err) {
       debug.log(err);
-      setPresetStatus((($('#pd-status').attr('data-fail') || '') + ': ' + err).trim(), 'error');
+      setPresetStatus((wording('failed') + ': ' + err).trim(), 'error');
     }
     self.css('pointer-events', 'initial');
   });
@@ -3112,11 +3114,11 @@ function createPresetDesigner({
       } else if (res && res.error === 'san-not-found') {
         setPresetStatus(t('import-san-not-found', 'Steam Achievement Notifier was not found on this PC.', 'Steam Achievement Notifier est introuvable sur ce PC.'), 'error');
       } else {
-        setPresetStatus((($('#pd-status').attr('data-fail') || '') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
+        setPresetStatus((wording('failed') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
       }
     } catch (err) {
       debug.log(err);
-      setPresetStatus((($('#pd-status').attr('data-fail') || '') + ': ' + err).trim(), 'error');
+      setPresetStatus((wording('failed') + ': ' + err).trim(), 'error');
     }
     self.css('pointer-events', 'initial');
   });

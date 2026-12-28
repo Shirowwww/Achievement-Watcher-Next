@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Başarım dosyalarının nerede aranacağı :",
+      "headline": "Başarım dosyalarının nerede aranacağı",
       "default": "Otomatik denetlenen klasörler",
       "defaultInfo": "AW Next bu emülatör klasörlerini zaten kendi kendine izliyor. Burada eklenecek ya da değiştirilecek bir şey yok.",
       "custom": "Kendi klasörlerin",

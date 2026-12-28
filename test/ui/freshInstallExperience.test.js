@@ -22,11 +22,6 @@ test('onboarding exposes every source switch from Settings', () => {
 
   assert.ok(settingsSources.length > 9, 'the test must cover the complete current source list');
   assert.deepEqual(onboardingSources, settingsSources, 'a Settings source is missing from onboarding');
-
-  const onboarding = fs.readFileSync(path.join(root, 'app', 'ui', 'onboarding.js'), 'utf8');
-  const sourceRows = onboarding.match(/const SOURCE_ROWS = \[[\s\S]*?\n  \];/)?.[0] || '';
-  const wiredSources = [...sourceRows.matchAll(/key: '([^']+)'/g)].map((match) => match[1]).sort();
-  assert.deepEqual(wiredSources, settingsSources, 'a visible source is not loaded and saved');
 });
 
 test('a notification preview uses one transport', () => {

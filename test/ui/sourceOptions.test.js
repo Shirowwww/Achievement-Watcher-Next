@@ -7,8 +7,7 @@ const test = require('node:test');
 const htmlParser = require(path.join(__dirname, '..', '..', 'app', 'node_modules', 'node-html-parser'));
 
 const appHtml = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'view', 'app.html'), 'utf8');
-const loaderJs = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'locale', 'loader.js'), 'utf8');
-const settingsJs = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'settings.js'), 'utf8');
+const settings = require('../../app/settings.js');
 const localeDir = path.join(__dirname, '..', '..', 'app', 'locale', 'lang');
 
 // The rows of one Sources <ul>, in document order.
@@ -28,15 +27,11 @@ function sourceListItems() {
   return lists.flatMap(rowsOf);
 }
 
-// Keys of the achievement_source block in the settings defaults.
-function configuredSources() {
-  const block = settingsJs.match(/achievement_source:\s*\{([^}]*)\}/);
-  assert.ok(block, 'settings.js must declare achievement_source defaults');
-  return block[1]
-    .split('\n')
-    .map((line) => (line.match(/^\s*(\w+)\s*:/) || [])[1])
-    .filter(Boolean);
-}
+// The sources, not the list of hidden Steam folders kept beside them.
+const configuredSources = () =>
+  Object.entries(settings.defaults().achievement_source)
+    .filter(([, initial]) => !Array.isArray(initial))
+    .map(([key]) => key);
 
 // Every source the scanner honours must be switchable from Settings. Seven of them (Ubisoft
 // Connect, GOG Galaxy, Epic, the two Nemirtingas emulators, shadPS4, Xenia) had no row at all: they
@@ -60,52 +55,20 @@ test('no source row exists without a matching setting', () => {
   }
 });
 
-// A switch outside the source lists is not collected by the sweep that reads them, so it needs
-// its own read in ui/settings.js or an OK silently reverts it.
-test('source switches outside the Sources tab are read back on save', () => {
-  const uiJs = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'ui', 'settings.js'), 'utf8');
-  const inTab = new Set(sourceListItems().map((item) => item.key));
+// A switch that names no setting is neither shown nor saved, wherever it is on the page.
+test('every source switch is tied to its setting', () => {
+  const page = htmlParser.parse(appHtml);
   for (const key of configuredSources()) {
-    if (inTab.has(key)) continue;
-    assert.match(
-      uiJs,
-      new RegExp(`achievement_source\\.${key}\\s*=`),
-      `#option_${key} is not in a source list, so ui/settings.js must read it back by id on save`
-    );
+    assert.equal(page.querySelector(`#option_${key}`).getAttribute('data-setting'), `achievement_source.${key}`);
   }
 });
 
-// The Sources rows move between cards (RPCS3 to the consoles, EA Desktop to the launchers), so no
-// label may depend on a row's position: one inserted or moved row used to relabel its neighbours.
-test('no Sources label is bound by position', () => {
-  const start = loaderJs.indexOf("$('#source-options-title')");
-  assert.ok(start > 0, 'loader.js must localize the Sources tab');
-  const end = loaderJs.indexOf("$('#advanced-blacklist-title')", start);
-  assert.ok(end > start, 'the Sources bindings end before the hidden-games card');
-  assert.doesNotMatch(loaderJs.slice(start, end), /nth-child/);
-});
-
-// Every on/off row is bound by id; each needs its help element and a description in every bundled
-// locale, or it renders as an unexplained blank switch.
-test('id-bound source rows have a help element and a description in every locale', () => {
-  const idBound = [...loaderJs.matchAll(/#source-help-\$\{key\}[\s\S]*?/g)];
-  assert.ok(idBound.length > 0, 'loader.js must bind the source rows by id');
-  const keys = (loaderJs.match(/for \(const key of \[([^\]]+)\]\)/) || [])[1];
-  assert.ok(keys, 'loader.js must list the id-bound source keys');
-  const looped = keys.split(',').map((k) => k.trim().replace(/^'|'$/g, '')).filter(Boolean);
-  const toggles = sourceListItems()
-    .filter((item) => item.html.includes('<option value="true"'))
-    .map((item) => item.key);
-  assert.deepStrictEqual([...looped].sort(), [...toggles].sort(), 'every on/off Sources row is in the id loop, and nothing else');
-  // The store rows that take a level (util/sourceLevels.js) are id-bound too, apart from the loop:
-  // their options are named from the shared scale.
-  assert.match(loaderJs, /for \(const key of \['epicOfficial', 'gogOfficial', 'ubisoftOfficial'\]\)/, 'loader.js must bind the Epic, GOG and Ubisoft help texts by id');
-  assert.match(loaderJs, /for \(const key of \['legitSteam', 'xboxPc'\]\)/, 'loader.js must bind the Steam and Xbox PC rows by id');
-  const list = [...looped, 'epicOfficial', 'gogOfficial', 'ubisoftOfficial', 'legitSteam', 'xboxPc'];
-
+// Each row needs its help element and a description in every bundled locale, or it renders as an
+// unexplained switch.
+test('every Sources row has a help element and a description in every locale', () => {
   const rows = new Map(sourceListItems().map((item) => [item.key, item.html]));
+  const list = [...rows.keys()];
   for (const key of list) {
-    assert.ok(rows.has(key), `#option_${key} row is missing`);
     assert.ok(rows.get(key).includes(`id="source-help-${key}"`), `#option_${key} has no #source-help-${key} element`);
   }
 

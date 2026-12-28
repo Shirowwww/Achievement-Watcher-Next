@@ -101,6 +101,7 @@ function installWorld(world) {
   window.achievements = { previewWatchedFolder: async (dir) => world.folderGames[dir] || [] };
   window.settings = {
     setUserDataPath() {},
+    defaults: () => world.defaults,
     save: async (config) => calls.push(['settings.save', JSON.parse(JSON.stringify(config))]),
   };
   window.resetUI = () => calls.push(['resetUI']);
@@ -113,6 +114,7 @@ function installWorld(world) {
 function baseWorld(overrides = {}) {
   return {
     realModules: REAL_MODULES,
+    defaults: require('../../app/settings.js').defaults(),
     locales: LOCALES,
     dirs: { STEAMAPPS: ['appmanifest_10.acf', 'appmanifest_228980.acf', 'appmanifest_440.acf', 'notes.txt'] },
     steamDirs: ['STEAMAPPS'],

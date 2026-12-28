@@ -6,6 +6,7 @@
 */
 
 const { ipcRenderer } = require('electron');
+const { localeText } = require('../locale/t.js');
 
 const KEY_PAGES = { deepl: 'https://www.deepl.com/your-account/keys', gemini: 'https://aistudio.google.com/apikey' };
 const NOTES = { local: 'noteLocal', deepl: 'noteDeepl', gemini: 'noteGemini' };
@@ -15,7 +16,7 @@ function createTranslationSettings($, { openExternal, supports, formatNumber }) 
   const card = $('#options-translation');
   const select = $('#translation-provider');
   const timers = {};
-  const text = (name) => (card.data('texts') || {})[name] || '';
+  const text = (name) => localeText(`settings.general.translation.${name}`);
   const keyField = (provider) => $(`#translation-key-${provider}`);
 
   function paintProvider() {
@@ -53,7 +54,7 @@ function createTranslationSettings($, { openExternal, supports, formatNumber }) 
     paintProvider();
     checkShownKey();
   });
-  card.on('translation:texts', paintProvider);
+  document.addEventListener('locale-labels-changed', paintProvider);
   card.on('input', '.translation-key input', function () {
     const provider = $(this).closest('.translation-key').attr('data-provider');
     clearTimeout(timers[provider]);

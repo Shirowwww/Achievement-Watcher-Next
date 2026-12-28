@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Gdzie szukać plików osiągnięć :",
+      "headline": "Gdzie szukać plików osiągnięć",
       "default": "Foldery sprawdzane automatycznie",
       "defaultInfo": "AW Next sam już monitoruje te foldery emulatorów. Nie trzeba tu niczego dodawać ani zmieniać.",
       "custom": "Twoje foldery",

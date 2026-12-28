@@ -1,8 +1,8 @@
 'use strict';
 
 /*
-  Which Settings blocks are collapsible sections. Collapsing only toggles a class - positional i18n
-  requires the DOM to survive - so the selectors are part of the contract, tested against app.html.
+  Which Settings blocks are collapsible sections. Collapsing only toggles a class.
+  The selectors are part of the contract, tested against app.html.
 */
 
 /*

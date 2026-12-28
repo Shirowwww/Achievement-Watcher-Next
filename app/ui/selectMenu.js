@@ -3,8 +3,8 @@
 /*
   One themed dropdown for every <select> in the window, replacing Chromium's unthemed native popup.
 
-  The native <select> stays in place and keeps being the value, so ids, nth-child locale bindings
-  and change handlers are untouched: only the popup is replaced. Picking an entry writes the value
+  The native <select> stays in place and keeps being the value, so ids, labels and
+  change handlers are untouched: only the popup is replaced. Picking an entry writes the value
   back and dispatches the same bubbling 'change' the native control would have.
 
   The panel is fixed on <body> because the settings modal and scrolling sections would clip it.

@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Onde procurar os ficheiros de proezas :",
+      "headline": "Onde procurar os ficheiros de proezas",
       "default": "Pastas verificadas automaticamente",
       "defaultInfo": "O AW Next já vigia estas pastas de emuladores por conta própria. Não há nada para adicionar ou alterar aqui.",
       "custom": "As tuas pastas",

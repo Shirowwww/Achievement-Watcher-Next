@@ -37,7 +37,7 @@ test('priority notifications default off and persist as a toast setting', async 
   assert.equal(saved.notification.urgent, undefined, 'the control must not leak into the common notification section');
 });
 
-test('the priority and Steam client controls are appended to the common rows with locale bindings', () => {
+test('the priority and Steam client controls are appended to the common rows', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'view', 'app.html'), 'utf8');
   const list = html.match(/<ul id="options-notify-common">([\s\S]*?)<\/ul>/);
   assert.ok(list, 'common notification list must exist');
@@ -47,15 +47,9 @@ test('the priority and Steam client controls are appended to the common rows wit
   // progressNotificationSettings.test.js.
   assert.equal(rows.length, 11, 'new rows are appended without shifting existing positional rows');
   assert.match(rows[7][0], /id="option_steamClient"/);
-  assert.match(rows[7][0], /<option value="false" selected><\/option>/, 'Steam client notifications start off');
+  assert.match(rows[7][0], /<option value="false" selected/, 'Steam client notifications start off');
   assert.match(rows[6][0], /id="option_urgent"/);
   assert.match(rows[6][0], /fa-exclamation-circle/);
-  assert.match(rows[6][0], /<option value="false" selected><\/option>/);
-  assert.match(rows[6][0], /<option value="true"><\/option>/);
-
-  const loader = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'locale', 'loader.js'), 'utf8');
-  assert.match(loader, /li:nth-child\(7\)[\s\S]*template\.settings\.notification\.option\.urgent\.name/);
-  assert.match(loader, /li:nth-child\(7\)[\s\S]*template\.settings\.notification\.option\.urgent\.description/);
-  assert.match(loader, /li:nth-child\(8\) \.left span'\)\.text\(clear\(template\.settings\.notification\.option\.steamClient\.name/);
-  assert.match(loader, /li:nth-child\(8\) \.help'\)\.text\(clear\(template\.settings\.notification\.option\.steamClient\.description/);
+  assert.match(rows[6][0], /<option value="false" selected/);
+  assert.match(rows[6][0], /<option value="true"/);
 });

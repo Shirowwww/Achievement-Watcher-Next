@@ -36,8 +36,9 @@ test('hiding it survives a save and a reload', async () => {
 
 test('Settings saves the row and the path follows it at once', () => {
   const ui = read('ui', 'settings.js');
-  const save = ui.indexOf("app.config.achievement.showCollectionPath = $('#option_showCollectionPath').val() !== 'false'");
+  const save = ui.indexOf("settingControls.read($, app.config);");
   assert.ok(save > 0, 'read on save');
+  assert.match(read('view', 'app.html'), /id="option_showCollectionPath" data-setting="achievement\.showCollectionPath"/);
   assert.ok(ui.indexOf('window.awCollections?.paintCrumb()', save) > save, 'the path is repainted after the read');
   assert.match(read('ui', 'collections.js'), /showCollectionPath === false/);
 });

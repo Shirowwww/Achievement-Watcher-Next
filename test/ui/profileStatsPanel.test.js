@@ -11,15 +11,11 @@ const htmlParser = require(path.join(appDir, 'node_modules', 'node-html-parser')
 const html = fs.readFileSync(path.join(appDir, 'view/app.html'), 'utf8');
 const css = fs.readFileSync(path.join(appDir, 'resources/css/app.css'), 'utf8');
 const appJs = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
-const loader = fs.readFileSync(path.join(appDir, 'locale/loader.js'), 'utf8');
 const document = htmlParser.parse(html);
 
 test('the details button is a sibling of the profile stat list, never a fourth item in it', () => {
   const items = document.querySelectorAll('#user-info .info .stats ul li');
-  assert.equal(items.length, 3, 'locale/loader.js addresses these three by nth-child');
-  // The loader's own selectors are the contract this protects.
-  assert.match(loader, /#user-info \.info \.stats/);
-  assert.match(loader, /li:nth-child\(3\) span:eq\(1\)/);
+  assert.equal(items.length, 3);
 
   const button = document.querySelector('#user-info .info .stats > #profile-stats-open');
   assert.ok(button, 'the button must sit beside the list, inside .stats');

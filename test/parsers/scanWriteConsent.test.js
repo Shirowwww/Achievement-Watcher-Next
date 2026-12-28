@@ -66,14 +66,14 @@ test('the manual repair paths honour the opt-ins too', () => {
 });
 
 test('both opt-ins default to off in the shipped configuration', () => {
-  const settings = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'settings.js'), 'utf8');
-  assert.match(settings, /manageDlc: false/, 'manageDlc must ship off');
-  assert.match(settings, /stampIdentity: false/, 'stampIdentity must ship off');
-  assert.match(settings, /options\.emulator\.manageDlc !== 'boolean'\) options\.emulator\.manageDlc = false/, 'an existing config must not inherit it as on');
-  assert.match(settings, /options\.emulator\.stampIdentity !== 'boolean'\) options\.emulator\.stampIdentity = false/, 'an existing config must not inherit it as on');
+  const { normalize, defaults } = require('../../app/settings.js');
+  for (const key of ['manageDlc', 'stampIdentity']) {
+    assert.equal(defaults().emulator[key], false, `${key} must ship off`);
+    assert.equal(normalize({ emulator: {} }).emulator[key], false, `an existing config must not inherit ${key} as on`);
+  }
 });
 
-test('the settings rows exist and are bound by id', () => {
+test('the settings rows exist and start off', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'view', 'app.html'), 'utf8');
   assert.match(html, /id="option_manageDlc"/);
   assert.match(html, /id="option_stampIdentity"/);
@@ -82,26 +82,19 @@ test('the settings rows exist and are bound by id', () => {
   for (const id of ['option_manageDlc', 'option_stampIdentity']) {
     const select = html.slice(html.indexOf(`id="${id}"`));
     const firstOption = select.slice(0, select.indexOf('</select>'));
-    assert.match(firstOption, /<option value="false" selected>/, `${id} must default to disabled`);
+    assert.match(firstOption, /<option value="false" selected\b/, `${id} must default to disabled`);
   }
-
-  const loader = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'locale', 'loader.js'), 'utf8');
-  assert.match(loader, /bindEmuRow\('option_manageDlc'/);
-  assert.match(loader, /bindEmuRow\('option_stampIdentity'/);
 });
 
 // The automatic repair grew a second decision: what it does to a flagged game. Neither a stored
 // value nobody recognises nor a default-selected markup option may be the one that swaps dlls.
 test('what the automatic fix does defaults to the targeted repair, everywhere it is stored', () => {
-  const settings = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'settings.js'), 'utf8');
-  assert.match(settings, /autoApplyMode: 'repair'/, 'the shipped configuration must repair rather than reinstall');
-  assert.match(settings, /autoApplyMode === 'runtime' \? 'runtime' : 'repair'/, 'an unknown stored mode must fall back to repair');
+  const { normalize, defaults } = require('../../app/settings.js');
+  assert.equal(defaults().emulator.autoApplyMode, 'repair', 'the shipped configuration must repair rather than reinstall');
+  assert.equal(normalize({ emulator: { autoApplyMode: 'everything' } }).emulator.autoApplyMode, 'repair', 'an unknown stored mode must fall back to repair');
 
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'view', 'app.html'), 'utf8');
   const select = html.slice(html.indexOf('id="option_autoApplyMode"'));
   const options = select.slice(0, select.indexOf('</select>'));
-  assert.match(options, /<option value="repair" selected>/, 'the markup must default to the repair mode');
-
-  const loader = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'locale', 'loader.js'), 'utf8');
-  assert.match(loader, /bindEmuRow\('option_autoApplyMode'/, 'the row must be bound by id, not by position');
+  assert.match(options, /<option value="repair" selected\b/, 'the markup must default to the repair mode');
 });

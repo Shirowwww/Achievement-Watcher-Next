@@ -58,44 +58,22 @@ function modeForButton(button) {
   return 'time';
 }
 
-// i18n strings come from the active locale (set on window.sortLabelStrings by locale/loader.js); the
-// French defaults below are the fallback if a locale loads without a `sort` block.
-const SORT_LABEL_FALLBACK = {
-  tooltip: { alpha: 'Nom : A → Z', percent: 'Progression', time: 'Date du succès', played: 'Dernière partie' },
-  label: {
-    alpha: { asc: 'Nom : A → Z', desc: 'Nom : Z → A' },
-    percent: { asc: 'Progression : faible → élevée', desc: 'Progression : élevée → faible' },
-    time: { asc: 'Succès : ancien → récent', desc: 'Succès : récent → ancien' },
-    played: { asc: 'Partie : ancienne → récente', desc: 'Partie : récente → ancienne' },
-    rarity: { asc: 'Rareté : plus rare → plus commun', desc: 'Rareté : plus commun → plus rare' },
-  },
-  action: { reverse: 'cliquer pour inverser', clear: 'cliquer pour enlever le tri' },
-  menu: 'Trier',
-  none: 'Sans tri',
-  reverse: 'Inverser le sens',
-};
-
-function sortLabels() {
-  return window.sortLabelStrings || SORT_LABEL_FALLBACK;
+// Empty until the locale has loaded.
+function sortText(key) {
+  return require('../locale/t.js').localeText(`sort.${key}`);
 }
 
 function nextActionLabel(mode, direction) {
-  const action = sortLabels().action || SORT_LABEL_FALLBACK.action;
-  return direction === defaultSortDirection(mode) ? action.reverse : action.clear;
+  return sortText(direction === defaultSortDirection(mode) ? 'action.reverse' : 'action.clear');
 }
 
 function sortTitle(mode, direction) {
-  const labels = sortLabels().label || SORT_LABEL_FALLBACK.label;
-  const label = (labels[mode] || {})[direction];
-  return label + ' - ' + nextActionLabel(mode, direction);
+  return sortText(`label.${mode}.${direction}`) + ' - ' + nextActionLabel(mode, direction);
 }
 
 function achievementSortTitle(mode, direction) {
   if (mode === 'percent') {
-    const labels = sortLabels().label || SORT_LABEL_FALLBACK.label;
-    const rarity = labels.rarity || SORT_LABEL_FALLBACK.label.rarity;
-    const action = sortLabels().action || SORT_LABEL_FALLBACK.action;
-    return rarity[direction] + ' - ' + (direction === 'asc' ? action.reverse : action.clear);
+    return sortText(`label.rarity.${direction}`) + ' - ' + sortText(direction === 'asc' ? 'action.reverse' : 'action.clear');
   }
   return sortTitle(mode, direction);
 }
@@ -107,11 +85,9 @@ function initialAchievementDirection(mode) {
 // The buttons are icon-only, so an idle one is named by the order a click applies; the active one
 // carries its full title from applyAchievementSort.
 function nameIdleAchievementSorts(root) {
-  const labels = sortLabels().label || SORT_LABEL_FALLBACK.label;
   root.find('.header .sort-ach .sort:not(.active)').each(function () {
     const mode = modeForButton($(this));
-    const byDirection = (mode === 'percent' ? labels.rarity : labels[mode]) || SORT_LABEL_FALLBACK.label[mode === 'percent' ? 'rarity' : mode];
-    const label = byDirection[initialAchievementDirection(mode)];
+    const label = sortText(`label.${mode === 'percent' ? 'rarity' : mode}.${initialAchievementDirection(mode)}`);
     $(this).attr('title', label).attr('aria-label', label);
   });
 }
@@ -145,15 +121,9 @@ function librarySortState() {
   return librarySort.normalize({ mode, direction: mode === 'none' ? null : activeSortDirection(mode) });
 }
 
-function sortMenuText(key) {
-  return sortLabels()[key] || SORT_LABEL_FALLBACK[key];
-}
-
 // The checked row and the button say the direction; the other rows name their criterion only.
 function sortStateLabel(state) {
-  if (state.mode === 'none') return sortMenuText('none');
-  const labels = sortLabels().label || SORT_LABEL_FALLBACK.label;
-  return (labels[state.mode] || SORT_LABEL_FALLBACK.label[state.mode])[state.direction];
+  return sortText(state.mode === 'none' ? 'none' : `label.${state.mode}.${state.direction}`);
 }
 
 function paintLibrarySortButton(state = librarySortState()) {
@@ -161,9 +131,11 @@ function paintLibrarySortButton(state = librarySortState()) {
   if (!button.length) return;
   button.find('.sort-menu-icon').attr('class', 'sort-menu-icon ' + SORT_ICONS[state.mode]);
   button.toggleClass('is-unsorted', state.mode === 'none').toggleClass('direction-reversed', librarySort.isReversed(state));
-  const name = sortMenuText('menu') + ': ' + sortStateLabel(state);
+  const name = sortText('menu') + ': ' + sortStateLabel(state);
   button.attr({ title: name, 'aria-label': name });
 }
+
+document.addEventListener('locale-labels-changed', () => paintLibrarySortButton());
 
 function sortOptions() {
   const state = librarySortState();
@@ -484,8 +456,7 @@ function layOutAchievementSections() {
   }
   unlocked.toggleClass('one-list', on);
   unlocked.find('.header .title > i').first().toggleClass('fa-unlock', !on).toggleClass('fa-list', on);
-  const label = unlocked.data(on ? 'lang-all' : 'lang-unlocked');
-  if (label) unlocked.find('.header .title > span').first().text(label);
+  require('../locale/labels.js').setLabel(unlocked.find('.header .title > span')[0], on ? 'achievements' : 'unlocked');
   // A game without achievements keeps its notice in #lock.
   locked.toggleClass('merged-away', on && locked.children('ul').children('li').length === 0);
   $('#unlock .one-list-toggle').toggleClass('active', on).attr('aria-pressed', String(on));
@@ -687,7 +658,7 @@ function closeSortMenu({ focus = false } = {}) {
 
 function sortMenuRow(mode, state) {
   const checked = state.mode === mode;
-  const label = checked ? sortStateLabel(state) : mode === 'none' ? sortMenuText('none') : (sortLabels().tooltip || SORT_LABEL_FALLBACK.tooltip)[mode];
+  const label = checked ? sortStateLabel(state) : sortText(mode === 'none' ? 'none' : `tooltip.${mode}`);
   const row = $('<div class="select-menu-option sort-menu-row" role="menuitemradio" tabindex="-1"></div>')
     .attr({ 'aria-checked': String(checked), 'data-mode': mode })
     .toggleClass('is-selected', checked);
@@ -695,7 +666,7 @@ function sortMenuRow(mode, state) {
   row.append(marker, $('<span class="select-menu-label"></span>').text(label).attr('title', label));
   // A pointer shortcut for what Enter on the checked row does, so it stays out of the arrow-key order.
   if (checked && mode !== 'none') {
-    const reverse = sortMenuText('reverse');
+    const reverse = sortText('reverse');
     row.append(
       $('<button type="button" class="sort-menu-reverse" tabindex="-1"><i class="fas fa-exchange-alt fa-rotate-90" aria-hidden="true"></i></button>').attr({ title: reverse, 'aria-label': reverse })
     );
@@ -738,7 +709,7 @@ function sortMenuKeydown(event) {
 function openSortMenu({ keyboard = false } = {}) {
   if (sortMenu) return closeSortMenu({ focus: true });
   const button = $('#sort-menu-button').attr('aria-expanded', 'true');
-  const panel = $('<div class="select-menu sort-menu toolbar-menu" role="menu"></div>').attr('aria-label', sortMenuText('menu'));
+  const panel = $('<div class="select-menu sort-menu toolbar-menu" role="menu"></div>').attr('aria-label', sortText('menu'));
   fillSortMenu(panel, librarySortState());
   panel.on('click', '.sort-menu-reverse', (event) => {
     event.stopPropagation();

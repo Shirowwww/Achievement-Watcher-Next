@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Tempat mencari file pencapaian:",
+      "headline": "Tempat mencari file pencapaian",
       "default": "Folder yang diperiksa otomatis",
       "defaultInfo": "AW Next sudah memantau folder emulator ini dengan sendirinya. Tidak ada yang perlu ditambahkan atau diubah di sini.",
       "custom": "Folder Anda",

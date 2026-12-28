@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Nơi cần tìm tệp thành tựu:",
+      "headline": "Nơi cần tìm tệp thành tựu",
       "default": "Thư mục được kiểm tra tự động",
       "defaultInfo": "AW Next đã tự theo dõi các thư mục trình giả lập này rồi. Không cần thêm hay thay đổi gì ở đây.",
       "custom": "Thư mục của bạn",

@@ -2,9 +2,8 @@
 
 /*
   Pure matching rules behind the Settings search box (driven by app/ui/settings.js), kept DOM-free
-  on purpose. The panel is translated positionally - locale/loader.js binds labels with
-  `li:nth-child(n)` - so the filter must hide rows, never move or remove them; the selectors are as
-  much the contract as the matching. Both live here so test/ui/settingsSearch.test.js can run
+  on purpose. The filter hides rows, never removes them: saving reads every control. The selectors
+  are as much the contract as the matching. Both live here so test/ui/settingsSearch.test.js can run
   against the real app.html without a browser.
 */
 
@@ -99,8 +98,7 @@ function haystackFor($, row) {
 }
 
 /*
-  Hide every non-matching settings row and collapse empty blocks. Rows are hidden with a class, never
-  moved - positional i18n breaks if the DOM order changes. Returns { total, perView }.
+  Hide every non-matching settings row and collapse empty blocks. Returns { total, perView }.
 */
 // The rows of one tab: matches of ROW_SELECTOR with no other match between them and the tab.
 function rowsIn($, section) {

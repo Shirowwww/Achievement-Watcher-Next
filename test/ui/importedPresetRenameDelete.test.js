@@ -62,6 +62,7 @@ async function designerWithNeon() {
     ipcRenderer: { invoke: async (channel, arg) => ipc[channel](arg) },
     remote: { dialog: { showMessageBoxSync: () => 0 }, getCurrentWindow: none },
     t: (key) => key,
+    wording: (key) => key,
     debug: { log: none },
     presetGallery: { forget: none },
     presetPlacement: { refresh: async () => {}, renamed: async () => {}, removed: async () => {} },

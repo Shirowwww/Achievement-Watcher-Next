@@ -16,7 +16,6 @@ const libraryRefresh = require(path.join(appDir, 'util', 'libraryRefresh.js'));
 const html = fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8');
 const appSource = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
 const settingsUi = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
-const localeLoader = fs.readFileSync(path.join(appDir, 'locale', 'loader.js'), 'utf8');
 const css = fs.readFileSync(path.join(appDir, 'resources', 'css', 'app.css'), 'utf8');
 
 test('the Play button setting defaults on and persists both states', async (t) => {
@@ -62,9 +61,6 @@ test('the row lives in the Library tiles card, not in the General list', () => {
 
   const generalSave = settingsUi.slice(settingsUi.indexOf("$('#options-ui .right')"), settingsUi.indexOf('app.config.achievement.thumbnailPortrait'));
   assert.doesNotMatch(generalSave, /option_showPlayButton/);
-
-  assert.match(localeLoader, /#play-button-settings-label/);
-  assert.match(localeLoader, /#play-button-settings-help/);
 });
 
 test('saving applies the choice to the tiles already on screen, without a rescan', () => {

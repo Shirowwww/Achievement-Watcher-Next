@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Wo nach Erfolgsdateien gesucht wird :",
+      "headline": "Wo nach Erfolgsdateien gesucht wird",
       "default": "Automatisch geprüfte Ordner",
       "defaultInfo": "AW Next überwacht diese Emulator-Ordner bereits von selbst. Hier musst du nichts hinzufügen oder ändern.",
       "custom": "Deine Ordner",

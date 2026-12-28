@@ -72,19 +72,15 @@ test('the keys stripped from the old per-type windows never feed the new setting
   assert.equal(config.notification.progressStep, 0, 'an unknown step falls back to every step');
 });
 
-test('the progress rows are bound by id in the Progress card and saved by the auto-save', () => {
+test('the progress rows sit in the Progress card and saved by the auto-save', () => {
   const html = read('app', 'view', 'app.html');
   const overlayList = html.match(/<ul id="options-notify-progress">([\s\S]*?)<\/ul>/)[1];
   for (const id of ['option_overlayProgressPosition', 'option_overlayProgressScale']) {
     const select = overlayList.match(new RegExp(`<select[^>]*id="${id}"[^>]*>([\\s\\S]*?)</select>`));
     assert.ok(select, `${id} lives in the Progress card`);
-    assert.match(select[1], /^\s*<option value="" selected>/, `${id} starts on "same as unlocks"`);
+    assert.match(select[1], /^\s*<option value="" selected\b/, `${id} starts on "same as unlocks"`);
   }
   assert.match(overlayList, /id="btn-overlay-progress-reposition"/);
-
-  const loader = read('app', 'locale', 'loader.js');
-  assert.match(loader, /\$\('#lbl-overlayProgressPosition'\)\.text\(clear\(template\.settings\.notification\.option\.overlayProgressPosition\)\)/);
-  assert.match(loader, /\$\('#lbl-overlayProgressScale'\)\.text\(clear\(template\.settings\.notification\.option\.overlayProgressScale\)\)/);
 
   const ui = read('app', 'ui', 'settings.js');
   assert.match(ui, /app\.config\.overlay\.notificationProgressPosition = notificationPlacement\.normalizeProgressPosition\(\$\('#option_overlayProgressPosition'\)\.val\(\)\)/);
@@ -92,20 +88,16 @@ test('the progress rows are bound by id in the Progress card and saved by the au
   assert.match(ui, /\$\('#option_overlayProgressPosition'\)\.val\(cfgOverlay\.notificationProgressPosition \|\| ''\)/);
 });
 
-test('the milestone row is appended to the common rows, after every positional binding', () => {
+test('the milestone row is appended to the common rows', () => {
   const html = read('app', 'view', 'app.html');
   const list = html.match(/<ul id="options-notify-common">([\s\S]*?)<\/ul>/)[1];
   const rows = [...list.matchAll(/<li\b[\s\S]*?<\/li>/g)];
   assert.equal(rows.length, 11);
   assert.match(rows[8][0], /id="option_progressStep"/);
-  assert.match(rows[8][0], /<option value="0" selected><\/option>/);
-  // The platinum scope comes after it, bound by id rather than by position, base game first.
+  assert.match(rows[8][0], /<option value="0" selected/);
+  // The platinum scope comes after it, base game first.
   assert.match(rows[9][0], /id="option_platinumScope"/);
-  assert.match(rows[9][0], /<option value="base" selected><\/option>/);
-
-  const loader = read('app', 'locale', 'loader.js');
-  assert.match(loader, /li:nth-child\(9\) \.left span'\)\.text\(clear\(template\.settings\.notification\.option\.progressStep\.name/);
-  assert.match(loader, /li:nth-child\(9\) \.help'\)\.text\(clear\(template\.settings\.notification\.option\.progressStep\.description/);
+  assert.match(rows[9][0], /<option value="base" selected/);
 });
 
 test('live progress popups and previews resolve placement through the same helper', () => {

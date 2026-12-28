@@ -1694,7 +1694,7 @@
       }
     },
     "folder": {
-      "headline": "Kde hledat soubory úspěchů :",
+      "headline": "Kde hledat soubory úspěchů",
       "default": "Automaticky kontrolované složky",
       "defaultInfo": "AW Next tyto složky emulátorů už sleduje sám. Nemusíte tu nic přidávat ani měnit.",
       "custom": "Vaše složky",
