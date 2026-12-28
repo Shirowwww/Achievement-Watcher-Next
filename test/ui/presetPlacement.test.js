@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 const placement = require('../../app/util/notificationPlacement.js');
 const settings = require('../../app/settings.js');
 const ini = require('../../app/util/ini.js');
@@ -143,7 +144,7 @@ test('a dragged spot follows a rename and a copy, and goes with a delete', () =>
 });
 
 test('the live popup, the Settings previews and preset rename or delete all go through the preset placement', () => {
-  const init = read('app/electron/init.js');
+  const init = mainProcessSource();
   assert.match(init, /preset: notificationPlacement\.presetPlacementOf\(ov\.notificationPresetPlacement, preset\)/);
   assert.match(init, /edgeGap: notificationPlacement\.resolveEdgeGap\(placementRequest\)/);
   assert.match(init, /notificationPlacement\.anchorPatch\(readOverlayBounds\(\), data\.repositionAnchor, customPosition\)/);

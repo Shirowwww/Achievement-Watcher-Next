@@ -4,6 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const test = require('node:test');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 const { BUNDLED_LOCALE_COUNT } = require('../helpers/locales.js');
 
 const localeDir = path.join(__dirname, '..', '..', 'app', 'locale', 'lang');
@@ -117,7 +118,7 @@ test('the Help panel is translated instead of silently copying English prose', (
 
 test('native menus and dialogs do not bypass the locale layer', () => {
   const appSource = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'app.js'), 'utf8');
-  const mainSource = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
+  const mainSource = mainProcessSource();
 
   assert.doesNotMatch(appSource, /buttons:\s*\[\s*['"]/, 'native dialog buttons must resolve through t()');
   assert.doesNotMatch(mainSource, /label:\s*['"]Reload['"]/, 'standard debug menu actions must use a localized Electron role');

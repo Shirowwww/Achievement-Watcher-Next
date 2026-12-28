@@ -9,6 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 
 const appRoot = path.join(__dirname, '..', '..', 'app');
 const gate = require(path.join(appRoot, 'util', 'updateGate.js'));
@@ -139,18 +140,19 @@ test('a running game holds the check back, and a finished session asks again', (
   const { INTERVALS } = gate;
   assert.ok(INTERVALS.afterGame <= 60 * 1000, 'a finished session must be noticed quickly');
   assert.ok(INTERVALS.afterGame >= 30 * 1000, 'but not so fast it lands during the game-exit shuffle');
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   const check = init.slice(init.indexOf('function runUpdateCheck('), init.indexOf('function scheduleUpdateCheck('));
   assert.match(check, /if \(isGameRunning\(\)\) \{[^}]*updateHeldForGame = true;/, 'no network and no dialog during a game');
-  const activity = init.slice(init.indexOf('function setGameActivity('), init.indexOf("const { spawn } = require('child_process')"));
+  assert.match(init.slice(init.indexOf('function setGameActivity('), init.indexOf("const { spawn } = require('child_process')")), /updater\.noteGameEnded\(\);/);
+  const activity = init.slice(init.indexOf('function noteGameEnded('), init.indexOf('async function checkForUpdatesManually('));
   assert.match(activity, /if \(updatePromptOpen \|\| updateHeldForGame\) \{\s*updateHeldForGame = false;\s*scheduleUpdateCheck\(updateGate\.INTERVALS\.afterGame\);/);
   assert.equal((activity.match(/scheduleUpdateCheck\(/g) || []).length, 1, 'a game ending with nothing held back fires nothing');
 });
 
 test('nothing is recorded when a prompt is only held back for a game', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
-  const start = init.indexOf("autoUpdater.on('update-available'");
-  const body = init.slice(start, init.indexOf("autoUpdater.on('update-not-available'"));
+  const init = mainProcessSource();
+  const start = init.indexOf('async function offerUpdate(');
+  const body = init.slice(start, init.indexOf('function downloadUnasked('));
   const prompt = body.indexOf('askAboutUpdate(offer, { manual })');
   assert.ok(prompt > 0, 'the offer goes through the update window');
   const heldBack = body.slice(body.indexOf('isGameRunning()'), prompt);
@@ -161,7 +163,7 @@ test('nothing is recorded when a prompt is only held back for a game', () => {
 
 // A window opening on its own took the focus from the game or app in front.
 test('only a manual check opens the update window; the hourly one announces it', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   const ask = init.slice(init.indexOf('function askAboutUpdate('), init.indexOf('function announceUpdateOffer('));
   assert.match(ask, /if \(manual\) openUpdateWindow\(\);\s+else announceUpdateOffer\(offer\.version\);/);
   assert.match(init, /offerPortableUpdate\(offer, manual\)/, 'the portable offer follows the same rule');
@@ -181,37 +183,38 @@ test('an unanswered offer is announced again after a game or a few hours, never 
 });
 
 test('the pending offer is reminded, stays on screen and is listed in the tray', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
-  const schedule = init.slice(init.indexOf('function runUpdateCheck('), init.indexOf('function logStartupDiagnostics('));
+  const init = mainProcessSource();
+  const schedule = init.slice(init.indexOf('function runUpdateCheck('), init.indexOf('function noteGameEnded('));
   assert.match(schedule, /if \(updatePromptOpen\) \{\s*remindPendingUpdateOffer\(\);/);
   const announce = init.slice(init.indexOf('function announceUpdateOffer('), init.indexOf('function openReleasePage('));
   assert.match(announce, /timeoutType: 'never'/);
-  const activity = init.slice(init.indexOf('function setGameActivity('), init.indexOf("const { spawn } = require('child_process')"));
+  const activity = init.slice(init.indexOf('function noteGameEnded('), init.indexOf('async function checkForUpdatesManually('));
   assert.match(activity, /lastGameEndedAt = Date\.now\(\)/);
   const menu = init.slice(init.indexOf('function rebuildTrayMenu('), init.indexOf('function createTray('));
-  assert.match(menu, /currentUpdateStatus\.phase === 'available'/);
+  assert.match(menu, /status\.phase === 'available'/);
   assert.match(menu, /tray\.setImage\(offered \? TRAY_ICON_UPDATE : TRAY_ICON\)/, 'the icon wears a dot while an offer waits');
-  assert.match(menu, /label: updateAvailableLabel\(offered\), click: showUpdateOffer/, 'the menu line opens the offer');
-  assert.match(init, /const openFromTray = \(\) => \(trayMenuOffer \? showUpdateOffer\(\) : createMainWindow\(\)\)/);
+  assert.match(menu, /label: updater\.updateAvailableLabel\(offered\), click: updater\.showUpdateOffer/, 'the menu line opens the offer');
+  assert.match(init, /const openFromTray = \(\) => \(trayMenuOffer \? updater\.showUpdateOffer\(\) : createMainWindow\(\)\)/);
   assert.ok(fs.existsSync(path.join(appRoot, 'resources', 'icon', 'icon_tray_update.ico')), 'the badged icon ships');
-  assert.match(init.slice(init.indexOf('function publishUpdateStatus('), init.indexOf('function setUpdateStatus(')), /rebuildTrayMenu\(\)/);
+  assert.match(init.slice(init.indexOf('function publishUpdateStatus('), init.indexOf('function setUpdateStatus(')), /refreshTrayMenu\(\)/);
+  assert.match(init, /refreshTrayMenu: \(\) => rebuildTrayMenu\(\)/);
 });
 
 test('a version shown as available opens its offer from the chip and the tray, even when its window was held back', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   // The status says "available" before the nightly once-a-day rule or a running game holds the
   // window back, and no offer is built then: a click used to find nothing to open (#244).
   const show = init.slice(init.indexOf('function showUpdateOffer('), init.indexOf('function refreshUpdateWindow('));
   assert.match(show, /if \(currentUpdateWindowView\(\)\) \{\s*openUpdateWindow\(\);/);
   assert.match(show, /currentUpdateStatus\.phase === 'available'/);
   assert.match(show, /checkForUpdatesManually\(\)/, 'with no offer built, the click runs the manual check, which always offers');
-  const chip = init.slice(init.indexOf("ipcMain.handle('open-update-window'"), init.indexOf("ipcMain.handle('whats-new:load'"));
+  const chip = init.slice(init.indexOf("ipcMain.handle('open-update-window'"), init.indexOf("ipcMain.handle('cancel-update-download'"));
   assert.match(chip, /showUpdateOffer\(\)/);
   assert.match(init, /ipcMain\.handle\('check-for-updates', checkForUpdatesManually\)/);
 });
 
 test('the monitor is the only source of game activity, and losing it never wedges the updater', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   const watchdog = fs.readFileSync(path.join(appRoot, '..', 'watchdog', 'watchdog.js'), 'utf8');
 
   // The watchdog owns the process monitor and pushes every change.
@@ -228,9 +231,10 @@ test('the monitor is the only source of game activity, and losing it never wedge
 test('the download prompt claims the dialog before its first await', () => {
   // Checking a flag, awaiting, then setting it lets two checks landing in the same tick (the hourly
   // timer racing the Settings button) both walk past the guard and stack two dialogs.
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   for (const event of ['update-available']) {
-    const start = init.indexOf(`autoUpdater.on('${event}'`);
+    const handler = new RegExp(`autoUpdater\\.on\\('${event}', (\\w+)\\)`).exec(init);
+    const start = handler ? init.indexOf(`async function ${handler[1]}(`) : -1;
     assert.ok(start > 0, `no ${event} handler`);
     const body = init.slice(start, start + 2600);
     const claim = body.indexOf('updatePromptOpen = true');
@@ -242,9 +246,9 @@ test('the download prompt claims the dialog before its first await', () => {
 });
 
 test('the single consent prompt persists Later and a downloaded update installs without asking again', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   // A fire-and-forget save can be lost if the app quits right after the click.
-  assert.ok(!/(?<!await )settingsJS\.save\(configJS\)/.test(init), 'settings must be awaited when recording an update answer');
+  assert.ok(!/(?<!await |=> )(?:settingsJS\.save|saveConfig)\(/.test(init), 'settings must be awaited when recording an update answer');
   assert.strictEqual(init.match(/await postponeUpdate\(info\.version\)/g).length, 1, 'the download prompt records "Later" once');
   // One consent covers download and install; the install step never opens a second dialog.
   assert.match(init, /await startUpdateInstall\(info\)/);
@@ -272,7 +276,7 @@ test('nothing is held back when no game is running, however it was accepted', ()
 });
 
 test('the explicit acceptance is carried from the prompt to the install step', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   // The flag only means anything if the accept path records it and the install path reads it.
   assert.match(init, /updateAcceptedByUser = true;/, 'the accepted download must record the user consent');
   assert.match(

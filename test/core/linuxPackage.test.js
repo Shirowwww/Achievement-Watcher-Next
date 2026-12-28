@@ -80,10 +80,10 @@ test('afterPack refuses a Linux package without the koffi binary the Watchdog lo
 });
 
 test('only the Windows installer goes through the Authenticode check', () => {
-  const init = read('app', 'electron', 'init.js');
-  assert.match(init, /const updateIsSignedInstaller = process\.platform === 'win32' && !isPortableBuild;/);
-  const downloaded = init.slice(init.indexOf("autoUpdater.on('update-downloaded'"));
+  const init = read('app', 'electron', 'updater.js');
+  assert.match(init, /updateIsSignedInstaller = process\.platform === 'win32' && !isPortableBuild;/);
+  const downloaded = init.slice(init.indexOf('async function onUpdateDownloaded('));
   assert.match(downloaded.slice(0, 400), /if \(updateIsSignedInstaller\) \{\s*\/\/[^\n]*\n\s*const checked = await checkPendingInstaller/);
   const install = init.slice(init.indexOf('async function startUpdateInstall('));
-  assert.match(install, /if \(updateIsSignedInstaller\) \{\s*\/\/[^\n]*\n\s*const held = verifiedInstaller/);
+  assert.match(install, /if \(updateIsSignedInstaller && !\(await installerStillVerified\(\)\)\) return;/);
 });

@@ -11,7 +11,7 @@ covers building, [RELEASE_WORKFLOW.md](RELEASE_WORKFLOW.md) covers publishing.
 | `native/setup-ui/` | The installer and uninstaller window, an NSIS plug-in in Rust; its text is `strings.json` |
 | `app/build/x86-unicode/AwSetupUi.dll` | That plug-in, built by `node native/setup-ui/build.js` |
 | `app/patches/app-builder-lib+26.15.3.patch` | The changes to electron-builder's NSIS templates the two rely on |
-| `app/electron/init.js` (`getUpdater`, `scheduleUpdateCheck`, `registerUpdaterEvents`) | The in-app updater |
+| `app/electron/updater.js` (`getUpdater`, `scheduleUpdateCheck`, `registerUpdaterEvents`) | The in-app updater |
 | `app/electron/updateWindow.js`, `app/view/update.html` | The update window |
 | `app/util/updateSignature.js` | Which certificates may sign an update |
 | `app/util/updateCacheHousekeeping.js` | Removes an installer that is already installed from the update cache |

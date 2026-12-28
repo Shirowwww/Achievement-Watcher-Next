@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const test = require('node:test');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 const yaml = require(path.join(__dirname, '..', '..', 'app', 'node_modules', 'js-yaml'));
 
 test('packaged builds ask before downloading, then silently upgrade and restart', () => {
@@ -15,12 +16,12 @@ test('packaged builds ask before downloading, then silently upgrade and restart'
     repo: 'Achievement-Watcher-Next',
   });
 
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   assert.match(init, /autoUpdater\.autoDownload\s*=\s*false/);
   assert.match(init, /if \(app\.isPackaged\)/);
   assert.match(init, /(?:autoUpdater|getUpdater\(\)|applyUpdateChannel\(getUpdater\(\)\))\s*\.\s*checkForUpdates\(\)/);
   assert.match(init, /autoUpdater\.on\('update-available'/);
-  assert.match(init, /autoUpdater\.downloadUpdate\(token\)/);
+  assert.match(init, /getUpdater\(\)\.downloadUpdate\(token\)/);
   assert.match(init, /autoUpdater\.on\('update-downloaded'/);
   // The install is no longer hard-coded to silent: it runs the installer's own progress window
   // unless the user asked for the windowless behaviour (see updateInstall.test.js).
@@ -29,7 +30,7 @@ test('packaged builds ask before downloading, then silently upgrade and restart'
   // The updater stays supervised while the app is resident: the refresh pass checks a minute after
   // start and every six hours, a failed check rejects so the pass tries again, and errors surface in
   // the tray instead of being silently logged away.
-  assert.match(init, /\{ name: 'updates', run: \(\) => runUpdateCheck\(\) \}/);
+  assert.match(init, /\{ name: 'updates', run: \(\) => updater\.runUpdateCheck\(\) \}/);
   const check = init.slice(init.indexOf('function runUpdateCheck('), init.indexOf('function scheduleUpdateCheck('));
   assert.match(check, /notifyUpdateError\(summarizeUpdaterError\(err\)\);\s*throw err;/);
   assert.match(check, /if \(!app\.isPackaged\) return Promise\.resolve\(\);/, 'development runs never contact the release feed');
@@ -39,7 +40,7 @@ test('packaged builds ask before downloading, then silently upgrade and restart'
 
 test('a sha512 checksum mismatch clears the update cache and retries the full download once, with a manual fallback', () => {
   const appRoot = path.join(__dirname, '..', '..', 'app');
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
 
   // Differential downloads are back on: their base is rewritten by every install, a failed patch
   // falls back to a full download inside electron-updater, and the recovery below still clears
@@ -48,7 +49,7 @@ test('a sha512 checksum mismatch clears the update cache and retries the full do
 
   // A checksum-mismatch error is detected (by code or message) through the unit-tested
   // classifier in util/updateChecksum.js, not re-implemented or assumed from context.
-  assert.match(init, /require\(path\.join\(__dirname, '\.\.\/util\/updateChecksum\.js'\)\)/);
+  assert.match(init, /require\('\.\.\/util\/updateChecksum\.js'\)/);
   assert.match(init, /isChecksumMismatchError\(err\)/);
 
   // The recovery clears the whole updater cache dir via the officially exposed helper (never a
@@ -56,7 +57,7 @@ test('a sha512 checksum mismatch clears the update cache and retries the full do
   // against the real electron-updater cache class.
   assert.match(init, /async function clearUpdaterCacheDir\(/);
   assert.match(init, /(?:autoUpdater|getUpdater\(\))\.getOrCreateDownloadHelper\(\)/);
-  assert.match(init, /require\(path\.join\(__dirname, '\.\.\/util\/updateCacheClear\.js'\)\)/);
+  assert.match(init, /require\('\.\.\/util\/updateCacheClear\.js'\)/);
   assert.match(init, /clearCacheDirForHelper\(helper/);
 
   const cacheClear = fs.readFileSync(path.join(appRoot, 'util', 'updateCacheClear.js'), 'utf8');
@@ -77,7 +78,7 @@ test('a sha512 checksum mismatch clears the update cache and retries the full do
   // A manual "Clear update cache" action exists for Settings > Advanced and refuses to run
   // while a download is in flight, so it can never race the automatic recovery.
   assert.match(init, /ipcMain\.handle\('clear-update-cache'/);
-  assert.match(init, /if \(updateDownloading \|\| checksumRetryInFlight\) return \{ ok: false, error: 'download-in-progress' \}/);
+  assert.match(init, /if \(updater\.isDownloading\(\)\) return \{ ok: false, error: 'download-in-progress' \}/);
 
   // getOrCreateDownloadHelper() reads app-update.yml (packaged) or dev-app-update.yml
   // (unpackaged) from the app root; without the dev file every dev-mode call fails.
@@ -103,9 +104,8 @@ test('a sha512 checksum mismatch clears the update cache and retries the full do
 });
 
 test('the update cache drops an installer it has already installed, once per run and never at boot', () => {
-  const appRoot = path.join(__dirname, '..', '..', 'app');
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
-  assert.match(init, /require\(path\.join\(__dirname, '\.\.\/util\/updateCacheHousekeeping\.js'\)\)/);
+  const init = mainProcessSource();
+  assert.match(init, /require\('\.\.\/util\/updateCacheHousekeeping\.js'\)/);
   assert.match(init, /pruneInstalledPendingUpdate\(helper\.cacheDirForPendingUpdate, app\.getVersion\(\)\)/);
   // Chained in front of the scheduled check, so electron-updater is only loaded where it already was.
   assert.match(init, /pruneInstalledPendingUpdateOnce\(\)\s*\.then\(\(\) => checkForUpdates\(\)\)/);
@@ -113,7 +113,7 @@ test('the update cache drops an installer it has already installed, once per run
 
 test('the portable build checks the release feed and offers the release page, never the installer', () => {
   const appRoot = path.join(__dirname, '..', '..', 'app');
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   const builder = fs.readFileSync(path.join(appRoot, 'electron-builder.yml'), 'utf8');
   // The feed it points at must be the one the installer publishes to.
   const owner = /publish:[\s\S]*?owner: (\S+)[\s\S]*?repo: (\S+)/.exec(builder);
@@ -122,11 +122,11 @@ test('the portable build checks the release feed and offers the release page, ne
     init.includes(`autoUpdater.setFeedURL({ provider: 'custom', updateProvider: ChannelGitHubProvider, owner: '${owner[1]}', repo: '${owner[2]}' })`),
     'the feed, portable copy included, names the repository the installer publishes to'
   );
-  const handler = init.slice(init.indexOf("autoUpdater.on('update-available'"));
+  const handler = init.slice(init.indexOf('async function offerUpdate('));
   const portableBranch = handler.indexOf('if (isPortableBuild)');
-  assert.ok(portableBranch > 0 && portableBranch < handler.indexOf('startUpdateDownload('), 'the portable branch returns before any download');
+  assert.ok(portableBranch > 0 && portableBranch < handler.indexOf('downloadUnasked('), 'the portable branch returns before any download');
   const offer = init.slice(init.indexOf('async function offerPortableUpdate('));
-  const body = offer.slice(0, offer.indexOf('\n  }\n'));
+  const body = offer.slice(0, offer.indexOf('\n}\n'));
   assert.doesNotMatch(body, /downloadUpdate|quitAndInstall|startUpdateDownload/);
   assert.match(body, /openReleasePage\(version\)/);
   assert.match(init, /function openReleasePage\(version\) \{\s+const page = version \? links\.releaseTag\(version\)/, 'the release page is the tag of the offered version');
@@ -134,21 +134,21 @@ test('the portable build checks the release feed and offers the release page, ne
 });
 
 test('automatic updates download without asking, install silently and leave a note for the next start', () => {
-  const appRoot = path.join(__dirname, '..', '..', 'app');
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   // The option skips the question but not the game hold: the accepted-by-user flag stays false.
   assert.match(
     init,
-    /if \(updateGate\.autoInstallEnabled\(configJS && configJS\.general, \{ offered: info\.version, currentVersion: app\.getVersion\(\) \}\)\) \{[\s\S]{0,300}updateAcceptedByUser = false;\s*autoInstallInFlight = true;/
+    /if \(updateGate\.autoInstallEnabled\(generalSettings\(\), \{ offered: info\.version, currentVersion: app\.getVersion\(\) \}\)\) \{\s*downloadUnasked\(offer, manual\);/
   );
+  assert.match(init, /function downloadUnasked\([^)]*\) \{[\s\S]{0,300}updateAcceptedByUser = false;\s*autoInstallInFlight = true;/);
   // After the portable branch, so a portable copy never downloads an installer.
-  const handler = init.slice(init.indexOf("autoUpdater.on('update-available'"));
+  const handler = init.slice(init.indexOf('async function offerUpdate('));
   assert.ok(handler.indexOf('if (isPortableBuild)') < handler.indexOf('updateGate.autoInstallEnabled('));
   assert.match(init, /const silent = automatic \|\| /);
-  assert.match(init, /updateGate\.autoInstallPatch\(info\.version, \{ hidden \}\)/);
+  assert.match(init, /updateGate\.autoInstallPatch\(info\.version, \{ hidden: mainWindowHidden\(\) \}\)/);
   // The note is read once at start, before the window opens.
-  assert.match(init, /const autoInstalled = await takeAutoInstallNote\(\);\s*if \(autoInstalled\.startHidden\) startupArgs\.hidden = true;/);
-  assert.match(init, /if \(autoInstalled\.installed\) announceAutoInstall\(autoInstalled\.installed\);/);
+  assert.match(init, /const autoInstalled = await updater\.takeAutoInstallNote\(\);\s*if \(autoInstalled\.startHidden\) startupArgs\.hidden = true;/);
+  assert.match(init, /updater\.announceInstallOutcome\(autoInstalled\);/);
   // The update window's checkbox answers "install" and sets the option the way it stands.
   assert.match(init, /case 'install-auto':\s*if \(settleUpdatePrompt\('install'\)\) setAutoInstall\(id === 'install-auto'\);/);
 });

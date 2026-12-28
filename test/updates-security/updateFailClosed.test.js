@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 
 const appRoot = path.join(__dirname, '..', '..', 'app');
 const links = require(path.join(appRoot, 'util', 'links.js'));
@@ -110,20 +111,21 @@ test('sha512OfFile hashes the real bytes', async () => {
 test('every signature check of an update trusts the keys of the channel it was offered on', () => {
   // The re-check of the downloaded file once ran with the stable keys only, so every nightly refused
   // the next one as "signed by an unknown certificate".
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   const calls = [...init.matchAll(/(?<![.\w])verifyUpdateCodeSignature\(/g)].map((m) => init.slice(m.index, init.indexOf('\n', m.index)));
   assert.equal(calls.length, 2, 'electron-updater\'s check and the pending installer re-check');
   for (const call of calls) assert.match(call, /\{ channel: checkedUpdateChannel \}/);
 });
 
 test('the updater checks the cached installer on download and again right before it runs', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
-  const downloaded = init.slice(init.indexOf("autoUpdater.on('update-downloaded'"));
+  const init = mainProcessSource();
+  const downloaded = init.slice(init.indexOf('async function onUpdateDownloaded('));
   assert.match(downloaded.slice(0, 900), /checkPendingInstaller\(info\.downloadedFile, null\)[\s\S]*rejectPendingInstaller/);
   const install = init.slice(init.indexOf('async function startUpdateInstall('));
-  const body = install.slice(0, install.indexOf('\n  }\n'));
-  const recheck = body.indexOf('checkPendingInstaller(held.file, held.digest)');
-  const quit = body.indexOf('quitAndInstall(');
+  const body = install.slice(0, install.indexOf('\n}\n'));
+  const recheck = body.indexOf('if (updateIsSignedInstaller && !(await installerStillVerified())) return;');
+  const quit = body.indexOf('startWindowsInstaller(');
+  assert.match(init, /async function installerStillVerified\(\) \{[\s\S]{0,400}checkPendingInstaller\(held\.file, held\.digest\)[\s\S]{0,250}return false;/);
   assert.ok(recheck > 0 && quit > recheck, 'the digest recorded at download must be re-checked before quitAndInstall');
   assert.match(init, /async function rejectPendingInstaller[\s\S]*helper\.clear\(\)[\s\S]*fs\.promises\.rm\(file[\s\S]*notifyUpdateError/);
 });

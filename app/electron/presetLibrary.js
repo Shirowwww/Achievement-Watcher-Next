@@ -1,7 +1,8 @@
 'use strict';
 
 /*
-  Everything the Settings page can do with a portable package: exporting and importing an .awpreset,
+  The presets Settings makes and shares: the designer's own (create, layer, preview, rename, delete)
+  and everything it can do with a portable package: exporting and importing an .awpreset,
   importing a .san theme, the .awtheme export/preview/import/save flows, and the images and sounds a
   preset or a theme brings with it. Every one of them is an ipcMain handler and nothing else in the
   main process calls into this file, which is what makes it a leaf worth keeping out of init.js.
@@ -15,7 +16,7 @@ const { app, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { lazyRequire } = require('../util/lazyRequire.js');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, unlinkForce, removeTreeForce } = require('../util/replaceFile.js');
 const notificationSounds = require('../util/notificationSounds.js');
 const userThemes = require('../util/userThemes.js');
 const themeLayers = require('../util/themeLayers.js');
@@ -33,7 +34,12 @@ const RarityTiers = require('../util/rarityTiers.js');
 const presetAssets = presetSchema;
 const presetLayer = require('../util/presetLayer.js');
 const customPreset = require('../util/customPreset.js');
-const { customPresetNumbers, sanitizePresetName, PRESET_OPTIONS_FILE } = customPreset;
+// PRESET_OPTIONS_FILE keeps the builder's own options beside the generated files. Without it a preset is
+// write-only: the CSS can be read back but the eight slider/colour values that produced it cannot,
+// so tweaking a preset meant rebuilding it from memory. Purely additive - the notification engine
+// never reads this file, and a preset that predates it simply cannot be re-opened.
+const { buildCustomPresetCss, buildCustomPresetHtml, customPresetNumbers, sanitizePresetName, PRESET_OPTIONS_FILE } = customPreset;
+const gamePreset = require('../util/gamePreset.js');
 
 let userData = '';
 let debug = null;
@@ -45,12 +51,15 @@ let currentThemePayload = () => ({});
 let usersPresetsDir = () => '';
 let bundledPresetRoots = () => [];
 let userSoundsDir = () => '';
-let userPresetImagesDir = () => '';
-let userPresetFontsDir = () => '';
-let findPresetFolder = () => null;
+// init.js keeps the index of preset folders, which every popup reads.
+let notificationPresetIndex = () => new Map();
+let refreshNotificationPresetFolders = () => new Map();
+let findNotificationPresetFolder = () => null;
 let invalidateNotificationPresetFolders = () => {};
+let layerBaseFolder = () => null;
+let getPresetDimensions = () => ({ width: 400, height: 200 });
+let movePresetAnchor = () => {};
 let resolveSquareGameLogo = async () => null;
-let writeCustomPreset = () => '';
 
 /*
   Called once from init.js, before any window exists. The handlers below are registered when this
@@ -70,16 +79,390 @@ function register(context) {
     usersPresetsDir,
     bundledPresetRoots,
     userSoundsDir,
-    userPresetImagesDir,
-    userPresetFontsDir,
-    findPresetFolder,
+    notificationPresetIndex,
+    refreshNotificationPresetFolders,
+    findNotificationPresetFolder,
     invalidateNotificationPresetFolders,
+    layerBaseFolder,
+    getPresetDimensions,
+    movePresetAnchor,
     resolveSquareGameLogo,
-    writeCustomPreset,
   } = context);
 }
 
 module.exports = { register };
+
+/*
+  Pictures a preset can use as its background, in one shared folder rather than per preset.
+
+  Same shape as the sounds folder above and for the same reason: the designer can only offer what it
+  can list. Writing a preset COPIES the chosen picture into the preset's own folder, so the preset
+  itself stays self-contained and an .awpreset carries the image with it.
+*/
+function userPresetImagesDir() {
+  return path.join(userData, 'presets', 'images');
+}
+// Font files the designer can offer, kept beside the pictures for the same reason.
+function userPresetFontsDir() {
+  return path.join(userData, 'presets', 'fonts');
+}
+
+// List available preset names (Default Presets + Users Presets) for the settings dropdown.
+ipcMain.handle('list-presets', async () => {
+  const out = [...refreshNotificationPresetFolders().keys()].filter((name) => name !== PREVIEW_PRESET_NAME);
+  out.sort((a, b) => a.localeCompare(b));
+  return out;
+});
+
+/*
+  Put the preset's background picture beside its stylesheet.
+
+  The generated CSS names it as a bare filename relative to style.css, so the file has to be there.
+  It is taken from the shared images folder, or left alone when the preset already carries it, which
+  is what lets an imported preset be re-saved without its background having to exist twice.
+*/
+function copyPresetImage(dir, name) {
+  if (!name) return;
+  const destination = path.join(dir, name);
+  try {
+    if (fs.existsSync(destination)) return;
+    const source = path.join(userPresetImagesDir(), name);
+    if (!fs.existsSync(source)) return;
+    fs.copyFileSync(source, destination);
+  } catch (err) {
+    debug.log('[custom-preset] background image not copied: ' + (err.message || err));
+  }
+}
+
+/*
+  The font and the logo follow the same rule as the background picture, with one more step: the
+  bytes are checked again here, because the name in the options file is not proof of what the file is.
+*/
+function copyPresetAsset(dir, name, sourceDir, check, label) {
+  if (!name) return;
+  try {
+    const destination = path.join(dir, name);
+    const source = path.join(sourceDir, name);
+    if (fs.existsSync(destination) || !fs.existsSync(source)) return;
+    const verdict = check(name, fs.readFileSync(source));
+    if (!verdict.ok) {
+      debug.log(`[custom-preset] ${label} not copied: ${verdict.error}`);
+      return;
+    }
+    fs.copyFileSync(source, destination);
+  } catch (err) {
+    debug.log(`[custom-preset] ${label} not copied: ` + (err.message || err));
+  }
+}
+
+// A font or logo the previous save carried and this one no longer names would otherwise stay in the
+// preset forever, and travel with every export of it. Listed before the save, removed once it is done.
+function stalePresetAssets(dir, next) {
+  try {
+    const previous = JSON.parse(fs.readFileSync(path.join(dir, PRESET_OPTIONS_FILE), 'utf8'));
+    const assetNames = (values) => ['bgImage', 'fontFile', 'logoImage'].map((key) => values[key]).concat(presetAssets.canvasFiles(values.canvas), presetAssets.canvasFonts(values.canvas));
+    return filesNoLongerNamed(dir, assetNames(previous), assetNames(next));
+  } catch {
+    return [];
+  }
+}
+
+function filesNoLongerNamed(dir, before, after) {
+  const kept = new Set(after.map((name) => String(name).toLowerCase()));
+  return before
+    .filter((old) => typeof old === 'string' && old && !kept.has(old.toLowerCase()))
+    .map((old) => path.join(dir, old))
+    .filter((target) => path.dirname(path.resolve(target)) === path.resolve(dir));
+}
+
+function writeCustomPreset(name, opts) {
+  const dir = path.join(usersPresetsDir(), name);
+  const values = customPresetNumbers(opts);
+  fs.mkdirSync(dir, { recursive: true });
+  const stale = stalePresetAssets(dir, values);
+  fs.rmSync(path.join(dir, presetLayer.LAYER_FILE), { force: true });
+  copyPresetImage(dir, values.bgImage);
+  copyPresetAsset(dir, values.fontFile, userPresetFontsDir(), presetAssets.checkFont, 'font');
+  copyPresetAsset(dir, values.logoImage, userPresetImagesDir(), presetAssets.checkLogo, 'logo');
+  for (const file of presetAssets.canvasFiles(values.canvas)) copyPresetAsset(dir, file, userPresetImagesDir(), presetAssets.checkLogo, 'picture');
+  for (const file of presetAssets.canvasFonts(values.canvas)) copyPresetAsset(dir, file, userPresetFontsDir(), presetAssets.checkFont, 'font');
+  // First, as it marks the preset as the builder's: a save cut short can be done again or deleted.
+  writeFileAtomicSync(path.join(dir, PRESET_OPTIONS_FILE), JSON.stringify({ name, ...values }, null, 2));
+  writeFileAtomicSync(path.join(dir, 'index.html'), buildCustomPresetHtml(opts));
+  writeFileAtomicSync(path.join(dir, 'style.css'), buildCustomPresetCss(opts));
+  stale.forEach(unlinkForce);
+  invalidateNotificationPresetFolders();
+  return dir;
+}
+
+ipcMain.handle('create-custom-preset', async (event, opts = {}) => {
+  try {
+    const name = sanitizePresetName(opts.name);
+    if (!name) return { ok: false, error: 'invalid-name' };
+    if (name === PREVIEW_PRESET_NAME) return { ok: false, error: 'reserved-name' };
+    // A design of the builder's own, or a layered one, is rewritten; an imported or SAN theme, a
+    // bundled or a hand-made preset of that name is not the builder's to write over.
+    const marker = managedPresetMarker(name);
+    if (marker === customPreset.PRESET_PACKAGE_FILE || (!marker && findNotificationPresetFolder(name))) return { ok: false, error: 'name-taken' };
+    const existed = fs.existsSync(path.join(usersPresetsDir(), name, 'index.html'));
+    debug.log('[custom-preset] wrote ' + writeCustomPreset(name, opts));
+    return { ok: true, name, replaced: existed };
+  } catch (err) {
+    debug.log('[custom-preset] failed: ' + (err.message || err));
+    return { ok: false, error: String(err.message || err) };
+  }
+});
+
+/*
+  Presets the app put in "Users Presets" itself, i.e. the ones it may list and delete: generated by
+  the builder (options file) or installed from a package (manifest). A preset dropped in that folder
+  by hand still carries neither marker and stays untouchable, as it always has.
+*/
+// Read from customPreset, which exports both: touching presetPackage here would load it (and its zip
+// library) on every start, for a constant.
+const PRESET_MARKERS = [PRESET_OPTIONS_FILE, customPreset.PRESET_PACKAGE_FILE, presetLayer.LAYER_FILE];
+const managedPresetMarker = (name) => PRESET_MARKERS.find((file) => fs.existsSync(path.join(usersPresetsDir(), name, file))) || '';
+
+// `editable` is what the builder can load back into its controls; an imported preset without
+// builder options behind it is listed for export and deletion only.
+ipcMain.handle('list-custom-presets', async () => {
+  try {
+    return fs
+      .readdirSync(usersPresetsDir())
+      .filter((name) => name !== PREVIEW_PRESET_NAME && managedPresetMarker(name))
+      .sort((a, b) => a.localeCompare(b))
+      .map((name) => {
+        const marker = managedPresetMarker(name);
+        return { name, editable: marker === PRESET_OPTIONS_FILE || marker === presetLayer.LAYER_FILE, layered: marker === presetLayer.LAYER_FILE };
+      });
+  } catch {
+    return [];
+  }
+});
+
+/*
+  Load one managed preset back into the builder. `editable` is false for an imported preset with no
+  builder options behind it - its look lives in files a slider cannot reproduce, so the builder shows
+  it for export and deletion only rather than loading meaningless defaults over the user's controls.
+  null when the preset is not one of ours at all.
+*/
+ipcMain.handle('read-custom-preset', async (event, name) => {
+  const safe = sanitizePresetName(name);
+  if (!safe || !managedPresetMarker(safe)) return null;
+  if (managedPresetMarker(safe) === presetLayer.LAYER_FILE) return readLayeredPreset(safe);
+  try {
+    const parsed = JSON.parse(fs.readFileSync(path.join(usersPresetsDir(), safe, PRESET_OPTIONS_FILE), 'utf8'));
+    return { name: safe, editable: true, ...customPresetNumbers(parsed) };
+  } catch {
+    // A gallery preset on the shared card is customised the way a bundled one is: as a layer over it.
+    notificationPresetIndex();
+    return { name: safe, editable: false, base: layerBaseFolder(safe) === path.join(usersPresetsDir(), safe) };
+  }
+});
+
+/*
+  Layered presets (util/presetLayer.js): a preset plus a few overrides, stored as aw-layer.json and
+  the font/logo it names. A base runs the shared engine: a bundled preset, or one installed from the
+  gallery, which the folder scan has given the current engine first.
+*/
+const layerBaseNames = async () => {
+  notificationPresetIndex();
+  return presetLayer.layerBaseNamesAsync(usersPresetsDir(), bundledPresetRoots()[0]);
+};
+
+ipcMain.handle('list-layer-bases', async () => layerBaseNames());
+
+// The bundled presets that draw their card with their own script, named so the designer can say why
+// they are missing from the bases.
+ipcMain.handle('list-fixed-presets', async () => {
+  const bases = new Set(await layerBaseNames());
+  const fixed = bundledPresetRoots().flatMap((root) => {
+    try {
+      return fs
+        .readdirSync(root, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && !bases.has(entry.name) && fs.existsSync(path.join(root, entry.name, 'index.html')))
+        .map((entry) => entry.name);
+    } catch {
+      return [];
+    }
+  });
+  return [...new Set(fixed)].sort((a, b) => a.localeCompare(b));
+});
+
+// The base's own window size and stylesheet, which the designer needs to preview a layer over it.
+ipcMain.handle('read-layer-base', async (event, name) => {
+  const base = String(name || '');
+  notificationPresetIndex();
+  const folder = layerBaseFolder(base);
+  if (!folder) return null;
+  try {
+    const dimensions = getPresetDimensions(folder);
+    return { name: base, folder, width: dimensions.width, height: dimensions.height, css: fs.readFileSync(path.join(folder, 'style.css'), 'utf8') };
+  } catch {
+    return null;
+  }
+});
+
+function readLayeredPreset(name) {
+  try {
+    const layer = presetLayer.normalizeLayer(JSON.parse(fs.readFileSync(path.join(usersPresetsDir(), name, presetLayer.LAYER_FILE), 'utf8')));
+    return { name, editable: true, layered: true, base: layer.base, sections: layer.sections, ...layer.options };
+  } catch {
+    return { name, editable: false };
+  }
+}
+
+function staleLayerAssets(dir, next) {
+  try {
+    const previous = presetLayer.layerAssets(JSON.parse(fs.readFileSync(path.join(dir, presetLayer.LAYER_FILE), 'utf8')));
+    const assetNames = (assets) => [assets.fontFile, assets.logoImage, ...assets.canvasImages, ...assets.canvasFonts];
+    return filesNoLongerNamed(dir, assetNames(previous), assetNames(next));
+  } catch {
+    return [];
+  }
+}
+
+function writeLayeredPreset(name, request) {
+  const layer = presetLayer.normalizeLayer(request);
+  if (!layerBaseFolder(layer.base)) throw new Error('invalid-base');
+  const dir = path.join(usersPresetsDir(), name);
+  fs.mkdirSync(dir, { recursive: true });
+  // The scratch preview folder is reused between a layered and an ordinary draft.
+  for (const stale of ['index.html', 'style.css', PRESET_OPTIONS_FILE]) fs.rmSync(path.join(dir, stale), { force: true });
+  const assets = presetLayer.layerAssets(layer);
+  const outdated = staleLayerAssets(dir, assets);
+  copyPresetAsset(dir, assets.fontFile, userPresetFontsDir(), presetAssets.checkFont, 'font');
+  copyPresetAsset(dir, assets.logoImage, userPresetImagesDir(), presetAssets.checkLogo, 'logo');
+  for (const file of assets.canvasImages) copyPresetAsset(dir, file, userPresetImagesDir(), presetAssets.checkLogo, 'picture');
+  for (const file of assets.canvasFonts) copyPresetAsset(dir, file, userPresetFontsDir(), presetAssets.checkFont, 'font');
+  const stored = { name, base: layer.base, sections: layer.sections, options: presetLayer.layerOptions(layer), ...(layer.card ? { card: layer.card } : {}) };
+  writeFileAtomicSync(path.join(dir, presetLayer.LAYER_FILE), JSON.stringify(stored, null, 2));
+  outdated.forEach(unlinkForce);
+  invalidateNotificationPresetFolders();
+  return dir;
+}
+
+ipcMain.handle('create-layered-preset', async (event, request = {}) => {
+  try {
+    const name = sanitizePresetName(request.name);
+    if (!name) return { ok: false, error: 'invalid-name' };
+    if (name === PREVIEW_PRESET_NAME) return { ok: false, error: 'reserved-name' };
+    const marker = managedPresetMarker(name);
+    // Saving over a preset the designer or an import made would swap its files for a layer.
+    if (marker && marker !== presetLayer.LAYER_FILE) return { ok: false, error: 'name-taken' };
+    if (!marker && findNotificationPresetFolder(name)) return { ok: false, error: 'name-taken' };
+    const existed = marker === presetLayer.LAYER_FILE;
+    debug.log('[custom-preset] wrote layer ' + writeLayeredPreset(name, request));
+    return { ok: true, name, replaced: existed };
+  } catch (err) {
+    debug.log('[custom-preset] layer failed: ' + (err.message || err));
+    return { ok: false, error: String(err.message || err) };
+  }
+});
+
+ipcMain.handle('preview-layered-preset', async (event, request = {}) => {
+  try {
+    writeLayeredPreset(PREVIEW_PRESET_NAME, request);
+    return { ok: true, name: PREVIEW_PRESET_NAME };
+  } catch (err) {
+    debug.log('[custom-preset] layer preview failed: ' + (err.message || err));
+    return { ok: false, error: String(err.message || err) };
+  }
+});
+
+ipcMain.handle('copy-preset-anchor', (event, request = {}) => {
+  const from = sanitizePresetName(request.from);
+  const to = sanitizePresetName(request.to);
+  if (!from || !to || from === to) return false;
+  movePresetAnchor(from, to, { copy: true });
+  return true;
+});
+
+/*
+  Delete a preset the app installed. Deliberately narrow: the folder must sit directly under
+  "Users Presets" AND carry one of the app's own markers, so a bundled preset (or anything a user
+  hand-authored in there) can never be removed through this channel. Without it the builder could
+  only ever add to the preset list - a throwaway attempt had to be deleted from Explorer.
+*/
+ipcMain.handle('delete-custom-preset', async (event, name) => {
+  const safe = sanitizePresetName(name);
+  if (!safe || safe === PREVIEW_PRESET_NAME) return { ok: false, error: 'invalid-name' };
+  const dir = path.join(usersPresetsDir(), safe);
+  try {
+    if (path.dirname(path.resolve(dir)) !== path.resolve(usersPresetsDir())) return { ok: false, error: 'outside-users-presets' };
+    if (!managedPresetMarker(safe)) return { ok: false, error: 'not-generated-here' };
+    // A background picture copied from a read-only file is read-only too.
+    removeTreeForce(dir);
+    gamePreset.removePreset(safe);
+    movePresetAnchor(safe, '');
+    invalidateNotificationPresetFolders();
+    debug.log('[custom-preset] deleted ' + dir);
+    return { ok: true, name: safe };
+  } catch (err) {
+    debug.log('[custom-preset] delete failed: ' + (err.message || err));
+    return { ok: false, error: String(err.message || err) };
+  }
+});
+
+/*
+  Rename a preset the app installed. Same narrowness as deleting - the folder must sit directly under
+  "Users Presets" and carry one of the app's own markers - plus the one thing a rename adds: the new
+  name must be free, so a rename can never merge two presets or overwrite one.
+
+  Only the folder moves. A preset's files never name the preset, so nothing inside has to be
+  rewritten; what does have to follow is whichever notification setting pointed at the old name, and
+  that is the renderer's job because it owns those menus.
+*/
+ipcMain.handle('rename-custom-preset', async (event, request = {}) => {
+  const from = sanitizePresetName(request.from);
+  const to = sanitizePresetName(request.to);
+  if (!from || !to || from === PREVIEW_PRESET_NAME || to === PREVIEW_PRESET_NAME) return { ok: false, error: 'invalid-name' };
+  if (from === to) return { ok: true, name: to };
+
+  const source = path.join(usersPresetsDir(), from);
+  const target = path.join(usersPresetsDir(), to);
+  try {
+    if (path.dirname(path.resolve(source)) !== path.resolve(usersPresetsDir())) return { ok: false, error: 'outside-users-presets' };
+    if (path.dirname(path.resolve(target)) !== path.resolve(usersPresetsDir())) return { ok: false, error: 'outside-users-presets' };
+    if (!managedPresetMarker(from)) return { ok: false, error: 'not-generated-here' };
+    // Case-insensitive on Windows, so "Slate" to "slate" is the same folder and is allowed through.
+    const holder = findNotificationPresetFolder(to) || (fs.existsSync(target) ? target : '');
+    if (holder && holder.toLowerCase() !== source.toLowerCase()) return { ok: false, error: 'name-taken' };
+    fs.renameSync(source, target);
+    gamePreset.renamePreset(from, to);
+    movePresetAnchor(from, to);
+    invalidateNotificationPresetFolders();
+    debug.log('[custom-preset] renamed ' + source + ' -> ' + target);
+    return { ok: true, name: to, from };
+  } catch (err) {
+    debug.log('[custom-preset] rename failed: ' + (err.message || err));
+    return { ok: false, error: String(err.message || err) };
+  }
+});
+
+// Render the design currently in the builder without saving it: write the scratch preset and hand
+// its reserved name back, so the caller fires an ordinary test notification through it. Previewing
+// used to require creating the preset first, which filled the preset list with throwaway attempts.
+ipcMain.handle('preview-custom-preset', async (event, opts = {}) => {
+  try {
+    writeCustomPreset(PREVIEW_PRESET_NAME, opts);
+    return { ok: true, name: PREVIEW_PRESET_NAME };
+  } catch (err) {
+    debug.log('[custom-preset] preview failed: ' + (err.message || err));
+    return { ok: false, error: String(err.message || err) };
+  }
+});
+
+// Strict lookup for export: the preset folder must exist under that exact name. resolvePresetFolder
+// is deliberately not reused, since its fallback to "Default" would silently export the wrong preset.
+function findPresetFolder(name) {
+  for (const root of [usersPresetsDir(), ...bundledPresetRoots()]) {
+    const dir = path.join(root, name);
+    if (fs.existsSync(path.join(dir, 'index.html'))) return dir;
+  }
+  return null;
+}
+
 /*
   `request` is either `{ name }` - export the preset of that name from disk - or `{ name, options }`,
   which exports the design currently in the builder, saved or not. The second form is what keeps a

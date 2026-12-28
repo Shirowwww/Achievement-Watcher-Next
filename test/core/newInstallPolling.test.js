@@ -42,7 +42,7 @@ function fakeHost(state, calls) {
 // The tray side. `state` is what the disk and the machine answer; `calls` is what was asked of them.
 function trayPoll(overrides = {}) {
   const state = { unchanged: false, installed: ['1'], registry: ['1'], rendered: ['1'], quiet: false, games: 0, stored: null, ...overrides };
-  const calls = { engines: 0, scans: [], written: [], hinted: [], timers: [], stats: 0, walks: 0, registry: 0, passNotified: 0 };
+  const calls = { engines: 0, scans: [], written: [], hinted: [], timers: [], stats: 0, walks: 0, registry: 0, passNotified: 0, updaterNotified: 0 };
   const snapshotFile = path.join(makeTempDir('aw-poll-'), 'library.json');
   fs.writeFileSync(snapshotFile, '{}');
   const host = {
@@ -89,6 +89,7 @@ function trayPoll(overrides = {}) {
     prefetchWindowFiles: () => {},
     GAME_END_PREFETCH_DELAY_MS: 0,
     refreshPass: { noteGameEnded: () => (calls.passNotified += 1) },
+    updater: { noteGameEnded: () => (calls.updaterNotified += 1) },
   });
   vm.runInContext(
     `let bgAutoFixInFlight = false;
@@ -117,6 +118,7 @@ test('the last game exiting runs the held scan and starts the hold count over', 
   poll.context.setGameActivity(0);
   assert.equal(poll.run('bgAutoFixHeldTicks'), 0);
   assert.equal(poll.calls.passNotified, 1, 'an overdue refresh pass catches up, packaged or not');
+  assert.equal(poll.calls.updaterNotified, 1, 'an update the game held back is taken up again');
 
   await Promise.all(poll.calls.timers.map((fn) => fn()));
   assert.equal(poll.calls.scans.length, 1);

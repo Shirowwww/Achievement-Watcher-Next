@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 
 const appRoot = path.join(__dirname, '..', '..', 'app');
 const generator = require(path.join(appRoot, 'util', 'customPreset.js'));
@@ -565,14 +566,14 @@ test('presetSound reads what a preset asks for, and never becomes a reason for s
 
 // Which of the preset, random and main sounds wins is the shared rule (test/core/chooseSound.test.js).
 test('the notification path hands the preset sound to the shared sound rule', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   // An imported SAN theme answers first, with the sound of the state it paints.
   assert.match(init, /const presetOwnSound = sanSound != null \? sanSound : customPreset\.presetSound\(presetFolder\);/, 'the preset folder is never asked for its sound');
   assert.match(init, /notificationSounds\.chooseSound\([\s\S]{0,400}presetSound: presetOwnSound,/, 'the preset sound never reaches the sound choice');
 });
 
-test('init.js reserves the preview preset name and hides it from the preset list', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+test('the main process reserves the preview preset name and hides it from the preset list', () => {
+  const init = mainProcessSource();
   const { PREVIEW_PRESET_NAME } = require(path.join(appRoot, 'util', 'notificationPreset.js'));
   assert.ok(PREVIEW_PRESET_NAME, 'no reserved preview preset name');
   // The scratch preset the Preview button writes must never be offered as a real preset...
@@ -583,10 +584,10 @@ test('init.js reserves the preview preset name and hides it from the preset list
 });
 
 test('a generated preset stores the builder options that produced it, so it can be re-opened', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   // The name lives in customPreset.js so the designer and the package importer share one spelling.
   assert.equal(generator.PRESET_OPTIONS_FILE, 'aw-preset.json');
-  assert.match(init, /const \{ PRESET_OPTIONS_FILE \} = customPreset;/);
+  assert.match(init, /const \{[^}]*\bPRESET_OPTIONS_FILE \} = customPreset;/);
   assert.match(init, /writeFileAtomicSync\(path\.join\(dir, PRESET_OPTIONS_FILE\)/, 'writeCustomPreset does not persist its options');
   // read-custom-preset re-clamps what it read, so a hand-edited options file cannot widen the ranges.
   assert.match(init, /return \{ name: safe, editable: true, \.\.\.customPresetNumbers\(parsed\) \};/);
@@ -606,8 +607,8 @@ test('generated presets are written under userData, never inside the packaged ap
   assert.throws(() => generatedPresetsDir(''), /userData path is required/);
 });
 
-test('init.js resolves generated presets from userData and reads the bundled libraries separately', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+test('the main process resolves generated presets from userData and reads the bundled libraries separately', () => {
+  const init = mainProcessSource();
 
   // The single writable root, taken from the tested helper rather than rebuilt by hand.
   assert.match(init, /const usersPresetsDir = \(\) => customPreset\.generatedPresetsDir\(userData\);/);

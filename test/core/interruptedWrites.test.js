@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const Module = require('node:module');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 const { makeTempDir } = require('../helpers/tempDir');
 
 const app = path.join(__dirname, '..', '..', 'app');
@@ -152,9 +153,9 @@ test('a sound cut short by a full disk is not left for the next import', (t) => 
   assert.equal(installSideFile(root, 'chime.wav', Buffer.from('a whole sound')).name, 'chime.wav');
 });
 
-// init.js does not load outside Electron: the functions are lifted out and run here.
+// The main process does not load outside Electron: the functions are lifted out and run here.
 function lift(names, context) {
-  const source = fs.readFileSync(path.join(app, 'electron', 'init.js'), 'utf8');
+  const source = mainProcessSource();
   const code = names.map((name) => {
     const start = source.indexOf(`function ${name}(`);
     assert.ok(start >= 0, `${name} not found`);

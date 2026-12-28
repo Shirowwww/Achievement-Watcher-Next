@@ -1,9 +1,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 
 const appRoot = path.join(__dirname, '..', '..', 'app');
 const { releaseNotesFromFeed } = require(path.join(appRoot, 'util', 'releaseFeed.js'));
@@ -21,7 +21,7 @@ test('the release feed reads as the newest releases with their notes', () => {
 
 // The offer must never be reachable from an installed copy.
 test('a fake update offer is a dev-only switch', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   const fake = init.slice(init.indexOf('async function offerFakeUpdate('));
   assert.match(fake, /^async function offerFakeUpdate\(version\) \{\s+if \(app\.isPackaged\) return;/);
   assert.match(init, /if \(args\['fake-update'\] && !app\.isPackaged\)/);

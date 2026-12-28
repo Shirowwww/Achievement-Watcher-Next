@@ -8,9 +8,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const init = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
-const start = init.indexOf("ipcMain.handle('rename-custom-preset'");
-const handlerSource = init.slice(start, init.indexOf('\n});', start) + 4);
+const library = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'presetLibrary.js'), 'utf8');
+const start = library.indexOf("ipcMain.handle('rename-custom-preset'");
+const handlerSource = library.slice(start, library.indexOf('\n});', start) + 4);
 
 // "Mine" is the user's preset, "Shirow" ships with the app.
 function renamer(context) {

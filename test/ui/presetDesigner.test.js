@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 const { BUNDLED_LOCALE_COUNT } = require('../helpers/locales.js');
 
 const appRoot = path.join(__dirname, '..', '..', 'app');
@@ -354,7 +355,7 @@ test('undo and redo step through whole designs rather than through edits', () =>
 });
 
 test('renaming a preset is guarded and moves the settings that pointed at it', () => {
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   const handler = init.slice(init.indexOf("ipcMain.handle('rename-custom-preset'"));
   const body = handler.slice(0, handler.indexOf('\n});'));
   // As narrow as deleting: inside the folder, one of ours, never the scratch preset, never over another.
@@ -364,7 +365,6 @@ test('renaming a preset is guarded and moves the settings that pointed at it', (
 });
 
 test('saving a design never writes over a preset that is not the builder own', () => {
-  const { mainProcessSource } = require('../helpers/mainProcessSource.js');
   const handler = /ipcMain\.handle\('create-custom-preset'[\s\S]*?\n\}\);/.exec(mainProcessSource());
   assert.ok(handler, 'the save handler is gone');
   // An imported or SAN theme carries the package manifest; a bundled or hand-made one carries no marker.

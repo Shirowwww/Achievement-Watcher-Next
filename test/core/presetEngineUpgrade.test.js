@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 
 const appRoot = path.join(__dirname, '..', '..', 'app');
 const customPreset = require(path.join(appRoot, 'util', 'customPreset.js'));
@@ -107,7 +108,7 @@ test('the text section recolours a base whose title reads a colour of its own, a
 });
 
 test('the main process upgrades installed presets as it lists them, and reads bases through the layer helpers', () => {
-  const main = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const main = mainProcessSource();
   assert.match(main, /customPreset\.upgradeEngineHtml\(/);
   assert.match(main, /presetLayer\.layerBaseNamesAsync\(/);
   assert.match(main, /presetLayer\.layerBaseFolder\(/);

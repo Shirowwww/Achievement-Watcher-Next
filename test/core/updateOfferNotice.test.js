@@ -6,10 +6,10 @@
 */
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { EventEmitter } = require('node:events');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 
 const { createDesktopNotifier } = require(path.join(__dirname, '..', '..', 'app', 'electron', 'desktopNotification.js'));
 
@@ -78,9 +78,9 @@ test('messages without a key never replace one another', async () => {
 });
 
 test('the update offer is announced under one key and withdrawn once answered', () => {
-  const init = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   const announce = init.slice(init.indexOf('function announceUpdateOffer('), init.indexOf('function remindPendingUpdateOffer('));
   assert.match(announce, /\.notify\(notice, openUpdateWindow, \{ key: UPDATE_OFFER_NOTICE \}\)/);
   const settle = init.slice(init.indexOf('function settleUpdatePrompt('), init.indexOf('function askAboutUpdate('));
-  assert.match(settle, /cachedDesktopNotifier\.dismiss\(UPDATE_OFFER_NOTICE\)/);
+  assert.match(settle, /dismissNotification\(UPDATE_OFFER_NOTICE\)/);
 });

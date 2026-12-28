@@ -15,6 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const test = require('node:test');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 const yaml = require(path.join(__dirname, '..', '..', 'app', 'node_modules', 'js-yaml'));
 
 const appRoot = path.join(__dirname, '..', '..', 'app');
@@ -24,13 +25,13 @@ const builderPatch = () => {
   assert.ok(name, 'app/patches holds the app-builder-lib patch');
   return fs.readFileSync(path.join(appRoot, 'patches', name), 'utf8');
 };
-const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+const init = mainProcessSource();
 const installerNsh = fs.readFileSync(path.join(appRoot, 'build', 'installer.nsh'), 'utf8');
 
 test('the state reaches the main window, and a window that opens later asks for it', () => {
   // A download begun from Settings has to reach the title bar, and a download begun by the hourly
   // check has to reach a window that did not exist when it started - which the pull answers.
-  assert.match(init, /MainWin\.webContents\.send\('update-status', currentUpdateStatus\)/);
+  assert.match(init, /win\.webContents\.send\('update-status', currentUpdateStatus\)/);
   assert.match(init, /ipcMain\.handle\('get-update-status'/);
   // The overlay and the transient notification windows are left alone: they do not listen, and
   // waking them once per percent is exactly the background cost this feature must not add.
@@ -38,13 +39,13 @@ test('the state reaches the main window, and a window that opens later asks for 
 });
 
 test('the broadcast is throttled by the shared model rather than fired per chunk', () => {
-  assert.match(init, /require\(path\.join\(__dirname, '\.\.\/util\/updateStatus\.js'\)\)/);
+  assert.match(init, /require\('\.\.\/util\/updateStatus\.js'\)/);
   assert.match(init, /updateStatus\.shouldPublish\(publishedUpdateStatus, currentUpdateStatus\)/);
 });
 
 test('a download in flight can be cancelled, and a cancellation is not reported as a failure', () => {
   assert.match(init, /new updaterModule\.CancellationToken\(\)/);
-  assert.match(init, /autoUpdater\.downloadUpdate\(token\)/);
+  assert.match(init, /getUpdater\(\)\.downloadUpdate\(token\)/);
   assert.match(init, /ipcMain\.handle\('cancel-update-download'/);
   // The rejection a cancelled download produces must not turn into an error balloon.
   assert.match(init, /if \(token\.cancelled\) return;/);
@@ -57,17 +58,17 @@ test('the app says what is happening and gives it time to be seen before it quit
 
   const install = init.slice(init.indexOf('async function startUpdateInstall('));
   assert.ok(install, 'startUpdateInstall must exist');
-  const body = install.slice(0, install.indexOf('\n  }\n'));
+  const body = install.slice(0, install.indexOf('\n}\n'));
   // Order matters: announce, then wait, then hand over. Announcing after the quit reaches nobody.
   assert.ok(body.indexOf("setUpdateStatus({ type: 'installing'") < body.indexOf('INSTALL_HANDOVER_MS'), 'the state must be published before the pause');
-  assert.ok(body.indexOf('INSTALL_HANDOVER_MS') < body.indexOf('quitAndInstall'), 'the pause must come before the quit');
-  assert.match(body, /tray\.displayBalloon/, 'the tray is the only surface left when the window is closed');
+  assert.ok(body.indexOf('INSTALL_HANDOVER_MS') < body.indexOf('startWindowsInstaller('), 'the pause must come before the quit');
+  assert.match(body, /showBalloon\(/, 'the tray is the only surface left when the window is closed');
   assert.match(body, /notifyUpdateError\(`could not start the installer/, 'a failed hand-over must not leave "installing" on screen forever');
 });
 
 test('the install runs the installer UI by default, with an opt-out that is read from settings', () => {
   // An automatic install (autoUpdate) is silent too: nobody asked for it, so no window takes the focus.
-  assert.match(init, /const silent = automatic \|\| !!\(configJS && configJS\.general && configJS\.general\.silentUpdateInstall\);/);
+  assert.match(init, /const silent = automatic \|\| !!generalSettings\(\)\.silentUpdateInstall;/);
   assert.match(init, /(?:autoUpdater|getUpdater\(\))\.quitAndInstall\(silent, true\)/);
 });
 
@@ -199,7 +200,7 @@ test('every installer language has every custom string, and is reachable from th
 
 test('Settings > Check for updates brings back an offer or a download already under way', () => {
   const start = init.indexOf('async function checkForUpdatesManually(');
-  const handler = init.slice(start, init.indexOf('\n});', start));
+  const handler = init.slice(start, init.indexOf('\n}\n', start));
   // Answered as a failed check before, while the update window sat waiting behind the app.
   assert.match(handler, /if \(updatePromptOpen\) \{\s*openUpdateWindow\(\);\s*return \{ ok: true/);
   assert.match(handler, /if \(updateDownloading\) \{\s*openUpdateWindow\(\);/);

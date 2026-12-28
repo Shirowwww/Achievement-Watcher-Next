@@ -315,7 +315,8 @@ family's play time, kept beside it in `playlog.json` from the first time AW read
 | `app/parser/psnCatalog.js` | Every PlayStation trophy list, not only the account's, taken from public trophy hunters' profiles and refreshed every three days |
 | `app/util/psnAuth.js` | PSN sign-in: only the access and refresh tokens are kept, encrypted; the NPSSO cookie is traded once and never written |
 | `app/util/sanEngine/` | Draws a theme imported from Steam Achievement Notifier with SAN's own cards, fonts and sounds; `sanTheme.js` and `sanImport.js` read the `.san` file; origin in `SOURCES.md` there |
-| `app/electron/init.js` | Main lifecycle, updater, browser helpers and overlay window |
+| `app/electron/init.js` | Main lifecycle, browser helpers and overlay window |
+| `app/electron/updater.js` | The updater: check, offer, download and hand-over to the installer |
 | `app/util/updateStatus.js` | Updater state shared by the main process, the title bar and Settings |
 | `watchdog/watchdog.js` | Background entry point and service coordination |
 | `watchdog/monitor.js` | Process and filesystem monitoring |

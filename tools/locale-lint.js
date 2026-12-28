@@ -29,6 +29,7 @@ const UI_SOURCES = [
   path.join('app', 'ui'),
   path.join('app', 'components'),
   path.join('app', 'electron', 'init.js'),
+  path.join('app', 'electron', 'updater.js'),
 ];
 
 // Every file allowed to spell out an Achievement Watcher address.

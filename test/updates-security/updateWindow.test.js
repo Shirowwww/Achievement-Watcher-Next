@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { mainProcessSource } = require('../helpers/mainProcessSource');
 
 const { releaseNoteBlocks } = require(path.join(__dirname, '..', '..', 'app', 'util', 'releaseNotes.js'));
 const { buildUpdateWindowView, formatBytes } = require(path.join(__dirname, '..', '..', 'app', 'util', 'updateWindowView.js'));
@@ -86,7 +87,7 @@ test('the notes of every skipped release are shown, newest first, each under its
     { kind: 'heading', text: 'Fixed' },
     { kind: 'item', text: 'A' },
   ]);
-  const init = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   assert.match(init, /autoUpdater\.fullChangelog = true/, 'electron-updater only lists the skipped releases when asked to');
 });
 
@@ -192,7 +193,7 @@ test('an answered offer never comes back with dead buttons after a failed or can
   status = updateStatus.reduce(status, { type: 'checking' });
   assert.equal(shown(status), null, 'the next check');
   assert.equal(shown(updateStatus.reduce(status, { type: 'available', version: '3.12.1' })), null, 'the button runs a check instead');
-  const init = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
+  const init = mainProcessSource();
   assert.match(init, /asking: Boolean\(pendingUpdateAnswer\)/);
 });
 
@@ -234,8 +235,8 @@ test('the box shows the setting as it is: ticked when automatic installs are on 
   const appRoot = path.join(__dirname, '..', '..', 'app');
   const page = fs.readFileSync(path.join(appRoot, 'view', 'update.js'), 'utf8');
   assert.match(page, /if \(appearing\) byId\('auto-check'\)\.checked = option\.checked === true;/);
-  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
-  assert.match(init, /buildUpdateWindowView\(\{[^}]*autoInstall \}\)/);
+  const init = mainProcessSource();
+  assert.match(init, /buildUpdateWindowView\(\{[^}]*autoInstall: generalSettings\(\)\.autoUpdate === true/);
   assert.match(init, /case 'install':\s*case 'install-auto':\s*if \(settleUpdatePrompt\('install'\)\) setAutoInstall\(id === 'install-auto'\);/);
   const settings = fs.readFileSync(path.join(appRoot, 'ui', 'settings.js'), 'utf8');
   assert.match(settings, /ipcRenderer\.on\('auto-update-changed', \(event, on\) => \{/);

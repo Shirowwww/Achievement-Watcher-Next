@@ -2,7 +2,7 @@
 
 /*
   What the update window shows for a given updater state. Pure: the strings arrive already
-  translated (init.js resolves them, where the locale linter sees the keys), so every state can be
+  translated (electron/updater.js resolves them, where the locale linter sees the keys), so every state can be
   checked without Electron.
 
   The window follows the one shared updater state (util/updateStatus.js): the offer, then the

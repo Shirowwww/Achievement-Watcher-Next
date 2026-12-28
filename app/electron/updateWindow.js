@@ -6,7 +6,7 @@
   the installer, whose own card (native/setup-ui) takes over once the app quits.
 
   This module only owns the window. What it shows comes from util/updateWindowView.js and every
-  click goes back to electron/init.js through onAction, which owns the updater.
+  click goes back to electron/updater.js through onAction, which owns the updater.
 */
 
 const path = require('path');
