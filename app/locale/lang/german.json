@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Beschreibungen",
     "settingsReset": "Zurücksetzen",
     "noResults": "Keine Erfolge entsprechen Ihrer Suche.",
+    "loading": "Erfolge werden geladen…",
+    "noAchievements": "Keine Erfolge für dieses Spiel",
     "settingsUseTheme": "App-Design verwenden",
     "clear": "Leeren",
     "close": "Schließen",

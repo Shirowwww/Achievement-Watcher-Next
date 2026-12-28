@@ -120,8 +120,11 @@ test('the overlay runs a new discovery when its kept record no longer loads', as
 
 test('the overlay asks the parser for its game through the kept discovery', () => {
   const init = fs.readFileSync(path.join(__dirname, '../../app/electron/init.js'), 'utf8');
-  const overlay = init.slice(init.indexOf('async function createOverlayWindow'));
+  const loader = init.slice(init.indexOf('const overlayLoad = createOverlayLoad('), init.indexOf('async function createOverlayWindow'));
+  const overlay = init.slice(init.indexOf('async function createOverlayWindow'), init.indexOf('function markUserQuit'));
 
-  assert.match(overlay, /getSavedAchievementsForOverlay\(configJS, \{ appid: info\.appid \}\)/);
-  assert.doesNotMatch(overlay.slice(0, overlay.indexOf('attachOverlayRarity')), /getSavedAchievementsForAppid\(/);
+  assert.match(loader, /loadSaved: .*getSavedAchievementsForOverlay\(configJS, \{ appid \}, \{ savedOnly: true \}\)/);
+  assert.match(loader, /loadFresh: .*getSavedAchievementsForOverlay\(configJS, \{ appid \}, \{ walk: .*getScanHost\(\)/);
+  assert.match(overlay, /await overlayLoad\.open\(info\.appid,/);
+  assert.doesNotMatch(loader + overlay, /getSavedAchievementsForAppid\(|getSteamData\(/);
 });

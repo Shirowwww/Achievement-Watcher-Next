@@ -4120,25 +4120,6 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   return data;
 }
 
-// Reads of a game's list kept on disk, by source label; every other source's is Steam's.
-const CACHED_LISTS = {
-  gog: (appid, lang) => gog.getCachedData({ appID: appid, lang }),
-  epic: (appid, lang) => epic.getCachedData({ appID: appid, lang }),
-  // getGameData reads the on-disk schema first and only regenerates it from the Uplay client's
-  // own cache when it is missing, so it is the cached read for this source.
-  uplay: (appid, lang) => uplay.getGameData(appid, lang),
-};
-
-module.exports.getGameFromCache = async (appid, source, option) => {
-  // The cache is filed under the game's own language when it has one, as the scan wrote it.
-  const { lang } = schemaLanguage.optionFor(option, appid).achievement;
-  return Object.hasOwn(CACHED_LISTS, source) ? CACHED_LISTS[source](appid, lang) : steam.getCachedData({ appID: appid, lang });
-};
-
-module.exports.saveGameToCache = async (info, lang) => {
-  steam.saveGameToCache(Object.assign(info.game, { lang, appid: info.appid }));
-};
-
 // A list a later scan gets back from an account or a store, never from a folder that can go, is not remembered.
 const isRemembered = (type) => !recordIs(type, 'official') && !recordIs(type, 'accountLibrary') && !recordIs(type, 'readAgain');
 
@@ -4870,22 +4851,34 @@ function schemaReaderFor(appid) {
   return appid.source === 'epic' ? readNemirtingasEpicSchema : readSteamSchema;
 }
 
-// The in-game overlay's game, read through the records the last full discovery kept (#245).
-module.exports.getSavedAchievementsForOverlay = async (option, requestedAppid) => {
+/*
+  The in-game overlay's game, read through the records the last full discovery kept (#245).
+  `savedOnly` serves what is on disk, expired copies included, and never walks the library. `walk`
+  runs the full discovery elsewhere (the scan host), which keeps it on disk for this to read back.
+*/
+module.exports.getSavedAchievementsForOverlay = async (option, requestedAppid, { savedOnly = false, walk = null } = {}) => {
   const key = await buildDiscoverCacheKey(option);
-  const game = await lastDiscovery.loadGame({
-    file: lastDiscovery.fileIn(_userDataPath || userDataDir()),
-    key,
-    appid: requestedAppid.appid,
-    load: (list) => module.exports.getSavedAchievementsForAppid(option, requestedAppid, list, buildDiscoveryLookup(list)),
-    // The discovery the overlay always ran, kept for its next open.
-    discoverAll: async () => {
-      const list = await discover(option.achievement_source, option.steam.main);
-      if (key) keepDiscovery(key, list);
-      return list;
-    },
-    log: (line) => debug.log(line),
-  });
+  const file = lastDiscovery.fileIn(_userDataPath || userDataDir());
+  const loadOption = savedOnly ? { ...option, fastStart: true } : option;
+  const walkHere = async () => {
+    const list = await discover(option.achievement_source, option.steam.main);
+    if (key) keepDiscovery(key, list);
+    return list;
+  };
+  const walkElsewhere = async () => {
+    await walk();
+    return (await lastDiscovery.read(file, key)) || [];
+  };
+  const game = await cacheFreshness.run(savedOnly, () =>
+    lastDiscovery.loadGame({
+      file,
+      key,
+      appid: requestedAppid.appid,
+      load: (list) => module.exports.getSavedAchievementsForAppid(loadOption, requestedAppid, list, buildDiscoveryLookup(list)),
+      discoverAll: savedOnly ? null : walk ? walkElsewhere : walkHere,
+      log: (line) => debug.log(line),
+    })
+  );
   // RPCS3 and shadPS4 number their trophies: the overlay took 0 for a trophy with no name, and pins go by text.
   for (const achievement of game?.achievement?.list || []) if (achievement?.name != null) achievement.name = String(achievement.name);
   return game;

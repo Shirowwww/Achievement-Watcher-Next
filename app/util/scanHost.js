@@ -331,6 +331,8 @@ function createScanHost({
         return parser.discoveryInputsUnchanged();
       });
     },
+    // Which of those folders moved, compared here: null when no scan has read any yet.
+    changedFolders: () => dirFingerprint.changedDirs(discoverDirs || (fingerprint && fingerprint.dirs)),
     scanInputsUnchanged: (stored) => withFallback('scanInputsUnchanged', [stored], (parser) => parser.scanInputsUnchanged(stored)),
     // Only the fields exeList.reconcile reads cross over, not every game's achievement list.
     reconcileExeList(games) {

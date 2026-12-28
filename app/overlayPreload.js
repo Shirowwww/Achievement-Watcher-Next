@@ -19,6 +19,8 @@ contextBridge.exposeInMainWorld('api', {
 
   // Push channels used by overlay.html: initial data, locale, and refresh requests.
   onOverlay: (callback) => ipcRenderer.on('show-overlay', (event, data) => callback(data)),
+  // Why no list is shown: { kind: 'loading' | 'noAchievements', name }.
+  onOverlayNotice: (callback) => ipcRenderer.on('overlay-notice', (event, data) => callback(data)),
   onOverlayLanguage: (callback) => ipcRenderer.on('overlay-language', (event, data) => callback(data)),
   onOverlayTheme: (callback) => ipcRenderer.on('overlay-theme', (event, data) => callback(data)),
   onControllerConfig: (callback) => ipcRenderer.on('overlay-controller-config', (event, data) => callback(data)),

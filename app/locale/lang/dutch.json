@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Beschrijvingen",
     "settingsReset": "Standaardwaarden herstellen",
     "noResults": "Geen enkele prestatie komt overeen met je zoekopdracht.",
+    "loading": "Prestaties laden…",
+    "noAchievements": "Geen prestaties voor deze game",
     "settingsUseTheme": "Thema van de app gebruiken",
     "clear": "Wissen",
     "close": "Sluiten",

@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "คำอธิบาย",
     "settingsReset": "รีเซ็ตค่าเริ่มต้น",
     "noResults": "ไม่พบความสำเร็จที่ตรงกับการค้นหา",
+    "loading": "กำลังโหลดความสำเร็จ…",
+    "noAchievements": "เกมนี้ไม่มีความสำเร็จ",
     "settingsUseTheme": "ใช้ธีมของแอป",
     "clear": "ล้าง",
     "close": "ปิด",

@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "說明",
     "settingsReset": "回復預設值",
     "noResults": "沒有符合搜尋條件的成就。",
+    "loading": "正在載入成就…",
+    "noAchievements": "此遊戲沒有成就",
     "settingsUseTheme": "使用應用程式主題",
     "clear": "清除",
     "close": "關閉",

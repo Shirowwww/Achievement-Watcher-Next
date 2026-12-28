@@ -40,15 +40,17 @@ async function read(file, key) {
 /*
   One game from the kept records, or from a new full discovery when they cannot serve it: none kept
   yet, other settings, a game the last discovery did not see, or a record that no longer loads.
+  Without `discoverAll` only the kept records answer, undefined when they cannot.
 */
-async function loadGame({ file, key, appid, load, discoverAll, log = () => {} }) {
+async function loadGame({ file, key, appid, load, discoverAll = null, log = () => {} }) {
   const wanted = String(appid);
   const kept = await read(file, key);
   if (kept && kept.some((record) => String(record.appid) === wanted)) {
     const game = await load(kept);
-    if (game) return game;
+    if (game || !discoverAll) return game;
     log(`[overlay] ${wanted} did not load from the last discovery; running a new one`);
   } else {
+    if (!discoverAll) return undefined;
     log(`[overlay] ${wanted} is not in the last discovery; running a new one`);
   }
   return load(await discoverAll());

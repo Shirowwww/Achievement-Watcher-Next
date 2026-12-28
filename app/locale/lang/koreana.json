@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "설명",
     "settingsReset": "기본값으로 초기화",
     "noResults": "검색과 일치하는 도전 과제가 없습니다.",
+    "loading": "도전 과제 불러오는 중…",
+    "noAchievements": "이 게임에는 도전 과제가 없습니다",
     "settingsUseTheme": "앱 테마 사용",
     "clear": "지우기",
     "close": "닫기",

@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Popisy",
     "settingsReset": "Obnoviť predvolené",
     "noResults": "Žiadne úspechy nezodpovedajú hľadaniu.",
+    "loading": "Načítavajú sa úspechy…",
+    "noAchievements": "Táto hra nemá žiadne úspechy",
     "settingsUseTheme": "Použiť motív aplikácie",
     "clear": "Vymazať",
     "close": "Zavrieť",

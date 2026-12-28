@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Описи",
     "settingsReset": "Скинути",
     "noResults": "Немає досягнень, що відповідають пошуку.",
+    "loading": "Завантаження досягнень…",
+    "noAchievements": "У цієї гри немає досягнень",
     "settingsUseTheme": "Використовувати тему застосунку",
     "clear": "Очистити",
     "close": "Закрити",

@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Beskrivelser",
     "settingsReset": "Tilbakestill til standard",
     "noResults": "Ingen prestasjoner passer med søket ditt.",
+    "loading": "Laster inn prestasjoner…",
+    "noAchievements": "Ingen prestasjoner for dette spillet",
     "settingsUseTheme": "Bruk apptema",
     "clear": "Tøm",
     "close": "Lukk",

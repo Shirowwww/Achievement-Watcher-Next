@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Mô tả",
     "settingsReset": "Đặt lại mặc định",
     "noResults": "Không có thành tựu nào khớp với tìm kiếm của bạn.",
+    "loading": "Đang tải thành tựu…",
+    "noAchievements": "Trò chơi này không có thành tựu",
     "settingsUseTheme": "Dùng chủ đề ứng dụng",
     "clear": "Xóa",
     "close": "Đóng",

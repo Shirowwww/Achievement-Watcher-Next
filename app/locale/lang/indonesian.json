@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Deskripsi",
     "settingsReset": "Kembalikan ke bawaan",
     "noResults": "Tidak ada pencapaian yang cocok dengan pencarian Anda.",
+    "loading": "Memuat pencapaian…",
+    "noAchievements": "Tidak ada pencapaian untuk game ini",
     "settingsUseTheme": "Pakai tema aplikasi",
     "clear": "Kosongkan",
     "close": "Tutup",

@@ -112,6 +112,35 @@ test('the overlay reads its game through the discovery the last scan kept', asyn
   assert.deepEqual(asked[0].record, kept[1]);
 });
 
+test('the first read of an opening never walks the library, and the walk behind it runs where it is told', async (t) => {
+  const option = { achievement: { lang: 'german' }, achievement_source: { steamEmu: true }, steam: { main: '0' } };
+  const key = await achievements.discoveryKey(option);
+  const file = lastDiscovery.fileIn(process.env.AW_USER_DATA);
+  lastDiscovery.write(file, key, [{ appid: '700', source: 'Goldberg', data: { type: 'file', path: 'C:/saves/700' } }]);
+  const realLoad = achievements.getSavedAchievementsForAppid;
+  const loads = [];
+  achievements.getSavedAchievementsForAppid = async (opt, requested, list) => {
+    loads.push({ appid: requested.appid, offline: opt.fastStart === true });
+    return list.some((record) => record.appid === requested.appid) ? { appid: requested.appid } : undefined;
+  };
+  t.after(() => {
+    achievements.getSavedAchievementsForAppid = realLoad;
+  });
+  let walks = 0;
+  const walk = async () => {
+    walks += 1;
+    lastDiscovery.write(file, key, [{ appid: '999', source: 'Goldberg', data: { type: 'file', path: 'C:/saves/999' } }]);
+  };
+
+  assert.equal((await achievements.getSavedAchievementsForOverlay(option, { appid: '700' }, { savedOnly: true })).appid, '700');
+  assert.ok(!(await achievements.getSavedAchievementsForOverlay(option, { appid: '999' }, { savedOnly: true, walk })));
+  assert.equal(walks, 0);
+  assert.ok(loads.every((load) => load.offline), 'expired copies are served, nothing is asked of the network');
+
+  assert.equal((await achievements.getSavedAchievementsForOverlay(option, { appid: '999' }, { walk })).appid, '999');
+  assert.equal(walks, 1);
+});
+
 test('the overlay gets trophy 0 of a console emulator by a name it can show and pin', async () => {
   const set = path.join(makeTempDir('aw-overlay-shadps4-'), 'game_data', 'CUSA00001', 'TrophyFiles', 'trophy00');
   fs.mkdirSync(path.join(set, 'Xml'), { recursive: true });

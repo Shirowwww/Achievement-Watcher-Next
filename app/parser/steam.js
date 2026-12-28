@@ -571,28 +571,6 @@ module.exports.getCachedData = (cfg) => {
   return result;
 };
 
-module.exports.saveGameToCache = async (cfg) => {
-  const cache = path.join(cacheRoot, 'steam_cache/schema', cfg.lang);
-  const filePath = path.join(`${cache}`, `${cfg.appid}.db`);
-
-  const result = {
-    name: cfg.name,
-    appid: cfg.appid,
-    binary: null,
-    img: {
-      header: cfg.header,
-      background: cfg.background,
-      portrait: cfg.portrait,
-      icon: cfg.icon,
-    },
-    achievement: {
-      total: cfg.achievements.length,
-      list: cfg.achievements,
-    },
-  };
-  writeFileAtomicSync(filePath, JSON.stringify(result, null, 2));
-};
-
 // A cached schema with a resolved name but an empty achievement list is ambiguous: genuinely none
 // (UNDERTALE), a fetch that reached the store page but not the schema, or a game added before its
 // release (#256). The verdict is re-checked often while young and backs off as it ages, so a game

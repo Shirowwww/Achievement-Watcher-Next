@@ -79,6 +79,7 @@ function createFolderWatch({
   watch = fs.watch,
   settleMs = DEFAULT_SETTLE_MS,
   maxWaitMs = DEFAULT_MAX_WAIT_MS,
+  ignores = () => false,
   log = () => {},
 }) {
   const plan = watchPlan(dirs, platform);
@@ -99,8 +100,9 @@ function createFolderWatch({
   };
   // Waits for the folders to settle, so an install of thousands of files is one call, never more
   // than maxWaitMs after its first event.
-  const onEvent = (eventType) => {
+  const onEvent = (dir, eventType, filename) => {
     if (eventType !== 'rename') return;
+    if (filename && ignores(path.dirname(path.join(dir, String(filename))))) return;
     moved = true;
     const now = Date.now();
     if (!firstEventAt) firstEventAt = now;
@@ -114,7 +116,7 @@ function createFolderWatch({
     // likely cause is the inotify limit) would only log the same failure for each.
     if (!trusted) break;
     try {
-      const watcher = watch(canonicalDir(dir), { recursive, persistent: false }, onEvent);
+      const watcher = watch(canonicalDir(dir), { recursive, persistent: false }, (eventType, filename) => onEvent(dir, eventType, filename));
       watcher.on('error', (err) => {
         trusted = false;
         log(`[folder-watch] stopped watching ${dir}: ${err.message || err}`);

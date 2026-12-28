@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Opisy",
     "settingsReset": "Przywróć domyślne",
     "noResults": "Brak osiągnięć pasujących do wyszukiwania.",
+    "loading": "Wczytywanie osiągnięć…",
+    "noAchievements": "Brak osiągnięć w tej grze",
     "settingsUseTheme": "Użyj motywu aplikacji",
     "clear": "Wyczyść",
     "close": "Zamknij",

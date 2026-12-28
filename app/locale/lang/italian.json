@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Descrizioni",
     "settingsReset": "Ripristina",
     "noResults": "Nessun obiettivo corrisponde alla ricerca.",
+    "loading": "Caricamento degli obiettivi…",
+    "noAchievements": "Nessun obiettivo per questo gioco",
     "settingsUseTheme": "Usa il tema dell’app",
     "clear": "Cancella",
     "close": "Chiudi",

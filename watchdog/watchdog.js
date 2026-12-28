@@ -73,6 +73,8 @@ const overlayTarget = require('./util/overlayTarget.js').createOverlayTarget({
     }),
 });
 const tasklist = require('./util/tasklist');
+const { queryUserNotificationState } = require('./queryUserNotificationState.js');
+const { createUnlistedGameCheck } = require('./util/unlistedGame.js');
 const moment = require('moment');
 const websocket = require('./websocket.js');
 const processPriority = require('./util/priority.js');
@@ -716,6 +718,27 @@ function RegisterOverlayHotkey(hotkey) {
   }
 }
 
+const isUnlistedGameRunning = createUnlistedGameCheck({
+  fullscreenState: queryUserNotificationState,
+  processPath: (pid) => playtimeMonitor.longProcessPath(tasklist.getProcessPath(pid)),
+  launchedGames: playtimeMonitor.launchedGamePaths,
+  isMuted: (file) => playtimeMonitor.isMutedByPath(file, playtimeMonitor.mutedDirs),
+  isOtherProgram: (name, file) => playtimeMonitor.isSteamClientProcess(name) || playtimeMonitor.isWallpaperEngineProcess(name, file) || file === process.execPath,
+  log: (line) => debug.warn(line),
+});
+
+// Asks the app for the overlay. With no game known to run, a game nobody listed is told apart from none.
+async function openOverlay(appid) {
+  const args = ['--wintype=overlay', `--appid=${appid}`, '--description=open'];
+  const game = runningGames.find((running) => String(running.appid) === String(appid));
+  if (game && game.name) args.push(`--gameDisplayName=${game.name}`);
+  if (appid === '0') {
+    if (await isUnlistedGameRunning()) args.push('--unlisted=1');
+    if (!overlayOpened) return; // closed again meanwhile
+  }
+  SpawnOverlayNotification(args);
+}
+
 // Shared open/close path for the overlay of the currently running game - used by both the keyboard
 // hotkey and the controller "overlay.toggle" action so they stay in sync (overlayOpened tracks state).
 function toggleOverlayForRunningGame(fromController = false) {
@@ -734,8 +757,9 @@ function toggleOverlayForRunningGame(fromController = false) {
   // With a game running, the overlay follows it; an emulator game is known by its latest live
   // unlock. Without either, the main process resolves the open (or first) game.
   const appid = overlayTarget.appidFor(runningAppid);
-  SpawnOverlayNotification([`--wintype=overlay`, `--appid=${appid}`, `--description=${opening ? 'open' : 'close'}`]);
-  overlayOpened = !overlayOpened;
+  overlayOpened = opening;
+  if (opening) openOverlay(appid);
+  else SpawnOverlayNotification(['--wintype=overlay', `--appid=${appid}`, '--description=close']);
   overlayControllerService?.notifyOverlayPresentationChanged(overlayOpened, 'overlay-toggled');
 }
 
@@ -749,8 +773,8 @@ function startDeckyBridge() {
       runningAppid: () => runningAppid || null,
       language: () => (app.options && app.options.achievement && app.options.achievement.lang) || 'english',
       openOverlay: (appid) => {
-        SpawnOverlayNotification([`--wintype=overlay`, `--appid=${appid || overlayTarget.appidFor(runningAppid)}`, '--description=open']);
         overlayOpened = true;
+        openOverlay(String(appid || overlayTarget.appidFor(runningAppid)));
         overlayControllerService?.notifyOverlayPresentationChanged(true, 'overlay-toggled');
       },
       send: (message) => {

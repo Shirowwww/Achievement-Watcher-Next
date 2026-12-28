@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Beskrivelser",
     "settingsReset": "Nulstil til standard",
     "noResults": "Ingen præstationer matcher din søgning.",
+    "loading": "Indlæser præstationer…",
+    "noAchievements": "Ingen præstationer til dette spil",
     "settingsUseTheme": "Brug appens tema",
     "clear": "Ryd",
     "close": "Luk",

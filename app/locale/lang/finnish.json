@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Kuvaukset",
     "settingsReset": "Palauta oletukset",
     "noResults": "Yksikään saavutus ei vastaa hakuasi.",
+    "loading": "Ladataan saavutuksia…",
+    "noAchievements": "Tässä pelissä ei ole saavutuksia",
     "settingsUseTheme": "Käytä sovelluksen teemaa",
     "clear": "Tyhjennä",
     "close": "Sulje",

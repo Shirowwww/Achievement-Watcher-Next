@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "説明",
     "settingsReset": "初期設定に戻す",
     "noResults": "検索に一致する実績がありません。",
+    "loading": "実績を読み込み中…",
+    "noAchievements": "このゲームには実績がありません",
     "settingsUseTheme": "アプリのテーマを使用",
     "clear": "クリア",
     "close": "閉じる",

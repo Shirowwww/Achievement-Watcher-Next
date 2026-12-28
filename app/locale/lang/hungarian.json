@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Leírások",
     "settingsReset": "Alaphelyzet",
     "noResults": "Nincs a keresésnek megfelelő teljesítmény.",
+    "loading": "Teljesítmények betöltése…",
+    "noAchievements": "Ehhez a játékhoz nincsenek teljesítmények",
     "settingsUseTheme": "Alkalmazás téma használata",
     "clear": "Törlés",
     "close": "Bezárás",

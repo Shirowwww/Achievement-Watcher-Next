@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "描述",
     "settingsReset": "恢复默认",
     "noResults": "没有与搜索匹配的成就。",
+    "loading": "正在加载成就…",
+    "noAchievements": "此游戏没有成就",
     "settingsUseTheme": "使用应用主题",
     "clear": "清除",
     "close": "关闭",

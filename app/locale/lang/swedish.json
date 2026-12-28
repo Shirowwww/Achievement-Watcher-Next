@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Beskrivningar",
     "settingsReset": "Återställ standard",
     "noResults": "Inga prestationer matchar din sökning.",
+    "loading": "Laddar prestationer…",
+    "noAchievements": "Inga prestationer för det här spelet",
     "settingsUseTheme": "Använd appens tema",
     "clear": "Rensa",
     "close": "Stäng",

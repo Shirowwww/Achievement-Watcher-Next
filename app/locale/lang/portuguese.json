@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Descrições",
     "settingsReset": "Repor predefinições",
     "noResults": "Nenhuma proeza corresponde à sua pesquisa.",
+    "loading": "A carregar as proezas…",
+    "noAchievements": "Este jogo não tem proezas",
     "settingsUseTheme": "Usar o tema da aplicação",
     "clear": "Limpar",
     "close": "Fechar",

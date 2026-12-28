@@ -144,8 +144,6 @@ function resetProductMappingCache() {
 
 module.exports._internal = { resetProductMappingCache };
 
-module.exports.getCachedData = async () => undefined;
-
 module.exports.getGameData = async (cfg) => {
   const filePath = path.join(cacheRoot, 'steam_cache', 'schema', cfg.lang, `${cfg.appID}.db`);
   let result;

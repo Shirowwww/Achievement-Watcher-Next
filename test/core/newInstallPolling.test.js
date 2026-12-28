@@ -28,6 +28,10 @@ function fakeHost(state, calls) {
       calls.stats += 1;
       return state.unchanged;
     },
+    changedFolders: async () => {
+      calls.stats += 1;
+      return state.changed || (state.unchanged ? [] : ['C:\\Games']);
+    },
     detectInstalledAppids: async () => {
       calls.walks += 1;
       return state.installed;
@@ -229,7 +233,12 @@ function windowPoll(overrides = {}) {
     isDev: false,
     debug: { log: () => {} },
     $: (selector) => (selector === 'title-bar' ? [] : { is: () => false }),
-    createFolderWatch: () => ({ isQuiet: () => state.quiet, markSwept: () => {}, close: () => {} }),
+    createFolderWatch: (options) => {
+      calls.watch = options;
+      return { isQuiet: () => state.quiet, markSwept: () => {}, close: () => {} };
+    },
+    ipcRenderer: { invoke: async (channel) => channel === 'game-activity:running' && state.playing === true },
+    winHosts: { pathKey: (dir) => String(dir).toLowerCase() },
     scanHost: {
       ...fakeHost(state, calls),
       forgetScanCaches: () => {},
@@ -294,6 +303,47 @@ test('a quiet folder watch stands in for the folder sweep, except on the safety 
   assert.equal(poll.calls.stats, 0);
   await poll.tick();
   assert.equal(poll.calls.stats, 1);
+});
+
+// A running game kept creating and deleting files in its own folder: a full discovery ran twice every
+// three minutes for as long as it was played.
+test('a folder a running game keeps writing in is walked for once, not on every tick', async () => {
+  const poll = windowPoll({ playing: true, changed: ['E:\\Games\\Port\\cache'] });
+  await poll.context.seedNewGameScanBaseline([{ appid: '1' }]);
+  const walks = poll.calls.walks;
+  const every = poll.run('FULL_DISCOVERY_EVERY_TICKS');
+  for (let i = 1; i < every; i += 1) await poll.tick();
+  assert.equal(poll.calls.walks - walks, 1);
+  assert.equal(poll.calls.watch.ignores('e:\\games\\port\\cache'), true, 'nor does it wake the folder watch');
+
+  await poll.tick();
+  assert.equal(poll.calls.walks - walks, 2, 'the slow tick still looks everywhere');
+});
+
+test('while a game runs, a new install in another folder is still found at once', async () => {
+  const poll = windowPoll({ playing: true, changed: ['E:\\Games\\Port\\cache'] });
+  await poll.context.seedNewGameScanBaseline([{ appid: '1' }]);
+  await poll.tick();
+  Object.assign(poll.state, { changed: ['E:\\Games\\Port\\cache', 'E:\\Games'], installed: ['1', '2'] });
+  await poll.tick();
+  assert.equal(poll.calls.reloads.length, 1);
+});
+
+test('once the game has closed, what it wrote is looked at again', async () => {
+  const poll = windowPoll({ playing: true, changed: ['E:\\Games\\Port\\cache'] });
+  await poll.context.seedNewGameScanBaseline([{ appid: '1' }]);
+  await poll.tick();
+  Object.assign(poll.state, { playing: false, quiet: true, installed: ['1', '2'] });
+  await poll.tick();
+  assert.equal(poll.calls.reloads.length, 1, 'even with a watch that ignored the folder and so reads as quiet');
+});
+
+test('with no game running, every folder change is looked at, as an install makes many', async () => {
+  const poll = windowPoll({ changed: ['E:\\Games\\New Game'] });
+  await poll.context.seedNewGameScanBaseline([{ appid: '1' }]);
+  const walks = poll.calls.walks;
+  for (let i = 0; i < 3; i += 1) await poll.tick();
+  assert.equal(poll.calls.walks - walks, 3);
 });
 
 test('F5 clears the discovery cache in the scan host and in the window parser copy', () => {

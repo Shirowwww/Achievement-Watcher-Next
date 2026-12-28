@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Descripciones",
     "settingsReset": "Restablecer",
     "noResults": "Ningún logro coincide con tu búsqueda.",
+    "loading": "Cargando logros…",
+    "noAchievements": "Este juego no tiene logros",
     "settingsUseTheme": "Usar el tema de la app",
     "clear": "Borrar",
     "close": "Cerrar",

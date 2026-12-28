@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Описания",
     "settingsReset": "Сбросить",
     "noResults": "Нет достижений, соответствующих поиску.",
+    "loading": "Загрузка достижений…",
+    "noAchievements": "У этой игры нет достижений",
     "settingsUseTheme": "Использовать тему приложения",
     "clear": "Очистить",
     "close": "Закрыть",

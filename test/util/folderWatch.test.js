@@ -82,6 +82,18 @@ test('a steady stream of events still calls back after the longest wait', async 
   folders.close();
 });
 
+// A running game that writes in its own folder all the time must not keep waking the search for installs.
+test('events in an ignored folder are not a change, the ones beside it still are', () => {
+  const { watch, opened } = fakeWatch();
+  const written = path.join('C:\\Jeux', 'Port', 'cache');
+  const folders = createFolderWatch({ dirs: ['C:\\Jeux', 'C:\\Jeux\\A'], platform: 'win32', watch, ignores: (dir) => dir === written, onChange: () => {} });
+  opened[0].listener('rename', path.join('Port', 'cache', 'shader.tmp'));
+  assert.equal(folders.isQuiet(), true);
+  opened[0].listener('rename', 'New Game');
+  assert.equal(folders.isQuiet(), false);
+  folders.close();
+});
+
 test('a folder that cannot be watched, or a watch that fails, never reads as quiet', () => {
   const failing = fakeWatch({ failOn: ['D:\\Saves'] });
   const partial = createFolderWatch({ dirs: ['C:\\Jeux', 'C:\\Jeux\\A', 'D:\\Saves', 'D:\\Saves\\B'], platform: 'win32', watch: failing.watch, onChange: () => {} });

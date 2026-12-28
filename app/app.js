@@ -1890,6 +1890,11 @@ let newGameScanTicks = 0;
 let newGameScanTimer = null;
 let scanInFlight = false;
 let folderWatch = null;
+// Folders a running game writes in: they moved, and a full walk found nothing new. Until the game
+// closes only the slow tick looks at them again, or every tick walked the whole library.
+const gameWrittenFolders = new Set();
+const isGameWritten = (dir) => gameWrittenFolders.has(winHosts.pathKey(dir));
+const LOGGED_CHANGED_FOLDERS = 3;
 
 // Watches the folders the last scan read, so a new install is looked at within seconds.
 function armFolderWatch() {
@@ -1897,15 +1902,34 @@ function armFolderWatch() {
   folderWatch = createFolderWatch({
     dirs: scanHost.scannedFolders(),
     onChange: () => runNewGameScan(),
+    ignores: isGameWritten,
     log: (line) => debug.log(line),
   });
   if (isDev) debug.log(`[new-game-scan] watching ${folderWatch.watched} folder(s) for new installs`);
 }
 
-async function foldersUnchanged() {
-  if (folderWatch && folderWatch.isQuiet() && newGameScanTicks % SAFETY_SWEEP_EVERY_TICKS !== 0) return true;
+const isGameRunningNow = () => ipcRenderer.invoke('game-activity:running').catch(() => false);
+
+// The folders that moved since the last walk, [] for none, null when no walk has read any yet.
+async function movedFolders() {
+  const lookEverywhere = gameWrittenFolders.size > 0 && (newGameScanTicks % FULL_DISCOVERY_EVERY_TICKS === 0 || !(await isGameRunningNow()));
+  // The watch ignored these folders, so its silence says nothing about them.
+  if (lookEverywhere) gameWrittenFolders.clear();
+  else if (folderWatch && folderWatch.isQuiet() && newGameScanTicks % SAFETY_SWEEP_EVERY_TICKS !== 0) return [];
   if (folderWatch) folderWatch.markSwept();
-  return scanHost.discoveryInputsUnchanged();
+  const moved = await scanHost.changedFolders();
+  return moved && moved.every(isGameWritten) ? [] : moved;
+}
+
+async function noteFruitlessWalk(moved) {
+  if (!moved || !(await isGameRunningNow())) return;
+  for (const dir of moved) gameWrittenFolders.add(winHosts.pathKey(dir));
+}
+
+function logMovedFolders(moved) {
+  if (!moved) return;
+  const more = moved.length > LOGGED_CHANGED_FOLDERS ? ` and ${moved.length - LOGGED_CHANGED_FOLDERS} more` : '';
+  debug.log(`[new-game-scan] looking for new games, changed: ${moved.slice(0, LOGGED_CHANGED_FOLDERS).join(', ')}${more}`);
 }
 
 // Appids the last completed scan discovered; diffing against the rendered list instead made every
@@ -1993,7 +2017,8 @@ async function runNewGameScan() {
   try {
     newGameScanTicks += 1;
     const checkStartedAt = performance.now();
-    if (await foldersUnchanged()) {
+    const moved = await movedFolders();
+    if (moved && moved.length === 0) {
       if (newGameScanTicks % FULL_DISCOVERY_EVERY_TICKS !== 0) {
         if (isDev)
           debug.log(
@@ -2004,6 +2029,7 @@ async function runNewGameScan() {
       await checkLauncherDatabases();
       return;
     }
+    logMovedFolders(moved);
     const discovered = (await scanHost.detectInstalledAppids(app.config)).map(String);
     armFolderWatch(); // the walk may have read new folders
     const previous = knownDiscoveredAppids;
@@ -2013,7 +2039,7 @@ async function runNewGameScan() {
     if (fresh.length > 0) {
       debug.log(`[new-game-scan] ${fresh.length} new game(s) detected (${fresh.join(', ')}) - refreshing library`);
       app.onStart({ cacheFirst: true }); // re-seeds the watchdog gameIndex so the new game is tracked
-    }
+    } else await noteFruitlessWalk(moved);
   } catch (err) {
     debug.log(`[new-game-scan] failed: ${err}`);
   } finally {

@@ -129,6 +129,13 @@ renamed in 3.9.0 and the history is kept under one file.
   moved to that edge.
 - **Preset preview no longer see-through.** Buttons showed behind the preview while scrolling the Notification
   presets settings.
+- **The in-game overlay opens at once.** For some games, mostly new ones, it waited on the internet and took
+  10 to 25 seconds to show. It now opens with what is already on the PC and fills in the rest while open.
+- **The overlay no longer shows another game when yours has no achievements.** It says "No achievements for
+  this game" instead, also for a game AW Next does not know when it runs in full screen on Windows, or was
+  started by Steam or umu on Linux.
+- **The library is no longer searched over and over while a game runs.** A game writing in its own folder
+  made AW Next look for new games in every folder about twice every three minutes until it closed.
 - **Platinum requires: DLC included now waits for every achievement.** A game with an achievement for its
   original list, such as Rocket League, showed its platinum as soon as that one was earned, DLC left or
   not. It now counts as an ordinary achievement until the whole list is done, and the platinum popup comes

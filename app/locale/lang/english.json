@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Descriptions",
     "settingsReset": "Reset defaults",
     "noResults": "No achievements match your search.",
+    "loading": "Loading achievements…",
+    "noAchievements": "No achievements for this game",
     "settingsUseTheme": "Use app theme",
     "clear": "Clear",
     "close": "Close",

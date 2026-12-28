@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Descrições",
     "settingsReset": "Restaurar padrões",
     "noResults": "Nenhuma conquista corresponde à sua pesquisa.",
+    "loading": "Carregando conquistas…",
+    "noAchievements": "Este jogo não tem conquistas",
     "settingsUseTheme": "Usar o tema do aplicativo",
     "clear": "Limpar",
     "close": "Fechar",

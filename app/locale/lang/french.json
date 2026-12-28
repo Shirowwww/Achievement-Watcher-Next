@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Descriptions",
     "settingsReset": "Réinitialiser",
     "noResults": "Aucun succès ne correspond à ta recherche.",
+    "loading": "Chargement des succès…",
+    "noAchievements": "Aucun succès pour ce jeu",
     "settingsUseTheme": "Utiliser le thème de l’application",
     "clear": "Effacer",
     "close": "Fermer",

@@ -2303,6 +2303,8 @@
     "settingsShowDescriptions": "Açıklamalar",
     "settingsReset": "Sıfırla",
     "noResults": "Aramanızla eşleşen başarım yok.",
+    "loading": "Başarımlar yükleniyor…",
+    "noAchievements": "Bu oyunun başarımı yok",
     "settingsUseTheme": "Uygulama temasını kullan",
     "clear": "Temizle",
     "close": "Kapat",

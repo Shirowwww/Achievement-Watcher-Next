@@ -99,7 +99,19 @@ async function matchesAsync(fingerprint, batchSize = 64) {
   return true;
 }
 
+// Every entry that changed, for a caller that must know which folder moved; null without a fingerprint.
+async function changedDirs(fingerprint, batchSize = 64) {
+  if (!Array.isArray(fingerprint) || fingerprint.length === 0) return null;
+  const changed = [];
+  for (let start = 0; start < fingerprint.length; start += batchSize) {
+    const batch = fingerprint.slice(start, start + batchSize);
+    const unchanged = await Promise.all(batch.map(entryUnchangedAsync));
+    changed.push(...batch.filter((_, index) => !unchanged[index]).map(([dir]) => dir));
+  }
+  return changed;
+}
+
 // An independent copy that keeps every field of each entry.
 const copy = (fingerprint) => fingerprint.map((entry) => entry.slice());
 
-module.exports = { capture, matches, matchesAsync, entryUnchanged, copy, namesKey };
+module.exports = { capture, matches, matchesAsync, changedDirs, entryUnchanged, copy, namesKey };

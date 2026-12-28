@@ -522,6 +522,18 @@ function launchedGameAppid(pid) {
   return appid && !isMutedByPath(tasklist.getProcessPath(pid), filter.mute.dir) ? appid : '';
 }
 
+// The program paths Steam or umu launched for a game, whether or not the index knows it.
+async function launchedGamePaths() {
+  const rows = (await tasklist.list()).filter((row) => isObservedProcess(row.process));
+  return rows
+    .filter((row) => {
+      const appid = launchedGameAppid(row.pid);
+      return appid && !isIgnoredAppid(appid);
+    })
+    .map((row) => tasklist.getProcessPath(row.pid) || '')
+    .filter(Boolean);
+}
+
 // The processes still running for this launch appid, among those the process monitor reports exits for.
 async function launchSurvivors(appid) {
   try {
@@ -915,6 +927,8 @@ module.exports = {
   init,
   saveSessionProgress,
   isMutedByPath,
+  isWallpaperEngineProcess,
+  launchedGamePaths,
   longProcessPath,
   mutedDirs: filter.mute.dir,
   linuxMutedDirs,

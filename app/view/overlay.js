@@ -6,6 +6,8 @@
 
   let overlayLang = 'english';
   let currentGame = null;
+  // What the app says when it sends no game: still loading, or none to show for the game running.
+  let notice = null;
   let trophyLabels = {};
   const unsorted = () => ({ status: null, achievement: null, rarity: null, time: null });
   let sortState = unsorted();
@@ -64,6 +66,8 @@
     settingsUseTheme: 'Use app theme',
     settingsReset: 'Reset defaults',
     noResults: 'No achievements match your search.',
+    loading: 'Loading achievements…',
+    noAchievements: 'No achievements for this game',
     clear: 'Clear',
     close: 'Close',
     closeOverlay: 'Close overlay',
@@ -721,13 +725,20 @@
     if (window.__overlayGamepad) window.__overlayGamepad.follow(held);
   }
 
+  // The line under the mark while no row is drawn, with the game's name above it when it is known.
+  function showEmpty(text, gameName = '') {
+    $('overlay-empty-game').textContent = gameName;
+    $('overlay-empty-text').textContent = text;
+    $('overlay-empty').classList.add('visible');
+  }
+
   function drawRows() {
     const container = $('overlayRows');
     const empty = $('overlay-empty');
     if (!currentGame) {
       container.innerHTML = '';
-      $('overlay-empty-text').textContent = overlayStrings.selectConfig;
-      empty.classList.add('visible');
+      if (notice) showEmpty(notice.kind === 'loading' ? overlayStrings.loading : overlayStrings.noAchievements, notice.name);
+      else showEmpty(overlayStrings.selectConfig);
       updateStats();
       return;
     }
@@ -741,8 +752,9 @@
     updateSortIndicators();
 
     if (sorted.length === 0) {
-      $('overlay-empty-text').textContent = overlayStrings.noResults || overlayStrings.selectConfig;
-      empty.classList.add('visible');
+      const list = currentGame.achievements || (currentGame.achievement && currentGame.achievement.list) || [];
+      if (list.length === 0) showEmpty(overlayStrings.noAchievements, currentGame.displayName || currentGame.name);
+      else showEmpty(overlayStrings.noResults || overlayStrings.selectConfig);
       return;
     }
     empty.classList.remove('visible');
@@ -1175,6 +1187,12 @@
   });
 
   window.api.onOverlay((game) => {
+    notice = null;
+    // The same game read again behind the open overlay: the search, the filter and the scroll stay.
+    if (game && currentGame && String(game.appid) === String(currentGame.appid)) {
+      loadTableData(game);
+      return;
+    }
     if (window.CaptureViewer) window.CaptureViewer.close();
     query = '';
     revealedDescriptions = new Set();
@@ -1192,6 +1210,13 @@
     if (overlayActions) overlayActions.reset();
     loadTableData(game);
   });
+
+  if (window.api.onOverlayNotice) {
+    window.api.onOverlayNotice((data) => {
+      notice = data && !currentGame ? { kind: data.kind, name: String(data.name || '') } : null;
+      renderRows();
+    });
+  }
 
   window.api.onRefreshAchievementsTable(() => {
     if (currentGame) renderRows();

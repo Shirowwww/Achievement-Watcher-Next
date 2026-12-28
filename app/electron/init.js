@@ -272,6 +272,7 @@ function currentRarityGrading() {
   return rarityTiers.gradingFrom(configJS && configJS.achievement);
 }
 const { resolveOverlayRequest } = require(path.join(__dirname, '../util/overlayRequest.js'));
+const { createOverlayLoad } = require(path.join(__dirname, '../util/overlayLoad.js'));
 const { readWindowArgs } = require(path.join(__dirname, '../util/windowArgs.js'));
 const notificationBounds = require(path.join(__dirname, '../util/notificationBounds.js'));
 const notificationInsets = require(path.join(__dirname, '../util/notificationInsets.js'));
@@ -1333,34 +1334,6 @@ function getScanHost() {
     });
   }
   return scanHost;
-}
-
-async function getCachedData(info) {
-  if (!info.source) info.source = 'steam';
-  let g = await getAchievements().getGameFromCache(info.appid, info.source, configJS);
-  switch (info.source.toLowerCase()) {
-    case 'epic':
-    case 'gog':
-    case 'luma':
-    case 'steam':
-    default:
-      if (g) {
-        info.a = g.achievement.list.find((ac) => ac.name === String(info.ach));
-        info.game = g;
-        info.description = info.a?.displayName;
-        return;
-      }
-      const [data, com] = await Promise.all([
-        getSteamData({ appid: info.appid, type: 'steamhunters' }),
-        getSteamData({ appid: info.appid, type: 'common' }),
-      ]);
-      info.game = com;
-      info.game.achievements = data.achievements;
-
-      await getAchievements().saveGameToCache(info, configJS.achievement.lang);
-      info.a = info.game.achievements.find((ac) => ac.name === String(info.ach));
-      info.description = info.a?.displayName;
-  }
 }
 
 /*
@@ -5202,6 +5175,7 @@ async function resolveOverlayFallbackAppid() {
 function hideOverlayWindow(reason = 'close') {
   if (!overlayWindow || overlayWindow.isDestroyed()) return;
   const wasVisible = overlayVisible;
+  overlayLoad.cancel();
   overlayVisible = false;
   overlayAppid = null;
   overlayClickThrough = false;
@@ -5236,12 +5210,28 @@ function sendOverlayPayloads(info) {
   overlayWindow.webContents.send('overlay-language', overlayLanguagePayload());
   overlayWindow.webContents.send('overlay-theme', currentThemePayload());
   overlayWindow.webContents.send('overlay-controller-config', overlayControllerConfigPayload());
+  sendOverlayGame(info);
+}
+
+function sendOverlayGame(info) {
   // The overlay masks hidden descriptions exactly like the main window, so it needs the same option.
   const showHidden = !!(configJS && configJS.achievement && configJS.achievement.showHidden);
   overlayWindow.webContents.send('show-overlay', info.game ? { ...info.game, showHidden } : info.game);
+  if (!info.game) overlayWindow.webContents.send('overlay-notice', { kind: info.loading ? 'loading' : 'noAchievements', name: info.gameName || '' });
+}
+
+// What was read behind an overlay already open: the rows change in place, the search and scroll stay.
+function updateOpenOverlay(info, game, { done }) {
+  info.loading = !game && !done;
+  info.game = dressOverlayGame(game);
+  if (!overlayWindow || overlayWindow.isDestroyed() || !overlayVisible) return;
+  sendOverlayGame(info);
+  debug.log(`[overlay] ${info.appid} ${game ? 'refreshed' : 'has no achievements to show'} after opening`);
 }
 
 function showOverlayAfterLoad(info) {
+  // A new window can finish loading after another game was asked for: the newest request is shown.
+  if (overlayRequest) info = overlayRequest;
   if (!overlayWindow || overlayWindow.isDestroyed() || !overlayVisible) return;
   if (overlayWarmupTimer) {
     clearTimeout(overlayWarmupTimer);
@@ -5300,13 +5290,43 @@ function dressWithTranslation(game) {
   mt.applyToList(game.achievement.list, mt.readRecord(userData, configJS.achievement.lang, game.appid).texts, { names });
 }
 
+// The overlay's own copy of a game, with everything the page draws around its achievements.
+function dressOverlayGame(game) {
+  if (game) dressWithTranslation(game);
+  attachOverlayRarity(game);
+  markOverlaySoloAside(game);
+  attachOverlayLocalIcons(game);
+  if (game) {
+    game.rarityGrading = currentRarityGrading();
+    game.steps = achievementStepsStore().stepsForGame(game.appid);
+    game.pins = achievementPinsStore().pinsForGame(String(game.appid));
+    // Manual unlocks show here as in the main window, and the overlay's menu changes them on this copy.
+    manualUnlockStore().loadAndApplyToGame(game, game.appid, game.source);
+  }
+  overlayGame = game || null;
+  return overlayGame;
+}
+
+// The full walk an unknown game needs runs in the scan host: here it would freeze every window.
+const overlayLoad = createOverlayLoad({
+  loadSaved: (appid) => getAchievements().getSavedAchievementsForOverlay(configJS, { appid }, { savedOnly: true }),
+  loadFresh: (appid) => getAchievements().getSavedAchievementsForOverlay(configJS, { appid }, { walk: () => getScanHost().detectInstalledAppids(configJS) }),
+  log: (line) => debug.log(line),
+});
+
+let overlayRequest = null; // the last opening that had something to show
+
 async function createOverlayWindow(info) {
   try {
     if (!info.action) info.action = 'open';
     const isOpen = overlayVisible;
     const request = resolveOverlayRequest({ action: info.action, appid: info.appid, isOpen, openAppid: overlayAppid });
 
-    if (request.action === 'ignore') return;
+    if (request.action === 'ignore') {
+      // Closed before it showed: the opening still being read must not bring it up.
+      if (info.action === 'close') overlayLoad.cancel();
+      return;
+    }
     if (request.action === 'close') {
       hideOverlayWindow('close');
       return;
@@ -5321,7 +5341,7 @@ async function createOverlayWindow(info) {
       // through and swap in the new game's achievements without recreating the window.
       hideOverlayWindow('reopen');
     }
-    if (request.action === 'fallback') {
+    if (request.action === 'fallback' && !info.unlisted) {
       const fallback = await resolveOverlayFallbackAppid();
       if (!fallback) return;
       info.appid = fallback;
@@ -5331,18 +5351,16 @@ async function createOverlayWindow(info) {
     // Avoid re-reading options.ini + re-initializing the achievements parser on every toggle.
     // Settings saves already call startEngines(), so a loaded configJS is fresh enough here.
     if (!configJS) await startEngines();
-    await getCachedData(info);
-    info.game = await getAchievements().getSavedAchievementsForOverlay(configJS, { appid: info.appid });
-    if (info.game) dressWithTranslation(info.game);
-    attachOverlayRarity(info.game);
-    markOverlaySoloAside(info.game);
-    if (info.game) info.game.rarityGrading = currentRarityGrading();
-    attachOverlayLocalIcons(info.game);
-    if (info.game) info.game.steps = achievementStepsStore().stepsForGame(info.game.appid);
-    if (info.game) info.game.pins = achievementPinsStore().pinsForGame(String(info.game.appid));
-    // Manual unlocks show here as in the main window, and the overlay's menu changes them on this copy.
-    if (info.game) manualUnlockStore().loadAndApplyToGame(info.game, info.game.appid, info.game.source);
-    overlayGame = info.game || null;
+    if (info.unlisted) {
+      overlayLoad.cancel();
+      info.game = dressOverlayGame(null);
+    } else {
+      const opened = await overlayLoad.open(info.appid, (game, state) => updateOpenOverlay(info, game, state));
+      if (!opened) return;
+      info.loading = !opened.game;
+      info.game = dressOverlayGame(opened.game);
+    }
+    overlayRequest = info;
 
     // On X11 a window created unfocusable is override-redirect: the window manager cannot put a
     // focused full-screen game above it, so it shows over the game without taking the focus. The
@@ -5463,6 +5481,7 @@ async function createOverlayWindow(info) {
     });
     overlayWindow.on('closed', () => {
       if (overlayWindow !== createdWindow) return; // replaced by a window of the other kind
+      overlayLoad.cancel();
       overlayWindow = null;
       overlayVisible = false;
       if (overlayWarmupTimer) {
@@ -5505,7 +5524,7 @@ function parseArgs(args) {
   debug.log(`${windowType} window request` + (description ? ` (${description})` : ''));
   switch (windowType) {
     case 'overlay':
-      createOverlayWindow({ appid, source, action: description });
+      createOverlayWindow({ appid, source, action: description, unlisted: Boolean(args.unlisted), gameName: args.gameDisplayName });
       break;
     case 'notification':
       // Styled overlay notification, forwarded over IPC (handleMonitorMessage) and rendered as a

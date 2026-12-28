@@ -781,6 +781,18 @@
         opacity: 0.6;
       }
 
+      .overlay-empty .empty-game {
+        max-width: 100%;
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+
+      .overlay-empty .empty-game:empty {
+        display: none;
+      }
+
       .overlay-empty .empty-text {
         font-size: 12px;
         font-style: italic;
@@ -1707,6 +1719,7 @@
         <div id="overlayRows"></div>
         <div class="overlay-empty" id="overlay-empty">
           <span class="empty-icon brand-mark" aria-hidden="true"></span>
+          <span class="empty-game" id="overlay-empty-game"></span>
           <span class="empty-text" id="overlay-empty-text">Select a config!</span>
         </div>
       </div>

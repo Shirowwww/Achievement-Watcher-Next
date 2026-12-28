@@ -189,3 +189,18 @@ test('the executable walk stays out of the fingerprint surface', () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('every folder that moved is named, not only the first', async () => {
+  const root = tree();
+  try {
+    const [a, b] = [path.join(root, 'GameA'), path.join(root, 'GameB')];
+    const fingerprint = dirFingerprint.capture([root, a, b]);
+    assert.deepEqual(await dirFingerprint.changedDirs(fingerprint), []);
+    fs.writeFileSync(path.join(a, 'new.tmp'), '');
+    fs.writeFileSync(path.join(b, 'new.tmp'), '');
+    assert.deepEqual(await dirFingerprint.changedDirs(fingerprint), [a, b]);
+    assert.equal(await dirFingerprint.changedDirs([]), null, 'nothing read yet is not "nothing moved"');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
