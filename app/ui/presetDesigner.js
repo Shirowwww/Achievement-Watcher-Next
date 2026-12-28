@@ -44,6 +44,7 @@ function createPresetDesigner({
   const { pointsForPopup } = require(path.join(appPath, 'util/profileLevel.js'));
   const presetGenerator = require(path.join(appPath, 'util/customPreset.js'));
   const presetTemplates = require(path.join(appPath, 'util/presetTemplates.js'));
+  const { followMenu } = require(path.join(appPath, 'util/presetFollow.js'));
   const presetPanel = require(path.join(appPath, 'util/presetPanel.js'));
   const presetLayerTool = require(path.join(appPath, 'util/presetLayer.js'));
   const { writeFailureText } = require(path.join(appPath, 'util/writeFailure.js'));
@@ -417,17 +418,26 @@ function createPresetDesigner({
     as soon as a control is touched, since that starts a design of the user's own.
   */
   let presetSnapshot = null;
+  // The bundled preset shown as a picture only, because it cannot be customized here.
+  let fixedPreset = '';
+  let snapshotRun = 0;
   async function showPresetSnapshot(name) {
     presetSnapshot = null;
+    const run = ++snapshotRun;
     const payload = { ...snapshotPayload(previewPayload()), bare: true };
-    const shot = await ipcRenderer.invoke('preset-snapshot', { preset: name, payload }).catch((err) => {
-      debug.log(err);
-      return null;
-    });
-    if (!shot || String($('#pd-load').val() || '') !== name) return;
-    presetSnapshot = { name, ...shot };
-    renderPreviewDocument(readPresetOptions());
-    if (previewView === 'compare') renderComparePreviews(readPresetOptions());
+    // A bundled preset's shipped picture shows at once, then the one drawn with this sample.
+    const draws = fixedPreset === name ? [{ cached: true, standIn: true }, { cached: true }] : [{}];
+    for (const options of draws) {
+      const shot = await ipcRenderer.invoke('preset-snapshot', { preset: name, payload, ...options }).catch((err) => {
+        debug.log(err);
+        return null;
+      });
+      if (!shot || run !== snapshotRun || (String($('#pd-load').val() || '') || fixedPreset) !== name) return;
+      presetSnapshot = { name, ...shot };
+      renderPreviewDocument(readPresetOptions());
+      if (previewView === 'compare') renderComparePreviews(readPresetOptions());
+      if (!shot.standIn) return;
+    }
   }
   function snapshotDocument({ image, width, height }) {
     return `<!doctype html><html><body style="margin:0;background:transparent"><img alt="" src="${image}" style="display:block;width:${width}px;height:${height}px"></body></html>`;
@@ -679,6 +689,9 @@ function createPresetDesigner({
       onPick: (name) => {
         let target = $(from);
         if (name) target = mine.includes(name) ? $('#pd-load') : $('#pd-layer-base');
+        // "New preset" while a bundled one is customized: its own menu is the one to empty.
+        else if (layerMode && !target.val()) target = $('#pd-layer-base');
+        if (!name) leaveFixedPreset();
         if (String(target.val() || '') !== name) target.val(name).trigger('change');
       },
       opener,
@@ -1106,6 +1119,7 @@ function createPresetDesigner({
     }
     if (presetSnapshot || sanLive) {
       presetSnapshot = null;
+      fixedPreset = '';
       sanLive = null;
       renderPreviewDocument(readPresetOptions());
     }
@@ -1294,8 +1308,9 @@ function createPresetDesigner({
   }
 
   // Asked before a load, an import, a starting point or a surprise replaces changes nobody saved.
+  const designUntouched = () => cleanDesign === null || designKey() === cleanDesign;
   function confirmReplaceDesign() {
-    if (cleanDesign === null || designKey() === cleanDesign) return true;
+    if (designUntouched()) return true;
     const question = t('pd-replace-title', 'Replace your changes?', 'Remplacer tes modifications ?');
     const answer = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
       type: 'question',
@@ -1940,7 +1955,11 @@ function createPresetDesigner({
     }
     self.css('pointer-events', 'initial');
   });
-  $('#pd-name').on('input', updateCreateButtonMode);
+  // A name starts a design of the user's own: the draft Create would save is what must show.
+  $('#pd-name').on('input', function () {
+    leaveFixedPreset();
+    updateCreateButtonMode();
+  });
 
   // Back to the designer's own defaults, without touching what is saved on disk: a draft that has
   // gone wrong is otherwise only recoverable by reloading a saved preset.
@@ -2102,6 +2121,7 @@ function createPresetDesigner({
   // A new layer over a base, under a name of its own, its controls seeded from what the base draws.
   async function beginLayer(name) {
     if (!(await openLayerBase(name, []))) return false;
+    presetPlacement.refresh(name).catch((err) => debug.log(err));
     const custom = `${name.slice(0, PRESET_NAME_LENGTH - LAYER_SUFFIX.length)}${LAYER_SUFFIX}`;
     const named = presetNameTaken(custom) ? freePresetName(custom) : custom;
     $('#pd-name').val(named);
@@ -2176,6 +2196,7 @@ function createPresetDesigner({
       $(this).val(layerMode ? layerMode.base : '');
       return;
     }
+    leaveFixedPreset();
     if (!name) {
       exitLayerMode();
       writePresetOptions({});
@@ -2217,6 +2238,8 @@ function createPresetDesigner({
   // point is a look, not a preset, and overwriting a typed name would lose the user's work.
   function applyDesignToControls(options, { undoable = false } = {}) {
     if (undoable) settlePresetHistory();
+    if (fixedPreset) presetSnapshot = null;
+    fixedPreset = '';
     writePresetOptions(options);
     const values = presetSchema.normalizeOptions(options);
     const listed = Promise.all([
@@ -2414,6 +2437,7 @@ function createPresetDesigner({
       return;
     }
     $(this).data('shown', name);
+    leaveFixedPreset();
     updateDeleteButtonVisibility();
     if (!name) {
       setPresetStatus('');
@@ -2443,9 +2467,10 @@ function createPresetDesigner({
       const rarePercent = rarePreviewRate(previewState);
       // The end of a session is the playtime popup; its launch is asked for by name.
       const kind = previewState === 'completion' ? 'platinum' : previewState === 'normal' ? 'toast' : rarePercent ? 'rare' : previewState === 'playtime-end' ? 'playtime' : previewState;
-      if (loaded && !isEditablePreset(loaded) && !layerMode) {
+      const asIs = loaded && !isEditablePreset(loaded) && !layerMode ? loaded : fixedPreset;
+      if (asIs) {
         setPresetStatus('');
-        ipcRenderer.send('spawn-overlay-notification', overlayTestData(kind, loaded, loaded, undefined, rarePercent));
+        ipcRenderer.send('spawn-overlay-notification', overlayTestData(kind, asIs, asIs, undefined, rarePercent));
         self.css('pointer-events', 'initial');
         return;
       }
@@ -3108,12 +3133,67 @@ function createPresetDesigner({
     self.css('pointer-events', 'initial');
   });
 
+  function leaveFixedPreset() {
+    if (!fixedPreset) return;
+    fixedPreset = '';
+    presetSnapshot = null;
+    renderPreviewDocument(readPresetOptions());
+  }
+
+  async function showFixedPreset(name) {
+    $('#pd-load').val('').data('shown', '');
+    leaveImportedPreset();
+    if (layerMode) {
+      exitLayerMode();
+      writePresetOptions({});
+      resetPresetHistory();
+      renderPreviewDocument(readPresetOptions());
+    }
+    $('#pd-name').val('');
+    updateCreateButtonMode();
+    updateDeleteButtonVisibility();
+    fixedPreset = name;
+    setPresetStatus(fixedPresetsText(fixedPresetNames), 'info');
+    presetPlacement.refresh(name).catch((err) => debug.log(err));
+    await showPresetSnapshot(name);
+  }
+
+  // The preview follows the preset in use when the tab opens, then the one picked under
+  // "Position per preset"; a design with unsaved changes stays where it is.
+  let presetsListed = Promise.resolve();
+  async function followPreset(name) {
+    await presetsListed;
+    const menu = followMenu({
+      name,
+      shown: String($('#pd-load').val() || '') || (layerMode ? layerMode.base : fixedPreset),
+      untouched: designUntouched(),
+      own: managedPresetNames(),
+      bases: layerBaseNames,
+      fixed: fixedPresetNames,
+    });
+    if (menu === 'load') $('#pd-load').val(name).trigger('change');
+    else if (menu === 'layer') $('#pd-layer-base').val(name).trigger('change');
+    else if (menu === 'fixed') await showFixedPreset(name);
+  }
+  $('#pp-preset').on('change', function () {
+    followPreset(String($(this).val() || '')).catch((err) => debug.log(err));
+  });
+  // Once per preset in use, so a "New preset" chosen since is not taken back. The default one leaves
+  // the starting points on show: it is what a new design looks like.
+  let followedInUse = DEFAULT_PRESET_NAME;
+  $("#settingNav li[data-view='presets']").on('click', () => {
+    const inUse = String($('#option_overlayPreset').val() || '');
+    if (!inUse || inUse === followedInUse) return;
+    followedInUse = inUse;
+    followPreset(inUse).catch((err) => debug.log(err));
+  });
+
   buildTemplateChips();
-  refreshGeneratedPresetList().catch((err) => debug.log(err));
+  const ownListed = refreshGeneratedPresetList().catch((err) => debug.log(err));
   refreshPresetSounds('');
   refreshPresetImages('');
   refreshPresetFonts('');
-  refreshLayerBases();
+  presetsListed = Promise.all([ownListed, refreshLayerBases()]);
   refreshPresetControls();
   renderPreviewDocument(readPresetOptions());
   refreshPresetAnchors();

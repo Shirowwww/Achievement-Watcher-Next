@@ -122,6 +122,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Release notes that read at a glance.** Settings > What's new and the update window show the version
   in large type over its summary, then each change under its own title. The notes fill the page with a
   single scrollbar, and the update window is a little taller.
+- **The preset preview shows the preset you mean.** Settings > Notification presets opens on the preset in
+  use, and picking one under Position per preset shows it in the preview and with the Preview button. A
+  design with unsaved changes stays in place.
 
 ### Fixed
 

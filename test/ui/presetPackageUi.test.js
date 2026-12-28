@@ -240,8 +240,9 @@ test('Preview shows the imported preset, not the unrelated slider draft', () => 
   // previewed a default dark card instead of the preset the user had just picked.
   assert.match(handler[0], /const loaded = String\(\$\('#pd-load'\)\.val\(\) \|\| ''\);/);
   // Opened as the base of a layer, the picker still names the base, and the layer is what is previewed.
-  assert.match(handler[0], /if \(loaded && !isEditablePreset\(loaded\) && !layerMode\) \{/);
-  assert.match(handler[0], /overlayTestData\(kind, loaded, loaded[,)]/, 'the preview does not render the selected preset');
+  // A bundled preset shown as a picture only is previewed as it is too.
+  assert.match(handler[0], /const asIs = loaded && !isEditablePreset\(loaded\) && !layerMode \? loaded : fixedPreset;/);
+  assert.match(handler[0], /overlayTestData\(kind, asIs, asIs[,)]/, 'the preview does not render the selected preset');
   // The popup on screen shows the state the designer is previewing, so a rare or completion design
   // can be judged at full size and not only as a normal unlock.
   assert.match(handler[0], /const kind = previewState === 'completion' \? 'platinum' :/);
