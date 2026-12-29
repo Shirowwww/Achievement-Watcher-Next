@@ -68,3 +68,34 @@ for (const [label, expected] of [["Don't save", ['cancel']], ['Cancel', []], ['S
       assert.deepEqual(await closedBy(page), expected);
     }));
 }
+
+test('only what waits for Save marks Settings as changed, not a button that acts or saves at once', (t) =>
+  inContext(t, async (context) => {
+    const page = await openStaticApp(context);
+    const settings = source('ui/settings.js');
+    const from = settings.indexOf('const AUTOSAVE_VIEWS = [');
+    const constants = settings.slice(from, settings.indexOf('let settingsDirty = false;', from));
+    const start = settings.indexOf('function markSettingsDirty(event)', from);
+    const tracking = settings.slice(start, settings.indexOf('window.flashSettingsSaved', start));
+    assert.ok(from > 0 && start > from && tracking.includes("'click.dirty'"), 'the tracking is where the test looks for it');
+    await page.addScriptTag({
+      content: `{
+        ${constants}
+        const settingsReady = true;
+        let settingsDirty = false;
+        const renderSaveState = () => {};
+        ${tracking}
+        window.marks = (selector, event) => {
+          settingsDirty = false;
+          const target = $(selector).first();
+          if (!target.length) throw new Error('no ' + selector);
+          target.trigger(event);
+          return settingsDirty;
+        };
+      }`,
+    });
+    const marks = (selector, event = 'click') => page.evaluate((target, name) => window.marks(target, name), selector, event);
+    for (const selector of ['#smartFind', '#open-logs', '#clear-update-cache', '#steam-connect-btn', '#psn-ftp-btn']) assert.equal(await marks(selector), false, selector);
+    for (const selector of ['#addCustomDir', '#addLibraryDir', '#emulator-identity-steamid-random', '#theme-customizer-reset']) assert.equal(await marks(selector), true, selector);
+    assert.equal(await marks('#option_theme', 'change'), true);
+  }));

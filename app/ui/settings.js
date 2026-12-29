@@ -676,6 +676,19 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     const UNTRACKED_VIEWS = [...AUTOSAVE_VIEWS, 'help', 'whatsnew', 'presets'];
     // Tabs whose own changes never wait for the footer Save (presets have their own button).
     const SAVE_BUTTON_HIDDEN_VIEWS = [...AUTOSAVE_VIEWS, 'whatsnew', 'presets'];
+    // Buttons that only run an action or write at once: nothing of theirs waits for Save.
+    const SELF_SAVING_CONTROLS = [
+      '#smartFind, #generate-configs, #btn-onboarding-open',
+      '#blacklist-add-btn, #blacklist_reset, #blacklist-add-input, #orphan-ach-restore',
+      '#emulator-login-test, #scan-gbe, #import-gbe-dll, #restore-gbe-dll',
+      '#verify-uplay-r2-package, #import-uplay-r2-loaders, #restore-uplay-r2-loaders, #repair-all-uplay-r2',
+      '#psn-ftp, #x360-ftp, #switch-ftp',
+      '#repair-data, #fix-all-games, #clear-update-cache, #force-achievement-recheck',
+      '#export-logs, #open-logs, #open-userdata, #check-for-updates',
+      '#profile-export, #profile-restore, #auto-backup-choose, #auto-backup-now',
+      '#btn-export-theme, #btn-publish-theme, #btn-open-theme-gallery',
+      "section.content[data-view='accounts'] button",
+    ].join(', ');
     let settingsDirty = false;
     let savedFlashTimer = null;
 
@@ -700,6 +713,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     function markSettingsDirty(event) {
       if (!settingsReady || settingsDirty) return;
       if ($(event.target).closest(UNTRACKED_VIEWS.map((view) => `section.content[data-view='${view}']`).join(', ')).length) return;
+      if ($(event.target).closest(SELF_SAVING_CONTROLS).length) return;
       settingsDirty = true;
       renderSaveState();
     }
