@@ -19,6 +19,9 @@ const request = lazyRequire('request-zero');
 const RELEASE_API = 'https://api.github.com/repos/alex47exe/gse_fork_tools/releases/latest';
 const RELEASES_PAGE = 'https://github.com/alex47exe/gse_fork_tools/releases';
 const RECHECK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+// Steam's plain TCP servers stopped answering in December 2026; this release (2026_12_26) is the first to
+// sign in over WebSocket, so a check made before it is out of date whatever its age.
+const WEBSOCKET_RELEASE_AT = Date.UTC(2026, 11, 26, 4, 16);
 const USER_AGENT = 'Achievement-Watcher';
 // How long the download may stay silent before it is tried again.
 const DOWNLOAD_TIMEOUT_MS = 30000;
@@ -237,7 +240,7 @@ async function resolveTool({ cacheDir, force = false, preferredTag = null, log =
 
   const cachedTag = readText(path.join(cacheDir, 'latest.txt'));
   const lastCheck = parseInt(readText(path.join(cacheDir, '.last-check')), 10) || 0;
-  const fresh = Date.now() - lastCheck < RECHECK_TTL_MS;
+  const fresh = lastCheck > WEBSOCKET_RELEASE_AT && Date.now() - lastCheck < RECHECK_TTL_MS;
   const cached = cachedTool(cacheDir, cachedTag) || newestCachedTool(cacheDir);
   const compatibleCached = preferredTag ? cachedTool(cacheDir, preferredTag) : null;
   if (compatibleCached && !force) return compatibleCached;
@@ -351,6 +354,21 @@ function pruneOutputDir(outputDir) {
   return removed;
 }
 
+// When the tool last added a file under one of `dirs`, 0 when it has not yet.
+function lastWriteIn(dirs) {
+  let last = 0;
+  const visit = (dir) => {
+    try {
+      last = Math.max(last, fs.statSync(dir).mtimeMs);
+    } catch {
+      return; // not there yet
+    }
+    for (const sub of subDirs(dir)) visit(sub);
+  };
+  dirs.forEach(visit);
+  return last;
+}
+
 function subDirs(dir) {
   try {
     return fs
@@ -395,9 +413,9 @@ function findGeneratedSteamSettingsForAppid(appid, ...baseDirs) {
 // exits before doing any work. Deliberately omitted: -name (lookup is by appid), -rel_out/-rel_raw
 // (collectGeneratedSteamSettings reads the default output path), -acw (multiplies downloads; AW has its own schema).
 function toolArgsFor(id, login) {
-  // -anon reaches a Steam CM but hangs indefinitely on some networks; the idle timeout in run() turns
-  // that into a fast, reported failure instead of a frozen game box.
-  return [login ? '-tok' : '-anon', '-clr', '-skip_con', '-skip_inv', '-skip_cld', String(id)];
+  // Steam gives an anonymous account no achievement data, and the tool asks two hundred owners in turn
+  // before it gives up: that run skips them, AW having its own schema.
+  return [...(login ? ['-tok'] : ['-anon', '-skip_ach']), '-clr', '-skip_con', '-skip_inv', '-skip_cld', String(id)];
 }
 
 // Steam answers a refused sign-in with an empty response, and the tool dies on it with this traceback.
@@ -417,16 +435,15 @@ async function generateOnce({ tool, appid, login = null, onPrompt, timeout = 900
   const exePath = resolveToolExe(tool.exe, toolDir);
 
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-emucfg-run-'));
+  const outputDirs = [toolDir, workDir].flatMap((base) => ['_OUTPUT', 'output'].map((folder) => path.join(base, folder, String(id))));
   const cleanOutputs = () => {
     // Current GSE builds reuse _OUTPUT/<appid>; remove the previous result so success is never
     // attributed to stale files from an earlier run.
-    for (const base of [toolDir, workDir]) {
-      for (const folder of ['_OUTPUT', 'output']) {
-        try {
-          fs.rmSync(path.join(base, folder, String(id)), { recursive: true, force: true });
-        } catch {
-          /* best-effort cache cleanup */
-        }
+    for (const dir of outputDirs) {
+      try {
+        fs.rmSync(dir, { recursive: true, force: true });
+      } catch {
+        /* best-effort cache cleanup */
       }
     }
   };
@@ -478,10 +495,11 @@ async function generateOnce({ tool, appid, login = null, onPrompt, timeout = 900
       // A question the user hasn't answered yet isn't the tool being stuck; the clock restarts once
       // the answer is written back.
       if (!idleTimeout || awaitingAnswer > 0) return;
-      idleTimer = setTimeout(
-        () => fail(`generate_emu_config produced no output for ${Math.round(idleTimeout / 1000)}s (stuck signing in to Steam?)`),
-        idleTimeout
-      );
+      idleTimer = setTimeout(() => {
+        // Python keeps what it prints to a pipe until it has a few KB of it: files still being written say it works.
+        if (Date.now() - lastWriteIn(outputDirs) < idleTimeout) armIdle();
+        else fail(`generate_emu_config produced no output for ${Math.round(idleTimeout / 1000)}s (stuck signing in to Steam?)`);
+      }, idleTimeout);
     };
     armIdle();
 

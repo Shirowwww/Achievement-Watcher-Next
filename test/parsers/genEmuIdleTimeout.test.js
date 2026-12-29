@@ -52,7 +52,7 @@ function loadGenerator(t) {
     await new Promise((resolve) => setImmediate(resolve));
     return { outcome, child: started.at(-1) };
   };
-  return { start, killed, workFolders: () => fs.readdirSync(work) };
+  return { start, killed, outputFolder: path.join(dir, '_OUTPUT', '480'), workFolders: () => fs.readdirSync(work) };
 }
 
 // Only while the clock is moved by hand: the clean-up afterwards runs on the real one.
@@ -90,6 +90,38 @@ test('generate_emu_config lets a run that keeps talking go past the idle budget'
   assert.match(await outcome, /produced no steam_settings/);
   assert.deepEqual(killed, []);
   assert.deepEqual(workFolders(), []);
+});
+
+// Python holds back what it prints to a pipe, so the files are what tells a working tool from a stuck one.
+test('generate_emu_config lets a silent run that still writes files go on', async (t) => {
+  const { start, killed, outputFolder } = loadGenerator(t);
+  const settings = path.join(outputFolder, 'steam_settings');
+  const { outcome } = await withClock(async () => {
+    const run = await start({ idleTimeout: 20000 });
+    fs.mkdirSync(settings, { recursive: true });
+    mock.timers.tick(20000);
+    assert.deepEqual(killed, [], 'it wrote within the budget');
+    const longAgo = new Date(Date.now() - 60000);
+    for (const dir of [settings, outputFolder]) fs.utimesSync(dir, longAgo, longAgo);
+    mock.timers.tick(20000);
+    return run;
+  });
+  assert.match(await outcome, /no output for 20s/);
+  assert.equal(killed.length, 1);
+});
+
+// Steam gives an anonymous account no achievement data: asking for it took every such run past its budget.
+test('only a signed-in run asks for the achievements', async (t) => {
+  const { start } = loadGenerator(t);
+  const switchesOf = async (options) => {
+    const { outcome, child } = await start(options);
+    child.emit('close', 1);
+    await outcome;
+    const args = childProcess.spawn.mock.calls.at(-1).arguments[1];
+    return ['-anon', '-skip_ach', '-tok'].filter((item) => args.includes(item));
+  };
+  assert.deepEqual(await switchesOf({}), ['-anon', '-skip_ach']);
+  assert.deepEqual(await switchesOf({ login: { username: 'u', password: 'p' } }), ['-tok']);
 });
 
 test('generate_emu_config ends a run that talks for longer than the whole budget', async (t) => {

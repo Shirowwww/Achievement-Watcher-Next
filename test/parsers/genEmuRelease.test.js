@@ -96,6 +96,20 @@ test('a cut download falls back on the release already there', async (t) => {
   assert.equal(request.download.mock.callCount(), 1);
 });
 
+// The releases before 2026_12_26 sign in through servers Steam no longer answers on.
+test('a check made before the WebSocket release does not keep the older tool for a week', async (t) => {
+  withGitHub(t, { download: hangUp });
+  const cacheDir = makeTempDir('aw-genemu-tcp-');
+  install(cacheDir, 'old', 'MZ');
+  fs.writeFileSync(path.join(cacheDir, 'latest.txt'), 'old');
+  t.mock.method(Date, 'now', () => Date.UTC(2026, 11, 27));
+  fs.writeFileSync(path.join(cacheDir, '.last-check'), String(Date.UTC(2026, 11, 25)));
+  await gen.ensureGenerateEmuConfig({ cacheDir });
+  assert.equal(request.getJson.mock.callCount(), 1, 'GitHub is asked again');
+  await gen.ensureGenerateEmuConfig({ cacheDir });
+  assert.equal(request.getJson.mock.callCount(), 1, 'once');
+});
+
 test('with nothing to fall back on, the error names GitHub', async (t) => {
   withGitHub(t, { download: hangUp });
   await assert.rejects(gen.ensureGenerateEmuConfig({ cacheDir: makeTempDir('aw-genemu-none-') }), /download generate_emu_config from GitHub: socket hang up/);
