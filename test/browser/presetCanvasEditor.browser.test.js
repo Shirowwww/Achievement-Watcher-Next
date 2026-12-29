@@ -145,3 +145,60 @@ test('the card of a bundled preset, whose size is its own, offers no handle to s
       await tab.close();
     }
   }));
+
+const TIER_ONLY = '.pd-cv-tier-choice button:last-child';
+const onlyThisTier = (tab, host = '#pd-cv-props') => tab.$eval(`${host} ${TIER_ONLY}`, (button) => button.getAttribute('aria-pressed') === 'true');
+
+test('editing one state alone holds from one element to the next, until All is picked', (t) =>
+  inContext(t, async (context) => {
+    const { tab, click, items } = await openEditor(context, [words('First', 20, 20), words('Second', 200, 60)]);
+    await click('i:0');
+    await tab.click(`#pd-cv-props ${TIER_ONLY}`);
+    await click('i:1');
+    assert.equal(await onlyThisTier(tab), true);
+    await tab.keyboard.press('ArrowRight');
+    const [, second] = await items();
+    assert.equal(second.x, 200, 'the other states keep their place');
+    assert.ok(second.tiers.normal.x > 200);
+    await tab.click('#pd-cv-props .pd-cv-tier-choice button:first-child');
+    await click('i:0');
+    assert.equal(await onlyThisTier(tab), false);
+  }));
+
+test('with nothing picked, the layers say that they act on one state alone', (t) =>
+  inContext(t, async (context) => {
+    const { tab, click } = await openEditor(context, [shape(20, 20)]);
+    const told = () => tab.$eval('#pd-cv-layer-tier', (host) => !host.hidden && host.childElementCount > 0);
+    await click('i:0');
+    await tab.click(`#pd-cv-props ${TIER_ONLY}`);
+    assert.equal(await told(), false, 'the element panel says it already');
+    await tab.keyboard.press('Escape');
+    assert.equal(await told(), true);
+    await tab.click('#pd-cv-layer-tier .pd-cv-tier-choice button:first-child');
+    assert.equal(await told(), false);
+  }));
+
+test('another state, another preset or closing the editor goes back to editing every state', (t) =>
+  inContext(t, async (context) => {
+    const { tab, click } = await openEditor(context, [shape(20, 20)]);
+    const leave = {
+      state: () =>
+        tab.evaluate(() => {
+          for (const button of document.querySelectorAll('#pd-state [data-state]')) button.classList.toggle('is-on', button.dataset.state === 'gold');
+          document.querySelector('#pd-state').click();
+        }),
+      preset: () => tab.evaluate(() => window.editor.editAll()),
+      close: () => tab.evaluate(() => (window.editor.setFull(false), window.editor.setFull(true))),
+    };
+    for (const [name, go] of Object.entries(leave)) {
+      await click('i:0');
+      await tab.click(`#pd-cv-props ${TIER_ONLY}`);
+      assert.equal(await onlyThisTier(tab), true, name);
+      await go();
+      await tab.keyboard.press('Escape');
+      await tab.evaluate(() => window.editor.setFull(true));
+      await tab.waitForSelector('.pd-cv-overlay [data-id="i:0"]');
+      await click('i:0');
+      assert.equal(await onlyThisTier(tab), false, name);
+    }
+  }));

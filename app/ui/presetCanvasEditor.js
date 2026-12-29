@@ -184,6 +184,7 @@ function createCanvasEditor(options) {
   const statusHome = document.createComment('pd-status');
   // What full screen covers, kept from taking focus while it is covered.
   let covered = [];
+  const layerTier = root.querySelector('#pd-cv-layer-tier');
   const layerList = root.querySelector('#pd-cv-layer-list');
   const summary = root.querySelector('#pd-canvas-summary');
   const overlay = el('div', 'pd-cv-overlay');
@@ -265,15 +266,15 @@ function createCanvasEditor(options) {
     const state = Object.keys(STATE_BUTTONS).find((key) => STATE_BUTTONS[key] === name) || name;
     return CANVAS_STATES.includes(state) ? state : 'normal';
   }
+  function editAll() {
+    alone = false;
+  }
   // The view the next edit is told apart from, and where each of its items is stored.
   function settle() {
     lastView = clone(canvas);
     sources = new WeakMap(canvas.items.map((item, index) => [item, index]));
   }
-  // Another state, an undo or another preset: edits go back to what every state shares, so a
-  // "Gold only" picked earlier never keeps steering edits nobody sees it steer.
   function project() {
-    alone = false;
     viewState = previewState();
     canvas = canvasIn(layout, viewState);
     settle();
@@ -292,8 +293,10 @@ function createCanvasEditor(options) {
     return true;
   }
   // The preview went to another state: the layout as that state draws it is the one edited now.
+  // A "Gold only" holds from one element to the next, never into another state or another preset.
   function restate() {
     if (previewState() === viewState) return false;
+    editAll();
     project();
     return true;
   }
@@ -1246,7 +1249,6 @@ function createCanvasEditor(options) {
   function select(id) {
     if (id !== selected) {
       cropping = false;
-      alone = false;
       pickedPartName = '';
     }
     selected = id;
@@ -2398,6 +2400,9 @@ function createCanvasEditor(options) {
     // Over a bundled preset the bar is only drawn once its section is ticked.
     const inherited = barSelect.closest('.pd-field[data-layer-section]') && barSelect.closest('.pd-field').classList.contains('is-inherited');
     barToggle.checked = barSelect.value !== 'none' && !inherited;
+    // With nothing picked the layers still act on one state alone, so they say it.
+    layerTier.hidden = !full || !alone || Boolean(box) || grouped();
+    layerTier.replaceChildren(...(layerTier.hidden ? [] : [tierBar(null)]));
     // Rebuilding the panel under the caret would throw away what is being typed.
     if (!force && props.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON') return;
     if (grouped()) {
@@ -2716,6 +2721,7 @@ function createCanvasEditor(options) {
       selected = null;
       picks = [];
       cropping = false;
+      editAll();
       timeline.rest();
       holdMarquees(frameDocument(), false);
     }
@@ -2744,7 +2750,7 @@ function createCanvasEditor(options) {
     timeline.changed();
   }
 
-  return { refresh, setFull, isFull: () => full, isDragging: () => Boolean(drag && drag.moved) };
+  return { refresh, editAll, setFull, isFull: () => full, isDragging: () => Boolean(drag && drag.moved) };
 }
 
 module.exports = { createCanvasEditor };

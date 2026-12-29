@@ -2238,6 +2238,7 @@ function createPresetDesigner({
   // point is a look, not a preset, and overwriting a typed name would lose the user's work.
   function applyDesignToControls(options, { undoable = false } = {}) {
     if (undoable) settlePresetHistory();
+    if (canvasEditor) canvasEditor.editAll();
     if (fixedPreset) presetSnapshot = null;
     fixedPreset = '';
     writePresetOptions(options);
@@ -2845,6 +2846,7 @@ function createPresetDesigner({
     if (!look || String($('#pd-load').val() || '') !== name) return;
     if (!sanItems) sanItems = { name, draft: $('#pd-canvas').val() };
     sanItems.name = name;
+    if (canvasEditor) canvasEditor.editAll();
     $('#pd-canvas').val(JSON.stringify(look.canvas));
     resetPresetHistory();
     renderPreviewDocument(readPresetOptions());

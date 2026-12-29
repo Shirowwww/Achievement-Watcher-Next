@@ -517,6 +517,8 @@ renamed in 3.9.0 and the history is kept under one file.
   The connection they use comes back once its port is free.
 - **The overlay no longer flashes a cut-off piece of itself as it opens** on Windows, and it now fades out
   when it closes.
+- **Preset editor: the state you edit stays picked.** After choosing "Silver only", clicking another element
+  went back to editing every state. It now holds until you pick All or show another state.
 
 ### Performance
 

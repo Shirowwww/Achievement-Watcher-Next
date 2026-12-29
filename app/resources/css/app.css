@@ -15699,6 +15699,17 @@ body.pd-cv-open #settings .content {
   background: var(--set-surface);
 }
 
+#settings #pd-cv-layer-tier {
+  margin: 0 -8px 6px;
+}
+
+#settings #pd-cv-layer-tier .pd-cv-tier {
+  position: static;
+  padding-inline: 16px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
 #settings p.pd-cv-tier-note {
   display: flex;
   flex-basis: 100%;

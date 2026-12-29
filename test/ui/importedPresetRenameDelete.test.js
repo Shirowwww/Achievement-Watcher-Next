@@ -76,6 +76,7 @@ async function designerWithNeon() {
     readPresetOptions: () => ({ canvas: $('#pd-canvas').val() }),
     renderPreviewDocument: none,
     resetPresetHistory: none,
+    canvasEditor: null,
     renderSanLook: none,
     markDesignClean: none,
     showPresetSnapshot: async () => {},
