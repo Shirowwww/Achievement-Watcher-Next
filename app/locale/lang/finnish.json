@@ -953,7 +953,8 @@
               "all": "Kaikki",
               "only": "Vain {tier}",
               "changed": "{tier} on omat asetukset",
-              "reset": "Palauta perusasetukset"
+              "reset": "Palauta perusasetukset",
+              "card": "Kortin asetukset koskevat kaikkia ponnahdusilmoituksia."
             },
             "part": {
               "icon": "Kuvake",

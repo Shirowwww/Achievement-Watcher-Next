@@ -536,7 +536,7 @@ function canvasTiming(source, enter) {
   return out;
 }
 
-// How the card's own parts come in; every state shares it.
+// How the card's own parts come in.
 function normalizeCanvasMotion(raw) {
   const out = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -883,7 +883,7 @@ function canvasPartsIn(canvas, state) {
   }
   const shown = own.hidden || {};
   const hidden = CANVAS_PARTS.filter((part) => (Object.hasOwn(shown, part) ? shown[part] : (canvas.hidden || []).includes(part)));
-  return { move, style, hidden };
+  return { move, style, hidden, motion: overlay(canvas.motion, own.motion) };
 }
 
 // What each state changes on the card's parts, kept only where it differs from the card itself.
@@ -920,6 +920,8 @@ function normalizeCanvasTiers(raw, out) {
       if (typeof asked === 'boolean' && asked !== base.hidden.includes(part)) hidden[part] = asked;
     }
     if (Object.keys(hidden).length) entry.hidden = hidden;
+    const motion = tierDiff(base.motion, normalizeCanvasMotion(overlay(base.motion, source.motion)));
+    if (Object.keys(motion).length) entry.motion = motion;
     if (Object.keys(entry).length) tiers[state] = entry;
   }
   return Object.keys(tiers).length ? tiers : null;
@@ -927,11 +929,11 @@ function normalizeCanvasTiers(raw, out) {
 
 // The layout as one state draws it, shaped like what normalizeCanvas returns but with no tiers left.
 function canvasIn(canvas, state) {
-  const { move, style, hidden } = canvasPartsIn(canvas, state);
+  const { move, style, hidden, motion } = canvasPartsIn(canvas, state);
   const out = { move, items: canvas.items.map((item) => canvasItemIn(item, state)) };
   if (hidden.length) out.hidden = hidden;
   if (Object.keys(style).length) out.style = style;
-  if (canvas.motion) out.motion = canvas.motion;
+  if (Object.keys(motion).length) out.motion = motion;
   if (canvas.words) out.words = canvas.words;
   if (canvas.order) out.order = canvas.order;
   return out;

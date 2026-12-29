@@ -953,7 +953,8 @@
               "all": "Todos",
               "only": "Solo {tier}",
               "changed": "{tier} tiene sus propios ajustes",
-              "reset": "Volver a la base"
+              "reset": "Volver a la base",
+              "card": "Los ajustes de la tarjeta se aplican a todas las ventanas emergentes."
             },
             "part": {
               "icon": "Icono",

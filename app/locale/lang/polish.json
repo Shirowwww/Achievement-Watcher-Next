@@ -953,7 +953,8 @@
               "all": "Wszystkie",
               "only": "Tylko {tier}",
               "changed": "{tier} ma własne ustawienia",
-              "reset": "Wróć do podstawy"
+              "reset": "Wróć do podstawy",
+              "card": "Ustawienia karty dotyczą wszystkich wyskakujących powiadomień."
             },
             "part": {
               "icon": "Ikona",

@@ -953,7 +953,8 @@
               "all": "Semua",
               "only": "Hanya {tier}",
               "changed": "{tier} punya pengaturan sendiri",
-              "reset": "Kembali ke dasar"
+              "reset": "Kembali ke dasar",
+              "card": "Pengaturan kartu berlaku untuk semua pop-up."
             },
             "part": {
               "icon": "Ikon",

@@ -953,7 +953,8 @@
               "all": "Tümü",
               "only": "Yalnızca {tier}",
               "changed": "{tier} kendi ayarlarına sahip",
-              "reset": "Temele dön"
+              "reset": "Temele dön",
+              "card": "Kart ayarları tüm açılır pencereler için geçerlidir."
             },
             "part": {
               "icon": "Simge",

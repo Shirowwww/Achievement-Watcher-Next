@@ -953,7 +953,8 @@
               "all": "Alla",
               "only": "Endast {tier}",
               "changed": "{tier} har egna inställningar",
-              "reset": "Tillbaka till bas"
+              "reset": "Tillbaka till bas",
+              "card": "Kortets inställningar gäller alla popuper."
             },
             "part": {
               "icon": "Ikon",

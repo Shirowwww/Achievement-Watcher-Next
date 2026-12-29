@@ -752,7 +752,7 @@ function entranceCss({ enter, delay = 0, dur }) {
 }
 
 // Selectors follow `.ach`. A part's rules are important, so they win over its preset's own animation.
-function canvasMotionCss(variants, parts = {}) {
+function canvasMotionCss(variants, canvas) {
   const keyframes = new Set();
   const marks = [];
   const rules = [];
@@ -761,19 +761,23 @@ function canvasMotionCss(variants, parts = {}) {
     if (!animations.length) return;
     const ways = animations.map(([, way]) => way);
     const composition = ways.includes('add') ? ` animation-composition: ${ways.join(', ')}${important};` : '';
-    rules.push(`.ach.active${at} { animation: ${animations.map(([animation]) => animation).join(', ')}${important};${composition} }`);
+    rules.push(`${at} { animation: ${animations.map(([animation]) => animation).join(', ')}${important};${composition} }`);
   };
-  for (const [part, motion] of Object.entries(parts)) {
+  const views = Object.fromEntries(ALL_STATES.map((state) => [state, schema.canvasPartsIn(canvas, state).motion]));
+  const timed = schema.CANVAS_MOTION_PARTS.flatMap((part) => groupStates((state) => views[state][part]).map((group) => ({ ...group, part })));
+  for (const { part, value: motion, states } of timed) {
+    if (!motion) continue;
     const { animations, keyframes: names, marks: mark } = entranceCss(motion);
     use(names);
     // The bar's figures count in its label while the bar itself fills.
     const counter = part === 'progress' && motion.enter === 'count';
     const at = ` ${counter ? CANVAS_STYLE_SELECTORS.progress : CANVAS_PART_SELECTORS[part]}`;
-    if (mark) marks.push(`.ach${at} { ${mark} }`);
-    animate(at, animations, ' !important');
+    if (mark) marks.push(`${inStates('.ach', states)}${at} { ${mark} }`);
+    const card = inStates('.ach.active', states);
+    animate(`${card}${at}`, animations, ' !important');
     if (counter) {
       use(['fill']);
-      animate(' .progress_meter', [[`aw-cv-fill ${schema.canvasEnterMs(motion.enter, motion.dur)}ms ${CANVAS_COUNT_EASE} ${motion.delay || 0}ms both`, 'replace']], ' !important');
+      animate(`${card} .progress_meter`, [[`aw-cv-fill ${schema.canvasEnterMs(motion.enter, motion.dur)}ms ${CANVAS_COUNT_EASE} ${motion.delay || 0}ms both`, 'replace']], ' !important');
     }
   }
   variants.forEach(({ item, select, id }) => {
@@ -788,7 +792,7 @@ function canvasMotionCss(variants, parts = {}) {
       const start = item.enter ? (item.delay || 0) + schema.canvasEnterMs(item.enter, item.dur) : 0;
       animations.push([`${name} ${CANVAS_LOOP_TIMING[item.loop]} ${start}ms infinite`, 'replace']);
     }
-    animate(at, animations);
+    animate(`.ach.active${at}`, animations);
   });
   if (keyframes.has(CANVAS_EFFECT_KEYFRAMES.letter)) rules.push(CANVAS_LETTER_RULE);
   if (!rules.length && !marks.length) return [];
@@ -1152,7 +1156,7 @@ function canvasCss(rawCanvas, { assetUrl, markPseudo, editing = false, entrances
   css.push(...order.css);
   // Not while editing, unless asked: an element would vanish and come back at every change. A cut
   // is made once the card is in, so a see-through shape stays still.
-  const motion = (variants) => (entrances ? canvasMotionCss(variants.filter((variant) => !variant.item.cut), canvas.motion) : []);
+  const motion = (variants) => (entrances ? canvasMotionCss(variants.filter((variant) => !variant.item.cut), canvas) : []);
   // {tier} in an added text or in a card line's own words.
   for (const [tier, word] of Object.entries(canvas.words || {})) {
     css.push(`.ach${CANVAS_TIER_STATES[tier]} [data-tok="tier"]::after { content: ${cssString(word)}; }`);

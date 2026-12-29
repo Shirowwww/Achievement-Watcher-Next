@@ -953,7 +953,8 @@
               "all": "Tất cả",
               "only": "Chỉ {tier}",
               "changed": "{tier} có cài đặt riêng",
-              "reset": "Về mặc định"
+              "reset": "Về mặc định",
+              "card": "Cài đặt của thẻ áp dụng cho mọi khung thông báo."
             },
             "part": {
               "icon": "Biểu tượng",

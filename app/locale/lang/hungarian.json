@@ -953,7 +953,8 @@
               "all": "Mind",
               "only": "Csak {tier}",
               "changed": "A(z) {tier} saját beállításokkal rendelkezik",
-              "reset": "Vissza az alapra"
+              "reset": "Vissza az alapra",
+              "card": "A kártya beállításai minden felugró ablakra érvényesek."
             },
             "part": {
               "icon": "Ikon",

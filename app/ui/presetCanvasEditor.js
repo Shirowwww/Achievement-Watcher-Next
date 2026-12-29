@@ -293,10 +293,9 @@ function createCanvasEditor(options) {
     return true;
   }
   // The preview went to another state: the layout as that state draws it is the one edited now.
-  // A "Gold only" holds from one element to the next, never into another state or another preset.
+  // A "Gold only" becomes a "Silver only" there, and never holds into another preset.
   function restate() {
     if (previewState() === viewState) return false;
-    editAll();
     project();
     return true;
   }
@@ -2396,7 +2395,9 @@ function createCanvasEditor(options) {
     cardPanel.hidden = !full || Boolean(box) || grouped();
     cardPanel.classList.toggle('is-card-only', cardOnly && !fixed);
     cardTitle.textContent = cardOnly && fixed && pickedPartName ? `${label('card')} · ${pickedPartName}` : label(cardOnly ? 'card' : 'general');
-    cardHint.textContent = label(fixed ? 'fixedHint' : cardOnly ? 'cardHint' : 'generalHint');
+    // A theme of fixed size keeps its settings per tier; the card's own hold for every popup.
+    const hint = label(fixed ? 'fixedHint' : cardOnly ? 'cardHint' : 'generalHint');
+    cardHint.textContent = alone && !fixed ? `${label('tier.card')} ${hint}` : hint;
     // Over a bundled preset the bar is only drawn once its section is ticked.
     const inherited = barSelect.closest('.pd-field[data-layer-section]') && barSelect.closest('.pd-field').classList.contains('is-inherited');
     barToggle.checked = barSelect.value !== 'none' && !inherited;

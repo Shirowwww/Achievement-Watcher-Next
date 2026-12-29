@@ -953,7 +953,8 @@
               "all": "Alle",
               "only": "Kun {tier}",
               "changed": "{tier} har egne indstillinger",
-              "reset": "Tilbage til basis"
+              "reset": "Tilbage til basis",
+              "card": "Kortets indstillinger gælder for alle pop op-vinduer."
             },
             "part": {
               "icon": "Ikon",

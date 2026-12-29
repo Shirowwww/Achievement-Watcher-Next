@@ -953,7 +953,8 @@
               "all": "Tous",
               "only": "{tier} seulement",
               "changed": "{tier} a ses propres réglages",
-              "reset": "Revenir à la base"
+              "reset": "Revenir à la base",
+              "card": "Les réglages de la carte valent pour toutes les fenêtres."
             },
             "part": {
               "icon": "Icône",

@@ -953,7 +953,8 @@
               "all": "All",
               "only": "{tier} only",
               "changed": "{tier} has its own settings",
-              "reset": "Back to base"
+              "reset": "Back to base",
+              "card": "The card settings apply to every popup."
             },
             "part": {
               "icon": "Icon",

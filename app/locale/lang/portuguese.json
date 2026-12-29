@@ -953,7 +953,8 @@
               "all": "Todos",
               "only": "Apenas {tier}",
               "changed": "{tier} tem definições próprias",
-              "reset": "Repor a base"
+              "reset": "Repor a base",
+              "card": "As definições do cartão aplicam-se a todas as janelas."
             },
             "part": {
               "icon": "Ícone",

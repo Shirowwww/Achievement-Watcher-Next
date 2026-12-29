@@ -542,7 +542,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **The overlay no longer flashes a cut-off piece of itself as it opens** on Windows, and it now fades out
   when it closes.
 - **Preset editor: the state you edit stays picked.** After choosing "Silver only", clicking another element
-  went back to editing every state. It now holds until you pick All or show another state.
+  or another trophy went back to editing every state. It now holds until you pick All.
+- **Preset editor: an animation set for one trophy stays on that trophy.** With "Bronze only" picked, the effect
+  given to the icon, a text or the progress bar changed for silver, gold and the others too.
 
 ### Performance
 

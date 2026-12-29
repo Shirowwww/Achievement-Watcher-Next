@@ -953,7 +953,8 @@
               "all": "Alle",
               "only": "Alleen {tier}",
               "changed": "{tier} heeft eigen instellingen",
-              "reset": "Terug naar basis"
+              "reset": "Terug naar basis",
+              "card": "De instellingen van de kaart gelden voor alle pop-ups."
             },
             "part": {
               "icon": "Pictogram",

@@ -953,7 +953,8 @@
               "all": "Todos",
               "only": "Somente {tier}",
               "changed": "{tier} tem configurações próprias",
-              "reset": "Voltar ao padrão"
+              "reset": "Voltar ao padrão",
+              "card": "As configurações do cartão valem para todos os popups."
             },
             "part": {
               "icon": "Ícone",

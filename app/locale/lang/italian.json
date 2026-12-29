@@ -953,7 +953,8 @@
               "all": "Tutti",
               "only": "Solo {tier}",
               "changed": "{tier} ha impostazioni proprie",
-              "reset": "Torna alla base"
+              "reset": "Torna alla base",
+              "card": "Le impostazioni della scheda valgono per tutti i popup."
             },
             "part": {
               "icon": "Icona",

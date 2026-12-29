@@ -953,7 +953,8 @@
               "all": "Alle",
               "only": "Nur {tier}",
               "changed": "{tier} hat eigene Einstellungen",
-              "reset": "Zurück zur Basis"
+              "reset": "Zurück zur Basis",
+              "card": "Die Einstellungen der Karte gelten für alle Popups."
             },
             "part": {
               "icon": "Symbol",

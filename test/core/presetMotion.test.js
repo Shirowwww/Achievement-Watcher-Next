@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const schema = require('../../app/util/presetSchema.js');
 const generator = require('../../app/util/customPreset.js');
-const { foldEdit } = require('../../app/ui/presetCanvasTiers.js');
+const { foldEdit, partOwns, resetPart } = require('../../app/ui/presetCanvasTiers.js');
 
 const motionBlock = (css) => {
   const start = css.indexOf('@media (prefers-reduced-motion: no-preference) {');
@@ -65,7 +65,7 @@ test('only a text types or counts; any item shakes or flashes', () => {
   assert.ok(schema.canvasEntrances({ part: 'icon' }).includes('shake'));
 });
 
-test('the card’s own parts come in on their own, shared by every state', () => {
+test('the card’s own parts come in on their own, alike in every state that changes nothing', () => {
   const canvas = schema.normalizeCanvas({
     motion: {
       icon: { enter: 'pop', delay: 104 },
@@ -84,14 +84,49 @@ test('the card’s own parts come in on their own, shared by every state', () =>
   assert.deepEqual(schema.canvasIn(canvas, 'gold').motion, canvas.motion);
 });
 
-test('an edit made in one state keeps how the parts come in', () => {
+// The layout once `state` gives its parts `motion`, edited for that state alone or for all of them.
+const withMotion = (layout, state, alone, motion) => {
+  const before = schema.canvasIn(layout, state);
+  return foldEdit(layout, before, { ...before, motion }, { state, alone, sourceOf: () => undefined });
+};
+
+test('how a part comes in, edited for one state alone, leaves the other states theirs', () => {
   const layout = schema.normalizeCanvas({ motion: { icon: { enter: 'fade' } } });
-  const before = schema.canvasIn(layout, 'normal');
-  const after = { ...before, motion: { ...before.motion, title: { enter: 'type' } } };
-  const out = foldEdit(layout, before, after, { state: 'gold', alone: true, sourceOf: () => undefined });
-  assert.deepEqual(out.motion, { icon: { enter: 'fade' }, title: { enter: 'type' } });
-  const cleared = foldEdit(layout, before, { ...before, motion: undefined }, { state: 'normal', alone: false, sourceOf: () => undefined });
-  assert.equal(cleared.motion, undefined);
+  const flash = { enter: 'burst', dur: 1000 };
+  const bronze = withMotion(layout, 'bronze', true, { icon: flash });
+  assert.deepEqual(bronze.motion, { icon: { enter: 'fade' } });
+  assert.deepEqual(bronze.tiers, { bronze: { motion: { icon: flash } } });
+  assert.deepEqual(schema.canvasIn(bronze, 'bronze').motion, { icon: flash });
+  assert.deepEqual(schema.canvasIn(bronze, 'silver').motion, { icon: { enter: 'fade' } });
+
+  const still = withMotion(layout, 'gold', true, undefined);
+  assert.equal(schema.canvasIn(still, 'gold').motion, undefined, 'one state can have no effect at all');
+  assert.deepEqual(schema.canvasIn(still, 'silver').motion, { icon: { enter: 'fade' } });
+
+  assert.equal(partOwns(bronze, 'icon', 'bronze'), true);
+  assert.equal(resetPart(bronze, 'icon', 'bronze').tiers, undefined);
+});
+
+test('how a part comes in, edited for every state, drops what the shown state had of its own', () => {
+  const own = { icon: { enter: 'burst' } };
+  const layout = schema.normalizeCanvas({ motion: { icon: { enter: 'fade' } }, tiers: { bronze: { motion: own }, gold: { motion: own } } });
+  const out = withMotion(layout, 'bronze', false, { icon: { enter: 'pop' } });
+  assert.deepEqual(out.motion, { icon: { enter: 'pop' } });
+  assert.deepEqual(out.tiers, { gold: { motion: own } });
+  assert.equal(withMotion(schema.normalizeCanvas({ motion: own }), 'normal', false, undefined).motion, undefined);
+});
+
+test('a part that comes in its own way in one state is animated there only', () => {
+  const css = motionBlock(
+    generator.canvasCss({
+      motion: { icon: { enter: 'fade' } },
+      tiers: { bronze: { motion: { icon: { enter: 'burst', dur: 1000 }, title: { enter: 'type' } } }, gold: { motion: { icon: null } } },
+    })
+  );
+  assert.match(css, /\.ach:is\(\.tier-bronze\)\.active \.icon \{ animation: [^}]*aw-cv-burst 1000ms/);
+  assert.match(css, /\.ach:is\(\.tier-bronze\) \.title \{ --aw-type: 1;/);
+  const fade = css.split('\n').find((line) => line.includes('.icon {') && line.includes('aw-cv-fade'));
+  assert.ok(fade.includes('.tier-silver') && !fade.includes('.tier-bronze') && !fade.includes('.tier-gold'), fade);
 });
 
 test('a part comes in over its preset’s own animation, and only while the card is up', () => {

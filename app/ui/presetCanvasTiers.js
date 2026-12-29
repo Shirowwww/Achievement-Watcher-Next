@@ -9,7 +9,7 @@
 const { CANVAS_PARTS, CANVAS_SHARED_KEYS, CANVAS_STATES, CANVAS_STYLED_PARTS, canvasItemIn, normalizeCanvas, sameValue } = require('../util/presetSchema.js');
 
 const FRESH_MOVE = { x: 0, y: 0, r: 0, s: 1 };
-const PART_FIELDS = ['move', 'style', 'hidden'];
+const PART_FIELDS = ['move', 'style', 'hidden', 'motion'];
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const changedKeys = (before, after) => [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((key) => !sameValue(before[key], after[key]));
@@ -114,18 +114,35 @@ function foldHidden(out, before, after, state, alone) {
   }
 }
 
+// How a part comes in is one choice: its effect, start and length go together.
+function foldMotion(out, before, after, state, alone) {
+  const now = after.motion || {};
+  for (const part of changedKeys(before.motion || {}, now)) {
+    if (alone) {
+      const own = ownOf(out, state);
+      own.motion = { ...own.motion, [part]: now[part] || null };
+      continue;
+    }
+    out.motion = { ...out.motion };
+    put(out.motion, part, now[part]);
+    const own = out.tiers && out.tiers[state] && out.tiers[state].motion;
+    if (own) delete own[part];
+  }
+}
+
 /*
   The stored layout once `state` shows `after` where it showed `before`. `sourceOf` gives the stored
   index each edited item came from, undefined for one added since; a stored item it never gives is
   gone. `seedOf` gives the stored item an added copy was made from, with what each state changes on
-  it; a copy made for one state alone is a new item there. The stacking order and how the parts
-  come in are shared, so they are taken as they are.
+  it; a copy made for one state alone is a new item there. The stacking order is shared, so it is
+  taken as it is.
 */
 function foldEdit(layout, before, after, { state, alone, sourceOf, seedOf = () => undefined }) {
   const out = clone(layout);
   foldMoves(out, before, after, state, alone);
   foldStyles(out, before, after, state, alone);
   foldHidden(out, before, after, state, alone);
+  foldMotion(out, before, after, state, alone);
   out.items = after.items.map((item) => {
     const from = sourceOf(item);
     if (layout.items[from]) return foldItem(layout.items[from], before.items[from], item, state, alone);
@@ -133,7 +150,6 @@ function foldEdit(layout, before, after, { state, alone, sourceOf, seedOf = () =
     return seed ? foldItem(seed, canvasItemIn(seed, state), item, state, alone) : newItem(item, state, alone);
   });
   put(out, 'order', after.order && clone(after.order));
-  put(out, 'motion', after.motion && clone(after.motion));
   return normalizeCanvas(out);
 }
 

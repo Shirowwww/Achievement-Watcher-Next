@@ -953,7 +953,8 @@
               "all": "Všetky",
               "only": "Iba {tier}",
               "changed": "{tier} má vlastné nastavenia",
-              "reset": "Späť na základ"
+              "reset": "Späť na základ",
+              "card": "Nastavenia karty platia pre všetky vyskakovacie okná."
             },
             "part": {
               "icon": "Ikona",

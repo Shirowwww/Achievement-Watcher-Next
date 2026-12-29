@@ -953,7 +953,8 @@
               "all": "Alle",
               "only": "Bare {tier}",
               "changed": "{tier} har egne innstillinger",
-              "reset": "Tilbake til basis"
+              "reset": "Tilbake til basis",
+              "card": "Innstillingene for kortet gjelder alle popup-vinduer."
             },
             "part": {
               "icon": "Ikon",

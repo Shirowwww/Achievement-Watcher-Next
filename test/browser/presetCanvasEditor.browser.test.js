@@ -178,15 +178,26 @@ test('with nothing picked, the layers say that they act on one state alone', (t)
     assert.equal(await told(), false);
   }));
 
-test('another state, another preset or closing the editor goes back to editing every state', (t) =>
+test('editing one state alone goes on with the state shown next', (t) =>
+  inContext(t, async (context) => {
+    const { tab, click, items } = await openEditor(context, [shape(20, 20)]);
+    await click('i:0');
+    await tab.click(`#pd-cv-props ${TIER_ONLY}`);
+    await tab.evaluate(() => {
+      for (const button of document.querySelectorAll('#pd-state [data-state]')) button.classList.toggle('is-on', button.dataset.state === 'gold');
+      document.querySelector('#pd-state').click();
+    });
+    assert.equal(await onlyThisTier(tab), true);
+    await tab.keyboard.press('ArrowRight');
+    const [item] = await items();
+    assert.equal(item.x, 20, 'the other states keep their place');
+    assert.deepEqual(Object.keys(item.tiers), ['gold']);
+  }));
+
+test('another preset or closing the editor goes back to editing every state', (t) =>
   inContext(t, async (context) => {
     const { tab, click } = await openEditor(context, [shape(20, 20)]);
     const leave = {
-      state: () =>
-        tab.evaluate(() => {
-          for (const button of document.querySelectorAll('#pd-state [data-state]')) button.classList.toggle('is-on', button.dataset.state === 'gold');
-          document.querySelector('#pd-state').click();
-        }),
       preset: () => tab.evaluate(() => window.editor.editAll()),
       close: () => tab.evaluate(() => (window.editor.setFull(false), window.editor.setFull(true))),
     };

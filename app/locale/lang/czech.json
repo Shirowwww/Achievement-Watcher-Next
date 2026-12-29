@@ -953,7 +953,8 @@
               "all": "Vše",
               "only": "Jen {tier}",
               "changed": "{tier} má vlastní nastavení",
-              "reset": "Zpět na základ"
+              "reset": "Zpět na základ",
+              "card": "Nastavení karty platí pro všechna vyskakovací okna."
             },
             "part": {
               "icon": "Ikona",
