@@ -1381,8 +1381,8 @@ function isNoReading(hr) {
 }
 
 /*
-  The one pad a GameInput backend reads, so two connected pads do not take turns. It owns a COM
-  reference to it. `keyOf` and `releasePtr` stand in for the native calls in the tests.
+  The one pad a GameInput backend reads, so two connected pads do not take turns: another one takes
+  over when a button is pressed on it while this one rests. It owns a COM reference to it. `keyOf` and `releasePtr` stand in for the native calls in the tests.
 */
 function createDeviceLock(logger, { keyOf = getPointerKey, releasePtr = releaseComPtr } = {}) {
   let device = null;
@@ -1420,11 +1420,26 @@ function createDeviceLock(logger, { keyOf = getPointerKey, releasePtr = releaseC
       device = devicePtr;
     },
     // Reads the held pad; one that went away is let go, and any pad is read instead.
-    read(tryRead) {
+    // `inspect` tells whose reading it is and whether a button is down.
+    read(tryRead, inspect) {
       const attempt = tryRead(device);
-      if (!device || isHRESULTSuccess(attempt.hr) || !isNoReading(attempt.hr)) return attempt;
-      release("stale-lock");
-      return tryRead(null);
+      if (!device) return attempt;
+      if (!isHRESULTSuccess(attempt.hr)) {
+        if (!isNoReading(attempt.hr)) return attempt;
+        release("stale-lock");
+        return tryRead(null);
+      }
+      const latest = tryRead(null);
+      if (!isHRESULTSuccess(latest.hr) || !latest.reading) return attempt;
+      const other = inspect(latest.reading);
+      const takesOver =
+        !!other.key &&
+        other.key !== keyOf(device) &&
+        other.pressed() &&
+        !(attempt.reading && inspect(attempt.reading).pressed());
+      const unused = takesOver ? attempt.reading : latest.reading;
+      if (unused) releasePtr(unused);
+      return takesOver ? latest : attempt;
     },
   };
 }
@@ -1483,6 +1498,32 @@ function createLegacyGameInputPollingBackend(logger, api = null) {
     return { hr: readingHr, reading: out[0] || null };
   }
 
+  function inspectReading(reading) {
+    const GetGamepadState = decodeComMethod(
+      reading,
+      18,
+      "bool __stdcall GetGamepadState(void *self, _Out_ CONTROLLER_GameInputGamepadState *state)",
+    );
+    const GetDevice = decodeComMethod(
+      reading,
+      5,
+      "void __stdcall GetDevice(void *self, _Out_ void **device)",
+    );
+    const deviceOut = [null];
+    GetDevice(reading, deviceOut);
+    const devicePtr = deviceOut[0];
+    const key = getPointerKey(devicePtr);
+    // The reading keeps its device alive, so this extra reference can go at once.
+    if (devicePtr) releaseComPtr(devicePtr);
+    return {
+      key,
+      pressed() {
+        const rawState = {};
+        return GetGamepadState(reading, rawState) && Number(rawState.buttons) !== 0;
+      },
+    };
+  }
+
   function readGamepad(reading) {
     const GetGamepadState = decodeComMethod(
       reading,
@@ -1522,7 +1563,7 @@ function createLegacyGameInputPollingBackend(logger, api = null) {
     backgroundInputCapable,
     focusPolicyError,
     poll() {
-      const attempt = lock.read(tryGetCurrentReading);
+      const attempt = lock.read(tryGetCurrentReading, inspectReading);
       const hrCode = normalizeHRESULT(attempt.hr);
 
       if (!isHRESULTSuccess(attempt.hr) || !attempt.reading) {
@@ -2200,6 +2241,35 @@ function createModernGameInputPollingBackend(logger, api = null, options = {}) {
     });
   }
 
+  function inspectReading(reading) {
+    const GetGamepadState = decodeComMethod(
+      reading,
+      22,
+      "bool __stdcall GetGamepadState(void *self, _Out_ CONTROLLER_GameInputGamepadState *state)",
+    );
+    const GetDevice = decodeComMethod(
+      reading,
+      6,
+      "void __stdcall GetDevice(void *self, _Out_ void **device)",
+    );
+    const deviceOut = [null];
+    GetDevice(reading, deviceOut);
+    const devicePtr = deviceOut[0];
+    const key = getPointerKey(devicePtr);
+    // The reading keeps its device alive, so this extra reference can go at once.
+    if (devicePtr) releaseComPtr(devicePtr);
+    return {
+      key,
+      pressed() {
+        const rawState = {};
+        const state = GetGamepadState(reading, rawState)
+          ? rawState
+          : tryReadDedicatedGamepadState(devicePtr)?.rawState;
+        return !!state && Number(state.buttons) !== 0;
+      },
+    };
+  }
+
   function readGamepad(reading, rawHidSnapshot = null) {
     const GetGamepadState = decodeComMethod(
       reading,
@@ -2345,7 +2415,7 @@ function createModernGameInputPollingBackend(logger, api = null, options = {}) {
       } catch {}
       const rawHidSnapshot = rawHidControllerHub?.poll() || null;
       const lockedDeviceKey = lock.key();
-      const attempt = lock.read(tryGetCurrentReading);
+      const attempt = lock.read(tryGetCurrentReading, inspectReading);
       const hrCode = normalizeHRESULT(attempt.hr);
 
       if (!isHRESULTSuccess(attempt.hr) || !attempt.reading) {

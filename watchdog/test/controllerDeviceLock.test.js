@@ -80,3 +80,28 @@ test('with no pad held, one read is enough', () => {
   lock.read(() => (reads++, { hr: NO_READING }));
   assert.equal(reads, 1);
 });
+
+// Three pads connected, only the one in the player's hands moves (MangoB1's three Xbox pads).
+test('a button on another pad takes over from a resting one, and only then', () => {
+  const inspect = (reading) => ({ key: reading.pad, pressed: () => reading.buttons !== 0 });
+  const read = (held, latest) => {
+    const { released, lock } = scene();
+    lock.hold({ key: 'a' });
+    const attempt = lock.read((device) => ({ hr: 0, reading: device ? held : latest }), inspect);
+    return { attempt, released };
+  };
+  const rest = { pad: 'a', buttons: 0 };
+  const down = { pad: 'a', buttons: 4 };
+  const otherRest = { pad: 'b', buttons: 0 };
+  const otherDown = { pad: 'b', buttons: 4 };
+
+  const over = read(rest, otherDown);
+  assert.equal(over.attempt.reading, otherDown);
+  assert.deepEqual(over.released, [rest], 'the reading left aside is released');
+
+  for (const [held, latest] of [[rest, otherRest], [down, otherDown], [rest, { pad: 'a', buttons: 4 }]]) {
+    const kept = read(held, latest);
+    assert.equal(kept.attempt.reading, held);
+    assert.deepEqual(kept.released, [latest]);
+  }
+});

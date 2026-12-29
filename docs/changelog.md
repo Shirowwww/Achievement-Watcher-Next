@@ -151,6 +151,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Several controllers connected at once.** With the input on Auto, AW Next stayed on the first controller it
+  saw, so the shortcuts did nothing on the others. It now follows the one you press a button on.
 - **The controller, popups and clips no longer pause after a start or a saved setting.** With a big library or a
   slow disk, AW Next stopped reading the controller for up to half a minute while it looked for games, so the
   overlay and window combos did nothing. It now looks in the background.
