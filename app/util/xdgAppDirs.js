@@ -24,11 +24,16 @@ const EMULATORS = {
   yuzu: { xdg: 'data', name: 'yuzu', flatpak: 'org.yuzu_emu.yuzu' },
   // VODKA's Linux launcher (GTA VI): its settings, not its saves.
   vodka: { xdg: 'config', name: 'vodka' },
+  // PengVIn (GTA VI): what it records, its settings, and its default mods folder.
+  pengvin: { xdg: 'state', name: 'PengVIn' },
+  pengvinConfig: { xdg: 'config', name: 'PengVIn' },
+  pengvinData: { xdg: 'data', name: 'PengVIn' },
 };
 
 const XDG_DEFAULTS = {
   config: { variable: 'XDG_CONFIG_HOME', segments: ['.config'] },
   data: { variable: 'XDG_DATA_HOME', segments: ['.local', 'share'] },
+  state: { variable: 'XDG_STATE_HOME', segments: ['.local', 'state'] },
 };
 
 function xdgAppDirs(emulator, { platform = process.platform, env = process.env, home = os.homedir() } = {}) {

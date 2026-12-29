@@ -13,11 +13,11 @@ const path = require('node:path');
 const test = require('node:test');
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-meritlinewatch-'));
-const saved = Object.fromEntries(['AW_USER_DATA', 'LOCALAPPDATA', 'HOME', 'XDG_DATA_HOME', 'WINEPREFIX'].map((name) => [name, process.env[name]]));
+const saved = Object.fromEntries(['AW_USER_DATA', 'LOCALAPPDATA', 'HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME', 'WINEPREFIX'].map((name) => [name, process.env[name]]));
 process.env.AW_USER_DATA = path.join(temp, 'userData');
 process.env.LOCALAPPDATA = path.join(temp, 'Local');
 process.env.HOME = path.join(temp, 'home');
-for (const name of ['XDG_DATA_HOME', 'WINEPREFIX']) delete process.env[name];
+for (const name of ['XDG_DATA_HOME', 'XDG_STATE_HOME', 'WINEPREFIX']) delete process.env[name];
 
 const meritlineWatch = require(path.join(__dirname, '..', 'console', 'meritlineWatch.js'));
 const meritline = require(path.join(__dirname, '..', '..', 'app', 'parser', 'meritline.js'));
@@ -314,4 +314,53 @@ test('an unlock a runtime took over from another save is recorded without a popu
   await handleChange(file, ctx);
 
   assert.deepEqual(ctx.sent.map((payload) => payload.achievementName), ['3']);
+});
+
+test("PengVIn's own store: silent at start, then a new unlock is announced once, Meritline's plugin or not", { skip: process.platform === 'win32' && 'Linux-only' }, async () => {
+  scene({ progress: null });
+  const store = path.join(process.env.HOME, '.local', 'state', 'PengVIn', 'achievements.json');
+  const plugin = path.join(process.env.HOME, '.local', 'share', 'PengVIn', 'mods', '.pengvin', 'data', 'meritline');
+  fs.mkdirSync(plugin, { recursive: true });
+  fs.writeFileSync(path.join(plugin, 'achievements.log'), '');
+  const unlocked = (time) => ({ unlocked: true, unlocked_at: time, progress: 100 });
+  // As PengVIn saves: a temporary file beside it, renamed over the store.
+  const record = (entries) => {
+    fs.mkdirSync(path.dirname(store), { recursive: true });
+    fs.writeFileSync(`${store}.tmp`, JSON.stringify({ profiles: { default: { entries } }, discovered: {} }, null, 2));
+    fs.renameSync(`${store}.tmp`, store);
+  };
+  record({ 1: unlocked(1765400000) });
+  const ctx = context({ markerpatch: true });
+  await meritlineWatch.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    assert.equal(ctx.sent.length, 0);
+    const now = Math.floor(Date.now() / 1000);
+    record({ 1: unlocked(1765400000), 14: { unlocked: false, unlocked_at: 0, progress: 50 }, 9: unlocked(now) });
+    await waitFor(() => ctx.sent.length > 0);
+    fs.writeFileSync(path.join(plugin, 'progress.txt'), `# id percent unlocked_unix\n9 100 ${now}\n`);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    assert.deepEqual(ctx.sent.map((sent) => [sent.appid, sent.achievementName, sent.time]), [['meritline-gta6', '9', now]]);
+  } finally {
+    meritlineWatch.stop();
+    fs.rmSync(path.join(process.env.HOME, '.local'), { recursive: true, force: true });
+  }
+});
+
+test('PengVIn installed after the start is waited for, its first unlock announced', { skip: process.platform === 'win32' && 'Linux-only' }, async () => {
+  scene({ progress: null });
+  fs.mkdirSync(process.env.HOME, { recursive: true });
+  const store = path.join(process.env.HOME, '.local', 'state', 'PengVIn', 'achievements.json');
+  const ctx = context({ markerpatch: true });
+  await meritlineWatch.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fs.mkdirSync(path.dirname(store), { recursive: true });
+    fs.writeFileSync(store, JSON.stringify({ profiles: { default: { entries: { 7: { unlocked: true, unlocked_at: Math.floor(Date.now() / 1000), progress: 100 } } } }, discovered: {} }));
+    await waitFor(() => ctx.sent.length > 0);
+    assert.deepEqual(ctx.sent.map((sent) => sent.achievementName), ['7']);
+  } finally {
+    meritlineWatch.stop();
+    fs.rmSync(path.join(process.env.HOME, '.local'), { recursive: true, force: true });
+  }
 });

@@ -276,10 +276,11 @@ file: LarpCity's, Larp More Better's and Tequila's own `<data>\7952987A\achievem
 Achievements Enhanced and Local Achievements mods; the newest file holding progress wins; one `<id> <percent> <unix>` line per
 achievement, the list bundled from the mod's catalogs). That card is GTA VI itself, and shows that list, with or without the mod: a
 LARP-family runtime is told by its folder (compiled shaders in `shader-replace` beside the program, or in `target` for a build from source), found by
-`gta6Runners.js` where AmericasLauncher's runners, VODKA's launcher and installer put it, and a RecompLauncher port its cached store list names as
+`gta6Runners.js` where AmericasLauncher's and XSEmu's runners, VODKA's launcher and installer put it, and a RecompLauncher port its cached store list names as
 GTA VI folds into the card, its playtime moved once (`cfg/playtimeCarried.json`); its play time is any such runtime,
 or `larp.exe` or a program with Meritline's DLL (told by its content) in its `mods` folder on a host where the mod's
-`victory\Achievements` folder (or the program's own store) exists, matched in `watchdog/playtime/monitor.js`, TrophyNX
+`victory\Achievements` folder (or the program's own store) exists, matched in `watchdog/playtime/monitor.js`. PengVIn, the native Linux runtime, records the achievements and the play time itself:
+`gta6Pengvin.js` reads its XDG state folder (and Meritline's plugin in its mods folder) into that same card. Then come TrophyNX
 on a modded Switch (`trophynx.js`: its SD card or a copy), Greeny there too (`greeny.js`, a card of its own;
 `switchCard.js` holds what both share), a companion program's own list beside its save (`companionList.js`), and Switch games on Ryujinx and the yuzu family
 (`switchEmu.js`: saves found by `switchEmuSaves.js`, through Ryujinx's `imkvdb.arc` index or the yuzu paths, scored

@@ -196,6 +196,11 @@ function vodkaPrefixes(ctx) {
     .map((dir) => ({ path: dir, kind: 'vodka' }));
 }
 
+// XSEmu's Linux launcher (GTA VI): a prefix per runner in its data folder (launcher/src/core/WineLauncher.cpp).
+function xsemuPrefixes(ctx) {
+  return listDirs(path.join(xdgDirs(ctx).data, 'XSEmu', 'XSEmuLauncher', 'prefixes')).map((dir) => ({ path: path.join(dir, 'pfx'), kind: 'xsemu' }));
+}
+
 function plainWinePrefixes(ctx) {
   return [ctx.env.WINEPREFIX, path.join(ctx.home, '.wine')].filter(Boolean).map((dir) => ({ path: dir, kind: 'wine' }));
 }
@@ -210,6 +215,7 @@ function discoverPrefixes({ env = process.env, home = os.homedir(), extra = [], 
     ...heroicPrefixes(ctx),
     ...bottlesPrefixes(ctx),
     ...vodkaPrefixes(ctx),
+    ...xsemuPrefixes(ctx),
     ...[...extra, ...manual()].map((dir) => ({ path: dir, kind: 'manual' })),
   ];
   const seen = new Set();

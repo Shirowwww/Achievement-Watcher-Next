@@ -10,7 +10,7 @@
   time of 0 while locked. It writes progress.tmp then renames it over progress.txt. The list is the
   mod's own (src/catalog_*.tsv, src/data.rs) bundled in assets/meritline.json, its pictures the
   repository's icons/<id>.png at the same commit, fetched once into the cache.
-  Other recorders keep the same Xbox ids: see RECORDS below.
+  Other recorders keep the same Xbox ids: see RECORDS below, and gta6Pengvin.js.
   Synchronous and dependency-free: the Watchdog loads this file through sharedAppModule.
 */
 
@@ -22,6 +22,7 @@ const recompLauncher = require(path.join(__dirname, '..', 'util', 'recompLaunche
 const runners = require(path.join(__dirname, 'gta6Runners.js'));
 const art = require(path.join(__dirname, 'recompPortArt.js'));
 const gta6Pack = require(path.join(__dirname, 'gta6Pack.js'));
+const pengvin = require(path.join(__dirname, 'gta6Pengvin.js'));
 
 const SOURCE = 'Meritline';
 const TYPE = 'meritline';
@@ -169,7 +170,7 @@ function packFor(data, lang) {
 // What a finished list depends on besides the progress files.
 function packFiles(data) {
   try {
-    return gta6Pack.watchedPaths(packPlaces(listHosts(), data && data.exe));
+    return [...gta6Pack.watchedPaths(packPlaces(listHosts(), data && data.exe)), ...pengvin.catalogFiles(listHosts())];
   } catch {
     return [];
   }
@@ -216,6 +217,7 @@ function stateFiles({ hosts, ports = false, playing = '' } = {}) {
     files.push(hostPath(host, 'LOCALAPPDATA', ...STATE_DIR, STATE_FILE));
     for (const stem of stems) files.push(hostPath(host, 'LOCALAPPDATA', stem, 'Achievements', STATE_FILE));
     files.push(...attempt('GTA VI progress folders', () => recordFiles(host, [...runners.programsOn(host), indexed, playing], Boolean(playing)), []));
+    files.push(...attempt("PengVIn's folders", () => pengvin.recordFiles(host), []));
   }
   const seen = new Set();
   return files.filter((file) => {
@@ -253,7 +255,7 @@ function stateFile(candidates = stateFiles()) {
 // Unlocked: the recorder timed it, or the game reported it whole to one that keeps no time.
 const isUnlocked = (state) => state.time > 0 || state.percent >= 100;
 
-// The rows of an achievements.json (Larp More Better, Tequila), written as progress rows; null for another JSON file.
+// The rows of an achievements.json (PengVIn; Larp More Better, Tequila), written as progress rows; null for another JSON file.
 function jsonRows(text) {
   let saved;
   try {
@@ -261,6 +263,8 @@ function jsonRows(text) {
   } catch {
     return null;
   }
+  const rows = pengvin.storeRows(saved);
+  if (rows) return rows;
   if (!saved || saved.schema !== 1 || !saved.entries || typeof saved.entries !== 'object') return null;
   return Object.entries(saved.entries).map(([id, entry]) => {
     const row = `${id} ${Math.trunc(Number(entry && entry.percent) || 0)} ${Math.trunc(Number(entry && entry.unlocked_at) || 0)}`;
@@ -375,12 +379,10 @@ function isMeritlineDll(file) {
 
 const modIn = (dir) => isMeritlineDll(path.join(dir, ...MOD_FILE));
 
-// The folders of a runtime's program: its own, and the one above when it sits in bin (Larp\bin\larp.exe).
+// The folders of a runtime's program: its own, and its package's (Larp\bin\larp.exe, Clancy\native\clancy-game.exe).
 function runtimeDirs(exePath) {
   const file = String(exePath || '');
-  if (!file || !path.isAbsolute(file)) return [];
-  const dir = path.dirname(file);
-  return path.basename(dir).toLowerCase() === 'bin' ? [dir, path.dirname(dir)] : [dir];
+  return file && path.isAbsolute(file) ? runners.packageDirs(file) : [];
 }
 
 // Whether Meritline sits in the mods folder of the runtime `exePath` belongs to.
@@ -420,7 +422,7 @@ const isLauncher = (file) => runners.NOT_RUNTIME.test(String(file || '').split(/
 // The runtime a GTA VI launcher starts: the one beside it, else the one launchers recorded; '' when none is found.
 function runtimeBehind(launcher, hosts) {
   const dir = path.isAbsolute(String(launcher || '')) ? path.dirname(launcher) : '';
-  const beside = dir ? runners.programIn(dir, { recorded: true }) || runners.programIn(path.join(dir, 'bin'), { recorded: true }) : '';
+  const [beside] = dir ? runners.programsOf(dir) : [];
   return beside || runtimePrograms(hosts)[0] || '';
 }
 
@@ -483,7 +485,7 @@ function foldRuntimeRecords(records, isRuntime, { create = false, install = null
 
 // Runtime names other programs share: without shaders, a copy proved elsewhere says nothing about them.
 const GENERIC_PROGRAMS = new Set(['larp.exe', 'victory.exe', 'victory-amd.exe']);
-const VODKA_EXE = 'vodka.exe';
+const VODKA_PROGRAMS = new Set(['vodka.exe', 'vodka-continued.exe']);
 const FOREIGN_BUILD = process.platform === 'win32' ? /linux|proton|steam ?deck/i : /windows|win64/i;
 
 // Whether `dir` keeps its runtime in bin, a folder the library's scan does not enter.
@@ -507,7 +509,7 @@ function rankPrograms(programs) {
 /*
   The GTA VI folders among `folders` ([{ dir, exe, isGame }], isGame: the game's own files), unzipped
   by hand: { dirs, install }. Shaders prove a runtime. Without them only a distinctive name counts,
-  beside a proved copy of it, or for vodka.exe any sign of GTA VI on this PC.
+  beside a proved copy of it, or for VODKA any sign of GTA VI on this PC.
 */
 function handInstalls(folders, hosts = listHosts()) {
   const games = folders.filter(({ isGame }) => isGame).map(({ dir }) => dir);
@@ -516,7 +518,7 @@ function handInstalls(folders, hosts = listHosts()) {
   for (const { dir, exe, isGame } of folders) {
     const inside = isGame ? fsProbe.readDirectory(dir).filter((entry) => entry.isDirectory()).map((entry) => path.join(dir, entry.name)) : [];
     for (const place of [dir, ...inside].flatMap((folder) => [folder, path.join(folder, 'bin')])) {
-      const program = runners.programIn(place, { recorded: true });
+      const [program = ''] = runners.programsOf(place);
       if (runners.isRuntimeFolder(place)) proved.push({ dir, exe: program || (isRuntimeProgram(exe) ? exe : '') });
       else if (program) named.push({ dir, exe: program });
     }
@@ -524,7 +526,7 @@ function handInstalls(folders, hosts = listHosts()) {
   const nameOf = (entry) => path.basename(entry.exe).toLowerCase();
   const provedNames = new Set(proved.map(nameOf));
   const present = proved.length > 0 || games.length > 0 || hosts.some((host) => fsProbe.isDirectory(hostPath(host, 'APPDATA', 'app.skuza.vodka', 'data')));
-  const told = named.filter((entry) => (nameOf(entry) === VODKA_EXE ? present : provedNames.has(nameOf(entry)) && !GENERIC_PROGRAMS.has(nameOf(entry))));
+  const told = named.filter((entry) => (VODKA_PROGRAMS.has(nameOf(entry)) ? present : provedNames.has(nameOf(entry)) && !GENERIC_PROGRAMS.has(nameOf(entry))));
   const runtimes = [...proved, ...told];
   const [program] = rankPrograms(runtimes.map((entry) => entry.exe).filter(Boolean));
   // The game's files alone start nothing: no folder, or its program would become the one Play starts.
@@ -541,13 +543,18 @@ function scan(hosts) {
   const file = stateFile(stateFiles({ hosts, ports: true }));
   const progress = Boolean(file) && readProgress(file) !== null;
   const [program] = runtimePrograms(all);
-  if (!progress && !program) return [];
+  const ownRecorder = pengvin.hasRun(all);
+  if (!progress && !program && !ownRecorder) return [];
   if (progress) debug.log(`[meritline] progress found in '${file}'`);
   if (program) debug.log(`[meritline] GTA VI runtime found: '${program}'`);
+  if (ownRecorder) debug.log('[meritline] GTA VI has run under PengVIn');
   const claimedDirs = [...(program ? runtimeDirs(program) : []), ...all.map(runners.gameFolder).filter(Boolean)];
   const install = program ? { gameDir: path.dirname(program), exe: program, trustedInstalled: true, recorder: holdsRecorder(program, all) } : {};
   return [record({ ...(progress ? { stateFile: file, dataDir: path.dirname(file) } : {}), ...install, ...(claimedDirs.length ? { claimedDirs } : {}) })];
 }
+
+// The time a runtime counted by itself, { seconds, lastPlayed }, null when none did.
+const ownPlaytime = (hosts = listHosts()) => pengvin.playtime(hosts);
 
 // The progress files to read now: a recorder may have been added since the scan.
 const filesOf = (data) => [...new Set([...(data && typeof data === 'object' && data.stateFile ? [data.stateFile] : []), ...stateFiles()])];
@@ -606,15 +613,16 @@ async function getGameData(data, lang = 'english') {
   const text = textFor(lang);
   const english = SCHEMA.text.english;
   const pack = packFor(data, lang);
+  const xbox = pengvin.catalog(listHosts());
   const list = SCHEMA.achievements.map((entry, index) => {
-    const own = pack ? pack.pictureOf(entry.name) : '';
+    const own = (pack && pack.pictureOf(entry.name)) || xbox.pictureOf(entry.name);
     const icon = own ? art.fileUrl(own) : art.pictureOf(PICTURES, entry, dataRoot());
-    const [displayName, description] = (pack && pack.names.get(entry.name)) || text[index];
+    const [displayName, description] = (pack && pack.names.get(entry.name)) || (text === english && xbox.names.get(entry.name)) || text[index];
     return {
       name: entry.name,
       displayName,
       description,
-      hidden: pack && pack.hidden.has(entry.name) ? 1 : 0,
+      hidden: (pack && pack.hidden.has(entry.name)) || xbox.hidden.has(entry.name) ? 1 : 0,
       gamerscore: entry.gamerscore,
       icon,
       icongray: icon,
@@ -627,7 +635,7 @@ async function getGameData(data, lang = 'english') {
     appid: APPID,
     img: {},
     ...(picturesOwed > 0 ? { artPending: true } : {}),
-    ...(!(data && data.recorder) && !stateFile(filesOf(data)) ? { noUnlockSource: true } : {}),
+    ...(!(data && data.recorder) && !stateFile(filesOf(data)) && !pengvin.hasRun(listHosts()) ? { noUnlockSource: true } : {}),
     achievement: { total: list.length, list },
   };
 }
@@ -661,6 +669,7 @@ module.exports = {
   readProgress,
   isUnlocked,
   scan,
+  ownPlaytime,
   getAchievements,
   getGameData,
 };

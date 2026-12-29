@@ -3396,6 +3396,9 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
       if (found.length > 0) {
         data = data.concat(found);
         debug.log('-> Meritline data added');
+        // As with Steam's, the larger of the two counters is kept.
+        const played = meritline.ownPlaytime(appHosts());
+        if (played && (await require('./playtime.js').seedFromSteam(meritline.APPID, played))) debug.log('[meritline] playtime advanced from the runtime that counted it');
       }
     } catch (err) {
       debug.log(err);

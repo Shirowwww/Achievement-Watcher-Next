@@ -82,3 +82,14 @@ test("VODKA's launcher: its default prefixes, and the one its settings name", LI
     assert.deepEqual(found(), [proton], broken);
   }
 });
+
+test("XSEmu's launcher: the prefix of each runner, wherever XDG_DATA_HOME puts them", LINUX_ONLY, () => {
+  const home = makeTempDir('aw-xsemu-prefix-');
+  for (const env of [{}, { XDG_DATA_HOME: path.join(home, 'data') }]) {
+    const prefixes = path.join(env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'XSEmu', 'XSEmuLauncher', 'prefixes');
+    const made = makePrefix(path.join(prefixes, 'larp-community', 'pfx'));
+    fs.mkdirSync(path.join(prefixes, 'clancy'), { recursive: true }); // its first run has not made one yet
+    const found = discoverPrefixes({ env, home, manual: () => [] }).filter((p) => p.kind === 'xsemu');
+    assert.deepEqual(found.map((p) => p.path), [made]);
+  }
+});

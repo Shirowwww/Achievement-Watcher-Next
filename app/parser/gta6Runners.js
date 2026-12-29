@@ -2,8 +2,8 @@
 
 /*
   Where the PC runtimes of Grand Theft Auto VI are installed, and where the games they run keep their
-  data: AmericasLauncher's runners (its config.json and launch-options.json), VODKA's own launcher and
-  installer, and the default folders of LARP and its forks. Read only.
+  data: AmericasLauncher's runners (its config.json and launch-options.json), XSEmu's, VODKA's own
+  launcher and installer, and the default folders of LARP and its forks. Read only.
   Synchronous and dependency-free: the Watchdog loads this file through meritline.js.
 */
 
@@ -38,8 +38,13 @@ const RUNNERS = {
 };
 // Folders a runtime uses with no launcher to name them.
 const DEFAULT_ROOTS = ['revictory', 'JustCity'];
-// Data folders outside the runtime's own, under LOCALAPPDATA and APPDATA.
-const LOCAL_DATA = ['larp/data', 'bogdy/data', 'JustCity/data', 'vodka/data', 'victory'];
+// Data folders outside the runtime's own, under LOCALAPPDATA, then under APPDATA.
+const LOCAL_DATA = ['larp/data', 'bogdy/data', 'JustCity/data', 'vodka/data', 'victory', 'clancy/data', 'jaxe/data', 'darner/data'];
+const ROAMING_DATA = ['GimzzyLarp/data'];
+// XSEmu's launcher keeps each runner in a folder of its own (launcher/src/core/Paths.cpp), its data included.
+const XSEMU_RUNNERS = 'XSEmu/runners';
+// Its QSettings file, where runners/folder names another folder for the runners installed from then on.
+const XSEMU_SETTINGS = 'XSEmu/XSEmuLauncher/settings.ini';
 // VODKA's launcher and those made from it, by their folder under APPDATA: each names its runtime and data folder.
 const LAUNCHER_APPS = ['app.vglalala.vodka-rdna', 'app.kovak', 'app.skuza.vodka', 'app.tequila.launcher'];
 const VODKA_APP = 'app.skuza.vodka';
@@ -51,7 +56,7 @@ const VODKA_KEY = 'Software/Microsoft/Windows/CurrentVersion/Uninstall/VODKA';
 const VODKA_DIR = 'VODKA';
 // A folder of mods a runtime loads before the one beside its program.
 const MODS_VARIABLE = 'LARP_MODS_DIR';
-const DATA_VARIABLES = ['LARP_DATA_DIR', 'KOVAK_DATA_DIR', 'DARNER_DATA_DIR', 'VICTORY_DATA_DIR', 'BOGDY_DATA_DIR', 'JAXE_DATA_DIR'];
+const DATA_VARIABLES = ['LARP_DATA_DIR', 'KOVAK_DATA_DIR', 'DARNER_DATA_DIR', 'VICTORY_DATA_DIR', 'BOGDY_DATA_DIR', 'JAXE_DATA_DIR', 'CLANCY_DATA_DIR', 'LEONIDA_DATA_DIR'];
 
 /*
   A LARP-family runtime needs its compiled replacement shaders, one "<16 hex>.<stage>.dxil" each:
@@ -64,8 +69,13 @@ const BUILD_DIR = 'release';
 const GAME_EXE = 'game_scarlett_master.exe';
 // The other programs a runtime folder ships, which nothing in the folder tells apart from the runtime.
 const NOT_RUNTIME = /launcher|setup|unins|^game_scarlett_master\.exe$/i;
-// The runtimes' program names, in the order one is chosen when a folder holds several.
-const PROGRAMS = ['larp.exe', 'vodka.exe', 'tequila.exe', 'darner.exe', 'victory-amd.exe', 'victory.exe', 'minixs.exe', 'kovak.exe', 'foxhound.exe'];
+// The runtimes' program names, in the order one is chosen when a folder holds several: VODKA Continued is unpacked over VODKA.
+const PROGRAMS = ['larp.exe', 'vodka-continued.exe', 'vodka.exe', 'tequila.exe', 'darner.exe', 'victory-amd.exe', 'victory.exe', 'minixs.exe', 'kovak.exe', 'foxhound.exe', 'clancy.exe', 'jaxe.exe', 'clancy-game.exe', 'vodka-native.exe'];
+// The programs that run the game from the native folder beside bin, or beside the runtime; other tools sit there too.
+const NATIVE_DIR = 'native';
+const NATIVE_PROGRAMS = new Set(['clancy-game.exe', 'vodka-native.exe']);
+// Clancy's launcher starts its native engine by default; VODKA Continued's only when the player picks it.
+const NATIVE_FIRST = 'clancy-game.exe';
 // larp.exe also names unrelated programs: it always needs its shaders, the others only a folder a launcher recorded.
 const SHADERS_REQUIRED = 'larp.exe';
 
@@ -110,18 +120,26 @@ const appSettings = (host) => [
   ...(host.kind === 'linux' ? xdgAppDirs('vodka') : []).map((dir) => ({ id: 'vodka', paths: launcherPaths(dir) })),
 ];
 
-// A variable set in the [overrides] of an lmb.toml, '' when it has none.
-function lmbOverride(dir, name) {
-  const text = fsProbe.readStrictText(path.join(dir, LMB_CONFIG), MAX_JSON_BYTES) || '';
-  const section = /^\[overrides\][ \t]*(?:#.*)?$([\s\S]*?)(?=^\[|$(?![\s\S]))/m.exec(text);
-  const value = section && new RegExp(String.raw`^[ \t]*${name}[ \t]*=[ \t]*(?:'([^'\r\n]*)'|("(?:[^"\\\r\n]|\\.)*"))`, 'm').exec(section[1]);
-  if (!value) return '';
-  try {
-    return value[2] ? JSON.parse(value[2]) : value[1];
-  } catch {
-    return '';
+// The strings a TOML file gives `name` in each table `inTable` accepts, in the file's order.
+function tomlStrings(file, inTable, name) {
+  const assigned = new RegExp(String.raw`^[ \t]*${name}[ \t]*=[ \t]*(?:'([^']*)'|("(?:[^"\\]|\\.)*"))`);
+  const values = [];
+  let table = '';
+  for (const line of (fsProbe.readStrictText(file, MAX_JSON_BYTES) || '').split(/\r?\n/)) {
+    if (/^[ \t]*\[/.test(line)) table = (/^[ \t]*\[([^[\]]+)\][ \t]*(?:#.*)?$/.exec(line) || ['', ''])[1].trim();
+    const value = inTable(table) ? assigned.exec(line) : null;
+    if (!value) continue;
+    try {
+      values.push(value[2] ? JSON.parse(value[2]) : value[1]);
+    } catch {
+      /* an escape JSON does not know: no usable path */
+    }
   }
+  return values;
 }
+
+// A variable set in the [overrides] of an lmb.toml, '' when it has none.
+const lmbOverride = (dir, name) => tomlStrings(path.join(dir, LMB_CONFIG), (table) => table === 'overrides', name)[0] || '';
 
 // The folders the settings beside a runtime in `dir` choose: a portable launcher's, Larp More Better's.
 const besideSettings = (host, dir, field, variable) =>
@@ -169,6 +187,31 @@ function linkedRunners(host, config) {
   return [...linked, ...folders.map((folder) => ['', localOn(host, folder)])];
 }
 
+// The runners folder chosen in XSEmu's settings, '' for the default. Qt quotes a value holding , ; or =.
+function xsemuFolder(host) {
+  const text = fsProbe.readStrictText(under(host, 'LOCALAPPDATA', XSEMU_SETTINGS), MAX_JSON_BYTES) || '';
+  const [, section = ''] = /^\[runners\]\r?$([^]*?)(?=^\[|$(?![^]))/m.exec(text) || [];
+  const [, value = ''] = /^folder=(.*?)\r?$/m.exec(section) || [];
+  return localOn(host, unquoted(value).replace(/\\([\\"])/g, '$1'));
+}
+
+/*
+  XSEmu's runners: [{ id, dir, data }], from the runner.json of each. The program sits in app, or in bin
+  when built from source; adopted.json names the folders of a copy the player already had.
+*/
+function xsemuRunners(host) {
+  const folders = [xsemuFolder(host), under(host, 'LOCALAPPDATA', XSEMU_RUNNERS)]
+    .filter((root) => root && path.isAbsolute(root))
+    .flatMap((root) => fsProbe.readDirectory(root).filter((entry) => entry.isDirectory()).slice(0, MAX_RUNNERS).map((entry) => path.join(root, entry.name)));
+  return folders.flatMap((home) => {
+    const executable = unquoted(objectOr(readJson(path.join(home, 'runner.json'))).executable).replace(/\\/g, '/');
+    if (!executable) return [];
+    const adopted = objectOr(readJson(path.join(home, 'adopted.json')));
+    const programs = [localOn(host, adopted.program), path.join(home, 'app'), path.join(home, 'bin')].filter(Boolean).map((dir) => path.join(dir, executable));
+    return [{ id: path.basename(home).toLowerCase(), dir: path.dirname(programs.find(fsProbe.isFile) || programs[0]), data: path.join(localOn(host, adopted.home) || home, 'data') }];
+  });
+}
+
 /*
   The runtime folders launchers record on a host, the runner the launcher has selected first:
   [{ id, dir }]. A folder listed here may not exist, or hold no runtime.
@@ -186,6 +229,7 @@ function recordedRoots(host) {
     ['vodka', localOn(host, vodkaKey)],
     ...apps.map(({ id, paths }) => [id, path.dirname(localOn(host, paths.larpExe) || '.')]),
     ...apps.map(({ id, paths }) => [id, localOn(host, paths.gameDir)]),
+    ...xsemuRunners(host).map(({ id, dir }) => [id, dir]),
     ...DEFAULT_ROOTS.map((folder) => ['', under(host, 'LOCALAPPDATA', folder)]),
   ].filter(([, dir]) => dir && path.isAbsolute(dir));
   const first = pairs.filter(([id]) => selected && id === selected);
@@ -220,11 +264,28 @@ function programIn(dir, { recorded = false } = {}) {
   return chosen ? path.join(dir, chosen) : '';
 }
 
+// The programs of the runtime in `dir`, its package or the bin inside, the one to start first.
+function programsOf(dir) {
+  const root = path.basename(dir).toLowerCase() === 'bin' ? path.dirname(dir) : dir;
+  const own = programIn(dir, { recorded: true }) || programIn(path.join(dir, 'bin'), { recorded: true });
+  const found = programIn(path.join(root, NATIVE_DIR), { recorded: true });
+  const name = path.basename(found).toLowerCase();
+  const native = NATIVE_PROGRAMS.has(name) ? found : '';
+  return (name === NATIVE_FIRST ? [native, own] : [own, native]).filter(Boolean);
+}
+
+// The folders of a runtime's program: its own, and the package's when it sits in bin or native.
+function packageDirs(file) {
+  const dir = path.dirname(file);
+  const root = path.dirname(dir);
+  const inside = path.basename(dir).toLowerCase();
+  if (inside === NATIVE_DIR && NATIVE_PROGRAMS.has(path.basename(file).toLowerCase())) return [dir, root, path.join(root, 'bin')];
+  return inside === 'bin' ? [dir, root] : [dir];
+}
+
 // The runtime programs launchers recorded on `host`, the selected runner's first.
 function programsOn(host) {
-  return recordedRoots(host)
-    .map(({ dir }) => programIn(dir, { recorded: true }) || programIn(path.join(dir, 'bin'), { recorded: true }))
-    .filter(Boolean);
+  return recordedRoots(host).flatMap(({ dir }) => programsOf(dir));
 }
 
 /*
@@ -244,10 +305,10 @@ function dataDirs(host, { missing = false } = {}) {
       })
     : [];
   const chosen = [...appSettings(host).map(({ paths }) => localOn(host, paths.dataDir)), launcher && localOn(host, launcher.config.VodkaRoot) ? path.join(localOn(host, launcher.config.VodkaRoot), 'data') : ''];
-  const defaults = [...LOCAL_DATA.map((folder) => under(host, 'LOCALAPPDATA', folder)), ...LAUNCHER_APPS.map((app) => under(host, 'APPDATA', `${app}/data`))];
-  const homes = roots.flatMap(({ dir }) => (path.basename(dir).toLowerCase() === 'bin' ? [dir, path.dirname(dir)] : [dir]));
+  const defaults = [...LOCAL_DATA.map((folder) => under(host, 'LOCALAPPDATA', folder)), ...[...LAUNCHER_APPS.map((app) => `${app}/data`), ...ROAMING_DATA].map((folder) => under(host, 'APPDATA', folder))];
+  const homes = roots.flatMap(({ dir }) => (['bin', NATIVE_DIR].includes(path.basename(dir).toLowerCase()) ? [dir, path.dirname(dir)] : [dir]));
   const own = homes.flatMap((dir) => [...movedData(host, dir), path.join(dir, 'data')]);
-  const known = [...moved, ...chosen, ...own, ...defaults].filter((dir) => dir && path.isAbsolute(dir));
+  const known = [...moved, ...chosen, ...xsemuRunners(host).map(({ data }) => data), ...own, ...defaults].filter((dir) => dir && path.isAbsolute(dir));
   return [...new Set(known)].filter((dir) => missing || fsProbe.isDirectory(dir) || fsProbe.isDirectory(path.dirname(dir)));
 }
 
@@ -311,4 +372,4 @@ function addedMods(host, dirs) {
   ].filter((dir) => dir && path.isAbsolute(dir));
 }
 
-module.exports = { PROGRAMS, NOT_RUNTIME, GAME_EXE, readJson, isRuntimeFolder, programIn, programsOn, recordedRoots, dataDirs, movedData, addedMods, gameFolder, selectedFolder };
+module.exports = { PROGRAMS, NOT_RUNTIME, GAME_EXE, readJson, localOn, tomlStrings, isRuntimeFolder, programIn, programsOf, packageDirs, programsOn, recordedRoots, dataDirs, movedData, addedMods, gameFolder, selectedFolder };

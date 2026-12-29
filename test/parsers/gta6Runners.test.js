@@ -12,6 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { makeTempDir } = require('../helpers/tempDir');
+const { withWinePrefix, LINUX_ONLY } = require('../helpers/winePrefix.js');
 
 const envRoot = makeTempDir('aw-gta6-runners-');
 process.env.AW_USER_DATA = path.join(envRoot, 'userData');
@@ -244,6 +245,141 @@ test("VODKA's own launcher on Linux: its runtime, data and mods folders come fro
   assert.deepEqual(runners.addedMods(linux, [path.dirname(exe)]), [mods]);
   assert.deepEqual(meritline.runtimePrograms([host]), [], 'a Wine prefix has none of its own there');
 });
+
+test('Clancy and jaxe are known by name with other programs beside them', () => {
+  for (const [name, beside] of [['clancy.exe', 'clancy-crash-dump.exe'], ['jaxe.exe', 'jaxe-rx6000.exe']]) {
+    const bin = path.join(envRoot, 'Games', name, 'bin');
+    shaders(bin);
+    const exe = write(path.join(bin, name), 'MZ');
+    write(path.join(bin, beside), 'MZ');
+    assert.equal(runners.programIn(bin), exe);
+    assert.equal(meritline.isRuntimeName(name), true);
+    launcher({ PlayerRunnerFolders: [path.dirname(bin)] });
+    assert.equal(scanned().data.exe, exe);
+  }
+});
+
+test('VODKA Continued unpacked over VODKA is the one started, with or without its shaders', () => {
+  const dir = path.join(LOCAL, 'VODKA');
+  write(path.join(dir, 'vodka.exe'), 'MZ');
+  const exe = write(path.join(dir, 'vodka-continued.exe'), 'MZ');
+  write(path.join(dir, 'vodka-continued-launcher.exe'), 'MZ');
+  assert.equal(scanned().data.exe, exe);
+  shaders(dir);
+  assert.equal(scanned().data.exe, exe);
+  // Unzipped by hand without shaders, it is told as VODKA is: by any sign of GTA VI.
+  const byHand = path.join(envRoot, 'Games', 'V');
+  const copy = write(path.join(byHand, 'vodka-continued.exe'), 'MZ');
+  fs.mkdirSync(path.join(ROAMING, 'app.skuza.vodka', 'data'), { recursive: true });
+  assert.equal(meritline.handInstalls([{ dir: byHand, exe: copy, isGame: false }], [host]).install.exe, copy);
+});
+
+test("each runtime's default data folder is read, with nothing else on the PC", () => {
+  for (const folder of [path.join(LOCAL, 'clancy'), path.join(LOCAL, 'jaxe'), path.join(LOCAL, 'darner'), path.join(LOCAL, 'larp'), path.join(ROAMING, 'GimzzyLarp')]) {
+    fs.rmSync(LOCAL, { recursive: true, force: true });
+    fs.rmSync(ROAMING, { recursive: true, force: true });
+    const saved = write(path.join(folder, 'data', '7952987A', 'achievements.txt'), '# id percent\n1\t100\n');
+    assert.equal(scanned().data.stateFile, saved);
+  }
+});
+
+test('launch options move the data folder of every runtime', () => {
+  for (const [id, name] of [['clancy', 'CLANCY_DATA_DIR'], ['jaxe', 'JAXE_DATA_DIR'], ['leonida', 'LEONIDA_DATA_DIR']]) {
+    const moved = path.join(envRoot, 'Games', name);
+    const saved = write(path.join(moved, '7952987A', 'achievements.txt'), '# id percent\n1\t100\n');
+    launcher({}, { runners: { [id]: { env: { [name]: moved } } } });
+    assert.equal(scanned().data.stateFile, saved, name);
+    fs.rmSync(moved, { recursive: true });
+  }
+});
+
+test("XSEmu's launcher: a runner it installed, built or adopted, and the data folder it gives it", () => {
+  const root = path.join(LOCAL, 'XSEmu', 'runners');
+  const own = path.join(envRoot, 'Games', 'My Clancy');
+  const cases = [
+    ['larp-community', path.join(root, 'larp-community', 'app', 'Larp', 'bin', 'larp.exe'), 'Larp/bin/larp.exe', null, path.join(root, 'larp-community')],
+    ['victory-lite', path.join(root, 'victory-lite', 'bin', 'victory.exe'), 'victory.exe', null, path.join(root, 'victory-lite')],
+    ['clancy', path.join(own, 'bin', 'clancy.exe'), 'bin/clancy.exe', { program: own, folder: own, home: own, cache: '' }, own],
+  ];
+  for (const [id, exe, executable, adopted, home] of cases) {
+    fs.rmSync(LOCAL, { recursive: true, force: true });
+    write(path.join(root, id, 'runner.json'), { id, version: '1', executable, installedAt: '2026-12-20T10:00:00Z', source: 'release' });
+    if (adopted) write(path.join(root, id, 'adopted.json'), adopted);
+    write(exe, 'MZ');
+    shaders(path.dirname(exe));
+    const saved = write(path.join(home, 'data', '7952987A', 'achievements.txt'), '# id percent\n1\t100\n');
+    fs.mkdirSync(path.join(root, '_toolchains'), { recursive: true });
+    assert.deepEqual(meritline.runtimePrograms([host]), [exe], id);
+    assert.equal(scanned().data.stateFile, saved, id);
+  }
+});
+
+test("Clancy's native engine is the game once it is made, and its package's data and shaders are its own", () => {
+  const root = path.join(envRoot, 'Games', 'Clancy');
+  const exe = write(path.join(root, 'bin', 'clancy.exe'), 'MZ');
+  shaders(path.join(root, 'bin'));
+  const tool = write(path.join(root, 'native', 'clancy-native.exe'), 'MZ');
+  const saved = write(path.join(root, 'data', '7952987A', 'achievements.txt'), '# id percent\n1\t100\n');
+  launcher({ PlayerRunnerFolders: [root] });
+  assert.deepEqual(meritline.runtimePrograms([host]), [exe], 'not made yet: the choice is unchanged');
+
+  const game = write(path.join(root, 'native', 'clancy-game.exe'), 'MZ');
+  assert.deepEqual(meritline.runtimePrograms([host]), [game, exe]);
+  assert.equal(scanned().data.exe, game);
+  assert.ok(scanned().data.claimedDirs.includes(root));
+  assert.equal(meritline.runtimeBehind(path.join(root, 'Clancy Launcher.exe'), [host]), game);
+  assert.equal(meritline.handInstalls([{ dir: root, exe, isGame: false }], [host]).install.exe, game);
+  assert.equal(meritline.runsGta6('clancy-game.exe', game, [host]), true);
+  assert.equal(meritline.runsGta6('clancy.exe', exe, [host]), true);
+  assert.equal(meritline.runsGta6('clancy-native.exe', tool, [host]), false, 'the tool that makes it is not the game');
+  fs.rmSync(LOCAL, { recursive: true, force: true });
+  assert.ok(meritline.stateFiles({ hosts: [host], playing: game }).includes(saved), 'recorded nowhere, its data is found from the running game');
+});
+
+test("VODKA Continued's native renderer is timed as the game, and never started by default", () => {
+  const root = path.join(envRoot, 'Games', 'Vodka Continued');
+  const exe = write(path.join(root, 'vodka-continued.exe'), 'MZ');
+  shaders(root);
+  launcher({ PlayerRunnerFolders: [root] });
+  assert.deepEqual(meritline.runtimePrograms([host]), [exe], 'no native folder: the choice is unchanged');
+  const native = write(path.join(root, 'native', 'vodka-native.exe'), 'MZ');
+  const tool = write(path.join(root, 'native', 'shadermaker.exe'), 'MZ');
+  assert.equal(scanned().data.exe, exe);
+  assert.equal(meritline.runsGta6('vodka-native.exe', native, [host]), true);
+  assert.equal(meritline.isRuntimeName('vodka-native.exe'), true);
+  assert.equal(meritline.runsGta6('shadermaker.exe', tool, [host]), false);
+  const data = path.join(root, 'data', '7952987A', 'achievements.txt');
+  assert.ok(meritline.stateFiles({ hosts: [host], playing: native }).includes(data));
+});
+
+test("XSEmu's runners folder moved in its settings is read beside the default one", () => {
+  const settings = (value) => write(path.join(LOCAL, 'XSEmu', 'XSEmuLauncher', 'settings.ini'), `[General]\r\nfolder=C:/no\r\n\r\n[runners]\r\nfolder=${value}\r\nlocations="{\\"larp\\":\\"C:/x\\"}"\r\n\r\n[ui]\r\ntheme=dark\r\n`);
+  const install = (root) => {
+    write(path.join(root, 'jaxe', 'runner.json'), { id: 'jaxe', executable: 'bin/jaxe.exe' });
+    return write(path.join(root, 'jaxe', 'app', 'bin', 'jaxe.exe'), 'MZ');
+  };
+  const slashes = (dir) => dir.replace(/\\/g, '/');
+  const kept = install(path.join(LOCAL, 'XSEmu', 'runners'));
+  const plain = path.join(envRoot, 'Games', 'Runners');
+  const quoted = path.join(envRoot, 'Games', 'Jeux, vid\u00e9o');
+  for (const [root, value] of [[plain, slashes(plain)], [quoted, `"${slashes(quoted)}"`]]) {
+    const exe = install(root);
+    settings(value);
+    assert.deepEqual(meritline.runtimePrograms([host]).map((file) => path.normalize(file)), [exe, kept]);
+  }
+  settings('');
+  assert.deepEqual(meritline.runtimePrograms([host]), [kept]);
+});
+
+test('in a Wine prefix: a runtime, its default data folder and XSEmu are found there', LINUX_ONLY, () =>
+  withWinePrefix(async ({ appData, localAppData }) => {
+    const exe = path.join(localAppData, 'XSEmu', 'runners', 'jaxe', 'app', 'bin', 'jaxe.exe');
+    write(path.join(localAppData, 'XSEmu', 'runners', 'jaxe', 'runner.json'), { id: 'jaxe', executable: 'bin/jaxe.exe' });
+    write(exe, 'MZ');
+    const files = [path.join(localAppData, 'clancy'), path.join(appData, 'GimzzyLarp')].map((dir) => write(path.join(dir, 'data', '7952987A', 'achievements.txt'), '# id percent\n1\t100\n'));
+    assert.deepEqual(meritline.runtimePrograms(), [exe]);
+    for (const file of files) assert.ok(meritline.stateFiles().includes(file), file);
+  }));
 
 test('a launcher setting of another type is ignored', () => {
   launcher({ OneClickRunnerId: { toString: 1 }, SelectedRunnerId: 7, LinkedRunners: [null], GameFolder: [] }, { runners: 3 });
