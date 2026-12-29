@@ -170,7 +170,7 @@ Réglez **Paramètres > Général > Badges de rareté** sur **Tous, façon troph
 **Seuils de rareté** déplace ces limites. Les rangs s'affichent sur la page du jeu, dans l'overlay, le profil et les notifications.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 834w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="125" alt="L'en-tête du profil avec le nombre de trophées platine, or, argent, bronze et communs" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="L'en-tête du profil avec le nombre de trophées platine, or, argent, bronze et communs" loading="lazy" decoding="async"></picture><br>
 <sub>Le profil compte chaque déblocage par rang, avec le platine pour les jeux finis</sub>
 </div>
 

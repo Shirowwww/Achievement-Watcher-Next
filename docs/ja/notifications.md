@@ -170,7 +170,7 @@ Steam は自分が起動したゲームに独自のポップアップを出す�
 **レア度のしきい値** で区切りを動かせます。グレードはゲームのページ、オーバーレイ、プロフィール、通知に表示されます。
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 834w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="125" alt="プラチナ、金、銀、銅、コモンのトロフィー数を表示したプロフィールのヘッダー" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="プラチナ、金、銀、銅、コモンのトロフィー数を表示したプロフィールのヘッダー" loading="lazy" decoding="async"></picture><br>
 <sub>プロフィールはすべての解除をグレードごとに数え、クリアしたゲームにはプラチナを付けます</sub>
 </div>
 

@@ -170,7 +170,7 @@ Steam 会为它启动的游戏显示自己的弹窗，因此 AW Next 默认对�
 **稀有度阈值** 可调整这些界限。等级会显示在游戏页面、叠加层、个人资料和通知中。
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 834w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="125" alt="显示白金、金、银、铜和普通奖杯数量的个人资料标题栏" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="显示白金、金、银、铜和普通奖杯数量的个人资料标题栏" loading="lazy" decoding="async"></picture><br>
 <sub>个人资料按等级统计每次解锁，完成的游戏计入白金</sub>
 </div>
 

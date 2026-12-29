@@ -170,7 +170,7 @@ Pon **Ajustes > General > Insignias de rareza** en **Todos, estilo PlayStation**
 **Umbrales de rareza** mueve esos límites. Las categorías aparecen en la página del juego, el overlay, el perfil y las notificaciones.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 834w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="125" alt="La cabecera del perfil con el número de trofeos platino, oro, plata, bronce y comunes" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="La cabecera del perfil con el número de trofeos platino, oro, plata, bronce y comunes" loading="lazy" decoding="async"></picture><br>
 <sub>El perfil cuenta cada desbloqueo por categoría, con platino para los juegos terminados</sub>
 </div>
 

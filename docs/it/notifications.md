@@ -170,7 +170,7 @@ Imposta **Impostazioni > Generale > Badge di rarità** su **Tutti, stile PlaySta
 **Soglie di rarità** sposta quei limiti. I gradi compaiono nella pagina del gioco, nell'overlay, nel profilo e nelle notifiche.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 834w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="125" alt="L'intestazione del profilo con il numero di trofei platino, oro, argento, bronzo e comuni" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="L'intestazione del profilo con il numero di trofei platino, oro, argento, bronzo e comuni" loading="lazy" decoding="async"></picture><br>
 <sub>Il profilo conta ogni sblocco per grado, con il platino per i giochi finiti</sub>
 </div>
 

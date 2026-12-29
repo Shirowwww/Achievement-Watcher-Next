@@ -170,7 +170,7 @@ Coloque **Configurações > Geral > Selos de raridade** em **Todas, estilo PlayS
 **Limites de raridade** move esses limites. Os níveis aparecem na página do jogo, no overlay, no perfil e nas notificações.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 834w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="125" alt="O cabeçalho do perfil com a contagem de troféus platina, ouro, prata, bronze e comuns" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="O cabeçalho do perfil com a contagem de troféus platina, ouro, prata, bronze e comuns" loading="lazy" decoding="async"></picture><br>
 <sub>O perfil conta cada desbloqueio por nível, com platina para os jogos concluídos</sub>
 </div>
 

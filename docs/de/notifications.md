@@ -170,7 +170,7 @@ Stellen Sie **Einstellungen > Allgemein > Seltenheitsabzeichen** auf **Alle, im 
 **Seltenheitsschwellen** verschiebt diese Grenzen. Die Stufen erscheinen auf der Spielseite, im Overlay, im Profil und in den Benachrichtigungen.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 834w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="125" alt="Die Profilkopfzeile mit der Zahl der Platin-, Gold-, Silber-, Bronze- und gewöhnlichen Trophäen" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="Die Profilkopfzeile mit der Zahl der Platin-, Gold-, Silber-, Bronze- und gewöhnlichen Trophäen" loading="lazy" decoding="async"></picture><br>
 <sub>Das Profil zählt jede Freischaltung nach Stufe, mit Platin für abgeschlossene Spiele</sub>
 </div>
 

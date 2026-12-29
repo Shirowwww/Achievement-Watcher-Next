@@ -203,7 +203,7 @@ by its unlock rate, as PlayStation trophies are:
 and the notifications.
 
 <div align="center">
-<picture><source srcset="assets/shot/trophy-profile-800.webp 800w, assets/shot/trophy-profile.webp 834w" sizes="(max-width: 700px) 100vw, 440px"><img src="screenshot/trophy-profile.png" width="440" height="125" alt="The profile header with platinum, gold, silver, bronze and common trophy counts" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/trophy-profile-800.webp 800w, assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="screenshot/trophy-profile.png" width="440" height="96" alt="The profile header with platinum, gold, silver, bronze and common trophy counts" loading="lazy" decoding="async"></picture><br>
 <sub>The profile counts every unlock by grade, with platinum for finished games</sub>
 </div>
 

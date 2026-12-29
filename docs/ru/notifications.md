@@ -170,7 +170,7 @@ Steam показывает своё окно для игр, которые за�
 **Пороги редкости** сдвигают эти границы. Уровни видны на странице игры, в оверлее, в профиле и в уведомлениях.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 834w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="125" alt="Заголовок профиля с числом платиновых, золотых, серебряных, бронзовых и обычных трофеев" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="Заголовок профиля с числом платиновых, золотых, серебряных, бронзовых и обычных трофеев" loading="lazy" decoding="async"></picture><br>
 <sub>Профиль считает каждое получение по уровню, с платиной за пройденные игры</sub>
 </div>
 
