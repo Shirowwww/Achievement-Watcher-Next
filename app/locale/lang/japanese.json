@@ -1777,7 +1777,7 @@
         "description": "EA アプリのゲームです。 ［アカウント］でアカウントを接続すると、そのアカウントが所有するゲームが追加されます。"
       },
       "rockstarOfficial": {
-        "description": "Rockstar Games Launcher でインストールしたゲームを、実績リストとともに表示します。［設定］>［アカウント］で Rockstar Games アカウントを接続すると、解除済みの実績を確認できます。"
+        "description": "Rockstar Games Launcher でインストールしたゲームを、実績リストとともに表示します。［設定］>［アカウント］で Rockstar Games アカウントを接続すると、解除済みの実績を確認でき、プレイ後にアンインストールしたゲームも残ります。"
       },
       "xboxPc": {
         "name": "Xbox PC",

@@ -1777,7 +1777,7 @@
         "description": "Game từ ứng dụng EA. Kết nối tài khoản của bạn trong Tài khoản sẽ thêm các game mà tài khoản đó sở hữu."
       },
       "rockstarOfficial": {
-        "description": "Các game cài bằng Rockstar Games Launcher, kèm danh sách thành tựu. Kết nối tài khoản Rockstar Games của bạn trong Cài đặt > Tài khoản để xem những thành tựu bạn đã mở khóa."
+        "description": "Các game cài bằng Rockstar Games Launcher, kèm danh sách thành tựu. Kết nối tài khoản Rockstar Games của bạn trong Cài đặt > Tài khoản để xem những thành tựu bạn đã mở khóa, và để giữ lại những game bạn đã chơi rồi gỡ cài đặt."
       },
       "xboxPc": {
         "name": "Xbox PC",

@@ -30,7 +30,7 @@ Leggono i dati del launcher stesso e hanno uno scudo in **Impostazioni > Sorgent
 | **Epic Games** | I giochi installati; con un account, tutta la libreria e i suoi obiettivi | Il launcher Epic Games, o un account |
 | **Xbox PC** | I giochi Game Pass e Microsoft Store installati; con un account, la libreria e i suoi obiettivi | L'app Xbox, o un account |
 | **EA Desktop** | I giochi avviati dall'app EA, dal suo registro locale; con un account, i tuoi giochi EA | L'app EA, o un account |
-| **Rockstar Games Launcher** | I giochi che ha installato; con un account, quali obiettivi hai sbloccato | Il launcher; un account per gli obiettivi |
+| **Rockstar Games Launcher** | I giochi che ha installato; con un account, quali obiettivi hai sbloccato e i giochi a cui hai giocato qui e che hai disinstallato | Il launcher; un account per gli obiettivi |
 
 **Steam**, **Epic Games** e **Xbox PC** offrono **Nessuno**, **Installati** (i giochi su questo PC) o **Posseduti** (tutto quello che l'account possiede, che richiede l'account). **GOG Galaxy** offre **Nessuno**, **Installati** o **Giocati**, che tiene anche i giochi disinstallati.
 

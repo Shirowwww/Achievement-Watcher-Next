@@ -30,7 +30,7 @@ description: "Achievement Watcher Next 读取的所有游戏来源：Steam、GOG
 | **Epic Games** | 已安装的游戏；有账号时为整个游戏库及其成就 | Epic Games 启动器，或账号 |
 | **Xbox PC** | 已安装的 Game Pass 和 Microsoft Store 游戏；有账号时为游戏库及其成就 | Xbox 应用，或账号 |
 | **EA Desktop** | 从 EA 应用启动的游戏 (来自其本地日志)；有账号时为你的 EA 游戏 | EA 应用，或账号 |
-| **Rockstar Games Launcher** | 它安装的游戏；有账号时为你解锁了哪些成就 | 该启动器；成就需要账号 |
+| **Rockstar Games Launcher** | 它安装的游戏；有账号时为你解锁了哪些成就，以及你在此电脑上玩过但已卸载的游戏 | 该启动器；成就需要账号 |
 
 **Steam**、**Epic Games** 和 **Xbox PC** 提供 **无**、**已安装** (这台电脑上的游戏) 或 **拥有** (账号拥有的全部，需要账号)。**GOG Galaxy** 提供 **无**、**已安装** 或 **已玩过**，后者也会保留已卸载的游戏。
 

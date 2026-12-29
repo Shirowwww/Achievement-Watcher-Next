@@ -30,7 +30,7 @@ Sie lesen die Daten des Launchers selbst und tragen in **Einstellungen > Quelle*
 | **Epic Games** | Installierte Spiele; mit Konto deine ganze Bibliothek und ihre Erfolge | Den Epic Games Launcher oder ein Konto |
 | **Xbox PC** | Installierte Game-Pass- und Microsoft-Store-Spiele; mit Konto deine Bibliothek und ihre Erfolge | Die Xbox-App oder ein Konto |
 | **EA Desktop** | Aus der EA-App gestartete Spiele, aus ihrem lokalen Protokoll; mit Konto deine EA-Spiele | Die EA-App oder ein Konto |
-| **Rockstar Games Launcher** | Die Spiele, die er installiert hat; mit Konto, welche Erfolge du freigeschaltet hast | Den Launcher; ein Konto für die Erfolge |
+| **Rockstar Games Launcher** | Die Spiele, die er installiert hat; mit Konto, welche Erfolge du freigeschaltet hast, und die hier gespielten Spiele, die du deinstalliert hast | Den Launcher; ein Konto für die Erfolge |
 
 **Steam**, **Epic Games** und **Xbox PC** bieten **Keine**, **Installiert** (Spiele auf diesem PC) oder **Im Besitz** (alles, was das Konto besitzt; braucht das Konto). **GOG Galaxy** bietet **Keine**, **Installiert** oder **Gespielt**, das auch deinstallierte Spiele behält.
 

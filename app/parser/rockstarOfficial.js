@@ -1,7 +1,8 @@
 'use strict';
 
 /*
-  Rockstar Games Launcher (official): the games it installed, with their achievement list.
+  Rockstar Games Launcher (official): the games it installed, with their achievement list, and the
+  ones the connected account played that are not installed any more.
 
   The launcher records each installed title under HKLM\SOFTWARE\WOW6432Node\Rockstar Games\<title>,
   with the folder in InstallFolder. The list comes from the title's Steam release, which carries the
@@ -13,7 +14,8 @@
 const fs = require('fs');
 const path = require('path');
 const { appHosts, documentsFolders } = require('../util/appHosts.js');
-const { normalizeNameKey } = require('./socialclubNames.js');
+const { ROCKSTAR_STEAM_APPIDS, normalizeNameKey } = require('./socialclubNames.js');
+const gameIndex = require('./gameIndex.js');
 const rockstarMetadata = require('./rockstarMetadata.js');
 const { SOURCE_LABEL } = require('../util/sourceIdentity.js');
 
@@ -44,43 +46,76 @@ function isDirectory(dir) {
 }
 
 /*
-  Every title the launcher installed: [{ title, dir }]. Only InstallFolder counts: a copy bought on
-  Steam or Epic fills InstallFolderSteam / InstallFolderEpic instead, and those stores' own sources
-  list it. The launcher keeps a key after an uninstall, so the folder must still exist.
+  Every title the launcher has a key for: [{ title, dir, ofStore }], `dir` empty once uninstalled,
+  since the key stays. A copy bought on Steam or Epic fills InstallFolderSteam / InstallFolderEpic
+  instead of InstallFolder (`ofStore`), and those stores' own sources list it.
 */
-function installedTitles(hosts = appHosts()) {
-  const found = [];
-  const seen = new Set();
+function launcherTitles(hosts) {
+  const found = new Map();
   for (const host of hosts) {
     for (const title of host.regSubkeys('HKLM', TITLES_ROOT)) {
       const key = normalizeNameKey(title);
-      if (!key || NOT_A_GAME.has(key) || seen.has(key)) continue;
-      const raw = String(host.regValue('HKLM', `${TITLES_ROOT}/${title}`, 'InstallFolder') || '').trim();
+      if (!key || NOT_A_GAME.has(key) || (found.get(key) || {}).dir) continue;
+      const value = (name) => String(host.regValue('HKLM', `${TITLES_ROOT}/${title}`, name) || '').trim();
+      const raw = value('InstallFolder');
       const dir = raw ? host.localPath(raw) : '';
-      if (!dir || !isDirectory(dir)) continue;
-      seen.add(key);
-      found.push({ title: String(title), dir });
+      found.set(key, { title: String(title), dir: dir && isDirectory(dir) ? dir : '', ofStore: !raw && !!(value('InstallFolderSteam') || value('InstallFolderEpic')) });
     }
   }
-  return found;
+  return [...found.values()];
 }
 
-function scan(hosts) {
+// The titles the launcher installed that are still on disk: [{ title, dir }].
+const installedTitles = (hosts = appHosts()) => launcherTitles(hosts).filter(({ dir }) => dir).map(({ title, dir }) => ({ title, dir }));
+
+const steamIdOf = (title) => String(ROCKSTAR_STEAM_APPIDS.get(normalizeNameKey(title)) || '');
+
+/*
+  Titles played on this PC and gone from it, one name per game. Rockstar gives no list of an
+  account's games, so each trace is followed: the id AW knew the game under (its playtime is kept
+  there), the key an uninstall leaves, and the folder of its achievement list. Only titles whose
+  unlocks can be asked are worth a card.
+*/
+function playedTitles(titles, { isKnown, folders }) {
+  const taken = new Set(titles.filter(({ dir, ofStore }) => dir || ofStore).map(({ title }) => steamIdOf(title)));
+  const played = [];
+  for (const title of [...Object.keys(API_TITLES).filter((name) => isKnown(rockstarAppId(name))), ...titles.map((entry) => entry.title), ...folders]) {
+    const id = steamIdOf(title);
+    if (!id || !apiTitleOf(title) || taken.has(id)) continue;
+    taken.add(id);
+    played.push(title);
+  }
+  return played;
+}
+
+const metadataTitles = () => rockstarMetadata.metadataFiles(documentsFolders()).map((file) => path.basename(path.dirname(file)));
+
+// `played` adds the games the connected account may have played: a card shows only with an unlock.
+function scan(hosts = appHosts(), { played = false, isKnown = gameIndex.has, folders = metadataTitles } = {}) {
+  const record = (title, data) => ({ appid: rockstarAppId(title), name: title, source: SOURCE, data: { type: 'rockstarOfficial', title, ...data } });
   const records = [];
   try {
-    for (const { title, dir } of installedTitles(hosts)) {
-      records.push({
-        appid: rockstarAppId(title),
-        name: title,
-        source: SOURCE,
-        data: { type: 'rockstarOfficial', title, gameDir: dir },
-      });
+    const titles = launcherTitles(hosts);
+    for (const { title, dir } of titles.filter((entry) => entry.dir)) {
+      records.push(record(title, { gameDir: dir }));
       debug.log(`[rockstar] ${title} installed in ${dir}`);
+    }
+    for (const title of played ? playedTitles(titles, { isKnown, folders: folders() }) : []) {
+      records.push(record(title, { played: true }));
+      debug.log(`[rockstar] ${title} was played here and is not installed`);
     }
   } catch (err) {
     debug.error(`[rockstar] scan failed: ${err}`);
   }
   return records;
+}
+
+// A played game another source lists has its card already: its Steam or Epic copy leaves the same traces.
+function dropPlayedElsewhere(records) {
+  const isPlayed = ({ data }) => !!data && data.type === 'rockstarOfficial' && data.played === true;
+  if (!records.some(isPlayed)) return records;
+  const listed = new Set(records.filter((record) => !isPlayed(record)).flatMap(({ appid, steamappid, name }) => [String(appid), String(steamappid || ''), steamIdOf(name)]));
+  return records.filter((record) => !isPlayed(record) || !listed.has(steamIdOf(record.name)));
 }
 
 /*
@@ -89,6 +124,7 @@ function scan(hosts) {
 */
 async function getGameData(record, lang, { resolveSteamAppId, steam }) {
   const title = (record && record.data && record.data.title) || (record && record.name) || '';
+  const installed = !(record && record.data && record.data.played);
   const steamAppId = await resolveSteamAppId(title);
   let game = null;
   if (steamAppId) {
@@ -108,10 +144,10 @@ async function getGameData(record, lang, { resolveSteamAppId, steam }) {
       source: SOURCE,
       img: {},
       achievement: { total: 0, unlocked: 0, list: [] },
-      installed: true,
+      installed,
     };
   }
-  return { ...game, appid: record.appid, steamappid: steamAppId, source: SOURCE, installed: true };
+  return { ...game, appid: record.appid, steamappid: steamAppId, source: SOURCE, installed };
 }
 
 /*
@@ -176,4 +212,4 @@ async function getAchievements(record, game, { invoke, steam, metadataFiles = ()
   return unlocks;
 }
 
-module.exports = { SOURCE, initDebug, rockstarAppId, installedTitles, scan, getGameData, getAchievements, apiTitleOf };
+module.exports = { SOURCE, initDebug, rockstarAppId, installedTitles, scan, dropPlayedElsewhere, getGameData, getAchievements, apiTitleOf };

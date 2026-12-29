@@ -30,7 +30,7 @@ Leen los datos del propio lanzador y llevan un escudo en **Ajustes > Fuente**. C
 | **Epic Games** | Los juegos instalados; con cuenta, toda tu biblioteca y sus logros | El lanzador de Epic Games, o una cuenta |
 | **Xbox PC** | Los juegos de Game Pass y Microsoft Store instalados; con cuenta, tu biblioteca y sus logros | La aplicación Xbox, o una cuenta |
 | **EA Desktop** | Los juegos abiertos desde la aplicación EA, según su registro local; con cuenta, tus juegos de EA | La aplicación EA, o una cuenta |
-| **Rockstar Games Launcher** | Los juegos que instaló; con cuenta, qué logros desbloqueaste | El lanzador; una cuenta para los logros |
+| **Rockstar Games Launcher** | Los juegos que instaló; con cuenta, qué logros desbloqueaste y los juegos que jugaste aquí y desinstalaste | El lanzador; una cuenta para los logros |
 
 **Steam**, **Epic Games** y **Xbox PC** ofrecen **Ninguno**, **Instalados** (los juegos de este PC) o **En propiedad** (todo lo que tiene la cuenta, que necesita la cuenta). **GOG Galaxy** ofrece **Ninguno**, **Instalados** o **Jugados**, que también conserva los juegos desinstalados.
 

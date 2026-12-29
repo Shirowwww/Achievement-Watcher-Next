@@ -7,7 +7,8 @@
 
   - Steam: no Played. Its widest level already reads Steam's local data and the account together.
   - Epic, EA: no Played. Neither leaves a trace of a game played and uninstalled.
-  - Rockstar: Installed only. The account gives unlocks, never a list of games.
+  - Rockstar: no Owned, the account gives unlocks and never a list of games. Played is what this PC
+    has a trace of and the account an unlock in.
   - Xbox: the account's title history is the games it played, so its account level is Played, and
     the consoles level adds the ones played on an Xbox. Installed is Windows-only (app.html).
   - PlayStation: the account's trophy lists are the games it played, and nothing is installed on a PC.
@@ -41,8 +42,9 @@ const STORE_LEVELS = {
     ['2', 'owned'],
   ],
   rockstarOfficial: [
-    ['false', 'none'],
-    ['true', 'installed'],
+    ['0', 'none'],
+    ['1', 'installed'],
+    ['2', 'played'],
   ],
   xboxPc: [
     ['0', 'none'],

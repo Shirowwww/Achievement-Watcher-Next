@@ -1777,7 +1777,7 @@
         "description": "Game dari aplikasi EA. Menghubungkan akun Anda di Akun menambahkan game yang dimilikinya."
       },
       "rockstarOfficial": {
-        "description": "Game yang dipasang dengan Rockstar Games Launcher, beserta daftar pencapaiannya. Hubungkan akun Rockstar Games Anda di Pengaturan > Akun untuk melihat mana yang sudah Anda buka."
+        "description": "Game yang dipasang dengan Rockstar Games Launcher, beserta daftar pencapaiannya. Hubungkan akun Rockstar Games Anda di Pengaturan > Akun untuk melihat mana yang sudah Anda buka, dan untuk mempertahankan game yang pernah Anda mainkan lalu dihapus."
       },
       "xboxPc": {
         "name": "Xbox PC",

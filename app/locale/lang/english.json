@@ -1777,7 +1777,7 @@
         "description": "Games from the EA app. Connecting your account in Accounts adds the games it owns."
       },
       "rockstarOfficial": {
-        "description": "Games installed with the Rockstar Games Launcher, with their achievement list. Connect your Rockstar Games account in Settings > Accounts to see which ones you unlocked."
+        "description": "Games installed with the Rockstar Games Launcher, with their achievement list. Connect your Rockstar Games account in Settings > Accounts to see which ones you unlocked, and to keep the games you played and uninstalled."
       },
       "xboxPc": {
         "name": "Xbox PC",

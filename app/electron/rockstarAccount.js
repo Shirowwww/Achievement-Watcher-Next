@@ -5,11 +5,13 @@
   runs in a session kept in memory only; the cookies it leaves are saved encrypted (util/rockstarAuth.js)
   and put back into that session when a token is needed again. The token lives five minutes and
   never leaves this process: a scan asks `rockstar:awarded` for one game's unlocks and gets the
-  unlock times only.
+  unlock times only. The last answer for each title is kept, so a scan offline shows the same.
 */
 
 const { app, ipcMain, BrowserWindow, session } = require('electron');
+const fs = require('fs');
 const path = require('path');
+const { writeFileAtomicSync } = require('../util/replaceFile.js');
 const { createCookieSession } = require('./cookieSession.js');
 const { createSignIn, errorCode } = require('./signInWindow.js');
 
@@ -125,6 +127,30 @@ async function scapiJson(url, token) {
   return { status: res.status, body: await res.json().catch(() => null) };
 }
 
+const keptDir = () => path.join(userData, 'cache', 'rockstarAccount');
+const keptFile = () => path.join(keptDir(), 'awarded.json');
+
+// { "<title>/<platform>": awarded } as last answered for this account.
+function keptAnswers(rockstarId) {
+  try {
+    const kept = JSON.parse(fs.readFileSync(keptFile(), 'utf8'));
+    return kept.rockstarId === rockstarId ? kept.titles || {} : {};
+  } catch {
+    return {};
+  }
+}
+
+function keepAnswer(state, key, awarded) {
+  const titles = keptAnswers(state.rockstarId);
+  if (!cookieSession.stillSignedIn(state) || JSON.stringify(titles[key]) === JSON.stringify(awarded)) return;
+  try {
+    fs.mkdirSync(keptDir(), { recursive: true });
+    writeFileAtomicSync(keptFile(), JSON.stringify({ rockstarId: state.rockstarId, titles: { ...titles, [key]: awarded } }));
+  } catch (err) {
+    debug.log(`[rockstar] unlocks for ${key} not kept: ${errorCode(err)}`);
+  }
+}
+
 ipcMain.handle('rockstar:status', () => {
   try {
     return rockstarAuth().status(authOptions());
@@ -136,6 +162,7 @@ ipcMain.handle('rockstar:status', () => {
 ipcMain.handle('rockstar:logout', async () => {
   try {
     await cookieSession.signOut();
+    fs.rmSync(keptDir(), { recursive: true, force: true });
     debug.log('[rockstar] account disconnected');
     return { ok: true };
   } catch (err) {
@@ -147,20 +174,30 @@ ipcMain.handle('rockstar:logout', async () => {
 ipcMain.handle('rockstar:awarded', async (_event, request = {}) => {
   const state = rockstarAuth().readState(authOptions());
   if (!state) return { ok: false, error: 'rockstar-not-connected' };
-  // A sign-in Rockstar refused stays refused until the user reconnects: no renewal on every scan.
-  if (state.needsReconnect) return { ok: false, error: 'rockstar-reconnect' };
-  const url = rockstarAuth().awardedUrl({ title: String(request.title || ''), platform: String(request.platform || '') }, state.rockstarId);
+  const title = String(request.title || '');
+  const platform = String(request.platform || '');
+  const url = rockstarAuth().awardedUrl({ title, platform }, state.rockstarId);
   if (!url) return { ok: false, error: 'rockstar-title-invalid' };
+  const key = `${title}/${platform}`;
+  const lastKnown = (error) => {
+    const awarded = keptAnswers(state.rockstarId)[key];
+    if (awarded) debug.log(`[rockstar] ${key}: last known unlocks shown (${error})`);
+    return awarded ? { ok: true, awarded } : { ok: false, error };
+  };
+  // A sign-in Rockstar refused stays refused until the user reconnects: no renewal on every scan.
+  if (state.needsReconnect) return lastKnown('rockstar-reconnect');
   try {
     const token = await ensureToken(state);
-    if (!token) return { ok: false, error: 'rockstar-reconnect' };
+    if (!token) return lastKnown('rockstar-reconnect');
     const { status, body } = await scapiJson(url, token);
-    if (status === 401 || status === 403) return { ok: false, error: 'rockstar-reconnect' };
-    if (!body) return { ok: false, error: `rockstar-http-${status}` };
-    return { ok: true, awarded: rockstarAuth().parseAwarded(body) };
+    if (status === 401 || status === 403) return lastKnown('rockstar-reconnect');
+    if (!body) return lastKnown(`rockstar-http-${status}`);
+    const awarded = rockstarAuth().parseAwarded(body);
+    keepAnswer(state, key, awarded);
+    return { ok: true, awarded };
   } catch (err) {
-    debug.log(`[rockstar] unlocks for ${request.title} failed: ${errorCode(err)}`);
-    return { ok: false, error: 'rockstar-unreachable' };
+    debug.log(`[rockstar] unlocks for ${key} failed: ${errorCode(err)}`);
+    return lastKnown('rockstar-unreachable');
   }
 });
 

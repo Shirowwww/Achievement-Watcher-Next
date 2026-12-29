@@ -1777,7 +1777,7 @@
         "description": "Hry z aplikace EA. Po připojení účtu v části Účty se přidají hry, které vlastní."
       },
       "rockstarOfficial": {
-        "description": "Hry nainstalované přes Rockstar Games Launcher se seznamem úspěchů. Připojte svůj účet Rockstar Games v Nastavení > Účty, abyste viděli, které jste odemkli."
+        "description": "Hry nainstalované přes Rockstar Games Launcher se seznamem úspěchů. Připojte svůj účet Rockstar Games v Nastavení > Účty, abyste viděli, které jste odemkli, a aby v knihovně zůstaly hry, které jste hráli a odinstalovali."
       },
       "xboxPc": {
         "name": "Xbox PC",

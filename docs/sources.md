@@ -28,7 +28,7 @@ whether its account is connected, with a link to **Settings > Accounts**.
 | **Epic Games** | Installed games; with an account, your whole library and its unlocks | The Epic Games launcher, or an account |
 | **Xbox PC** | Game Pass and Microsoft Store installs; with an account, your library and its unlocks | The Xbox app, or an account |
 | **EA Desktop** | Games launched from the EA app, from its local log; with an account, your EA games | The EA app, or an account |
-| **Rockstar Games Launcher** | The games it installed; with an account, which achievements you unlocked | The launcher; an account for the unlocks |
+| **Rockstar Games Launcher** | The games it installed; with an account, which achievements you unlocked, and the games you played here and uninstalled | The launcher; an account for the unlocks |
 
 **Steam**, **Epic Games** and **Xbox PC** offer **None**, **Installed** (games on this PC) or
 **Owned** (everything the account owns, which needs the account). **GOG Galaxy** offers **None**,

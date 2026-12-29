@@ -79,8 +79,13 @@ test('options.ini: the other store rows keep their stored values as they were', 
   assert.equal(String(sources.ea), '1');
   assert.equal(String(sources.gogOfficial), '3');
   assert.equal(String(sources.xboxPc), '3');
-  assert.equal(sources.rockstarOfficial, false);
+  assert.equal(String(sources.rockstarOfficial), '0', 'its old switch: off lists nothing');
   assert.equal(sources.psnLibrary, false);
+});
+
+test('options.ini: a Rockstar source left on also keeps the played games, as the other stores did', () => {
+  writeOptions('rockstarOfficial=true');
+  assert.equal(settings.load().achievement_source.rockstarOfficial, 2);
 });
 
 test('every store row lists its levels in the shared order, in Settings and in the first-run guide', () => {

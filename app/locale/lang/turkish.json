@@ -1777,7 +1777,7 @@
         "description": "EA uygulamasındaki oyunlar. Hesabınızı Hesaplar bölümünde bağlamak, hesabın sahip olduğu oyunları ekler."
       },
       "rockstarOfficial": {
-        "description": "Rockstar Games Launcher ile kurulan oyunlar ve başarım listeleri. Hangilerini açtığınızı görmek için Rockstar Games hesabınızı Ayarlar > Hesaplar içinde bağlayın."
+        "description": "Rockstar Games Launcher ile kurulan oyunlar ve başarım listeleri. Hangilerini açtığınızı görmek ve oynayıp kaldırdığınız oyunları korumak için Rockstar Games hesabınızı Ayarlar > Hesaplar içinde bağlayın."
       },
       "xboxPc": {
         "name": "Xbox PC",

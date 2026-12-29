@@ -1777,7 +1777,7 @@
         "description": "Spiele aus der EA-App. Wenn du dein Konto unter Konten verbindest, werden die Spiele hinzugefügt, die es besitzt."
       },
       "rockstarOfficial": {
-        "description": "Mit dem Rockstar Games Launcher installierte Spiele samt Erfolgsliste. Verbinde dein Rockstar-Games-Konto unter Einstellungen > Konten, um zu sehen, welche du freigeschaltet hast."
+        "description": "Mit dem Rockstar Games Launcher installierte Spiele samt Erfolgsliste. Verbinde dein Rockstar-Games-Konto unter Einstellungen > Konten, um zu sehen, welche du freigeschaltet hast, und um gespielte, inzwischen deinstallierte Spiele zu behalten."
       },
       "xboxPc": {
         "name": "Xbox PC",

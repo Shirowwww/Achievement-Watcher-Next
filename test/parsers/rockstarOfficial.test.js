@@ -14,6 +14,7 @@ const test = require('node:test');
 const rockstar = require('../../app/parser/rockstarOfficial.js');
 const socialclub = require('../../app/parser/socialclub.js');
 const sourceIdentity = require('../../app/util/sourceIdentity.js');
+const { metadataBytes } = require('../helpers/rockstarMetadata.js');
 
 const ROOT = 'Software/WOW6432Node/Rockstar Games';
 
@@ -66,6 +67,41 @@ test('a title recorded on two hosts is listed once', (t) => {
   assert.equal(rockstar.scan([fakeHost(keys), fakeHost(keys)]).length, 1);
 });
 
+const playedScan = (keys, { known = [], folders = [] } = {}) =>
+  rockstar.scan([fakeHost(keys)], { played: true, isKnown: (appid) => known.includes(appid), folders: () => folders }).map(({ appid, data }) => [appid, data.played === true]);
+
+test('Played finds an uninstalled game by the key the launcher keeps, or by its Social Club folder', (t) => {
+  const gone = path.join(tempDir(t), 'uninstalled');
+  assert.deepEqual(playedScan({ 'Red Dead Redemption 2': { InstallFolder: gone } }, { folders: ['GTA IV', 'Some Tool'] }), [
+    ['rockstar-red-dead-redemption-2', true],
+    ['rockstar-gta-iv', true],
+  ]);
+});
+
+test('Played keeps the id the game had while installed, and lists a game once', (t) => {
+  const gone = path.join(tempDir(t), 'uninstalled');
+  const traces = { known: ['rockstar-grand-theft-auto-v'], folders: ['GTA V'] };
+  assert.deepEqual(playedScan({ GTAV: { InstallFolder: gone } }, traces), [['rockstar-grand-theft-auto-v', true]]);
+});
+
+test('Played adds nothing for a game still installed, or for a copy of another store', (t) => {
+  const dir = tempDir(t);
+  const keys = { 'Grand Theft Auto V': { InstallFolder: dir }, 'Max Payne 3': { InstallFolderSteam: dir }, 'L.A. Noire': { InstallFolderEpic: dir } };
+  assert.deepEqual(playedScan(keys, { folders: ['GTA V', 'Max Payne 3', 'L.A. Noire'] }), [['rockstar-grand-theft-auto-v', false]]);
+});
+
+test('a played game another source lists has no second card', () => {
+  const played = { appid: 'rockstar-gta-v', name: 'GTA V', data: { type: 'rockstarOfficial', played: true } };
+  const others = [
+    { appid: '271590', data: { type: 'steamAPI' } },
+    { appid: 'manual-1', steamappid: '271590', name: 'My GTA', data: { type: 'manual' } },
+    { appid: '0584d2013f0149a791e7b9bad0eec102', name: 'Grand Theft Auto V', data: { type: 'epicOfficial' } },
+  ];
+  for (const other of others) assert.deepEqual(rockstar.dropPlayedElsewhere([played, other]), [other]);
+  const enhanced = { appid: '3240220', data: { type: 'steamAPI' } };
+  assert.deepEqual(rockstar.dropPlayedElsewhere([played, enhanced]), [played, enhanced], 'the other edition is another game');
+});
+
 test('launcher titles resolve to their Steam release offline', async () => {
   assert.equal(await socialclub.resolveSteamAppId('GTAV Enhanced'), 3240220);
   assert.equal(await socialclub.resolveSteamAppId('GTAV'), 271590);
@@ -112,17 +148,8 @@ const ENGLISH_LIST = [
 const ROCKSTAR_NAMES = ['Welcome to Los Santos', 'Blitzed', 'Wanted: Alive Or Alive'];
 
 function metadataFile(t) {
-  const dir = tempDir(t);
-  const strings = ROCKSTAR_NAMES.flatMap((name) => [name, 'earned', 'locked']);
-  const pool = Buffer.from(strings.join(''), 'utf8');
-  const header = Buffer.alloc(36);
-  Buffer.from([1, 0, 2, 0]).copy(header, 0);
-  [7, 99, 1, strings.length, strings.length, 0, strings.length * 2, pool.length].forEach((v, i) => header.writeUInt32BE(v, 4 + i * 4));
-  const offsets = Buffer.alloc(strings.length * 2);
-  let end = 0;
-  strings.forEach((s, i) => offsets.writeUInt16BE((end += Buffer.byteLength(s)), i * 2));
-  const file = path.join(dir, 'metadata.dat');
-  fs.writeFileSync(file, Buffer.concat([header, offsets, pool]));
+  const file = path.join(tempDir(t), 'metadata.dat');
+  fs.writeFileSync(file, metadataBytes(ROCKSTAR_NAMES));
   return file;
 }
 

@@ -1777,7 +1777,7 @@
         "description": "Jogos da app da EA. Ligar a sua conta em Contas acrescenta os jogos que ela possui."
       },
       "rockstarOfficial": {
-        "description": "Jogos instalados com o Rockstar Games Launcher, com a respetiva lista de proezas. Ligue a sua conta Rockstar Games em Definições > Contas para ver quais desbloqueou."
+        "description": "Jogos instalados com o Rockstar Games Launcher, com a respetiva lista de proezas. Ligue a sua conta Rockstar Games em Definições > Contas para ver quais desbloqueou e para manter os jogos que jogou e desinstalou."
       },
       "xboxPc": {
         "name": "Xbox PC",

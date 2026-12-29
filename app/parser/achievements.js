@@ -24,6 +24,7 @@ const epicOfficial = require(path.join(appPath, 'epicOfficial.js'));
 const ea = require(path.join(appPath, 'ea.js'));
 const anadiusNative = require(path.join(appPath, 'anadiusNative.js'));
 const rockstarOfficial = require(path.join(appPath, 'rockstarOfficial.js'));
+const rockstarAuth = require('../util/rockstarAuth.js');
 const steam = require(path.join(appPath, 'steam.js'));
 const exophase = require(path.join(appPath, 'exophase.js'));
 const uplay = require(path.join(appPath, 'uplay.js'));
@@ -3684,9 +3685,11 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
   mark('ea');
 
-  //Rockstar Games Launcher official (installed titles from the registry; list from the Steam release)
-  if (!scope && source.rockstarOfficial) {
-    data = data.concat(rockstarOfficial.scan());
+  //Rockstar Games Launcher official (titles from the registry; list from the Steam release)
+  // 0 none, 1 only what is installed here, 2 adds what the connected account played on this PC.
+  if (!scope && Number(source.rockstarOfficial) > 0) {
+    const connected = fs.existsSync(rockstarAuth.authFile(_userDataPath || userDataDir()));
+    data = data.concat(rockstarOfficial.scan(undefined, { played: connected && Number(source.rockstarOfficial) > 1 }));
   }
 
   mark('rockstarOfficial');
@@ -4100,6 +4103,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
   mark('importCache');
 
+  data = rockstarOfficial.dropPlayedElsewhere(data);
   data = await dropSteamOwnedRecords(data, source.legitSteam > 0);
 
   mark('dropSteamOwned');
@@ -4563,6 +4567,7 @@ const sameModule = (parser) => ({
     portRoot       the port's own folder: an executable picked inside it belongs to that record
     claimedDirs    folders the unconfigured-install scan must not list a second time
     claimsInstall  install proof the record carries, before any executable is looked for
+    needsUnlock    the record is only a guess until an unlock is read: no card without one
     menuFolders    folders the right-click menu may open that no reset, relock or crack replace may
                    touch, so they stay out of dataPaths (a cache, a store every game shares)
     accountList    { prefix, read }: the account's own list, for what a merged card's list lacks
@@ -4763,6 +4768,7 @@ const SOURCE_READERS = {
   rockstarOfficial: {
     schema: (appid, { lang }) => rockstarOfficial.getGameData(appid, lang, { resolveSteamAppId: socialclub.resolveSteamAppId, steam }),
     unlocks: (appid, { game }) => rockstarOfficial.getAchievements(appid, game, { invoke: ipcInvoke, steam }),
+    needsUnlock: ({ data }) => data.played === true,
     official: true,
   },
   gogOfficial: { schema: (appid) => gogOfficial.getGameData(appid), unlocks: (appid) => gogOfficial.getAchievements(appid), official: true, borrowsCategories: true },
@@ -6113,7 +6119,8 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     // Does anything other than a cache entry say this game exists? A watchdog cache import with no
     // save and no install folder is kept only for unlocks of a game AW itself showed (rememberedGames).
     game.evidenceless =
-      dataType === 'cached' && !resolveAchievementDataPath(appid.data || {}) && !(appid.data && appid.data.gameDir) && !isRememberedGame(appid, game);
+      dataType === 'cached' && !resolveAchievementDataPath(appid.data || {}) && !(appid.data && appid.data.gameDir) && !isRememberedGame(appid, game) ||
+      (askReader(appid, 'needsUnlock', false) && game.achievement.unlocked === 0);
     rememberSeenGame(option, appid, dataType, game);
 
     // Mark whether the game has a verified installation for the filter.

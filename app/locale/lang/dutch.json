@@ -1777,7 +1777,7 @@
         "description": "Games uit de EA-app. Als je je account verbindt bij Accounts, worden de games toegevoegd die je account bezit."
       },
       "rockstarOfficial": {
-        "description": "Games die met de Rockstar Games Launcher zijn geïnstalleerd, met hun lijst met prestaties. Verbind je Rockstar Games-account bij Instellingen > Accounts om te zien welke je hebt ontgrendeld."
+        "description": "Games die met de Rockstar Games Launcher zijn geïnstalleerd, met hun lijst met prestaties. Verbind je Rockstar Games-account bij Instellingen > Accounts om te zien welke je hebt ontgrendeld, en om de games te behouden die je hebt gespeeld en verwijderd."
       },
       "xboxPc": {
         "name": "Xbox PC",

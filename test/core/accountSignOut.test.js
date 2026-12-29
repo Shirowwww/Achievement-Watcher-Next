@@ -118,6 +118,33 @@ test('a Rockstar renewal still running does not sign the account back in after a
   assert.equal(fs.existsSync(rockstarAuth.authFile(userData)), false, 'nothing is written back');
 });
 
+test('Rockstar unlocks are kept for a scan offline, for that account only, until it is disconnected', async () => {
+  const jwt = `x.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url')}.x`;
+  const signIn = async (rockstarId) => {
+    rockstarAuth.writeState(options, { rockstarId, displayName: 'Tester', cookies: [{ name: 'sid', value: 'x', domain: '.rockstargames.com', path: '/' }] });
+    await electron.session.fromPartition('rockstar-login').cookies.set({ url: 'https://socialclub.rockstargames.com/', name: 'BearerToken', value: jwt });
+  };
+  const ask = () => call('rockstar:awarded', { title: 'gtav', platform: 'pc' });
+  const online = async () => answer({ awardedAchievements: { 4: { achieved: true, dateAchieved: '2026-01-01T00:00:00Z' } } });
+  const offline = async () => {
+    throw new Error('offline');
+  };
+  await signIn('1');
+  sessionFetch = online;
+  assert.deepEqual(await ask(), { ok: true, awarded: { 4: 1767225600 } });
+  sessionFetch = offline;
+  assert.deepEqual(await ask(), { ok: true, awarded: { 4: 1767225600 } });
+
+  await signIn('2');
+  assert.equal((await ask()).ok, false, "never another account's");
+
+  await signIn('1');
+  assert.deepEqual(await call('rockstar:logout'), { ok: true });
+  await signIn('1');
+  assert.equal((await ask()).ok, false, 'forgotten with the account');
+  await call('rockstar:logout');
+});
+
 test('disconnecting Epic also forgets the sign-in its window keeps on disk', async () => {
   const { cookies } = electron.session.fromPartition('persist:epic-login');
   await cookies.set({ url: 'https://www.epicgames.com/', name: 'EPIC_SSO', value: 'synthetic' });

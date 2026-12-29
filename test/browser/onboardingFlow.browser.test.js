@@ -492,8 +492,8 @@ test('a reopened guide searches the library again only when something in it chan
   const world = baseWorld();
   world.config.general = { ...world.config.general, onboardingCompleted: true, interfaceMode: 'advanced' };
   // As settings.js hands it over: every source filled in.
-  const levels = { legitSteam: 0, xboxPc: 2, epicOfficial: 2, gogOfficial: 2, ubisoftOfficial: 3, ea: 2 };
-  const switches = 'rockstarOfficial steamEmu greenLuma lumaPlay runeUplay socialClub gog epic rpcs3 shadps4 kytyps5 ps5recomp ps4recomp ps3recomp x360recomp xenia trophynx switchEmu xlln markerpatch madnesspatch pcports retroAchievements psnLibrary importCache';
+  const levels = { legitSteam: 0, xboxPc: 2, epicOfficial: 2, gogOfficial: 2, ubisoftOfficial: 3, ea: 2, rockstarOfficial: 2 };
+  const switches = 'steamEmu greenLuma lumaPlay runeUplay socialClub gog epic rpcs3 shadps4 kytyps5 ps5recomp ps4recomp ps3recomp x360recomp xenia trophynx switchEmu xlln markerpatch madnesspatch pcports retroAchievements psnLibrary importCache';
   world.config.achievement_source = { ...levels, ...Object.fromEntries(switches.split(' ').map((key) => [key, true])) };
   world.config.achievement = { lang: 'english', showHidden: false, mergeDuplicate: true };
   await withGuide(

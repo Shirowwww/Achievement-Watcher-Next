@@ -1777,7 +1777,7 @@
         "description": "来自 EA 应用的游戏。 在“账号”中连接你的账号后，会加入该账号拥有的游戏。"
       },
       "rockstarOfficial": {
-        "description": "显示通过 Rockstar Games Launcher 安装的游戏及其成就列表。请在 设置 > 账号 中连接你的 Rockstar Games 账号，即可查看你已解锁的成就。"
+        "description": "显示通过 Rockstar Games Launcher 安装的游戏及其成就列表。请在 设置 > 账号 中连接你的 Rockstar Games 账号，即可查看你已解锁的成就，并保留你玩过但已卸载的游戏。"
       },
       "xboxPc": {
         "name": "Xbox PC",

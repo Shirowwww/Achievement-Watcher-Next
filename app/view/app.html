@@ -1732,8 +1732,9 @@
                         <span class="arrow"><i class="fas fa-chevron-left"></i></span>
                       </div>
                       <select autocomplete="off" id="option_rockstarOfficial" data-setting="achievement_source.rockstarOfficial">
-                        <option value="false" data-lang="settings.source.gogOfficial.value.none"></option>
-                        <option value="true" selected data-lang="settings.source.gogOfficial.value.installed"></option>
+                        <option value="0" data-lang="settings.source.gogOfficial.value.none"></option>
+                        <option value="1" data-lang="settings.source.gogOfficial.value.installed"></option>
+                        <option value="2" selected data-lang="settings.source.gogOfficial.value.played"></option>
                       </select>
                       <div class="next">
                         <span class="arrow"><i class="fas fa-chevron-right"></i></span>
@@ -2470,7 +2471,6 @@
                       </div>
                       <div class="help" data-lang="settings.notification.option.rumble.description"></div>
                     </li>
-
                     <li class="hasHelper">
                       <div class="left"><i class="fas fa-signal"></i> <span data-lang="settings.notification.option.rumbleStrength"></span></div>
                       <div class="right volume-slider">
@@ -2485,6 +2485,7 @@
                         <span id="rumbleSeconds-value" class="volume-value"></span>
                       </div>
                     </li>
+
                     <li class="hasHelper">
                       <div class="left"><i class="fas fa-tachometer-alt"></i> <span data-lang="settings.notification.option.notifyOnProgress.name"></span></div>
                       <div class="right">
@@ -6920,8 +6921,9 @@
                     <label class="onboarding-source-row">
                       <span class="onboarding-source-name"><i class="fas fa-star" aria-hidden="true"></i> Rockstar Games Launcher</span>
                       <select id="onboard-src-rockstarOfficial">
-                        <option value="false"></option>
-                        <option value="true"></option>
+                        <option value="0"></option>
+                        <option value="1"></option>
+                        <option value="2"></option>
                       </select>
                       <small class="onboard-field-hint" id="onboard-src-rockstarOfficial-hint"></small>
                     </label>

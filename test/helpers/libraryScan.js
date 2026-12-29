@@ -67,8 +67,11 @@ function refuseNetwork(asked) {
   };
 }
 
-/** @param {string} name of the temp folder */
-function libraryScan(name) {
+/**
+ * @param {string} name of the temp folder
+ * @param {{ invoke?: Function }} [main] what the main process answers, nothing by default
+ */
+function libraryScan(name, { invoke = async () => null } = {}) {
   const temp = makeTempDir(`aw-${name}-`);
   const userData = path.join(temp, 'userData');
   const asked = [];
@@ -76,7 +79,7 @@ function libraryScan(name) {
   fs.mkdirSync(path.join(userData, 'cfg'), { recursive: true });
   const load = Module._load;
   Module._load = function patched(request, ...rest) {
-    if (request === 'electron') return { ipcRenderer: { sendSync: () => false, invoke: async () => null, on() {}, send() {} } };
+    if (request === 'electron') return { ipcRenderer: { sendSync: () => false, invoke, on() {}, send() {} } };
     if (request === '@electron/remote' || request.startsWith('@electron/remote/')) return {};
     return load.call(this, request, ...rest);
   };

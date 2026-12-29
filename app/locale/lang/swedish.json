@@ -1777,7 +1777,7 @@
         "description": "Spel från EA-appen. När du ansluter ditt konto under Konton läggs spelen det äger till."
       },
       "rockstarOfficial": {
-        "description": "Spel installerade med Rockstar Games Launcher, med sina prestationslistor. Anslut ditt Rockstar Games-konto under Inställningar > Konton för att se vilka du har låst upp."
+        "description": "Spel installerade med Rockstar Games Launcher, med sina prestationslistor. Anslut ditt Rockstar Games-konto under Inställningar > Konton för att se vilka du har låst upp, och för att behålla spel du har spelat och avinstallerat."
       },
       "xboxPc": {
         "name": "Xbox PC",

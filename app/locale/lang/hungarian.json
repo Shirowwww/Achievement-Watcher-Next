@@ -1777,7 +1777,7 @@
         "description": "Az EA alkalmazás játékai. Ha a Fiókok részen csatlakoztatod a fiókodat, hozzáadódnak a fiók játékai."
       },
       "rockstarOfficial": {
-        "description": "A Rockstar Games Launcherrel telepített játékok a teljesítménylistájukkal. Csatlakoztasd a Rockstar Games-fiókodat a Beállítások > Fiókok alatt, hogy lásd, melyeket oldottad fel."
+        "description": "A Rockstar Games Launcherrel telepített játékok a teljesítménylistájukkal. Csatlakoztasd a Rockstar Games-fiókodat a Beállítások > Fiókok alatt, hogy lásd, melyeket oldottad fel, és hogy megmaradjanak a játszott, majd eltávolított játékok."
       },
       "xboxPc": {
         "name": "Xbox PC",

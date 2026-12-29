@@ -1777,7 +1777,7 @@
         "description": "EA-sovelluksen pelit. Kun yhdistät tilisi kohdassa Tilit, sen omistamat pelit lisätään."
       },
       "rockstarOfficial": {
-        "description": "Rockstar Games Launcherilla asennetut pelit ja niiden saavutuslistat. Yhdistä Rockstar Games -tilisi kohdassa Asetukset > Tilit nähdäksesi, mitkä olet avannut."
+        "description": "Rockstar Games Launcherilla asennetut pelit ja niiden saavutuslistat. Yhdistä Rockstar Games -tilisi kohdassa Asetukset > Tilit nähdäksesi, mitkä olet avannut, ja pitääksesi luettelossa pelit, joita olet pelannut ja jotka olet poistanut."
       },
       "xboxPc": {
         "name": "Xbox PC",

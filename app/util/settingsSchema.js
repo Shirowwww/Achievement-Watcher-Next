@@ -256,7 +256,7 @@ const FIELDS = {
     epic: flag(true),
     epicOfficial: level(2, 2),
     ea: level(2, 2),
-    rockstarOfficial: flag(true),
+    rockstarOfficial: level(2, 2),
     xboxPc: field(2, (value) => {
       const read = level(3, 2).read(value);
       // Installed means the Xbox app's games on this PC, which only Windows has.

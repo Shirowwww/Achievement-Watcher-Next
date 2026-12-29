@@ -61,6 +61,9 @@ renamed in 3.9.0 and the history is kept under one file.
   their sounds, the captures and your level all follow it. A list without points stays as it was.
 - **Vibration strength and length.** Settings > Notification has a slider for each under Gamepad vibration. The
   controller vibrates as you let go, so you feel what you picked.
+- **Rockstar games you uninstalled stay in the library.** With your Rockstar account connected, a Rockstar Games
+  Launcher game you played on this PC keeps its card and its unlocks after you uninstall it. Settings > Sources
+  goes back to the installed ones only. Without internet, the last unlocks read from the account are shown.
 - **Test a bronze, silver or gold popup.** Settings > Notification has a test button for each, with the colour,
   sound and volume you picked for that tier.
 - **Repair game data, without touching the crack (#295).** Settings > Advanced > Setup & maintenance now

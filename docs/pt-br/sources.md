@@ -30,7 +30,7 @@ Elas leem os dados do próprio launcher e têm um escudo em **Configurações > 
 | **Epic Games** | Os jogos instalados; com uma conta, toda a sua biblioteca e as conquistas dela | O launcher da Epic Games, ou uma conta |
 | **Xbox PC** | Jogos do Game Pass e da Microsoft Store instalados; com uma conta, sua biblioteca e as conquistas dela | O app Xbox, ou uma conta |
 | **EA Desktop** | Jogos abertos pelo app EA, pelo registro local dele; com uma conta, seus jogos da EA | O app EA, ou uma conta |
-| **Rockstar Games Launcher** | Os jogos que ele instalou; com uma conta, quais conquistas você desbloqueou | O launcher; uma conta para as conquistas |
+| **Rockstar Games Launcher** | Os jogos que ele instalou; com uma conta, quais conquistas você desbloqueou e os jogos que você jogou aqui e desinstalou | O launcher; uma conta para as conquistas |
 
 **Steam**, **Epic Games** e **Xbox PC** oferecem **Nenhum**, **Instalados** (os jogos deste PC) ou **Na biblioteca** (tudo o que a conta possui, o que exige a conta). **GOG Galaxy** oferece **Nenhum**, **Instalados** ou **Jogados**, que também mantém os jogos desinstalados.
 

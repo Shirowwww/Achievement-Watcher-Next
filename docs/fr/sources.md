@@ -30,7 +30,7 @@ Elles lisent les données du lanceur lui-même et portent un bouclier dans **Par
 | **Epic Games** | Les jeux installés ; avec un compte, toute votre bibliothèque et ses succès | Le lanceur Epic Games, ou un compte |
 | **Xbox PC** | Les jeux Game Pass et Microsoft Store installés ; avec un compte, votre bibliothèque et ses succès | L'application Xbox, ou un compte |
 | **EA Desktop** | Les jeux lancés depuis l'application EA, d'après son journal local ; avec un compte, vos jeux EA | L'application EA, ou un compte |
-| **Rockstar Games Launcher** | Les jeux qu'il a installés ; avec un compte, les succès que vous avez débloqués | Le lanceur ; un compte pour les succès |
+| **Rockstar Games Launcher** | Les jeux qu'il a installés ; avec un compte, les succès que vous avez débloqués et les jeux désinstallés auxquels vous avez joué ici | Le lanceur ; un compte pour les succès |
 
 **Steam**, **Epic Games** et **Xbox PC** proposent **Aucun**, **Installé(s)** (les jeux de ce PC) ou **Possédé(s)** (tout ce que possède le compte, ce qui demande le compte). **GOG Galaxy** propose **Aucun**, **Installé(s)** ou **Joué(s)**, qui garde aussi les jeux désinstallés.
 

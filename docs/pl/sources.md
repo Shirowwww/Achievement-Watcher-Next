@@ -30,7 +30,7 @@ Odczytują dane samego launchera i mają tarczę w **Ustawienia > Źródło**. K
 | **Epic Games** | Zainstalowane gry; z kontem cała biblioteka i jej osiągnięcia | Launcher Epic Games lub konto |
 | **Xbox PC** | Zainstalowane gry z Game Pass i Microsoft Store; z kontem biblioteka i jej osiągnięcia | Aplikacja Xbox lub konto |
 | **EA Desktop** | Gry uruchomione z aplikacji EA, z jej lokalnego dziennika; z kontem twoje gry EA | Aplikacja EA lub konto |
-| **Rockstar Games Launcher** | Gry, które zainstalował; z kontem, które osiągnięcia odblokowałeś | Launcher; konto do osiągnięć |
+| **Rockstar Games Launcher** | Gry, które zainstalował; z kontem, które osiągnięcia odblokowałeś, oraz gry, w które tu grałeś i które odinstalowałeś | Launcher; konto do osiągnięć |
 
 **Steam**, **Epic Games** i **Xbox PC** oferują **Brak**, **Zainstalowane** (gry na tym komputerze) albo **Posiadane** (wszystko, co ma konto, co wymaga konta). **GOG Galaxy** oferuje **Brak**, **Zainstalowane** albo **Zagrane**, co zachowuje też odinstalowane gry.
 

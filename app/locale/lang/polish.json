@@ -1777,7 +1777,7 @@
         "description": "Gry z aplikacji EA. Połączenie konta w sekcji Konta dodaje gry, które ono posiada."
       },
       "rockstarOfficial": {
-        "description": "Gry zainstalowane przez Rockstar Games Launcher wraz z listą osiągnięć. Połącz swoje konto Rockstar Games w Ustawienia > Konta, aby zobaczyć odblokowane osiągnięcia."
+        "description": "Gry zainstalowane przez Rockstar Games Launcher wraz z listą osiągnięć. Połącz swoje konto Rockstar Games w Ustawienia > Konta, aby zobaczyć odblokowane osiągnięcia i zachować gry, w które grano, a które zostały odinstalowane."
       },
       "xboxPc": {
         "name": "Xbox PC",
