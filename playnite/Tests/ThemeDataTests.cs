@@ -35,6 +35,21 @@ namespace AwNext.Playnite.Tests
             Assert.Equal(100, data.Percent);
         }
 
+        [Theory]
+        [InlineData(199, 200, 99)]
+        [InlineData(1, 500, 1)]
+        [InlineData(4, 15, 27)]
+        [InlineData(1, 8, 13)]
+        [InlineData(0, 30, 0)]
+        public void Percent_RoundsLikeAwNext(int unlocked, int total, int expected)
+        {
+            var data = new ThemeData();
+
+            data.Show(Found(unlocked, total));
+
+            Assert.Equal(expected, data.Percent);
+        }
+
         [Fact]
         public void SuccessStoryName_FollowsTheSameState_AsIsCompleted()
         {

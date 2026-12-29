@@ -1311,7 +1311,7 @@
           "importMenuSan": "Tema di Steam Achievement Notifier…",
           "importMenuSanSetup": "Da SAN su questo PC",
           "layer": {
-            "none": "Nessuna personalizzazione",
+            "none": "Nessuna",
             "title": "Personalizza una preimpostazione"
           },
           "load": "Modifica una preimpostazione",
@@ -1718,7 +1718,7 @@
       "headline": "Dove cercare i file degli obiettivi",
       "default": "Cartelle controllate automaticamente",
       "defaultInfo": "AW Next controlla già da solo queste cartelle degli emulatori. Qui non c’è niente da aggiungere o modificare.",
-      "custom": "Le tue cartelle",
+      "custom": "Cartelle dei salvataggi",
       "addInfo": [
         "Scegli la cartella in cui un gioco o un emulatore tiene i file degli obiettivi.",
         "Per ALI213, Hoodlum, TENOKE, UniverseLAN, RPCS3 seleziona una cartella in cui si trova il",
@@ -1726,9 +1726,7 @@
       ],
       "add": "Aggiungi una cartella",
       "smartFind": "Ricerca smart",
-      "smartFindHelp": "trova salvataggi/config + librerie",
-      "findAll": "Trova tutto",
-      "findAllHelp": "cartelle + l’eseguibile di ogni gioco",
+      "smartFindHelp": "Cerca nei tuoi dischi e launcher i tuoi giochi, i loro salvataggi e i loro eseguibili",
       "library": "Cartelle libreria",
       "libraryInfo": [
         "Seleziona una cartella che contiene molte cartelle di installazione di giochi (es. D:\\Games, E:\\SteamLibrary).",
@@ -2443,6 +2441,10 @@
     "steam-guard-retry": "Quel codice non ha funzionato. Inserisci il più recente.",
     "steam-guard-note": "Steam lo chiede perché gli strumenti dell'emulatore accedono per recuperare i dati degli obiettivi. Il codice va solo a Steam e Annulla salta questo passaggio.",
     "cancel": "Annulla",
+    "settings-unsaved-title": "Salvare le modifiche?",
+    "settings-unsaved-text": "Alcune modifiche nelle Impostazioni non sono ancora state salvate.",
+    "settings-unsaved-discard": "Non salvare",
+    "settings-unsaved-save": "Salva",
     "close": "Chiudi",
     "confirm": "Conferma",
     "ubisoft-game-no-achievements-found": "Gioco Ubisoft - nessun obiettivo trovato",

@@ -1717,7 +1717,7 @@ ipcMain.on('stylize-background-for-appid', async (event, arg) => {
 // right art; an unknown one gets Steam's.
 ipcMain.on('fetch-source-img', (event, arg) => {
   // Use a generic icon for entries without a Steam appid.
-  if (arg === 'Unconfigured') event.returnValue = path.join(__dirname, '../resources/img/file-text.png');
+  if (arg === 'Unconfigured') event.returnValue = path.join(__dirname, '../resources/img/no-achievements.svg');
   else if (sourceIdentity.isSourceIconFile(arg)) event.returnValue = path.join(userData, 'Source', arg);
   else event.returnValue = path.join(userData, 'Source', sourceIdentity.sourceIconFile(arg) || 'steam.svg');
 });

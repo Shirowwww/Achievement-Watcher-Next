@@ -51,11 +51,11 @@ description: "设置 高级 下的维护工具：清除缓存、诊断、配置�
 
 ## 重置游戏的成就 {#reset-a-games-achievements}
 
-在游戏页面或右键菜单中使用 **重置成就…**，把所有成就恢复为锁定，以便重新游玩。再次获得时会作为新成就通知。
+用游戏页面上的齿轮或右键单击打开游戏菜单，然后选择 **重置成就…**。所有成就都会恢复为锁定，以便重新游玩，再次获得时会作为新成就通知。
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="带有重置成就按钮的游戏页面" loading="lazy" decoding="async"></picture><br>
-<sub>重置按钮位于游戏页面完成度计数旁边</sub>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="带有打开菜单的齿轮的游戏页面" loading="lazy" decoding="async"></picture><br>
+<sub>完成度计数旁边的齿轮会打开游戏菜单</sub>
 </div>
 
 确认框会先列出文件，每个文件都会备份到 `%APPDATA%\Achievement Watcher Next\backups\achievements\<appid>\<date>\`。

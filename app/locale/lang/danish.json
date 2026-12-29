@@ -6,7 +6,7 @@
     "achievements": "Præstationer",
     "games": "Spil",
     "perfectGames": "Perfekte spil",
-    "percentSign": "%"
+    "percentSign": " %"
   },
   "emptyList": "Ingen spil endnu",
   "emptyListHint": "AW Next kan lede efter dine spil og deres præstationsfiler på denne pc. Du kan også selv tilføje en mappe.",
@@ -1718,7 +1718,7 @@
       "headline": "Her skal der ledes efter præstationsfiler",
       "default": "Mapper, der tjekkes automatisk",
       "defaultInfo": "AW Next overvåger allerede disse emulatormapper af sig selv. Du behøver ikke tilføje eller ændre noget her.",
-      "custom": "Dine mapper",
+      "custom": "Mapper til gemte filer",
       "addInfo": [
         "Vælg den mappe, hvor et spil eller en emulator gemmer sine præstationsfiler.",
         "Til ALI213, Hoodlum, TENOKE, UniverseLAN og RPCS3 skal du vælge en mappe, hvor filen",
@@ -1726,9 +1726,7 @@
       ],
       "add": "Tilføj en mappe",
       "smartFind": "Find automatisk",
-      "smartFindHelp": "finder gemte filer/konfigurationer + biblioteker",
-      "findAll": "Find alt",
-      "findAllHelp": "mapper + hvert spils programfil",
+      "smartFindHelp": "Gennemsøger dine drev og launchere efter dine spil, deres gemte filer og programfiler",
       "library": "Biblioteksmapper",
       "libraryInfo": [
         "Vælg en mappe, der indeholder mange spilinstallationer (f.eks. D:\\Games, E:\\SteamLibrary).",
@@ -2443,6 +2441,10 @@
     "steam-guard-retry": "Den kode virkede ikke. Indtast den nyeste.",
     "steam-guard-note": "Steam beder om dette, fordi emulatorværktøjerne logger ind for at hente data om præstationer. Koden går kun til Steam, og Annuller springer dette trin over.",
     "cancel": "Annuller",
+    "settings-unsaved-title": "Vil du gemme dine ændringer?",
+    "settings-unsaved-text": "Nogle af dine ændringer i Indstillinger er ikke gemt endnu.",
+    "settings-unsaved-discard": "Gem ikke",
+    "settings-unsaved-save": "Gem",
     "close": "Luk",
     "confirm": "Bekræft",
     "ubisoft-game-no-achievements-found": "Ubisoft-spil - ingen præstationer fundet",

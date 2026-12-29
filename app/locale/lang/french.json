@@ -1311,7 +1311,7 @@
           "importMenuSan": "Thème Steam Achievement Notifier…",
           "importMenuSanSetup": "Depuis SAN sur ce PC",
           "layer": {
-            "none": "Aucune personnalisation",
+            "none": "Aucune",
             "title": "Personnaliser un preset"
           },
           "load": "Modifier un preset",
@@ -1718,7 +1718,7 @@
       "headline": "Où chercher les données des succès",
       "default": "Dossiers vérifiés automatiquement",
       "defaultInfo": "AW Next surveille déjà ces dossiers d’émulateurs tout seul. Rien à ajouter ni à régler ici.",
-      "custom": "Tes dossiers",
+      "custom": "Dossiers de sauvegarde",
       "addInfo": [
         "Choisis le dossier où un jeu ou un émulateur garde ses fichiers de succès.",
         "Pour ALI213, Hoodlum, TENOKE, UniverseLAN et RPCS3, sélectionne le dossier qui contient",
@@ -1726,12 +1726,10 @@
       ],
       "add": "Ajouter un dossier",
       "smartFind": "Recherche auto",
-      "smartFindHelp": "trouve saves/configs + bibliothèques",
-      "findAll": "Tout trouver",
-      "findAllHelp": "dossiers + l’exécutable de chaque jeu",
+      "smartFindHelp": "Cherche sur tes disques et dans tes lanceurs tes jeux, leurs sauvegardes et leurs exécutables",
       "library": "Dossiers de bibliothèque",
       "libraryInfo": [
-        "Sélectionne un dossier qui contient plusieurs dossiers de jeux installés (par ex. : D:\\Games, E:\\SteamLibrary).",
+        "Sélectionne un dossier qui contient plusieurs dossiers de jeux installés (par ex. : D:\\Games, E:\\SteamLibrary).",
         "Tous les jeux qu'il contient sont scannés pour leurs succès d'émulateur, même s'ils n'ont jamais été lancés."
       ],
       "addLibrary": "Ajouter un dossier de bibliothèque",
@@ -2443,6 +2441,10 @@
     "steam-guard-retry": "Ce code n'a pas marché. Saisis le plus récent.",
     "steam-guard-note": "Steam le demande car les outils d'émulateur se connectent pour récupérer les données des succès. Le code ne part que chez Steam, et Annuler saute cette étape.",
     "cancel": "Annuler",
+    "settings-unsaved-title": "Enregistrer tes changements ?",
+    "settings-unsaved-text": "Certains de tes changements dans les Paramètres ne sont pas encore enregistrés.",
+    "settings-unsaved-discard": "Ne pas enregistrer",
+    "settings-unsaved-save": "Enregistrer",
     "close": "Fermer",
     "confirm": "Valider",
     "ubisoft-game-no-achievements-found": "Jeu Ubisoft : aucun succès trouvé",
@@ -4186,7 +4188,7 @@
             "2": "le fichier ALI213.ini, valve.ini, hlm.ini, ds.ini, steam_api.ini, SteamConfig.ini, tenoke.ini ou UniverseLAN.ini. Pour RPCS3, sélectionne son dossier de configuration (~/.config/rpcs3) ou son dossier dev_hdd0."
           },
           "libraryInfo": {
-            "0": "Sélectionne un dossier qui contient plusieurs dossiers de jeux installés (par ex. : ~/Games, ou drive_c/Games dans un préfixe Wine)."
+            "0": "Sélectionne un dossier qui contient plusieurs dossiers de jeux installés (par ex. : ~/Games, ou drive_c/Games dans un préfixe Wine)."
           }
         },
         "help": {

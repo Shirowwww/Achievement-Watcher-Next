@@ -15,7 +15,7 @@ const CONTROLS = [
   '#empty-open-folders',
   '#btn-previous',
   '#btn-scrollup',
-  '#btn-reset-achievements',
+  '#btn-game-menu',
   '#unlock .header .sort-ach .one-list-toggle',
   '#unlock .header .sort-ach .sort.alpha',
   '#unlock .header .sort-ach .sort.percentage',

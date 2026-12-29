@@ -77,8 +77,6 @@ function paintDerivedTexts(template) {
   // The "%" after the average is a text node: French writes it after a non-breaking space.
   const sign = $('#profile-completion-average .data')[0]?.nextSibling;
   if (sign && sign.nodeType === 3) sign.textContent = `${template.profileChips.percentSign} `;
-  // One action, one name: the button reads like its menu entry, minus the ellipsis.
-  $('#btn-reset-achievements span').text(template.dialogs['reset-ach-menu'].replace(/[….]+$/, ''));
   // An empty folder list names the two buttons above it, in their own words.
   const folder = template.settings.folder;
   for (const [list, add] of [['#dirlist', folder.add], ['#libdirlist', folder.addLibrary]]) {

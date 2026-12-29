@@ -1,6 +1,7 @@
 'use strict';
 
 const { startedGames, defaultIsStarted } = require('./trophyStats.js');
+const { completionPercent } = require('./completionPercent.js');
 
 function isInstalled(game) {
   return Boolean(game && (game.installed === true || game.installed === 1 || game.installed === '1'));
@@ -11,7 +12,7 @@ function averageProgress(games) {
   const sum = games.reduce((total, game) => {
     const max = Number(game.achievement.total) || 0;
     const unlocked = Math.min(max, Number.parseInt(game.achievement.unlocked, 10) || 0);
-    return total + (max > 0 ? Math.round((100 * unlocked) / max) : 0);
+    return total + completionPercent(unlocked, max);
   }, 0);
   return Math.floor(sum / games.length);
 }

@@ -63,7 +63,7 @@ namespace AwNext.Playnite
             Unlocked = got;
             Total = all;
             Locked = all - got;
-            Percent = all > 0 ? (int)Math.Round(100.0 * got / all) : 0;
+            Percent = Completion.Percent(got, all);
             IsCompleted = all > 0 && got == all;
             Is100Percent = IsCompleted;
             var tally = all > 0 ? GameTally.From(game) : null;

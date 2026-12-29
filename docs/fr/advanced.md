@@ -62,13 +62,13 @@ intactes les copies déjà présentes sur le PC.
 
 ## Réinitialiser les succès d'un jeu {#reset-a-games-achievements}
 
-**Réinitialiser les succès…**, sur la page du jeu ou dans son menu du clic droit, remet chaque succès
-à verrouillé pour que vous puissiez rejouer le jeu. Ils sont annoncés comme nouveaux quand vous les
-obtenez.
+Ouvrez le menu du jeu, par l'engrenage de sa page ou un clic droit, puis choisissez **Réinitialiser les
+succès…**. Chaque succès redevient verrouillé pour que vous puissiez rejouer le jeu, et il est annoncé
+comme nouveau quand vous l'obtenez.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Une page de jeu avec Réinitialiser les succès" loading="lazy" decoding="async"></picture><br>
-<sub>Réinitialiser se trouve à côté du compteur de complétion sur la page du jeu elle-même</sub>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Une page de jeu avec l'engrenage qui ouvre son menu" loading="lazy" decoding="async"></picture><br>
+<sub>L'engrenage à côté du compteur de complétion ouvre le menu du jeu</sub>
 </div>
 
 La confirmation liste d'abord les fichiers, et chacun est copié dans

@@ -54,11 +54,11 @@ description: "設定の詳細にあるメンテナンスツール：キャッシ
 
 ## ゲームの実績をリセットする {#reset-a-games-achievements}
 
-ゲームのページか右クリックメニューの **実績をリセット…** で、すべての実績をロック状態に戻し、もう一度遊べます。取り直すと新しい実績として通知されます。
+ゲームのページの歯車か右クリックでゲームのメニューを開き、**実績をリセット…** を選びます。すべての実績がロック状態に戻り、もう一度遊べます。取り直すと新しい実績として通知されます。
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="実績をリセットがあるゲームのページ" loading="lazy" decoding="async"></picture><br>
-<sub>リセットはゲームのページで達成数の横にあります</sub>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="メニューを開く歯車があるゲームのページ" loading="lazy" decoding="async"></picture><br>
+<sub>達成数の横にある歯車でゲームのメニューが開きます</sub>
 </div>
 
 確認画面で先にファイルが一覧表示され、それぞれ `%APPDATA%\Achievement Watcher Next\backups\achievements\<appid>\<date>\` にバックアップされます。

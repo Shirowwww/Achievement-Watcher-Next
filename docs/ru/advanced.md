@@ -61,12 +61,13 @@ description: "Инструменты обслуживания в разделе 
 
 ## Сброс достижений игры {#reset-a-games-achievements}
 
-**Сбросить достижения…** на странице игры или в её контекстном меню снова закрывает все достижения,
-чтобы игру можно было пройти заново. Они объявляются как новые, когда вы их получаете.
+Откройте меню игры шестерёнкой на её странице или правой кнопкой мыши и выберите **Сбросить
+достижения…**. Все достижения снова закрываются, чтобы игру можно было пройти заново, и объявляются
+как новые, когда вы их получаете.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Страница игры с кнопкой Сбросить достижения" loading="lazy" decoding="async"></picture><br>
-<sub>Сброс находится рядом со счётчиком прохождения на странице игры</sub>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Страница игры с шестерёнкой, открывающей её меню" loading="lazy" decoding="async"></picture><br>
+<sub>Шестерёнка рядом со счётчиком прохождения открывает меню игры</sub>
 </div>
 
 Подтверждение сначала перечисляет файлы, и каждый копируется в

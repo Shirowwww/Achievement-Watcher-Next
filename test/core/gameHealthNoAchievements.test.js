@@ -50,7 +50,7 @@ function checkFor(report, id) {
 
 test('a game with no achievements is not reported as a game AW Next failed to read', () => {
   const report = deriveHealth(noAchievementGame());
-  assert.equal(report.state, STATE.READY);
+  assert.equal(report.state, STATE.PLAYTIME_ONLY, 'there is nothing to be ready for');
   assert.equal(report.reason, 'no-achievements');
   assert.ok(
     !report.checks.some((entry) => entry.blocking && entry.level === LEVEL.FAIL),
@@ -72,6 +72,12 @@ test('no setup row and no progress row: neither has anything to describe', () =>
   assert.equal(checkFor(report, 'tracking'), undefined);
 });
 
+test('no notification row, and no test notification offered for unlocks that cannot happen', () => {
+  const report = deriveHealth(noAchievementGame());
+  assert.equal(checkFor(report, 'notifications'), undefined);
+  assert.ok(!report.actions.includes('test-notification'));
+});
+
 test('an empty count on its own still means the schema could not be read', () => {
   // The whole point of the flag: without it, zero is ambiguous and has to stay a failure.
   const report = deriveHealth(noAchievementGame({ achievements: { total: 0, unlocked: 0 } }));
@@ -84,7 +90,7 @@ test('the tile carries no status dot for a game with no achievements', () => {
   assert.equal(hasDot({ appid: '1222670', hasSteamApiDll: true, achievement: { total: 0 } }), true, 'an unverified zero still gets one');
 });
 
-test('the scanned state answers ready rather than "worth a check"', () => {
-  assert.equal(scannedState({ hasSteamApiDll: true, achievement: { total: 0, none: true } }), STATE.READY);
-  assert.equal(scannedState({ hasSteamApiDll: false, achievement: { total: 0, none: true } }), STATE.READY);
+test('the scanned state answers playtime only rather than "worth a check"', () => {
+  assert.equal(scannedState({ hasSteamApiDll: true, achievement: { total: 0, none: true } }), STATE.PLAYTIME_ONLY);
+  assert.equal(scannedState({ hasSteamApiDll: false, achievement: { total: 0, none: true } }), STATE.PLAYTIME_ONLY);
 });

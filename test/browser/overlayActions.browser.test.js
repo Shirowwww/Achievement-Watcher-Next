@@ -31,6 +31,7 @@ const GAME = {
 const SCRIPTS = [
   'util/intlFormat.js',
   'util/rarityTiers.js',
+  'util/completionPercent.js',
   'util/overlayUi.js',
   'util/counterUnit.js',
   'util/controllerLabels.js',

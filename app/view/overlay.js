@@ -418,13 +418,18 @@
     renderRows();
   }
 
+  // "80.9%" or "80,9 %", as the overlay's language writes it.
+  function percentText(value, digits = 0) {
+    return window.IntlFormat.formatPercent(value, overlayLang, { maximumFractionDigits: digits });
+  }
+
   function updateStats() {
     const achievements = currentGame ? currentGame.achievements || (currentGame.achievement && currentGame.achievement.list) : [];
     const stats = ui.buildStats(achievements);
     $('overlay-stats-label').innerHTML =
       `<b>${stats.unlocked}</b> ${ui.escapeHtml(overlayStrings.statsOf)} <b>${stats.total}</b>` +
       (stats.progress > 0 ? ` · <b>${stats.progress}</b> ${ui.escapeHtml(overlayStrings.filterProgress)}` : '');
-    $('overlay-stats-percent').textContent = stats.percent + '%';
+    $('overlay-stats-percent').textContent = percentText(stats.percent);
     $('overlay-stats-fill').style.width = stats.percent + '%';
   }
 
@@ -592,10 +597,9 @@
     if (progress.hasProgress || total === 0) {
       // A game that counts in percent reads "37%" (#168).
       const description = ui.safeLocalizedText(achievement.description, overlayLang, '');
-      const formatPercent = (value) => window.IntlFormat.formatPercent(value, overlayLang);
-      return { ...progress, label: window.CounterUnit.counterLabel(progress.current, progress.max, description, { formatPercent }) };
+      return { ...progress, label: window.CounterUnit.counterLabel(progress.current, progress.max, description, { formatPercent: percentText }) };
     }
-    return { current: done, max: total, percent: Math.floor((done / total) * 100), hasProgress: true };
+    return { current: done, max: total, percent: window.CompletionPercent.completionPercent(done, total), hasProgress: true };
   }
 
   function progressHtml(progress) {
@@ -811,8 +815,8 @@
       const { tier, own } = ui.rowTier(achievement, rarity, grading);
       // Trophy mode grades every row; one with no known rate is bronze and shows the grade alone.
       const badgeText = own || grading.mode === 'trophy'
-        ? [trophyLabels[tier] || tier, rarity === null || rarity === undefined ? '' : `${rarity.toFixed(1)}%`].filter(Boolean).join(' ')
-        : rarity === null || rarity === undefined ? '' : `${rarity.toFixed(1)}%`;
+        ? [trophyLabels[tier] || tier, rarity === null || rarity === undefined ? '' : percentText(rarity, 1)].filter(Boolean).join(' ')
+        : rarity === null || rarity === undefined ? '' : percentText(rarity, 1);
       const badges = [pointsHtml(achievement), roleHtml(achievement)].join('');
       const rarityHtml = tier ? `<span class="rarity-badge ${tier}">★ ${ui.escapeHtml(badgeText)}</span>` : '';
 

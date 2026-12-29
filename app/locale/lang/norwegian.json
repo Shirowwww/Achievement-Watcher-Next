@@ -6,7 +6,7 @@
     "achievements": "Prestasjoner",
     "games": "Spill",
     "perfectGames": "Perfekte spill",
-    "percentSign": "%"
+    "percentSign": " %"
   },
   "emptyList": "Ingen spill ennå",
   "emptyListHint": "AW Next kan lete etter spillene dine og prestasjonsfilene deres på denne PC-en. Du kan også legge til en mappe selv.",
@@ -1718,7 +1718,7 @@
       "headline": "Her ser AW Next etter prestasjonsfiler",
       "default": "Mapper som sjekkes automatisk",
       "defaultInfo": "AW Next overvåker allerede disse emulatormappene av seg selv. Du trenger ikke å legge til eller endre noe her.",
-      "custom": "Dine mapper",
+      "custom": "Lagringsmapper",
       "addInfo": [
         "Velg mappen der et spill eller en emulator har prestasjonsfilene sine.",
         "For ALI213, Hoodlum, TENOKE, UniverseLAN og RPCS3 velger du en mappe der filen",
@@ -1726,9 +1726,7 @@
       ],
       "add": "Legg til en mappe",
       "smartFind": "Smart søk",
-      "smartFindHelp": "finner lagringsfiler/oppsett + bibliotek",
-      "findAll": "Finn alt",
-      "findAllHelp": "mapper + hvert spills programfil",
+      "smartFindHelp": "Ser gjennom disker og launchere etter spillene dine, lagringsfilene og programfilene deres",
       "library": "Bibliotekmapper",
       "libraryInfo": [
         "Velg en mappe som inneholder mange spillmapper (for eksempel D:\\Games, E:\\SteamLibrary).",
@@ -2443,6 +2441,10 @@
     "steam-guard-retry": "Den koden fungerte ikke. Skriv inn den nyeste.",
     "steam-guard-note": "Steam ber om dette fordi emulatorverktøyene logger på for å hente data om prestasjoner. Koden går bare til Steam, og Avbryt hopper over dette trinnet.",
     "cancel": "Avbryt",
+    "settings-unsaved-title": "Lagre endringene?",
+    "settings-unsaved-text": "Noen av endringene dine i Innstillinger er ikke lagret ennå.",
+    "settings-unsaved-discard": "Ikke lagre",
+    "settings-unsaved-save": "Lagre",
     "close": "Lukk",
     "confirm": "Bekreft",
     "ubisoft-game-no-achievements-found": "Ubisoft-spill - fant ingen prestasjoner",

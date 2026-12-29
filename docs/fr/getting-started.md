@@ -211,7 +211,7 @@ Les thèmes des autres sont dans la [galerie de thèmes](../gallery/themes/) (**
 AW Next trouve la plupart des jeux tout seul. S'il en manque un, ouvrez **Paramètres > Dossiers** :
 
 - **Recherche auto** cherche sur chaque disque les bibliothèques de jeux (« Games », « Jeux », « Repacks », « Emulators » et les mêmes mots dans d'autres langues), les dossiers notés par vos lanceurs (`D:\Epic Games`, `D:\XboxGames`...) et votre dossier Téléchargements, où elle ne garde que les dossiers qui contiennent vraiment un jeu. Elle montre ce qu'elle a trouvé et n'ajoute rien sans votre accord.
-- **Ajouter un dossier** surveille un dossier que vous choisissez.
+- **Ajouter un dossier de bibliothèque** prend un dossier qui contient des jeux installés, **Ajouter un dossier** un dossier qui contient des sauvegardes.
 - **Générer les configs** lance une analyse plus complète.
 
 Si un dossier est refusé, choisissez celui qui contient directement les dossiers de sauvegarde, les dossiers d'AppID, `steam_settings` ou les réglages de l'émulateur. [Dépannage](troubleshooting.md#a-game-is-missing) liste les premières vérifications.

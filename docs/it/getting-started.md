@@ -211,7 +211,7 @@ I temi degli altri sono nella [galleria dei temi](../gallery/themes/) (**Galleri
 AW Next trova da solo la maggior parte dei giochi. Se ne manca uno, apri **Impostazioni > Cartelle**:
 
 - **Ricerca smart** cerca su ogni disco le librerie di giochi («Games», «Jeux», «Repacks», «Emulators» e le stesse parole in altre lingue), le cartelle annotate dai tuoi launcher (`D:\Epic Games`, `D:\XboxGames`...) e la tua cartella Download, dove tiene solo le cartelle che contengono davvero un gioco. Mostra cosa ha trovato e non aggiunge nulla senza il tuo consenso.
-- **Aggiungi una cartella** controlla una cartella a tua scelta.
+- **Aggiungi una cartella libreria** serve per una cartella con giochi installati, **Aggiungi una cartella** per una con i salvataggi.
 - **Genera configurazioni** avvia una scansione più completa.
 
 Se una cartella viene rifiutata, scegli quella che contiene direttamente le cartelle dei salvataggi, le cartelle degli AppID, `steam_settings` o le impostazioni dell'emulatore. [Risoluzione dei problemi](troubleshooting.md#a-game-is-missing) elenca i primi controlli.

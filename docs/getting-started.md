@@ -247,7 +247,8 @@ AW Next finds most games on its own. If one is missing, open **Settings > Folder
   and the same words in other languages), the folders your launchers recorded (`D:\Epic Games`,
   `D:\XboxGames`...) and your Downloads folder, where it keeps only folders that really hold a game.
   It shows what it found and adds nothing before you agree.
-- **Add a Folder** watches a folder you choose.
+- **Add a Library Folder** takes a folder that holds installed games, **Add a Folder** one that holds
+  saves.
 - **Generate configs** runs a fuller scan.
 
 If a folder is refused, pick the folder that directly holds the save folders, the AppID folders,

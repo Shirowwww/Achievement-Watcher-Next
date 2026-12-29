@@ -62,12 +62,13 @@ intatte le copie già sul PC.
 
 ## Reimpostare gli obiettivi di un gioco {#reset-a-games-achievements}
 
-**Reimposta i successi…**, nella pagina del gioco o nel suo menu del clic destro, riblocca ogni
-obiettivo così puoi rigiocare il gioco. Vengono annunciati come nuovi quando li ottieni.
+Apri il menu del gioco, con l'ingranaggio nella sua pagina o con il clic destro, e scegli **Reimposta i
+successi…**. Ogni obiettivo torna bloccato così puoi rigiocare il gioco, e viene annunciato come nuovo
+quando lo ottieni.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Una pagina di gioco con Reimposta i successi" loading="lazy" decoding="async"></picture><br>
-<sub>Reimposta si trova accanto al conteggio di completamento nella pagina del gioco</sub>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Una pagina di gioco con l'ingranaggio che apre il suo menu" loading="lazy" decoding="async"></picture><br>
+<sub>L'ingranaggio accanto al conteggio di completamento apre il menu del gioco</sub>
 </div>
 
 La conferma elenca prima i file, e ognuno viene copiato in

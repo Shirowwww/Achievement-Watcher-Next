@@ -41,7 +41,7 @@ test('the game page routes both Back sources through the page buttons, and the m
   const game = read('ui', 'game.js');
   assert.match(game, /ipcRenderer\.on\('mouse-back', \(\) => goBackOneStep\('app-command'\)\)/);
   assert.match(game, /if \(e\.which === 4\) \{\s*goBackOneStep\('mouse'\);/);
-  assert.match(game, /settings: '#btn-settings-cancel', overview: '#btn-overview', library: '#btn-previous'/);
+  assert.match(game, /settings: '#settings .overlay', overview: '#btn-overview', library: '#btn-previous'/);
   assert.match(read('electron', 'init.js'), /command === 'browser-backward'[^\n]*webContents\.send\('mouse-back'\)/);
 });
 

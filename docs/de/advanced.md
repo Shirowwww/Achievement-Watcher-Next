@@ -62,12 +62,13 @@ Kopien auf dem PC unberührt.
 
 ## Die Erfolge eines Spiels zurücksetzen {#reset-a-games-achievements}
 
-**Erfolge zurücksetzen…**, auf der Seite des Spiels oder in seinem Rechtsklickmenü, sperrt jeden Erfolg
-wieder, damit Sie das Spiel erneut spielen können. Sie werden als neu gemeldet, wenn Sie sie holen.
+Öffnen Sie das Menü des Spiels, über das Zahnrad auf seiner Seite oder per Rechtsklick, und wählen Sie
+**Erfolge zurücksetzen…**. Jeder Erfolg wird wieder gesperrt, damit Sie das Spiel erneut spielen
+können, und als neu gemeldet, wenn Sie ihn holen.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Eine Spielseite mit Erfolge zurücksetzen" loading="lazy" decoding="async"></picture><br>
-<sub>Zurücksetzen sitzt neben dem Abschlusszähler auf der Seite des Spiels</sub>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Eine Spielseite mit dem Zahnrad, das ihr Menü öffnet" loading="lazy" decoding="async"></picture><br>
+<sub>Das Zahnrad neben dem Abschlusszähler öffnet das Menü des Spiels</sub>
 </div>
 
 Die Bestätigung listet zuerst die Dateien auf, und jede wird nach

@@ -164,12 +164,14 @@
               <div class="levelPoints" hidden><i class="fas fa-bolt" aria-hidden="true"></i> <span></span></div>
               <div class="raPoints" hidden><i class="fas fa-star" aria-hidden="true"></i> <span></span></div>
               <div class="raStatus" hidden><i class="fas fa-trophy" aria-hidden="true"></i> <span></span></div>
-              <div class="achievementSteps btn" id="btn-achievement-steps" role="button" tabindex="0" aria-haspopup="menu" data-lang-attr="title:dialogs.steps-file-menu"><i class="fas fa-tasks"></i> <span data-lang="dialogs.steps-toggle"></span></div>
-              <div class="platinumOnly btn" id="btn-platinum-solo" role="button" tabindex="0" aria-pressed="false" hidden><i class="fas fa-user"></i> <span></span></div>
-              <div class="platinumOnly btn" id="btn-platinum-only" role="button" tabindex="0" aria-pressed="false" hidden><i class="fas fa-trophy"></i> <span></span></div>
-              <div class="resetAchievements btn danger" id="btn-reset-achievements" role="button" tabindex="0" data-lang-attr="title:dialogs.reset-ach-confirm-title"><i class="fas fa-undo"></i> <span></span></div>
-              <div class="backButton btn" id="btn-overview" role="button" tabindex="0"></div>
-              <div class="backButton btn" id="btn-previous" role="button" tabindex="0" data-lang="allGamesBackButton"></div>
+              <div class="game-buttons">
+                <div class="achievementSteps btn" id="btn-achievement-steps" role="button" tabindex="0" aria-haspopup="menu" data-lang-attr="title:dialogs.steps-file-menu"><i class="fas fa-tasks"></i> <span data-lang="dialogs.steps-toggle"></span></div>
+                <div class="platinumOnly btn" id="btn-platinum-solo" role="button" tabindex="0" aria-pressed="false" hidden><i class="fas fa-user"></i> <span></span></div>
+                <div class="platinumOnly btn" id="btn-platinum-only" role="button" tabindex="0" aria-pressed="false" hidden><i class="fas fa-trophy"></i> <span></span></div>
+                <div class="gameMenu btn" id="btn-game-menu" role="button" tabindex="0" aria-haspopup="menu" data-lang-attr="title:dialogs.game-settings-menu aria-label:dialogs.game-settings-menu"><i class="fas fa-cog" aria-hidden="true"></i></div>
+                <div class="backButton btn" id="btn-overview" role="button" tabindex="0"></div>
+                <div class="backButton btn" id="btn-previous" role="button" tabindex="0" data-lang="allGamesBackButton"></div>
+              </div>
             </div>
           </div>
 
@@ -2249,29 +2251,28 @@
             <section class="content" data-view="folder">
               <div class="disclaimer"><i class="fas fa-info-circle"></i> <span data-lang="settings.folder.headline"></span></div>
 
-              <div class="arrow-list">
-                <div class="title"><i class="fas fa-user-edit"></i> <span id="folder-custom-title" data-lang="settings.folder.custom"></span></div>
-
-                <div class="controls folder-actions">
-                  <div class="info">
-                    <p id="folder-add-info" data-lang="settings.folder.addInfo.0"></p>
-                  </div>
-                  <ul>
-                    <li>
-                      <div id="addCustomDir" class="btn" role="button" tabindex="0"><i class="fas fa-folder-plus"></i> <span data-lang="settings.folder.add"></span></div>
-                    </li>
-                    <li>
-                      <div id="smartFind" class="btn" role="button" tabindex="0"><i class="fas fa-search-plus fa-flip-horizontal"></i> <span id="smartFind-label" data-lang="settings.folder.smartFind">Smart Find</span><small id="smartFind-help" data-lang="settings.folder.smartFindHelp">finds saves/configs + libraries</small></div>
-                    </li>
-                    <li>
-                      <div id="findAllExe" class="btn" role="button" tabindex="0"><i class="fas fa-crosshairs"></i> <span id="findAllExe-label" data-lang="settings.folder.findAll">Find all</span><small id="findAllExe-help" data-lang="settings.folder.findAllHelp">folders + every game's executable</small></div>
-                    </li>
-                  </ul>
-                </div>
-
+              <!-- One search does it all; the two lists under it are for adding by hand. -->
+              <div class="arrow-list folder-find">
+                <div id="smartFind" class="btn" role="button" tabindex="0"><i class="fas fa-search"></i> <span id="smartFind-label" data-lang="settings.folder.smartFind">Smart Find</span><small id="smartFind-help" data-lang="settings.folder.smartFindHelp"></small></div>
                 <div id="folder-action-progress" class="folder-progress" role="progressbar" aria-valuemin="0" aria-valuemax="3" hidden><span></span></div>
-                <div id="folder-action-result" class="diag-line"></div>
+                <div id="folder-action-result" class="diag-line" role="status"></div>
+              </div>
 
+              <div class="arrow-list folder-card">
+                <div class="title"><i class="fas fa-folder-open"></i> <span id="folder-library-title" data-lang="settings.folder.library"></span></div>
+                <div class="folder-head">
+                  <p id="folder-library-info"><span data-lang="settings.folder.libraryInfo.0"></span> <span data-lang="settings.folder.libraryInfo.1"></span></p>
+                  <div id="addLibraryDir" class="btn" role="button" tabindex="0"><i class="fas fa-folder-plus"></i> <span data-lang="settings.folder.addLibrary"></span></div>
+                </div>
+                <ul id="libdirlist"></ul>
+              </div>
+
+              <div class="arrow-list folder-card">
+                <div class="title"><i class="fas fa-save"></i> <span id="folder-custom-title" data-lang="settings.folder.custom"></span></div>
+                <div class="folder-head">
+                  <p id="folder-add-info" data-lang="settings.folder.addInfo.0"></p>
+                  <div id="addCustomDir" class="btn" role="button" tabindex="0"><i class="fas fa-folder-plus"></i> <span data-lang="settings.folder.add"></span></div>
+                </div>
                 <div id="wrap-dirlist">
                   <ul id="dirlist"></ul>
                   <div class="loading-overlay">
@@ -2280,25 +2281,13 @@
                 </div>
               </div>
 
-              <div class="arrow-list">
-                <div class="title"><i class="fas fa-folder-open"></i> <span id="folder-library-title" data-lang="settings.folder.library"></span></div>
-
-                <div class="controls folder-actions">
-                  <div class="info">
-                    <p id="folder-library-info"><span data-lang="settings.folder.libraryInfo.0"></span><br /><span data-lang="settings.folder.libraryInfo.1"></span></p>
-                  </div>
-                  <ul>
-                    <li>
-                      <div id="addLibraryDir" class="btn" role="button" tabindex="0"><i class="fas fa-folder-plus"></i> <span data-lang="settings.folder.addLibrary"></span></div>
-                    </li>
-                    <li data-advanced="1">
-                      <div id="generate-configs" class="btn" role="button" tabindex="0"><i class="fas fa-magic"></i> <span id="generate-configs-label" data-lang="settings.folder.generateConfigs">Generate configs</span><small id="generate-configs-help" data-lang="settings.folder.generateConfigsHelp">full scan + auto-fix if enabled</small></div>
-                    </li>
-                  </ul>
+              <!-- A repair, not a way to add folders: on its own, under both lists. -->
+              <div class="arrow-list folder-card" data-advanced="1">
+                <div class="folder-head">
+                  <p id="generate-configs-help" data-lang="settings.folder.generateConfigsHelp"></p>
+                  <div id="generate-configs" class="btn" role="button" tabindex="0"><i class="fas fa-magic"></i> <span id="generate-configs-label" data-lang="settings.folder.generateConfigs">Generate configs</span></div>
                 </div>
-
-                <ul id="libdirlist"></ul>
-                <div id="generate-configs-result" class="diag-line"></div>
+                <div id="generate-configs-result" class="diag-line" role="status"></div>
               </div>
 
               <!-- Read-only: the emulator folders AW Next always watches. Never shown: a folder of

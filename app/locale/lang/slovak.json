@@ -6,7 +6,7 @@
     "achievements": "Úspechy",
     "games": "Hry",
     "perfectGames": "Dokončené hry",
-    "percentSign": "%"
+    "percentSign": " %"
   },
   "emptyList": "Zatiaľ žiadne hry",
   "emptyListHint": "AW Next dokáže na tomto počítači vyhľadať vaše hry a ich súbory úspechov. Priečinok môžete pridať aj sami.",
@@ -1718,7 +1718,7 @@
       "headline": "Kde hľadať súbory úspechov",
       "default": "Automaticky kontrolované priečinky",
       "defaultInfo": "AW Next tieto priečinky emulátorov už sleduje sám. Nemusíte tu nič pridávať ani meniť.",
-      "custom": "Vaše priečinky",
+      "custom": "Priečinky uložených pozícií",
       "addInfo": [
         "Vyberte priečinok, do ktorého hra alebo emulátor ukladá súbory úspechov.",
         "Pre ALI213, Hoodlum, TENOKE, UniverseLAN, RPCS3 vyberte priečinok, v ktorom sa nachádza súbor",
@@ -1726,9 +1726,7 @@
       ],
       "add": "Pridať priečinok",
       "smartFind": "Inteligentné hľadanie",
-      "smartFindHelp": "nájde saves/konfigy + knižnice",
-      "findAll": "Nájsť všetko",
-      "findAllHelp": "priečinky + spustiteľný súbor každej hry",
+      "smartFindHelp": "Prehľadá vaše disky a spúšťače a nájde vaše hry, ich uložené pozície a spustiteľné súbory",
       "library": "Priečinky knižnice",
       "libraryInfo": [
         "Vyberte priečinok obsahujúci veľa inštalačných priečinkov hier (napr. D:\\Games, E:\\SteamLibrary).",
@@ -2443,6 +2441,10 @@
     "steam-guard-retry": "Tento kód nefungoval. Zadaj najnovší.",
     "steam-guard-note": "Steam to vyžaduje, pretože sa nástroje emulátora prihlasujú, aby získali dáta o úspechoch. Kód sa odosiela iba Steamu a Zrušiť tento krok preskočí.",
     "cancel": "Zrušiť",
+    "settings-unsaved-title": "Uložiť zmeny?",
+    "settings-unsaved-text": "Niektoré vaše zmeny v Nastaveniach ešte nie sú uložené.",
+    "settings-unsaved-discard": "Neukladať",
+    "settings-unsaved-save": "Uložiť",
     "close": "Zavrieť",
     "confirm": "Potvrdiť",
     "ubisoft-game-no-achievements-found": "Hra Ubisoft - nenašli sa žiadne úspechy",

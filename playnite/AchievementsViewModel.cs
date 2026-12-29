@@ -145,7 +145,7 @@ namespace AwNext.Playnite
 
             var total = reply.Game.Total;
             var unlocked = reply.Game.Unlocked;
-            Percent = total > 0 ? Math.Round(100.0 * unlocked / total) : 0;
+            Percent = Completion.Percent(unlocked, total);
             UnlockedCount = unlocked;
             TotalCount = total;
             Summary = string.Format(culture, ResourceProvider.GetString("LOCAwNextSummary"), unlocked, total, Percent);

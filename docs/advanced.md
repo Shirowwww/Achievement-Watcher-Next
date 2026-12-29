@@ -58,12 +58,13 @@ when the next one is due.
 
 ## Reset a game's achievements
 
-**Reset achievements…**, on the game's page or in its right-click menu, sets every achievement back to
-locked so you can play the game again. They are announced as new when you earn them.
+Open the game's menu, with the gear on its page or a right-click, then choose **Reset achievements…**.
+Every achievement goes back to locked so you can play the game again, and is announced as new when you
+earn it.
 
 <div align="center">
-<picture><source srcset="assets/shot/achievements-800.webp 800w, assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/achievements.png" width="800" height="492" alt="A game page with Reset achievements" loading="lazy" decoding="async"></picture><br>
-<sub>Reset sits beside the completion count on the game's own page</sub>
+<picture><source srcset="assets/shot/achievements-800.webp 800w, assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/achievements.png" width="800" height="492" alt="A game page with the gear that opens its menu" loading="lazy" decoding="async"></picture><br>
+<sub>The gear beside the completion count opens the game's menu</sub>
 </div>
 
 The confirmation lists the files first, and each one is backed up to

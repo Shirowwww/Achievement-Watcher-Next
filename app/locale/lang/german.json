@@ -6,7 +6,7 @@
     "achievements": "Erfolge",
     "games": "Spiele",
     "perfectGames": "Abgeschlossene Spiele",
-    "percentSign": "%"
+    "percentSign": " %"
   },
   "emptyList": "Noch keine Spiele",
   "emptyListHint": "AW Next kann auf diesem PC nach deinen Spielen und ihren Erfolgsdateien suchen. Du kannst auch selbst einen Ordner hinzufügen.",
@@ -1718,7 +1718,7 @@
       "headline": "Wo nach Erfolgsdateien gesucht wird",
       "default": "Automatisch geprüfte Ordner",
       "defaultInfo": "AW Next überwacht diese Emulator-Ordner bereits von selbst. Hier musst du nichts hinzufügen oder ändern.",
-      "custom": "Deine Ordner",
+      "custom": "Spielstandordner",
       "addInfo": [
         "Wähle den Ordner, in dem ein Spiel oder ein Emulator seine Erfolgsdateien ablegt.",
         "Für ALI213, Hoodlum, TENOKE, UniverseLAN, RPCS3 wähle bitte einen Ordner, in dem sich die",
@@ -1726,9 +1726,7 @@
       ],
       "add": "Ordner hinzufügen",
       "smartFind": "Intelligente Suche",
-      "smartFindHelp": "findet Saves/Konfigs + Bibliotheken",
-      "findAll": "Alles finden",
-      "findAllHelp": "Ordner + ausführbare Datei jedes Spiels",
+      "smartFindHelp": "Durchsucht deine Laufwerke und Launcher nach deinen Spielen, ihren Spielständen und ausführbaren Dateien",
       "library": "Bibliotheksordner",
       "libraryInfo": [
         "Wähle einen Ordner, der viele Spielinstallationsordner enthält (z. B. D:\\Games, E:\\SteamLibrary).",
@@ -2443,6 +2441,10 @@
     "steam-guard-retry": "Dieser Code hat nicht funktioniert. Gib den neuesten ein.",
     "steam-guard-note": "Steam fragt danach, weil sich die Emulator-Tools anmelden, um Erfolgsdaten abzurufen. Der Code geht nur an Steam, und Abbrechen überspringt diesen Schritt.",
     "cancel": "Abbrechen",
+    "settings-unsaved-title": "Änderungen speichern?",
+    "settings-unsaved-text": "Einige deiner Änderungen in den Einstellungen sind noch nicht gespeichert.",
+    "settings-unsaved-discard": "Nicht speichern",
+    "settings-unsaved-save": "Speichern",
     "close": "Schließen",
     "confirm": "Bestätigen",
     "ubisoft-game-no-achievements-found": "Ubisoft-Spiel - keine Erfolge gefunden",

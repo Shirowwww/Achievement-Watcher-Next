@@ -930,7 +930,8 @@
         border: 1px solid var(--border);
         background: var(--bg-soft);
         color: var(--muted);
-        font: 11px Consolas, 'Cascadia Mono', monospace;
+        font: inherit;
+        font-size: 11px;
         cursor: pointer;
         transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
       }
@@ -1836,6 +1837,7 @@
     <!-- intlFormat first: overlayUi reads window.IntlFormat when it cannot require(). -->
     <script src="../util/intlFormat.js"></script>
     <script src="../util/rarityTiers.js"></script>
+    <script src="../util/completionPercent.js"></script>
     <script src="../util/overlayUi.js"></script>
     <script src="../util/counterUnit.js"></script>
     <script src="../util/controllerLabels.js"></script>

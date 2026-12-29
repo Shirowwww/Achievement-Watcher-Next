@@ -211,7 +211,7 @@ Motywy innych osób są w [galerii motywów](../gallery/themes/) (**Galeria moty
 AW Next sam znajduje większość gier. Jeśli jakiejś brakuje, otwórz **Ustawienia > Foldery**:
 
 - **Inteligentne wyszukiwanie** szuka na każdym dysku bibliotek gier („Games”, „Jeux”, „Repacks”, „Emulators” i tych samych słów w innych językach), folderów zapisanych przez twoje launchery (`D:\Epic Games`, `D:\XboxGames`...) oraz w folderze Pobrane, gdzie zostawia tylko foldery, które naprawdę zawierają grę. Pokazuje, co znalazło, i niczego nie dodaje bez twojej zgody.
-- **Dodaj folder** obserwuje wybrany przez ciebie folder.
+- **Dodaj folder biblioteki** służy do folderu z zainstalowanymi grami, a **Dodaj folder** do folderu z zapisami.
 - **Generuj konfiguracje** uruchamia pełniejsze skanowanie.
 
 Jeśli folder zostanie odrzucony, wybierz ten, który bezpośrednio zawiera foldery zapisów, foldery AppID, `steam_settings` albo ustawienia emulatora. [Rozwiązywanie problemów](troubleshooting.md#a-game-is-missing) wymienia pierwsze kroki.

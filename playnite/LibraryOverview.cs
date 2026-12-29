@@ -24,7 +24,7 @@ namespace AwNext.Playnite
         /// <summary>Seconds since 1970, 0 when nothing is unlocked or no unlock has a date.</summary>
         public long LastUnlock { get; set; }
 
-        public double Percent => Total > 0 ? Math.Round(100.0 * Unlocked / Total) : 0;
+        public double Percent => Completion.Percent(Unlocked, Total);
         public string Counts => string.Format(CultureInfo.CurrentCulture, "{0} / {1}", Unlocked, Total);
         public string LastUnlockText => LastUnlock > 0 ? DateTimeOffset.FromUnixTimeSeconds(LastUnlock).LocalDateTime.ToString("d", CultureInfo.CurrentCulture) : string.Empty;
     }

@@ -301,7 +301,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         return (isVisible(previous) && !previous.disabled ? previous : close)?.click();
       }
       // In the stats panel, B leaves the full achievement list first, then closes the panel.
-      for (const selector of ['#profile-stats-back', '#profile-stats-close', '#manual-game-cancel', '#btn-game-config-cancel', '#btn-settings-cancel', '#btn-overview', '#game-overview .game-overview-back', '#btn-previous']) {
+      for (const selector of ['#profile-stats-back', '#profile-stats-close', '#manual-game-cancel', '#btn-game-config-cancel', '#settings .overlay', '#btn-overview', '#game-overview .game-overview-back', '#btn-previous']) {
         const button = document.querySelector(selector);
         if (isVisible(button)) return button.click();
       }

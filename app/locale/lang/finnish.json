@@ -6,7 +6,7 @@
     "achievements": "Saavutukset",
     "games": "Pelit",
     "perfectGames": "Täydelliset pelit",
-    "percentSign": "%"
+    "percentSign": " %"
   },
   "emptyList": "Ei vielä pelejä",
   "emptyListHint": "AW Next voi etsiä pelisi ja niiden saavutustiedostot tältä tietokoneelta. Voit myös lisätä kansion itse.",
@@ -1718,7 +1718,7 @@
       "headline": "Mistä saavutustiedostoja etsitään",
       "default": "Automaattisesti tarkistettavat kansiot",
       "defaultInfo": "AW Next seuraa näitä emulaattorikansioita jo itse. Tähän ei tarvitse lisätä tai muuttaa mitään.",
-      "custom": "Omat kansiosi",
+      "custom": "Tallennuskansiot",
       "addInfo": [
         "Valitse kansio, johon peli tai emulaattori tallentaa saavutustiedostonsa.",
         "Kun kyseessä on ALI213, Hoodlum, TENOKE, UniverseLAN tai RPCS3, valitse kansio, jossa sijaitsee tiedosto",
@@ -1726,9 +1726,7 @@
       ],
       "add": "Lisää kansio",
       "smartFind": "Älykäs haku",
-      "smartFindHelp": "löytää tallennukset, asetukset ja kirjastot",
-      "findAll": "Etsi kaikki",
-      "findAllHelp": "kansiot + jokaisen pelin ohjelmatiedosto",
+      "smartFindHelp": "Etsii asemiltasi ja käynnistimistäsi pelisi, niiden tallennukset ja ohjelmatiedostot",
       "library": "Kirjastokansiot",
       "libraryInfo": [
         "Valitse kansio, jonka sisällä on useita pelien asennuskansioita (esim. D:\\Games, E:\\SteamLibrary).",
@@ -2443,6 +2441,10 @@
     "steam-guard-retry": "Tuo koodi ei toiminut. Anna uusin.",
     "steam-guard-note": "Steam pyytää tätä, koska emulaattorityökalut kirjautuvat sisään hakeakseen saavutustietoja. Koodi lähetetään vain Steamille, ja Peruuta ohittaa tämän vaiheen.",
     "cancel": "Peruuta",
+    "settings-unsaved-title": "Tallennetaanko muutokset?",
+    "settings-unsaved-text": "Joitakin Asetukset-ikkunassa tekemiäsi muutoksia ei ole vielä tallennettu.",
+    "settings-unsaved-discard": "Älä tallenna",
+    "settings-unsaved-save": "Tallenna",
     "close": "Sulje",
     "confirm": "Vahvista",
     "ubisoft-game-no-achievements-found": "Ubisoft-peli - saavutuksia ei löytynyt",

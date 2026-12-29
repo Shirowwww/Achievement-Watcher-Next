@@ -17,7 +17,7 @@ const harness = `<!doctype html><html><head><meta charset="utf-8"><base href="ht
   <section id="home"><div id="search-bar"><input type="search"></div>
   <div id="game-list"><ul>${['Hades', 'Celeste'].map((name, i) => `<li><div class="game-box" data-appid="${i}"><div class="info"><div class="title">${name}</div></div></div></li>`).join('')}</ul><div class="isEmpty" style="display:none"></div></div></section>
   <script>window.modules = { 't.js': { t: (key, text) => text } };</script>
-  ${['util/stripTags.js', 'util/librarySearch.js', 'util/librarySortState.js', 'util/libraryEmptyState.js', 'util/foldState.js', 'util/overlayUi.js'].map(asModule).join('\n')}
+  ${['util/stripTags.js', 'util/librarySearch.js', 'util/librarySortState.js', 'util/libraryEmptyState.js', 'util/foldState.js', 'util/completionPercent.js', 'util/overlayUi.js'].map(asModule).join('\n')}
   <script>window.require = (request) => window.modules[request.split('/').pop()];</script>
   <script>${source('ui/lib/jquery-3.7.1.min.js')}</script>
   <script>${source('ui/sort.js')}</script>

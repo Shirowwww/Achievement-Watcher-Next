@@ -60,12 +60,13 @@ Wyłącz, aby plik był mniejszy: przywracanie nie ruszy wtedy kopii, które są
 
 ## Resetowanie osiągnięć gry {#reset-a-games-achievements}
 
-**Zresetuj osiągnięcia…**, na stronie gry lub w jej menu prawego przycisku, blokuje znowu wszystkie
-osiągnięcia, żebyś mógł przejść grę jeszcze raz. Po zdobyciu są ogłaszane jako nowe.
+Otwórz menu gry, kołem zębatym na jej stronie lub prawym przyciskiem, i wybierz **Zresetuj
+osiągnięcia…**. Wszystkie osiągnięcia znów są zablokowane, żebyś mógł przejść grę jeszcze raz, a po
+zdobyciu są ogłaszane jako nowe.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Strona gry z przyciskiem Zresetuj osiągnięcia" loading="lazy" decoding="async"></picture><br>
-<sub>Reset jest obok licznika ukończenia na stronie samej gry</sub>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Strona gry z kołem zębatym, które otwiera jej menu" loading="lazy" decoding="async"></picture><br>
+<sub>Koło zębate obok licznika ukończenia otwiera menu gry</sub>
 </div>
 
 Potwierdzenie najpierw wymienia pliki, a każdy jest kopiowany do

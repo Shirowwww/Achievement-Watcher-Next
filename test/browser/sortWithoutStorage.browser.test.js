@@ -11,7 +11,7 @@ const { pageLocaleScript } = require('../helpers/pageLocale');
 
 const inContext = sharedBrowser();
 const app = path.join(__dirname, '..', '..', 'app');
-const SCRIPTS = ['ui/lib/jquery-3.7.1.min.js', 'util/intlFormat.js', 'util/rarityTiers.js', 'util/overlayUi.js', 'util/librarySortState.js', 'util/libraryEmptyState.js', 'ui/sort.js'];
+const SCRIPTS = ['ui/lib/jquery-3.7.1.min.js', 'util/intlFormat.js', 'util/rarityTiers.js', 'util/completionPercent.js', 'util/overlayUi.js', 'util/librarySortState.js', 'util/libraryEmptyState.js', 'ui/sort.js'];
 const PAGE = `<!doctype html><body>
   <div id="sort-box"><button type="button" id="sort-menu-button"><i class="sort-menu-icon"></i><i class="sort-menu-dir"></i></button></div>
   <div id="game-list"><ul id="games"></ul><div class="isEmpty"></div></div>

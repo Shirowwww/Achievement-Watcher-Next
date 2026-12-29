@@ -11,6 +11,20 @@ namespace AwNext.Playnite
         public int Count { get; set; }
     }
 
+    /// <summary>A completion as AW Next rounds it: 100 only when all is done, 0 only when nothing is.</summary>
+    public static class Completion
+    {
+        public static int Percent(int done, int total)
+        {
+            if (total <= 0 || done <= 0)
+            {
+                return 0;
+            }
+            // Halves go up, as in the app: .NET's default would send 12.5 to 12.
+            return done >= total ? 100 : Math.Min(99, Math.Max(1, (int)Math.Round(100.0 * done / total, MidpointRounding.AwayFromZero)));
+        }
+    }
+
     /// <summary>Unlocks per day, drawn by the PluginChart element.</summary>
     public static class UnlockChart
     {

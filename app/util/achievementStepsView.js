@@ -7,6 +7,7 @@
 */
 
 const { escapeHtml } = require('./escapeHtml.js');
+const { completionPercent } = require('./completionPercent.js');
 const { progressOf, MAX_TEXT_LENGTH } = require('../parser/achievementSteps.js');
 
 /*
@@ -50,7 +51,7 @@ function barState(progress, steps, achieved) {
   if (progress && progress.hasProgress) return progress;
   const { done, total } = progressOf(steps, achieved);
   if (total === 0) return progress;
-  return { current: done, max: total, percent: Math.floor((done / total) * 100), hasProgress: true };
+  return { current: done, max: total, percent: completionPercent(done, total), hasProgress: true };
 }
 
 module.exports = { blockHtml, barState };

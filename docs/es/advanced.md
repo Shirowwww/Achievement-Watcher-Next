@@ -62,12 +62,13 @@ están en el PC no se tocan.
 
 ## Restablecer los logros de un juego {#reset-a-games-achievements}
 
-**Restablecer los logros…**, en la página del juego o en su menú del clic derecho, vuelve a bloquear
-todos los logros para que puedas jugarlo otra vez. Se anuncian como nuevos cuando los consigues.
+Abre el menú del juego, con el engranaje de su página o con un clic derecho, y elige **Restablecer los
+logros…**. Todos los logros vuelven a bloquearse para que puedas jugarlo otra vez, y se anuncian como
+nuevos cuando los consigues.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Una página de juego con Restablecer los logros" loading="lazy" decoding="async"></picture><br>
-<sub>Restablecer está junto al contador de progreso en la página del propio juego</sub>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Una página de juego con el engranaje que abre su menú" loading="lazy" decoding="async"></picture><br>
+<sub>El engranaje junto al contador de progreso abre el menú del juego</sub>
 </div>
 
 La confirmación lista primero los archivos, y cada uno se copia en

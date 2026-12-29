@@ -278,7 +278,7 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
     // then goes back one level of the game page, through the page's own buttons (util/mouseBack.js).
     const mouseBack = require(require('path').join(require('@electron/remote').app.getAppPath(), 'util/mouseBack.js'));
     const MOUSE_BACK_DIALOGS = '.aw-prompt-overlay, #game-config, #profile-stats, #manual-game, #theme-preview, .simple-modal, .capture-viewer:not(.is-closing), .aw-color-popover:not(.is-closing)';
-    const MOUSE_BACK_BUTTONS = { settings: '#btn-settings-cancel', overview: '#btn-overview', library: '#btn-previous' };
+    const MOUSE_BACK_BUTTONS = { settings: '#settings .overlay', overview: '#btn-overview', library: '#btn-previous' };
     let lastMouseBack = null;
     const goBackOneStep = (source) => {
       const now = Date.now();
@@ -687,23 +687,6 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
             self.css('pointer-events', 'initial');
           });
         });
-    });
-
-    /*
-      Reset this game's achievements, from the game's own page. The appid comes from the header
-      attribute rather than from a captured variable: it is the same value every other late-arriving
-      handler in this view checks, so the button can never act on the game that was open before.
-    */
-    $('#btn-reset-achievements').click(async function () {
-      const appid = $('#achievement .wrapper > .header').attr('data-appid');
-      if (!appid) return;
-      const self = $(this);
-      self.css('pointer-events', 'none');
-      try {
-        await app.resetAchievementsAction(appid);
-      } finally {
-        self.css('pointer-events', 'initial');
-      }
     });
 
     $('#btn-scrollup').click(function () {

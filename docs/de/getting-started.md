@@ -211,7 +211,7 @@ Designs von anderen findest du in der [Design-Galerie](../gallery/themes/) (**De
 AW Next findet die meisten Spiele selbst. Fehlt eines, öffne **Einstellungen > Ordner**:
 
 - **Intelligente Suche** sucht auf jedem Laufwerk nach Spielebibliotheken („Games“, „Jeux“, „Repacks“, „Emulators“ und dieselben Wörter in anderen Sprachen), nach den Ordnern, die deine Launcher notiert haben (`D:\Epic Games`, `D:\XboxGames`...), und in deinem Download-Ordner, wo sie nur Ordner behält, die wirklich ein Spiel enthalten. Sie zeigt, was sie gefunden hat, und fügt nichts ohne deine Zustimmung hinzu.
-- **Ordner hinzufügen** überwacht einen Ordner deiner Wahl.
+- **Bibliotheksordner hinzufügen** ist für einen Ordner mit installierten Spielen, **Ordner hinzufügen** für einen mit Spielständen.
 - **Konfigurationen generieren** startet einen gründlicheren Scan.
 
 Wird ein Ordner abgelehnt, wähle den, der die Spielstandordner, die AppID-Ordner, `steam_settings` oder die Emulator-Einstellungen direkt enthält. Die [Fehlerbehebung](troubleshooting.md#a-game-is-missing) listet die ersten Prüfungen.

@@ -956,6 +956,8 @@ function trackingCheck(signals) {
 // `effective` records what actually carried a delivered notification (transport/reason/outcome),
 // distinct from the configured `transport`, so the row can say "via the Windows fallback".
 function notificationCheck(signals) {
+  // Nothing can ever be announced for a game that publishes no achievements.
+  if (hasNoAchievements(signals)) return null;
   const notifications = signals.notifications || {};
   const effective = notifications.effective || null;
   const params = { transport: notifications.transport || '' };
@@ -1123,10 +1125,10 @@ function deriveState(checks, signals = {}) {
   if (checks.some((entry) => entry.blocking && entry.level === LEVEL.FAIL)) return STATE.NOT_TRACKING;
   /*
     The state answers "are this game's achievements being tracked". A game that publishes none is
-    trivially fine, whatever the rows above say about an executable AW could not place or a folder
-    somebody set up for nothing - none of it can cost an unlock that does not exist.
+    never at fault, whatever the rows above say about an executable AW could not place or a folder
+    somebody set up for nothing: play time is all there is to follow, which is not "Ready" either.
   */
-  if (hasNoAchievements(signals)) return STATE.READY;
+  if (hasNoAchievements(signals)) return STATE.PLAYTIME_ONLY;
   if (checks.some((entry) => entry.level === LEVEL.FAIL || entry.level === LEVEL.WARN)) return STATE.ATTENTION;
   if (noUnlockSource(signals)) return STATE.PLAYTIME_ONLY;
   return STATE.READY;
@@ -1260,7 +1262,7 @@ function hasDot(game) {
 
 function scannedState(game) {
   const record = game && typeof game === 'object' ? game : {};
-  if (record.achievement && record.achievement.none) return STATE.READY;
+  if (record.achievement && record.achievement.none) return STATE.PLAYTIME_ONLY;
   const total = num(record.achievement && record.achievement.total);
   if (record.uplayR2 || record.system === 'uplay') {
     // uplayHealthy is set by the scan only after diagnosing the loader/config; absent means "not

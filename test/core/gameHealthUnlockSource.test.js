@@ -94,9 +94,10 @@ test('a real fault still outranks playtime only', () => {
   assert.notEqual(report.state, STATE.PLAYTIME_ONLY);
 });
 
-test('a game with no achievements stays ready, not playtime only', () => {
+test('a game with no achievements is playtime only, and says why', () => {
   const report = deriveHealth(manualGame({ achievements: { total: 0, unlocked: 0, none: true } }));
-  assert.equal(report.state, STATE.READY);
+  assert.equal(report.state, STATE.PLAYTIME_ONLY);
+  assert.equal(report.reason, 'no-achievements');
 });
 
 test('metadata without a runtime is still a setup to finish (the reverse case in #197)', () => {

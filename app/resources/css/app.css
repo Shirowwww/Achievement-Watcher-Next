@@ -120,6 +120,7 @@
   /* Label colour for anything filled with the accent: black or white, whichever reads better on the
      theme's own accent. Light text on a pale accent was under 2:1 in most built-in themes. */
   --on-accent: oklch(from var(--accent) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+  --on-success: oklch(from var(--success) clamp(0, (0.62 - l) * 1000, 1) 0 0);
 
   /* Shared component tokens: controls, fields, dialogs, motion and the game page veil. */
   --control-h: 36px;
@@ -2500,7 +2501,7 @@ body.is-resizing #game-list {
 }
 
 .loading .progressBar:before {
-  content: attr(data-percent) '%';
+  content: attr(data-percent-text);
   position: absolute;
   top: 50%;
   left: calc(100% + 10px);
@@ -3250,16 +3251,13 @@ body.is-resizing #game-list {
 }
 
 #achievement .wrapper > .header .stats .counter:after {
-  content: attr(data-count) ' / ' attr(data-max) ' (' attr(data-percent) '%) ';
+  content: attr(data-count) ' / ' attr(data-max) ' (' attr(data-percent) ') ';
   font-family: var(--font-body);
   padding-left: 8px;
   font-variant-numeric: tabular-nums;
 }
 
-/* Reset wipes the game's progress (behind a confirmation and a restorable backup): the shared danger
-   button. It stays in the header's flow: the back button is absolutely positioned and its width
-   follows its label in every language, so anchoring a second button beside it would collide. */
-#achievement .wrapper > .header .resetAchievements,
+#achievement .wrapper > .header .gameMenu,
 #achievement .wrapper > .header .achievementSteps,
 #achievement .wrapper > .header .platinumOnly {
   margin-left: 10px;
@@ -3301,19 +3299,24 @@ body.is-resizing #game-list {
   z-index: 3;
 }
 
-#achievement .wrapper > .header .game-actions {
+#achievement .wrapper > .header :is(.game-actions, .game-buttons) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 12px;
 }
 
-#achievement .wrapper > .header .game-actions > * {
+#achievement .wrapper > .header :is(.game-actions, .game-buttons) > * {
   margin-left: 0;
 }
 
+/* The buttons move to the next line together, never one of them alone. */
+#achievement .wrapper > .header .game-buttons {
+  flex: 1 1 auto;
+}
+
 /* The way back closes the row on its right, where it stays once the row is pinned. */
-#achievement .wrapper > .header .game-actions > .backButton {
+#achievement .wrapper > .header .game-buttons > .backButton {
   margin-left: auto;
 }
 
@@ -3942,7 +3945,7 @@ body.is-resizing #game-list {
 }
 
 .achievement .progressBar:after {
-  content: attr(data-percent) '%';
+  content: attr(data-percent-text);
   font-size: var(--fs-sm);
   font-family: var(--font-strong);
   font-variant-numeric: tabular-nums;
@@ -4430,6 +4433,12 @@ body.is-resizing #game-list {
   line-height: 1.35;
 }
 
+/* Nothing to count, search, sort or scroll back from in a game without achievements. */
+#achievement:has(.empty-achievement-notice)
+  :is(.game-actions > .stats, #btn-achievement-steps, #achievement-search, .achievement-list > .header, #btn-scrollup) {
+  display: none !important;
+}
+
 #btn-scrollup {
   text-align: center;
   display: table;
@@ -4583,6 +4592,7 @@ body.is-resizing #game-list {
   font-family: var(--font-body);
   font-size: var(--fs-md);
   text-shadow: none;
+  text-overflow: ellipsis;
 }
 #settings-search input::placeholder {
   color: var(--text-muted);
@@ -5159,7 +5169,7 @@ body.is-resizing #game-list {
    waits for Save with nothing changed yet. */
 #settings .settings-save-state {
   margin: auto 0 auto auto;
-  max-width: 190px;
+  max-width: 260px;
   flex: 0 1 auto;
   display: flex;
   align-items: center;
@@ -7547,14 +7557,12 @@ body.is-resizing #game-list {
   color: var(--text-muted);
 }
 
-#settings .folder-actions,
 #game-config .content[data-view='exe-config'] > .controls {
   display: flex;
   margin-bottom: 5px;
   flex-direction: column;
 }
 
-#settings .folder-actions .info,
 #options-notify .info {
   font-family: var(--font-body);
   font-size: var(--fs-md);
@@ -7567,23 +7575,9 @@ body.is-resizing #game-list {
   font-size: var(--fs-base);
 }
 
-#settings .folder-actions .info p {
-  padding: 0;
-}
-
-#settings .folder-actions ul {
-  margin: 0 auto;
-}
-
-#settings .folder-actions li {
-  margin: 2px 5px;
-  display: inline-block;
-}
-
 /* The look a `.btn` has inside Settings. Listed per view rather than globally because `.btn` is
    also the website's class and the notification designer's; the views named here are the ones whose
    markup uses it. */
-#settings .folder-actions .btn,
 #settings .content[data-view='emulator'] .diag-list .btn,
 #settings #blacklist-card .btn,
 #settings .content[data-view='advanced'] .btn,
@@ -8817,6 +8811,11 @@ body.is-resizing #game-list {
   text-overflow: ellipsis;
   text-shadow: 0 2px 8px rgba(0, 0, 0, calc(0.65 * var(--text-shadow-scale, 1)));
   white-space: nowrap;
+}
+/* One line of title sits level with the icon. */
+.aw-unsaved-settings .aw-band {
+  align-items: center;
+  min-height: 76px;
 }
 .aw-band-subtitle {
   overflow: hidden;
@@ -10921,6 +10920,8 @@ body {
   color: var(--text-muted);
   font-family: var(--font-body);
   font-size: var(--fs-base);
+  /* Room for the frame and the focus ring of an entry scrolled into view. */
+  scroll-margin-block: 12px;
   transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
 }
 
@@ -11858,21 +11859,6 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 #libdirlist > li:hover,
 #defaultdir > li:hover {
   background: var(--set-row-hover);
-}
-
-#settings .folder-actions {
-  align-items: flex-start;
-}
-
-#settings .folder-actions .info {
-  width: 100%;
-  /* Small top margin: without it the description sits flush against the section header above it. */
-  margin: 4px 0 7px;
-  text-align: left;
-}
-
-#settings .folder-actions ul {
-  margin: 0;
 }
 
 /* Test buttons are pills, not settings rows: no dividers, no full-width bleed. Eight of them, in full
@@ -12879,7 +12865,6 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 
 #settings .arrow-list li .help,
 #settings .emulator-list li .help,
-#settings .folder-actions .info p,
 #settings .help-intro,
 #settings .help-panel li,
 #settings .emulator-hero p,
@@ -13263,73 +13248,83 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   line-height: 1.4;
 }
 
-#settings .folder-actions {
-  display: block;
-  margin: 0 0 14px;
+/* Folders: the search on top, then one card per list with its own Add button beside what it takes. */
+#settings .folder-find > .diag-line:empty,
+#settings .folder-card > .diag-line:empty {
+  display: none;
 }
-
-/* The same room under the section header as the other cards' descriptions (Diagnostics, Profile). */
-#settings .folder-actions .info {
-  margin: 0 0 12px;
-  /* Padding, not margin: a top margin here collapses through .controls and moves nothing. */
-  padding-top: 10px;
-}
-
-#settings .folder-actions ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 0;
-  /* Flush with the sentence above and the folder list below. */
+#settings .folder-find {
   padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
 }
-
-#settings .folder-actions li {
-  width: auto;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-}
-
-/* Folder actions use the shared "rich button" shape (icon column + title over sub-label),
-   the same one the account cards use - instead of the old fixed 248×58 box with an
-   absolutely-positioned icon. Buttons without a sub-label stay single-line. */
-#settings .folder-actions .btn {
-  min-width: 220px;
-  min-height: 48px;
+#settings .folder-find > .btn {
+  width: 100%;
+  min-height: 60px;
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
+  grid-template-columns: 24px minmax(0, 1fr);
   align-items: center;
-  gap: 2px 10px;
+  gap: 2px 14px;
   margin: 0;
-  padding: 8px 14px;
+  padding: 10px 18px;
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 20%, var(--control-bg));
   text-align: left;
-  line-height: 1.2;
+  line-height: 1.3;
 }
-
-#settings .folder-actions .btn > i {
-  grid-column: 1;
-  grid-row: 1;
+#settings .folder-find > .btn:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 30%, var(--control-bg));
+}
+#settings .folder-find > .btn > i {
+  grid-row: 1 / span 2;
   margin: 0;
   justify-self: center;
-  color: var(--set-icon);
+  color: var(--accent);
+  font-size: var(--fs-lg);
 }
-
-#settings .folder-actions .btn:has(small) > i {
-  grid-row: 1 / span 2;
-}
-
-#settings .folder-actions .btn > span {
+#settings .folder-find > .btn > small {
   grid-column: 2;
-  grid-row: 1;
-}
-
-#settings .folder-actions .btn > small {
-  grid-column: 2;
-  grid-row: 2;
   color: var(--text-muted);
-  font-size: var(--fs-xs);
-  font-weight: 400;
+  font: var(--fs-sm) / 1.4 var(--font-body);
+  white-space: normal;
+}
+#settings .folder-find > .btn > span {
+  font-family: var(--font-strong);
+}
+#settings .folder-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 10px 2px 12px;
+}
+#settings .folder-head > p {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+/* The locale's sentence is also a sub-label, written in lower case. */
+#settings .folder-head > p::first-letter {
+  text-transform: uppercase;
+}
+#settings .folder-head > .btn {
+  flex: none;
+  margin: 0;
+}
+@media (max-width: 860px) {
+  #settings .folder-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #settings .folder-head > .btn {
+    align-self: flex-start;
+  }
 }
 
 #settings #defaultdir,
@@ -13364,6 +13359,7 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   display: block;
   padding: 28px 12px;
   text-align: center;
+  text-wrap: balance;
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
@@ -13628,7 +13624,7 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   border: 1px solid var(--set-control-border);
   border-radius: var(--radius-pill);
   background: var(--set-well);
-  color: var(--text-muted);
+  color: color-mix(in srgb, var(--text) 30%, var(--text-muted));
   font-family: var(--font-body);
   font-size: var(--fs-sm);
   line-height: 1.3;
@@ -14621,6 +14617,11 @@ body.pd-cv-open #settings .content {
   border-bottom: 0;
 }
 
+/* The states beside it can wrap; these three would be cut instead. */
+#settings .pd-preview.is-cv-full #pd-view {
+  flex: none;
+}
+
 #settings .pd-preview.is-cv-full #pd-play {
   flex: none;
   margin-left: auto;
@@ -14769,6 +14770,7 @@ body.pd-cv-open #settings .content {
   overflow: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
+  scrollbar-color: var(--set-control-border) transparent;
 }
 
 #settings .pd-preview.is-cv-full .pd-cv-card > .pd-cv-props-head {
@@ -20851,7 +20853,7 @@ html:not([data-platform='linux']) [data-linux-only] {
   padding: 0 20px;
 }
 .game-overview-actions .is-play {
-  color: #0b1f16;
+  color: var(--on-success);
   background: var(--success);
 }
 .game-overview-actions .is-play:hover {
@@ -20863,6 +20865,16 @@ html:not([data-platform='linux']) [data-linux-only] {
 }
 .game-overview-actions .is-achievements:hover {
   background: var(--accent-strong);
+}
+/* A game with no achievements at all: said quietly, nothing to open. */
+.game-overview-actions .is-achievements.is-none {
+  padding: 0 14px;
+  border-color: color-mix(in srgb, var(--border) 55%, transparent);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  cursor: default;
+  opacity: 1;
 }
 .game-overview-actions .is-icon {
   width: 44px;

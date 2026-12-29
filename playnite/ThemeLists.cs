@@ -321,7 +321,7 @@ namespace AwNext.Playnite
             AchievementCount = tally.AchievementCount;
             IsCompleted = tally.Completed;
             LastUnlockDate = tally.LastUnlock > 0 ? DateTimeOffset.FromUnixTimeSeconds(Math.Min(tally.LastUnlock, BridgeProtocol.MaxUnixSeconds)).LocalDateTime : DateTime.MinValue;
-            progress = AchievementCount > 0 ? (int)Math.Round(100.0 * UnlockedCount / AchievementCount) : 0;
+            progress = Completion.Percent(UnlockedCount, AchievementCount);
             Common = tally.Of(RarityTier.Common);
             Uncommon = tally.Of(RarityTier.Uncommon);
             Rare = tally.Of(RarityTier.Rare);

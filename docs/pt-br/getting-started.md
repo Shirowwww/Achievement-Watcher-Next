@@ -211,7 +211,7 @@ Os temas de outras pessoas estão na [galeria de temas](../gallery/themes/) (**G
 O AW Next encontra sozinho a maioria dos jogos. Se faltar algum, abra **Configurações > Pastas**:
 
 - **Busca inteligente** procura em cada disco bibliotecas de jogos (“Games”, “Jeux”, “Repacks”, “Emulators” e as mesmas palavras em outros idiomas), as pastas registradas pelos seus launchers (`D:\Epic Games`, `D:\XboxGames`...) e a sua pasta Downloads, onde mantém só as pastas que realmente contêm um jogo. Ela mostra o que encontrou e não adiciona nada sem a sua permissão.
-- **Adicionar uma pasta** acompanha uma pasta que você escolher.
+- **Adicionar uma pasta de biblioteca** serve para uma pasta com jogos instalados, **Adicionar uma pasta** para uma com saves.
 - **Gerar configurações** faz uma verificação mais completa.
 
 Se uma pasta for recusada, escolha a que contém diretamente as pastas de saves, as pastas de AppID, `steam_settings` ou as configurações do emulador. [Solução de problemas](troubleshooting.md#a-game-is-missing) lista as primeiras verificações.

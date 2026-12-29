@@ -231,9 +231,10 @@ test('the overview shows the store page, keeps store text as text and drops what
       const root = document.getElementById('root');
       window.GameOverview.show(root, window.game({ appid: '500', progress: { unlocked: 0, total: 0, percent: 0 } }), window.host());
       await window.settle();
-      return { count: root.querySelector('.game-overview-count').textContent, barHidden: root.querySelector('.game-overview-progress').hidden };
+      const button = root.querySelector('.is-achievements');
+      return { count: root.querySelector('.game-overview-count').textContent, barHidden: root.querySelector('.game-overview-progress').hidden, quiet: button.disabled && button.classList.contains('is-none') };
     });
-    assert.deepEqual(none, { count: 'No achievements', barHidden: true });
+    assert.deepEqual(none, { count: 'No achievements', barHidden: true, quiet: true });
 
     // The player's own time shows at once, before any store answered; HowLongToBeat joins it later,
     // asked with the release year, and a game played before first launches were kept dates its first unlock.
@@ -244,11 +245,12 @@ test('the overview shows the store page, keeps store text as text and drops what
       const host = window.host({
         playtime: () => ({ played: 7200, first: 0, firstUnlock: 1700000000, last: 1800000000 }),
         formatPlaytime: (seconds) => (seconds > 0 ? seconds / 3600 + ' h' : ''),
+        formatCompactPlaytime: (seconds, units) => seconds / 3600 + ' ' + units.join('+'),
         formatDay: (at) => 'day ' + at,
         loadDetails: () => Promise.resolve({ description: 'A city.', releaseDate: '2019-05-02' }),
         loadTimeToBeat: (year) => {
           asked.push(year);
-          return Promise.resolve({ main: 36000, extra: 0, complete: 72000, url: 'https://howlongtobeat.com/game/7' });
+          return Promise.resolve({ main: 18000, extra: 0, complete: 72000, url: 'https://howlongtobeat.com/game/7' });
         },
       });
       window.GameOverview.show(root, window.game({ appid: '600' }), host);
@@ -259,7 +261,7 @@ test('the overview shows the store page, keeps store text as text and drops what
       return { early, late: rows().slice(0, 5), asked, opened: window.calls.findLast((call) => call.startsWith('external:')) };
     });
     assert.deepEqual(times.early, ['Played 2 h', 'First achievement day 1700000000', 'Last played day 1800000000']);
-    assert.deepEqual(times.late, [...times.early, 'Main story 10 h', 'Completionist 20 h']);
+    assert.deepEqual(times.late, [...times.early, 'Main story 5 hours+minutes', 'Completionist 20 hours']);
     assert.deepEqual(times.asked, [2019]);
     assert.equal(times.opened, 'external:https://howlongtobeat.com/game/7');
 

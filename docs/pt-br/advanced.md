@@ -61,12 +61,13 @@ de conquistas. Desligue para um arquivo menor: a restauração não mexe nas có
 
 ## Redefinir as conquistas de um jogo {#reset-a-games-achievements}
 
-**Redefinir as conquistas…**, na página do jogo ou no menu do clique direito, bloqueia de novo todas
-as conquistas para você jogar outra vez. Elas são anunciadas como novas quando você as consegue.
+Abra o menu do jogo, pela engrenagem na página dele ou com o botão direito, e escolha **Redefinir as
+conquistas…**. Todas as conquistas voltam a ficar bloqueadas para você jogar outra vez, e são
+anunciadas como novas quando você as consegue.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Uma página de jogo com Redefinir as conquistas" loading="lazy" decoding="async"></picture><br>
-<sub>Redefinir fica ao lado do contador de conclusão na página do próprio jogo</sub>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Uma página de jogo com a engrenagem que abre o menu dele" loading="lazy" decoding="async"></picture><br>
+<sub>A engrenagem ao lado do contador de conclusão abre o menu do jogo</sub>
 </div>
 
 A confirmação lista primeiro os arquivos, e cada um é copiado para

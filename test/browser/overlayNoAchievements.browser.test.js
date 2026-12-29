@@ -11,7 +11,7 @@ const path = require('node:path');
 const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium');
 const { appDir, withoutScripts } = require('../helpers/staticApp');
 
-const SCRIPTS = ['util/intlFormat.js', 'util/rarityTiers.js', 'util/overlayUi.js', 'util/counterUnit.js', 'util/controllerLabels.js', 'view/overlay.js'];
+const SCRIPTS = ['util/intlFormat.js', 'util/rarityTiers.js', 'util/completionPercent.js', 'util/overlayUi.js', 'util/counterUnit.js', 'util/controllerLabels.js', 'view/overlay.js'];
 const achievement = (name) => ({ name, displayName: name, description: '', Achieved: false });
 
 async function openOverlayPage(browser, directory) {

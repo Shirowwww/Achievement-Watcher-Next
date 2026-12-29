@@ -211,7 +211,7 @@ Los temas de otras personas están en la [galería de temas](../gallery/themes/)
 AW Next encuentra solo la mayoría de los juegos. Si falta alguno, abre **Ajustes > Carpetas**:
 
 - **Búsqueda inteligente** busca en cada disco bibliotecas de juegos («Games», «Jeux», «Repacks», «Emulators» y las mismas palabras en otros idiomas), las carpetas que anotaron tus lanzadores (`D:\Epic Games`, `D:\XboxGames`...) y tu carpeta Descargas, donde solo conserva las carpetas que de verdad contienen un juego. Muestra lo que encontró y no añade nada sin tu permiso.
-- **Añadir una carpeta** vigila la carpeta que elijas.
+- **Añadir una carpeta de biblioteca** es para una carpeta con juegos instalados, **Añadir una carpeta** para una con partidas guardadas.
 - **Generar configuraciones** hace un análisis más completo.
 
 Si se rechaza una carpeta, elige la que contiene directamente las carpetas de partidas, las carpetas de AppID, `steam_settings` o la configuración del emulador. [Solución de problemas](troubleshooting.md#a-game-is-missing) enumera las primeras comprobaciones.

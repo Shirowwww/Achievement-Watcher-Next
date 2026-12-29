@@ -161,3 +161,14 @@ test('every t() key used in the app resolves under dialogs in every bundled loca
     }
   }
 });
+
+// The library header writes its average with this sign, every other screen through Intl.
+test('the percent sign of each language is spaced as Intl writes it', () => {
+  const { formatPercent } = require('../../app/util/intlFormat.js');
+  for (const file of fs.readdirSync(localeDir)) {
+    const written = formatPercent(5, file.replace('.json', ''));
+    if (!written.startsWith('5')) continue; // Turkish puts it first
+    const { profileChips } = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
+    assert.equal(profileChips.percentSign, written.slice(1), file);
+  }
+});

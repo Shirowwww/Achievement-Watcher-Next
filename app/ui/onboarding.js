@@ -101,11 +101,11 @@ const onboardingLibrary = require(path.join(appPath, 'util/libraryRefresh.js'));
     return localizedText() || {};
   }
 
-  // The guide's search is Settings' Find all (folders, then every game's executable after the first
+  // The guide's search is Settings' Smart Find (folders, then every game's executable after the first
   // scan), so it carries that button's name in every language.
-  function findAllLabel(t) {
+  function smartFindLabel(t) {
     const folder = window.appLocale && window.appLocale.settings && window.appLocale.settings.folder;
-    return (folder && folder.findAll) || t.smartFind;
+    return (folder && folder.smartFind) || t.smartFind;
   }
 
   function boolValue(v) {
@@ -232,7 +232,7 @@ const onboardingLibrary = require(path.join(appPath, 'util/libraryRefresh.js'));
     $('#onboard-folders-copy').text(t.foldersCopy);
     $('#onboard-detect-title').text(t.detectTitle);
     $('#onboard-add-save-dir span').text(t.addSave);
-    $('#onboard-smart-find span').text(findAllLabel(t));
+    $('#onboard-smart-find span').text(smartFindLabel(t));
     $('#onboard-add-library-dir span').text(t.addLibrary);
     $('#onboard-smart-find-hint').text(t.smartFindHint);
     $('#onboard-add-save-dir-hint').text(t.addSaveHint);
@@ -804,9 +804,9 @@ const onboardingLibrary = require(path.join(appPath, 'util/libraryRefresh.js'));
         const automatic = entry.origin === 'auto';
         const origin = $('<small>')
           .addClass(`folder-origin ${automatic ? 'auto' : 'manual'}`)
-          .attr('title', automatic ? findAllLabel(t) : t.manualSource)
+          .attr('title', automatic ? smartFindLabel(t) : t.manualSource)
           .attr('role', 'img')
-          .attr('aria-label', automatic ? findAllLabel(t) : t.manualSource)
+          .attr('aria-label', automatic ? smartFindLabel(t) : t.manualSource)
           .append($('<i>').addClass(`fas ${automatic ? 'fa-magic' : 'fa-hand-pointer'}`).attr('aria-hidden', 'true'));
         item.append(origin);
         item.append(

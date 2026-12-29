@@ -136,6 +136,7 @@ const manualUnlock = require(path.join(appPath, 'parser/manualUnlock.js'));
 const achievementSteps = require(path.join(appPath, 'parser/achievementSteps.js'));
 achievementSteps.setUserDataPath(getUserDataPath());
 const achievementStepsView = require(path.join(appPath, 'util/achievementStepsView.js'));
+const { completionPercent } = require(path.join(appPath, 'util/completionPercent.js'));
 const achievementGroups = require(path.join(appPath, 'util/achievementGroups.js'));
 const achievementPins = require(path.join(appPath, 'parser/achievementPins.js'));
 achievementPins.setUserDataPath(getUserDataPath());
@@ -1619,8 +1620,8 @@ function fillProfileStatsPlaytime(games) {
 }
 
 // Hours and minutes in the compact form, so a large total still fits the narrow tile.
-function compactPlaytime(value) {
-  return intlFormat.formatCompactDuration(value, uiLang(), { units: value < 60 ? ['seconds'] : ['hours', 'minutes'], templates: compactDurationTemplates() });
+function compactPlaytime(value, units = value < 60 ? ['seconds'] : ['hours', 'minutes']) {
+  return intlFormat.formatCompactDuration(value, uiLang(), { units, templates: compactDurationTemplates() });
 }
 
 function showProfileStatsPlaytime(seconds, played) {
@@ -1910,11 +1911,6 @@ function finiteNumber(value, fallback = 0) {
   return Number.isFinite(number) ? number : fallback;
 }
 
-function percentFromProgress(current, max) {
-  if (!Number.isFinite(max) || max <= 0) return 0;
-  return Math.max(0, Math.min(100, Math.floor((current / max) * 100)));
-}
-
 function getAchievementProgressState(achievement) {
   // Keep float counters readable without changing integers.
   const max = Math.round(Math.max(0, finiteNumber(achievement.MaxProgress ?? achievement.max_progress, 0)) * 100) / 100;
@@ -1923,7 +1919,7 @@ function getAchievementProgressState(achievement) {
   if (achieved && max > 0 && current < max) current = max;
   if (max > 0 && current > max) current = max;
   current = Math.round(current * 100) / 100;
-  const percent = percentFromProgress(current, max);
+  const percent = completionPercent(current, max);
   return {
     current,
     max,
@@ -2270,6 +2266,7 @@ function repaintAchievementSteps(game, row) {
       'data-current': progress.current,
       'data-max': progress.hasProgress ? progress.max : 0,
       'data-percent': progress.percent,
+      'data-percent-text': formatPercentValue(progress.percent),
       'data-label': counterBarLabel(progress, achievement, own.hasProgress),
     })
     .find('.meter')
@@ -6439,6 +6436,10 @@ function gamePagePlaytime(game) {
 function showGameOverview(box, game) {
   const root = document.getElementById('game-overview');
   if (!root || !window.GameOverview) return;
+  // A scan replaces tiles under an open page, and a tile out of the grid opens no menu.
+  const tile = () => (gameElements.has(String(game.appid)) ? $(gameElements.get(String(game.appid))) : box);
+  // The list's cog opens the same menu as the overview's, where Reset achievements is.
+  $('#btn-game-menu').off('click').on('click', () => tile().trigger('contextmenu'));
   const tileButton = takeListOpen(game.appid);
   const pageSetting = app.config?.achievement?.libraryGamePage !== false;
   // Settings > Appearance can turn the game page off: the game then opens on its list, as before
@@ -6459,8 +6460,6 @@ function showGameOverview(box, game) {
   const unlocked = Math.max(0, Math.floor(finiteNumber(counted.unlocked, 0)));
   const total = Math.max(Math.floor(finiteNumber(counted.total, 0)), unlocked);
   const catalogAppid = catalogAppidOf(game);
-  // A scan replaces tiles under an open page, and a tile out of the grid opens no menu.
-  const tile = () => (gameElements.has(String(game.appid)) ? $(gameElements.get(String(game.appid))) : box);
   const viewer = captureViewerStrings();
   const detailsRequest = { appid: game.appid, source: game.source, system: game.system, steamappid: game.steamappid, name: game.name, console: game.console, detailsTitle: game.detailsTitle, customTitle: gameTitle.customTitle(game), platform: game.platform };
   window.GameOverview.show(
@@ -6469,7 +6468,7 @@ function showGameOverview(box, game) {
       appid: game.appid,
       title: gameDisplayTitle(game),
       launchable: isLaunchable(game),
-      progress: { unlocked, total, percent: percentFromProgress(unlocked, total) },
+      progress: { unlocked, total, percent: completionPercent(unlocked, total) },
       links: helpLinks({ catalogAppid, name: game.name, source: game.source, manual: !!game.manual || game.source === 'Manual' }),
     },
     {
@@ -6490,6 +6489,7 @@ function showGameOverview(box, game) {
       loadTimeToBeat: (year) => ipcRenderer.invoke('get-time-to-beat', { game: detailsRequest, year }),
       playtime: () => gamePagePlaytime(game),
       formatPlaytime,
+      formatCompactPlaytime: compactPlaytime,
       // The total played and the last session follow Settings' playtime units, like the library tiles.
       formatSession: libraryPlaytime,
       formatDay: (unixSeconds) => intlFormat.formatDate(unixSeconds * 1000, uiLang(), { dateStyle: 'medium' }),
@@ -6526,8 +6526,7 @@ function updateGamePage(appid) {
 // What a tile says of a game's progress: "12 / 40" and its rounded percentage.
 function tileProgressOf(game) {
   const { total, unlocked } = countedGame(game).achievement;
-  const percent = Number(total) > 0 ? Math.round((100 * (Number(unlocked) || 0)) / Number(total)) : 0;
-  return { percent, summary: `${formatCount(unlocked)} / ${formatCount(total)}` };
+  return { percent: completionPercent(unlocked, total), summary: `${formatCount(unlocked)} / ${formatCount(total)}` };
 }
 
 function paintTileProgress(game) {
@@ -7412,7 +7411,7 @@ var app = {
             // a flat, empty 0% for that whole stretch, so keep sweeping until a game has landed.
             setSkeletonExpected(total);
             if (percent <= 0) return;
-            loadingElem.progress.removeClass('indeterminate').attr('data-percent', percent);
+            loadingElem.progress.removeClass('indeterminate').attr('data-percent', percent).attr('data-percent-text', formatPercentValue(percent));
             loadingElem.meter.css('--progress', percent + '%');
           },
           (game) => renderGame(game)
@@ -10314,7 +10313,7 @@ var app = {
           scanConfig,
           (percent) => {
             if (percent <= 0) return;
-            loadingElem.progress.removeClass('indeterminate').attr('data-percent', percent);
+            loadingElem.progress.removeClass('indeterminate').attr('data-percent', percent).attr('data-percent-text', formatPercentValue(percent));
             loadingElem.meter.css('--progress', percent + '%');
           },
           (game) => renderGame(game)
@@ -10474,7 +10473,7 @@ var app = {
       $('#achievement .wrapper > .header .stats .counter')
         .attr('data-count', unlockedCount)
         .attr('data-max', counterMax)
-        .attr('data-percent', percentFromProgress(unlockedCount, counterMax));
+        .attr('data-percent', formatPercentValue(completionPercent(unlockedCount, counterMax)));
 
       renderGameGradeBreakdown(game);
 
@@ -10618,7 +10617,7 @@ var app = {
                                 ${isRemoved ? '' : ownRowTags(game, achievement)}
                                 <div class="progressBar" data-current="${progress.current}" data-max="${progressMax}" data-percent="${
           progress.percent
-        }" data-label="${barLabel}">
+        }" data-percent-text="${escapeHtml(formatPercentValue(progress.percent))}" data-label="${barLabel}">
                                 <span class="meter" style="width:${progress.hasProgress ? progress.percent : 0}%"></span></div>
                                 ${achievementStepsView.blockHtml({
                                   steps,

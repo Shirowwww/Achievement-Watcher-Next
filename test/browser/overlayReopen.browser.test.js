@@ -47,7 +47,7 @@ test('the overlay comes back to the filter and the place it was left at', async 
       window.api = new Proxy(known, { get: (target, key) => target[key] || (() => Promise.resolve(null)) });
       window.customApi = { closeOverlay() {} };
     });
-    for (const script of ['util/intlFormat.js', 'util/rarityTiers.js', 'util/overlayUi.js', 'util/counterUnit.js', 'util/controllerLabels.js', 'view/overlay.js']) {
+    for (const script of ['util/intlFormat.js', 'util/rarityTiers.js', 'util/completionPercent.js', 'util/overlayUi.js', 'util/counterUnit.js', 'util/controllerLabels.js', 'view/overlay.js']) {
       await page.addScriptTag({ path: path.join(appDir, script) });
     }
     const seen = await page.evaluate((game) => {

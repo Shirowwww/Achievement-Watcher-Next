@@ -6,12 +6,14 @@
 // window.OverlayUi instead of using require).
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('./intlFormat.js'), require('./rarityTiers.js'));
+    module.exports = factory(require('./intlFormat.js'), require('./rarityTiers.js'), require('./completionPercent.js'));
   } else {
-    root.OverlayUi = factory(root.IntlFormat, root.RarityTiers);
+    root.OverlayUi = factory(root.IntlFormat, root.RarityTiers, root.CompletionPercent);
   }
-})(typeof self !== 'undefined' ? self : this, function (intlFormat, rarityTiers) {
+})(typeof self !== 'undefined' ? self : this, function (intlFormat, rarityTiers, completion) {
   'use strict';
+
+  const { completionPercent } = completion;
 
   const HIDDEN_FALLBACK = 'Hidden';
   const NA_FALLBACK = 'N/A';
@@ -83,7 +85,7 @@
       return { hasProgress: false, current: 0, max, percent: 0 };
     }
     const current = a.Achieved ? max : Math.max(0, Math.min(max, hasCurrent ? raw : 0));
-    return { hasProgress: true, current, max, percent: max > 0 ? Math.round((current / max) * 100) : 0 };
+    return { hasProgress: true, current, max, percent: completionPercent(current, max) };
   }
 
   // Community rarity when the source provides it (Epic/GOG official schemas,
@@ -212,7 +214,7 @@
       unlocked,
       locked: total - unlocked,
       progress,
-      percent: total > 0 ? Math.round((unlocked / total) * 100) : 0,
+      percent: completionPercent(unlocked, total),
     };
   }
 

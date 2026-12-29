@@ -283,12 +283,13 @@
     ].filter(([, value]) => value);
   }
 
-  // HowLongToBeat's three times, each opening the game's page there. Long games read in hours alone.
+  // HowLongToBeat's three times, each opening the game's page there: short forms, so label and time
+  // share a line in every language, and hours alone from ten hours up.
   function timeToBeatRows() {
-    const { t, formatPlaytime } = state.host;
+    const { t, formatCompactPlaytime } = state.host;
     const times = state.timeToBeat;
     if (!times) return [];
-    const duration = (seconds) => formatPlaytime(seconds, { units: seconds >= 10 * 3600 ? ['hours'] : ['hours', 'minutes'] });
+    const duration = (seconds) => (seconds > 0 ? formatCompactPlaytime(seconds, seconds >= 10 * 3600 ? ['hours'] : ['hours', 'minutes']) : '');
     return [
       [t('game-page-hltb-main', 'Main story', 'Histoire principale'), duration(times.main), times.url],
       [t('game-page-hltb-extra', 'Main + extras', 'Histoire + extras'), duration(times.extra), times.url],
@@ -346,6 +347,9 @@
       : t('game-page-achievements', 'Achievements {unlocked} / {total}', 'Succès {unlocked} / {total}', progress);
     const bar = node.querySelector('.game-overview-progress');
     bar.hidden = none;
+    // Nothing to open behind it: a quiet note, not the page's main button.
+    node.disabled = none;
+    node.classList.toggle('is-none', none);
     bar.style.setProperty('--p', `${progress.percent}%`);
   }
 

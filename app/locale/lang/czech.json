@@ -6,7 +6,7 @@
     "achievements": "Úspěchy",
     "games": "Hry",
     "perfectGames": "Dokončené hry",
-    "percentSign": "%"
+    "percentSign": " %"
   },
   "emptyList": "Zatím žádné hry",
   "emptyListHint": "AW Next umí na tomto PC vyhledat vaše hry a jejich soubory úspěchů. Složku můžete přidat i sami.",
@@ -1718,7 +1718,7 @@
       "headline": "Kde hledat soubory úspěchů",
       "default": "Automaticky kontrolované složky",
       "defaultInfo": "AW Next tyto složky emulátorů už sleduje sám. Nemusíte tu nic přidávat ani měnit.",
-      "custom": "Vaše složky",
+      "custom": "Složky uložených pozic",
       "addInfo": [
         "Vyberte složku, ve které hra nebo emulátor ukládá soubory úspěchů.",
         "Pro ALI213, Hoodlum, TENOKE, UniverseLAN, RPCS3 vyberte složku, ve které se nachází soubor",
@@ -1726,9 +1726,7 @@
       ],
       "add": "Přidat složku",
       "smartFind": "Chytré hledání",
-      "smartFindHelp": "najde saves/konfigy + knihovny",
-      "findAll": "Najít vše",
-      "findAllHelp": "složky + spustitelný soubor každé hry",
+      "smartFindHelp": "Prohledá vaše disky a spouštěče a najde vaše hry, jejich uložené pozice a spustitelné soubory",
       "library": "Složky knihovny",
       "libraryInfo": [
         "Vyberte složku obsahující mnoho instalačních složek her (např. D:\\Games, E:\\SteamLibrary).",
@@ -2443,6 +2441,10 @@
     "steam-guard-retry": "Tento kód nefungoval. Zadej nejnovější.",
     "steam-guard-note": "Steam to vyžaduje, protože se nástroje emulátoru přihlašují, aby získaly data o úspěších. Kód se odesílá jen Steamu a Zrušit tento krok přeskočí.",
     "cancel": "Zrušit",
+    "settings-unsaved-title": "Uložit změny?",
+    "settings-unsaved-text": "Některé změny v Nastavení ještě nejsou uložené.",
+    "settings-unsaved-discard": "Neukládat",
+    "settings-unsaved-save": "Uložit",
     "close": "Zavřít",
     "confirm": "Potvrdit",
     "ubisoft-game-no-achievements-found": "Hra Ubisoft - nebyly nalezeny žádné úspěchy",

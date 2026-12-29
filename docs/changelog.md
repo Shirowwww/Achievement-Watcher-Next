@@ -127,7 +127,11 @@ renamed in 3.9.0 and the history is kept under one file.
   to the SumoNoir achievements mod now show in AW Next.
 - **More GTA VI launchers.** TEQUILA, portable copies of the VODKA launchers and Larp More Better unzipped
   anywhere are found with the data folder you gave them. A mods folder you chose in their settings counts
-  too, and on Linux so do the settings and Wine or Proton prefixes of VODKA's own launcher.
+  too, and on Linux so do the settings and Wine or Proton prefixes of VODKA's own launcher. Clancy, jaxe,
+  VODKA Continued and what the XSEmu launcher installs are found as well, with the default save folders of
+  Clancy, jaxe, Darner and GIMZZY's LARP.
+- **GTA VI on PengVIn (Linux and Steam Deck).** The game shows up with its achievements, dates, progress and
+  playtime, and new unlocks pop, with no mod needed. If you also use Meritline there, it stays one card.
 - **A way back from a failed update on Linux.** The version you have is kept until the new one has started.
   If the new one cannot be installed or crashes at startup, the previous one comes back on its own.
 - **Game Health spots two setups that record nothing.** A GOG game set up with a Steam emulator no longer
@@ -148,6 +152,23 @@ renamed in 3.9.0 and the history is kept under one file.
 - **The preset preview shows the preset you mean.** Settings > Notification presets opens on the preset in
   use, and picking one under Position per preset shows it in the preview and with the Preview button. A
   design with unsaved changes stays in place.
+
+### Improved
+
+- **Settings no longer drops your changes in silence.** Closing the window by a click beside it, with changes
+  not saved yet, asks whether to save them, drop them or stay. The bottom of the window says when there are some.
+- **A clearer Folders tab.** Smart Find comes first and says what it looks for. Library folders and save
+  folders each have their own card, with their list and their own button.
+- **The same percentage everywhere.** The library, the game page, the overlay, the steps and Playnite (extension
+  1.3.6) round it the same way: 100% only once everything is unlocked, never 0% after a first unlock.
+- **A game without achievements says so quietly.** Its page shows "No achievements" in place of a large blue
+  button that opened an empty list, Game Health no longer calls it ready, and its icon is easier to see. With
+  the game page turned off, the empty search, filters and "0 / 0" are gone too.
+- **Resetting a game's achievements is in its menu.** The red button above the list is gone: the gear next to
+  it opens the game's right-click menu, where it still asks first.
+- **Easier to read.** Nothing is cut off in the preset editor on a small window, the durations from
+  HowLongToBeat line up, Play is readable with the Light theme, and on a narrow window the buttons above the
+  achievements move to the next line together.
 
 ### Fixed
 
@@ -375,6 +396,9 @@ renamed in 3.9.0 and the history is kept under one file.
   processor, and AW Next took the ARM one, which no usual PC can start. It now takes yours, and replaces a
   wrong one already downloaded. When GitHub cannot be reached, the version already there is used, and the
   message names GitHub instead of a failed Steam sign-in.
+- **Advanced steam_settings that ended on "Steam is down" or no answer.** Steam's servers stopped answering the
+  way older releases of the generator connect: AW Next now takes the newer one at once instead of within a week.
+  Without a Steam account it finishes in a few seconds, where every game used to wait and then fail.
 - **Achievement texts stuck in English.** When Steam was out of reach the first time a game was read, its
   English texts stayed for good, in the library and in the files written for the emulator. Steam's own text
   in your language now replaces them.

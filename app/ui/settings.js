@@ -28,6 +28,7 @@ const emulatorFixEligibility = require(path.join(appPath, 'util/emulatorFixEligi
 const { panelToClose } = require(path.join(appPath, 'util/panelEscape.js'));
 const { focusTrapTarget, openPrompt, strayEscapeTarget } = require(path.join(appPath, 'util/panelFocus.js'));
 const { t } = require(path.join(appPath, 'locale/t.js'));
+const { askUnsavedSettings } = require(path.join(appPath, 'ui/unsavedSettingsDialog.js'));
 const { writeFailureText } = require(path.join(appPath, 'util/writeFailure.js'));
 const { labelledOption, emptyOption } = require(path.join(appPath, 'locale/labels.js'));
 const { steppedIndex } = require(path.join(appPath, 'util/selectStep.js'));
@@ -703,7 +704,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       renderSaveState();
     }
     $('#settings').on('change.dirty input.dirty', '.content :input', markSettingsDirty);
-    $('#settings').on('click.dirty', '.content button, .content .btn', markSettingsDirty);
+    // The folder rows' own controls are plain list items.
+    $('#settings').on('click.dirty', '.content button, .content .btn, #dirlist .controls li, #libdirlist .controls li', markSettingsDirty);
 
     window.flashSettingsSaved = function () {
       const box = $('#settings-save-state').addClass('is-flash');
@@ -1517,8 +1519,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         themePreviewOpen: $('#theme-preview').is(':visible'),
       });
       if (panel === 'theme-preview') return void closeThemePreview();
-      const cancel = panel === 'game-config' ? $('#btn-game-config-cancel') : panel === 'settings' ? $('#btn-settings-cancel') : null;
-      // Cancel locks itself while it fades the panel out; a second Escape must not start it again.
+      // Settings closes like a click beside it, which asks about unsaved edits first.
+      const cancel = panel === 'game-config' ? $('#btn-game-config-cancel') : panel === 'settings' ? $('#settings .overlay') : null;
+      // The button locks itself while it fades the panel out; a second Escape must not start it again.
       if (cancel && cancel.css('pointer-events') !== 'none') cancel.trigger('click');
     });
 
@@ -1548,6 +1551,19 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     // From OK until the panel is closed: Cancel has nothing left to undo, a second OK nothing to add.
     let settingsSaving = false;
+
+    // Bound first: a click beside the panel (or Escape, Back, the gamepad's B, sent here) asks before
+    // it drops edits. The Cancel button says what it does, so it is not asked again.
+    let askingUnsaved = false;
+    $('#settings .overlay').on('click', async function (event) {
+      if (!settingsDirty || settingsSaving) return;
+      event.stopImmediatePropagation();
+      if (askingUnsaved) return;
+      askingUnsaved = true;
+      const answer = await askUnsavedSettings();
+      askingUnsaved = false;
+      if (answer) $(answer === 'save' ? '#btn-settings-save' : '#btn-settings-cancel').trigger('click');
+    });
 
     $('#btn-settings-cancel, #settings .overlay').click(function () {
       if (settingsSaving) return;
@@ -5307,7 +5323,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       return added;
     }
 
-    // Find all runs in three steps; the bar says which one, since the drive search gives no count.
+    // Smart Find runs in three steps; the bar says which one, since the drive search gives no count.
     function showFolderStep(step) {
       const bar = $('#folder-action-progress');
       if (!step) {
@@ -5335,9 +5351,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       });
     }
 
-    // Smart Find and Find all share the busy state, the result line and the error dialog.
+    // The search's busy state, its result line and its error dialog.
     async function runFolderAction(work) {
-      const controls = $('#smartFind, #findAllExe, #addCustomDir, #btn-settings-save');
+      const controls = $('#smartFind, #addCustomDir, #addLibraryDir, #btn-settings-save');
       controls.css('pointer-events', 'none');
       $('#wrap-dirlist .loading-overlay').show();
       showFolderResult(localeText('onboarding.smartRunning'));
@@ -5359,12 +5375,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#wrap-dirlist .loading-overlay').hide();
     }
 
+    // The folders on the drives and in the launchers, then the executable of every game that has none.
     $('#smartFind').click(function () {
-      return runFolderAction(async () => `${localeText('onboarding.smartDone')} (${await smartFindFolders()})`);
-    });
-
-    // Find all: the folders Smart Find detects, then the executable of every game that has none.
-    $('#findAllExe').click(function () {
       return runFolderAction(async () => {
         showFolderStep(1);
         const folders = await smartFindFolders();

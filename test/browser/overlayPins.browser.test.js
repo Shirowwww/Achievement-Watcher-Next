@@ -58,7 +58,7 @@ test('pinned achievements lead the overlay list and can be pinned from it', asyn
       window.api = new Proxy(known, { get: (target, key) => target[key] || (() => Promise.resolve(null)) });
       window.customApi = { closeOverlay() {} };
     });
-    for (const script of ['util/intlFormat.js', 'util/rarityTiers.js', 'util/overlayUi.js', 'util/counterUnit.js', 'util/controllerLabels.js', 'view/overlay.js']) {
+    for (const script of ['util/intlFormat.js', 'util/rarityTiers.js', 'util/completionPercent.js', 'util/overlayUi.js', 'util/counterUnit.js', 'util/controllerLabels.js', 'view/overlay.js']) {
       await page.addScriptTag({ path: path.join(appDir, script) });
     }
     await page.evaluate((game) => {
@@ -136,7 +136,7 @@ test('the keyboard and the pad stay where they were when the overlay list is dra
         await new Promise((resolve) => setTimeout(resolve, 200));
       };
     });
-    for (const script of ['util/intlFormat.js', 'util/rarityTiers.js', 'util/overlayUi.js', 'util/counterUnit.js', 'util/controllerLabels.js', 'view/overlay.js']) {
+    for (const script of ['util/intlFormat.js', 'util/rarityTiers.js', 'util/completionPercent.js', 'util/overlayUi.js', 'util/counterUnit.js', 'util/controllerLabels.js', 'view/overlay.js']) {
       await page.addScriptTag({ path: path.join(appDir, script) });
     }
     const seen = await page.evaluate(async (game) => {
