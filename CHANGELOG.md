@@ -508,7 +508,8 @@ renamed in 3.9.0 and the history is kept under one file.
   games with a trademark sign, and no longer stops at a wrong date. Undoing a theme conversion done twice
   gives the original theme back. The Decky list fills in when AW Next starts after the panel.
   The connection they use comes back once its port is free.
-- **The overlay no longer flashes a cut-off piece of itself as it opens** on Windows.
+- **The overlay no longer flashes a cut-off piece of itself as it opens** on Windows, and it now fades out
+  when it closes.
 
 ### Performance
 

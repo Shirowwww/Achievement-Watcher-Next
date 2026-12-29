@@ -4,6 +4,8 @@
 const PAINT_TIMEOUT_MS = 500;
 // Measured: right after the two frames the lower half can still be missing, two frames later never.
 const SETTLE_MS = 34;
+const FADE_MS = 120;
+const FADE_STEP_MS = 15;
 const TWO_FRAMES = 'new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -29,4 +31,33 @@ async function showPainted(win, show, { platform = process.platform, timeoutMs =
   }
 }
 
-module.exports = { showPainted };
+// Windows fades a shown window in but cuts a hidden one. `hide` runs once, at the end of the fade or
+// when the returned function is called, for a window needed again before that.
+function fadeOut(win, hide, { platform = process.platform, animated = true, durationMs = FADE_MS } = {}) {
+  let timer = null;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    clearInterval(timer);
+    if (win.isDestroyed()) return;
+    hide();
+    if (platform === 'win32') win.setOpacity(1);
+  };
+  // An opening still waiting for its page must not make the window visible again.
+  latest.set(win, {});
+  if (platform !== 'win32' || !animated) {
+    finish();
+    return finish;
+  }
+  const from = win.getOpacity();
+  const start = performance.now();
+  timer = setInterval(() => {
+    const left = 1 - (performance.now() - start) / durationMs;
+    if (left <= 0 || win.isDestroyed()) finish();
+    else win.setOpacity(from * left);
+  }, FADE_STEP_MS);
+  return finish;
+}
+
+module.exports = { showPainted, fadeOut };

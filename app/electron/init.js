@@ -5228,6 +5228,7 @@ async function resolveOverlayFallbackAppid() {
 // The overlay is kept alive (hidden) between opens so toggling it is nearly instant.
 // "Closing" therefore means hiding; the BrowserWindow itself is only destroyed on app quit,
 // a crash, or an explicit recreate (e.g. the overlay HTML changed in dev).
+let finishOverlayFade = () => {}; // ends the fade of the last close at once
 function hideOverlayWindow(reason = 'close') {
   if (!overlayWindow || overlayWindow.isDestroyed()) return;
   const wasVisible = overlayVisible;
@@ -5240,13 +5241,17 @@ function hideOverlayWindow(reason = 'close') {
   try {
     overlayWindow.webContents.send('overlay-visibility', false);
   } catch {}
-  try {
-    // Drop the loaded achievement DOM while hidden so the reused window stays light.
-    overlayWindow.webContents.send('show-overlay', null);
-  } catch {}
-  try {
-    overlayWindow.hide();
-  } catch {}
+  const win = overlayWindow;
+  finishOverlayFade();
+  finishOverlayFade = require('./overlayReveal.js').fadeOut(
+    win,
+    () => {
+      // Drop the loaded achievement DOM while hidden so the reused window stays light.
+      win.webContents.send('show-overlay', null);
+      win.hide();
+    },
+    { animated: wasVisible && reason !== 'reopen' && require('electron').systemPreferences.getAnimationSettings().shouldRenderRichAnimation }
+  );
   if (overlayWarmupTimer) clearTimeout(overlayWarmupTimer);
   overlayWarmupTimer = setTimeout(() => {
     overlayWarmupTimer = null;
@@ -5294,6 +5299,7 @@ function showOverlayAfterLoad(info) {
     clearTimeout(overlayWarmupTimer);
     overlayWarmupTimer = null;
   }
+  finishOverlayFade();
   sendOverlayPayloads(info);
   try {
     overlayWindow.webContents.send('overlay-visibility', true);
