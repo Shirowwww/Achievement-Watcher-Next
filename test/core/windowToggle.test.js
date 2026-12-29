@@ -30,7 +30,7 @@ class FakeWindow extends EventEmitter {
 
 function harness(options) {
   const win = new FakeWindow(options);
-  return { win, toggle: createWindowToggle({ current: () => win, open: () => win.open(), hide: () => win.hide() }) };
+  return { win, toggle: createWindowToggle({ current: () => win, open: () => win.open(), hide: () => win.hide(), covered: () => win.covered }) };
 }
 
 test('the first press shows the window and the next one hides it', () => {
@@ -53,6 +53,18 @@ test('a window Windows refused the focus to ends on top, and still hides on the 
   const { win, toggle } = harness({ focusAllowed: false });
   toggle();
   assert.deepEqual(win.onTop, [true, false]);
+  toggle();
+  assert.equal(win.visible, false);
+});
+
+test('a window raised without the focus then covered by the game comes back on the next press', () => {
+  const { win, toggle } = harness({ focusAllowed: false });
+  toggle();
+  win.covered = true;
+  toggle();
+  assert.equal(win.visible, true);
+  assert.deepEqual(win.onTop, [true, false, true, false]);
+  win.covered = false;
   toggle();
   assert.equal(win.visible, false);
 });

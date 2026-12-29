@@ -5147,6 +5147,8 @@ const toggleMainWindow = mainWindowSurface.createWindowToggle({
   current: () => MainWin,
   open: () => createMainWindow(),
   hide: (win) => hideMainWindowToTray(win),
+  covered: (win) => zOrderProbe().behindForeground(win.getNativeWindowHandle()),
+  log: (what) => debug.log(`[MainWindow] shortcut -> ${what}`),
 });
 
 function onWindowHotkey() {
@@ -5315,10 +5317,13 @@ const OVERLAY_RECHECK_MS = 2000;
 let overlayZOrderProbe = null;
 // The overlay window already shown once: a later show of the same window is a reuse.
 let overlayShownWindow = null;
+function zOrderProbe() {
+  if (!overlayZOrderProbe) overlayZOrderProbe = require('../util/overlayZOrder.js').createZOrderProbe({ koffiPath: path.join(watchdogDir(), 'node_modules', 'koffi') });
+  return overlayZOrderProbe;
+}
 function overlayZOrderText(win) {
   if (process.platform !== 'win32') return '';
-  if (!overlayZOrderProbe) overlayZOrderProbe = require('../util/overlayZOrder.js').createZOrderProbe({ koffiPath: path.join(watchdogDir(), 'node_modules', 'koffi') });
-  const text = overlayZOrderProbe(win.getNativeWindowHandle());
+  const text = zOrderProbe()(win.getNativeWindowHandle());
   return text ? ` z: ${text}` : '';
 }
 function logOverlayShown() {

@@ -73,7 +73,8 @@ function label(api, hwnd) {
 */
 function createZOrderProbe({ koffiPath = path.join(__dirname, '..', '..', 'watchdog', 'node_modules', 'koffi'), api = null } = {}) {
   let user32 = api;
-  return (handleBuffer) => {
+
+  function read(handleBuffer) {
     if (process.platform !== 'win32' && !api) return null;
     try {
       if (!user32) user32 = loadUser32(koffiPath);
@@ -88,6 +89,17 @@ function createZOrderProbe({ koffiPath = path.join(__dirname, '..', '..', 'watch
         if (foreground && sameWindow(user32, h, foreground)) foregroundAbove = true;
         above.push(label(user32, h));
       }
+      return { me, foreground, above, foregroundAbove };
+    } catch {
+      return null;
+    }
+  }
+
+  function probe(handleBuffer) {
+    const seen = read(handleBuffer);
+    if (!seen) return null;
+    const { me, foreground, above, foregroundAbove } = seen;
+    try {
       const listed = above.slice(0, MAX_LISTED).join(' | ') || 'none';
       const more = above.length > MAX_LISTED ? ` (+${above.length - MAX_LISTED})` : '';
       const fg = foreground ? (sameWindow(user32, foreground, me) ? 'the overlay' : label(user32, foreground)) : 'none';
@@ -95,7 +107,11 @@ function createZOrderProbe({ koffiPath = path.join(__dirname, '..', '..', 'watch
     } catch {
       return null;
     }
-  };
+  }
+
+  // Whether the window in use is drawn over this one; false when it cannot tell.
+  probe.behindForeground = (handleBuffer) => Boolean(read(handleBuffer)?.foregroundAbove);
+  return probe;
 }
 
 // koffi hands back a fresh pointer object per call, so two handles compare by address.

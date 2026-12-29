@@ -33,22 +33,27 @@ function surface(win, { inactive = false, workAreaFor = null } = {}) {
 
 /*
   One press shows the window, the next hides it. Windows may refuse the focus to a window raised
-  from a gamepad, so one this toggle raised counts as in front until it is hidden or loses the focus.
+  from a gamepad, so one this toggle raised counts as in front until it is hidden, loses the focus or
+  is `covered` by the window in use: a game clicked again never takes a focus this one did not have.
 */
-function createWindowToggle({ current, open, hide }) {
+function createWindowToggle({ current, open, hide, covered = () => false, log = () => {} }) {
   let raised = null;
 
   return function toggle() {
     const win = current();
     const usable = win && !win.isDestroyed();
-    if (usable && win.isVisible() && !win.isMinimized() && (win.isFocused() || raised === win)) {
+    if (usable && win.isVisible() && !win.isMinimized() && (win.isFocused() || (raised === win && !covered(win)))) {
       raised = null;
+      log('hidden');
       hide(win);
       return;
     }
     open();
     const shown = current();
-    if (!shown || shown.isDestroyed()) return;
+    if (!shown || shown.isDestroyed()) {
+      log('opening');
+      return;
+    }
     raised = shown;
     const forget = () => {
       if (raised === shown) raised = null;
@@ -57,10 +62,12 @@ function createWindowToggle({ current, open, hide }) {
     };
     shown.on('blur', forget);
     shown.on('hide', forget);
-    if (!shown.isVisible() || shown.isFocused()) return;
-    // Above the others for a moment is enough to end on top without the focus.
-    shown.setAlwaysOnTop(true);
-    shown.setAlwaysOnTop(false);
+    if (shown.isVisible() && !shown.isFocused()) {
+      // Above the others for a moment is enough to end on top without the focus.
+      shown.setAlwaysOnTop(true);
+      shown.setAlwaysOnTop(false);
+    }
+    log(`shown: visible=${shown.isVisible()} focused=${shown.isFocused()} covered=${covered(shown)}`);
   };
 }
 
