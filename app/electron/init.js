@@ -5298,14 +5298,19 @@ function showOverlayAfterLoad(info) {
   try {
     overlayWindow.webContents.send('overlay-visibility', true);
   } catch {}
-  if ((configJS && configJS.controller && configJS.controller.focusOverlay) === true) {
-    overlayWindow.show();
-    overlayWindow.focus();
-  } else {
-    overlayWindow.showInactive();
-  }
-  // A game that made itself topmost since the last open stays above a window shown again in place.
-  if (process.platform === 'win32') overlayWindow.moveTop();
+  const raise = () => {
+    if ((configJS && configJS.controller && configJS.controller.focusOverlay) === true) {
+      overlayWindow.show();
+      overlayWindow.focus();
+    } else {
+      overlayWindow.showInactive();
+    }
+    // A game that made itself topmost since the last open stays above a window shown again in place.
+    if (process.platform === 'win32') overlayWindow.moveTop();
+  };
+  require('./overlayReveal.js')
+    .showPainted(overlayWindow, raise)
+    .catch((err) => debug.log(`[overlay] could not be revealed: ${err.message || err}`));
   registerOverlayShortcuts();
   notifyMonitorOverlayState(true);
   logOverlayShown();
