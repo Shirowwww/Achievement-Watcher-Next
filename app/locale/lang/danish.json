@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "Vibration i controller",
-          "description": "Får den første controller til at vibrere, når en præstation låses op"
+          "description": "Får alle tilsluttede controllere til at vibrere, når en præstation låses op"
         },
         "notifyOnProgress": {
           "name": "Fremskridtsnotifikationer",

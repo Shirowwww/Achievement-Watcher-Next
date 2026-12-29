@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "Vibration de la manette",
-          "description": "Faire vibrer la première manette lorsqu’un succès est débloqué"
+          "description": "Faire vibrer toutes les manettes connectées lorsqu’un succès est débloqué"
         },
         "notifyOnProgress": {
           "name": "Notifications de progression",

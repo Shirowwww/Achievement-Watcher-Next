@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "Vibrasjon i kontrolleren",
-          "description": "Får den første kontrolleren til å vibrere når du låser opp en prestasjon"
+          "description": "Får alle tilkoblede kontrollere til å vibrere når du låser opp en prestasjon"
         },
         "notifyOnProgress": {
           "name": "Fremgangsvarsler",

@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "Vibrace ovladače",
-          "description": "Při odemčení úspěchu rozvibruje první ovladač"
+          "description": "Při odemčení úspěchu rozvibruje všechny připojené ovladače"
         },
         "notifyOnProgress": {
           "name": "Oznámení o postupu",

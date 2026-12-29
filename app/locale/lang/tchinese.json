@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "遊戲手把震動",
-          "description": "解鎖成就時讓第一支控制器震動"
+          "description": "解鎖成就時讓所有已連接的控制器震動"
         },
         "notifyOnProgress": {
           "name": "進度通知",

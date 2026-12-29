@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "Controller-Vibration",
-          "description": "Lässt den ersten Controller bei einer Erfolgsfreischaltung vibrieren"
+          "description": "Lässt alle verbundenen Controller bei einer Erfolgsfreischaltung vibrieren"
         },
         "notifyOnProgress": {
           "name": "Fortschrittsbenachrichtigungen",

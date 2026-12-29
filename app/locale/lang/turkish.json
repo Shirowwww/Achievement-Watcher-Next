@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "Kumanda titreşimi",
-          "description": "Bir başarım açıldığında ilk kumandayı titretir"
+          "description": "Bir başarım açıldığında bağlı tüm kumandaları titretir"
         },
         "notifyOnProgress": {
           "name": "İlerleme bildirimleri",

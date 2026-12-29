@@ -236,7 +236,7 @@ function testSound(message, options) {
   return { soundFile, volume: notificationSound.profileVolume(overlay, context) };
 }
 
-async function runTest(kind, { rumble = true, game = null } = {}) {
+async function runTest(kind, { game = null } = {}) {
   const options = await settings.load(cfg_file);
   const [message, toastOptions] = testMessageAndOptions(kind, options, game);
   broadcastTest(message, options);
@@ -281,9 +281,13 @@ async function runTest(kind, { rumble = true, game = null } = {}) {
     }
   }
 
-  if (rumble && options.notification.rumble) {
-    vibratePad().catch(() => {});
-  }
+  vibrateAsUnlock(kind, options);
+}
+
+// Progress and playtime never vibrate, live or in a test.
+function vibrateAsUnlock(kind, options) {
+  if (kind === 'progress' || kind === 'playtime' || !options.notification?.rumble) return;
+  module.exports.vibratePad().catch((err) => require('./util/log.js').log(`[rumble] test: ${err && (err.message || err)}`));
 }
 
 /*
@@ -300,17 +304,14 @@ function broadcastTest(message, options) {
 }
 
 /*
-  A test that only reaches the feed.
-
-  Settings draws its overlay preview in the app's own main process, so that button never enters
-  runTest() and nothing would reach the OBS browser source - the very transport the user is trying
-  to check. This builds the same payload runTest() would and broadcasts it alone: no toast, no
-  second popup, just the event the feed carries.
+  The Watchdog's part of a test whose popup the app draws itself: the same sample on the feed, for
+  the OBS browser source, and the pad's vibration. No toast and no second popup.
 */
-async function broadcastOnly(kind, { game = null } = {}) {
+async function besidePopup(kind, { game = null } = {}) {
   const options = await settings.load(cfg_file);
   const [message] = testMessageAndOptions(kind, options, game);
   broadcastTest(message, options);
+  vibrateAsUnlock(kind, options);
 }
 
 // `game` is optional and lets a test fired from one game's panel carry that game's name and artwork.
@@ -319,10 +320,11 @@ module.exports.rare = (game) => runTest('rare', { game });
 module.exports.bronze = (game) => runTest('bronze', { game });
 module.exports.silver = (game) => runTest('silver', { game });
 module.exports.gold = (game) => runTest('gold', { game });
-module.exports.progress = (game) => runTest('progress', { rumble: false, game });
-module.exports.playtime = (game) => runTest('playtime', { rumble: false, game });
+module.exports.progress = (game) => runTest('progress', { game });
+module.exports.playtime = (game) => runTest('playtime', { game });
 module.exports.platinum = (game) => runTest('platinum', { game });
-module.exports.broadcastOnly = broadcastOnly;
+module.exports.besidePopup = besidePopup;
+module.exports.vibratePad = vibratePad;
 module.exports.prepare = prepare;
 module.exports.applyToastAppSettings = applyToastAppSettings;
 module.exports.testSound = testSound;

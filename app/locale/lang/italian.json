@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "Vibrazione del gamepad",
-          "description": "Fa vibrare il primo controller quando si sblocca un obiettivo"
+          "description": "Fa vibrare tutti i controller collegati quando si sblocca un obiettivo"
         },
         "notifyOnProgress": {
           "name": "Notifiche di avanzamento",

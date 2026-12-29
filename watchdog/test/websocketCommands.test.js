@@ -23,7 +23,7 @@ const runner = (kind) => async (game) => {
 };
 const tests = {
   ...Object.fromEntries(['toast', 'bronze', 'silver', 'gold', 'rare', 'progress', 'playtime', 'platinum'].map((kind) => [kind, runner(kind)])),
-  broadcastOnly: async (kind, { game }) => ran.push(['feed', kind, game]),
+  besidePopup: async (kind, { game }) => ran.push(['feed', kind, game]),
   prepare: async () => ran.push(['prepare']),
 };
 
@@ -68,10 +68,10 @@ test('the previewed game goes with the test, and only as an object', async () =>
   assert.deepEqual(ran, [['rare', null]]);
 });
 
-test('broadcast-test reaches the feed alone, an unknown kind as the plain unlock', async () => {
+test('broadcast-test runs what goes with a popup, an unknown kind as the plain unlock', async () => {
   assert.deepEqual(await ask({ cmd: 'broadcast-test', kind: 'platinum' }), { cmd: 'broadcast-test', success: true });
   assert.deepEqual(ran, [['feed', 'platinum', null]]);
-  await ask({ cmd: 'broadcast-test', kind: 'broadcastOnly', game: { appid: 1 } });
+  await ask({ cmd: 'broadcast-test', kind: 'besidePopup', game: { appid: 1 } });
   assert.deepEqual(ran, [['feed', 'toast', { appid: 1 }]]);
 });
 

@@ -4,8 +4,8 @@
   Settings draws its overlay preview in the app's own main process, so pressing Test in any mode but
   "Windows notification" never entered the Watchdog at all - and the OBS browser source, which
   renders whatever the notification feed carries, stayed empty for exactly the button a user presses
-  to find out whether it works. `broadcast-test` is the missing half: the same sample payload, put
-  on the feed and nowhere else.
+  to find out whether it works. `broadcast-test` is the missing half: the same sample payload on the
+  feed, and the vibration a real unlock gives.
 */
 
 const assert = require('node:assert/strict');
@@ -22,6 +22,8 @@ fs.mkdirSync(path.join(process.env.AW_USER_DATA, 'cfg'), { recursive: true });
 const websocket = require('../websocket.js');
 const notificationTest = require('../notification-test.js');
 const { feedPayload } = require('../notification/feed.js');
+// A pad left connected to the machine running the tests stays still.
+notificationTest.vibratePad = async () => {};
 
 function captureBroadcast(run) {
   const original = websocket.broadcast;
@@ -36,7 +38,7 @@ function captureBroadcast(run) {
 }
 
 test('a preview that the app renders itself still reaches the notification feed', async () => {
-  const seen = await captureBroadcast(() => notificationTest.broadcastOnly('rare'));
+  const seen = await captureBroadcast(() => notificationTest.besidePopup('rare'));
 
   assert.equal(seen.length, 1, 'one press is one event on the feed, never two');
   const [message] = seen;
@@ -54,13 +56,30 @@ test('each kind of test puts its own kind on the feed', async () => {
     ['playtime', 'playtime'],
     ['platinum', 'platinum'],
   ]) {
-    const [message] = await captureBroadcast(() => notificationTest.broadcastOnly(kind));
+    const [message] = await captureBroadcast(() => notificationTest.besidePopup(kind));
     assert.equal(message.notificationType, expected, `${kind} must announce itself as ${expected}`);
   }
 
   // Playtime is the one that must never make a sound, on any transport.
-  const [playtime] = await captureBroadcast(() => notificationTest.broadcastOnly('playtime'));
+  const [playtime] = await captureBroadcast(() => notificationTest.besidePopup('playtime'));
   assert.equal(playtime.silent, true);
+});
+
+test('a test beside a popup vibrates the pad as a real unlock would', async (t) => {
+  const pad = t.mock.method(notificationTest, 'vibratePad', async () => {});
+  for (const kind of ['toast', 'bronze', 'rare', 'platinum']) await captureBroadcast(() => notificationTest.besidePopup(kind));
+  assert.equal(pad.mock.callCount(), 4);
+  for (const kind of ['progress', 'playtime']) await captureBroadcast(() => notificationTest.besidePopup(kind));
+  assert.equal(pad.mock.callCount(), 4, 'progress and playtime never vibrate');
+
+  const settings = require('../settings.js');
+  const load = settings.load;
+  t.mock.method(settings, 'load', async (...args) => {
+    const options = await load(...args);
+    return { ...options, notification: { ...options.notification, rumble: false } };
+  });
+  await captureBroadcast(() => notificationTest.besidePopup('toast'));
+  assert.equal(pad.mock.callCount(), 4, 'nor does anything once vibration is off');
 });
 
 test('a Windows notification test plays at the volume of its tier or kind', () => {
@@ -93,13 +112,13 @@ test('a bronze, silver or gold test takes the sound and the volume of its tier, 
 
 test('a test fired from one game carries that game, not the sample', async () => {
   const game = { appid: 480, name: 'Spacewar', icon: 'https://example.invalid/spacewar.jpg' };
-  const [message] = await captureBroadcast(() => notificationTest.broadcastOnly('toast', { game }));
+  const [message] = await captureBroadcast(() => notificationTest.besidePopup('toast', { game }));
   assert.equal(message.appID, 480);
   assert.equal(message.game, 'Spacewar');
 });
 
 test('a test and a real unlock share one payload, the test only marked as such', async () => {
-  const [message] = await captureBroadcast(() => notificationTest.broadcastOnly('progress'));
+  const [message] = await captureBroadcast(() => notificationTest.besidePopup('progress'));
   const { test: marked, ...rest } = message;
   const [sample] = notificationTest.testMessageAndOptions('progress', await require('../settings.js').load(path.join(process.env.AW_USER_DATA, 'cfg', 'options.ini')));
   assert.equal(marked, true);

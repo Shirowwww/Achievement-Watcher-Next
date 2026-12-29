@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "Trilling van de gamepad",
-          "description": "Laat de eerste controller trillen bij het ontgrendelen van een prestatie"
+          "description": "Laat alle aangesloten controllers trillen bij het ontgrendelen van een prestatie"
         },
         "notifyOnProgress": {
           "name": "Voortgangsmeldingen",

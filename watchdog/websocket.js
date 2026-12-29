@@ -18,7 +18,7 @@ let WebSocket;
 let bridge = null;
 // The test notifications the commands run (notification-test.js), handed over at start: they broadcast through this module.
 let tests = null;
-// The kinds of test, each run by `<kind>-test` and put on the feed alone by `broadcast-test`.
+// The kinds of test, each run by `<kind>-test`; `broadcast-test` goes with a popup the app drew.
 const TEST_KINDS = ['toast', 'bronze', 'silver', 'gold', 'rare', 'progress', 'playtime', 'platinum'];
 
 /*
@@ -304,11 +304,11 @@ function answer(client, req) {
     client.send(JSON.stringify({ ...SAMPLE_UNLOCK, time: moment().valueOf() }));
   } else if (tests && req.cmd === 'broadcast-test') {
     /*
-      Put a sample unlock on the feed and nothing else. Settings renders its overlay preview in the
-      app's own process, so without this the OBS browser source - which reads this feed - sees
-      nothing when the user presses Test in any mode but "Windows notification".
+      Settings renders its overlay preview in the app's own process, so without this the OBS browser
+      source - which reads this feed - sees nothing and the pad stays still when the user presses
+      Test in any mode but "Windows notification".
     */
-    runTest(client, req.cmd, () => tests.broadcastOnly(TEST_KINDS.includes(req.kind) ? req.kind : 'toast', { game }));
+    runTest(client, req.cmd, () => tests.besidePopup(TEST_KINDS.includes(req.kind) ? req.kind : 'toast', { game }));
   } else if (kind) {
     runTest(client, req.cmd, () => tests[kind](game));
   } else if (req.cmd === steamBridge.COMMAND) {

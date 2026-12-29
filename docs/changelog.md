@@ -404,7 +404,8 @@ renamed in 3.9.0 and the history is kept under one file.
   in your language now replaces them.
 - **Controller vibration.** An unlock sent the vibration order to the controller without a pause for two and
   a half seconds, which may be what made an Xbox controller drop off its wireless adapter. It is now sent ten
-  times a second.
+  times a second. Every connected controller vibrates, where only the first one did on Windows, and the popup
+  test buttons vibrate it too.
 - **Library sorted by latest unlock.** A game moves up as soon as it unlocks something, and its tile shows
   the new achievement without a refresh.
 - **The gamepad shortcut that enlarges a popup** now works.

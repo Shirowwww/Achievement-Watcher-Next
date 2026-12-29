@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "Vibración del control",
-          "description": "Hace vibrar el primer control al desbloquear un logro"
+          "description": "Hace vibrar todos los controles conectados al desbloquear un logro"
         },
         "notifyOnProgress": {
           "name": "Notificaciones de progreso",

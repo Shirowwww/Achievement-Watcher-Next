@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "手柄振动",
-          "description": "解锁成就时使第一个手柄震动"
+          "description": "解锁成就时使所有已连接的手柄震动"
         },
         "notifyOnProgress": {
           "name": "进度通知",

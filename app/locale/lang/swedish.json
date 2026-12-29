@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "Vibration i handkontrollen",
-          "description": "Får den första handkontrollen att vibrera när en prestation låses upp"
+          "description": "Får alla anslutna handkontroller att vibrera när en prestation låses upp"
         },
         "notifyOnProgress": {
           "name": "Framstegsaviseringar",

@@ -778,7 +778,7 @@
         },
         "rumble": {
           "name": "게임패드 진동",
-          "description": "도전 과제를 달성하면 첫 번째 컨트롤러를 진동시킵니다"
+          "description": "도전 과제를 달성하면 연결된 모든 컨트롤러를 진동시킵니다"
         },
         "notifyOnProgress": {
           "name": "진행도 알림",
