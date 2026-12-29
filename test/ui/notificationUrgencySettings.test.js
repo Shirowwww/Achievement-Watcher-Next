@@ -37,19 +37,14 @@ test('priority notifications default off and persist as a toast setting', async 
   assert.equal(saved.notification.urgent, undefined, 'the control must not leak into the common notification section');
 });
 
-test('the priority and Steam client controls are appended to the common rows', () => {
+test('the priority and Steam client controls are common rows, off by default', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'view', 'app.html'), 'utf8');
   const list = html.match(/<ul id="options-notify-common">([\s\S]*?)<\/ul>/);
   assert.ok(list, 'common notification list must exist');
 
-  const rows = [...list[1].matchAll(/<li\b[\s\S]*?<\/li>/g)];
-  // The ninth row, the progress milestone, and the tenth, the platinum scope, are pinned in
-  // progressNotificationSettings.test.js.
-  assert.equal(rows.length, 11, 'new rows are appended without shifting existing positional rows');
-  assert.match(rows[7][0], /id="option_steamClient"/);
-  assert.match(rows[7][0], /<option value="false" selected/, 'Steam client notifications start off');
-  assert.match(rows[6][0], /id="option_urgent"/);
-  assert.match(rows[6][0], /fa-exclamation-circle/);
-  assert.match(rows[6][0], /<option value="false" selected/);
-  assert.match(rows[6][0], /<option value="true"/);
+  const row = (id) => [...list[1].matchAll(/<li\b[\s\S]*?<\/li>/g)].map((match) => match[0]).find((li) => li.includes(`id="${id}"`));
+  assert.match(row('option_steamClient'), /<option value="false" selected/, 'Steam client notifications start off');
+  assert.match(row('option_urgent'), /fa-exclamation-circle/);
+  assert.match(row('option_urgent'), /<option value="false" selected/);
+  assert.match(row('option_urgent'), /<option value="true"/);
 });

@@ -309,6 +309,9 @@ function answer(client, req) {
       Test in any mode but "Windows notification".
     */
     runTest(client, req.cmd, () => tests.besidePopup(TEST_KINDS.includes(req.kind) ? req.kind : 'toast', { game }));
+  } else if (tests && req.cmd === 'vibration-test') {
+    // The strength and length sliders: felt at the values on screen, before they are saved.
+    runTest(client, req.cmd, () => tests.vibration({ rumbleStrength: req.strength, rumbleSeconds: req.seconds }));
   } else if (kind) {
     runTest(client, req.cmd, () => tests[kind](game));
   } else if (req.cmd === steamBridge.COMMAND) {

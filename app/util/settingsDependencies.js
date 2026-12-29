@@ -39,6 +39,7 @@ const on = (value) => String(value) === 'true';
 const RULES = [
   // The milestone step throttles progress notifications, which must be on to be throttled.
   { controls: ['option_progressStep', 'option_overlaySoundProgress'], live: (v) => v.option_notifyOnProgress !== 'false' },
+  { controls: ['option_rumbleStrength', 'option_rumbleSeconds'], live: (v) => v.option_rumble !== 'false' },
   // The transport mode decides which kind of notification exists at all.
   { controls: ['option_groupToast', 'option_urgent'], live: (v) => v.option_notifMode !== 'overlay' },
   { controls: OVERLAY_ONLY, live: (v) => v.option_notifMode !== 'toast' },

@@ -5597,7 +5597,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     });
 
     // Auto-save notification controls, excluding customizer sliders.
-    $("#settings .box section.content[data-view='notification']").on('change', 'select, #option_overlayVolume', autosaveNotifications);
+    $("#settings .box section.content[data-view='notification']").on('change', 'select, #option_overlayVolume, input[type="range"][data-setting]', autosaveNotifications);
     $("#settings .box section.content[data-view='captures']").on('change', 'select', autosaveNotifications);
     $('#options-notify-common').on('change', '#option_trophyPictures', function () {
       if (!settingsReady || $(this).val() !== 'true' || typeof window.requestTrophyPictures !== 'function') return;
@@ -5720,7 +5720,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       drawn by the time this runs, so a Watchdog that is down or a feed nobody is listening to is
       not a failed test and must not raise a dialog over a preview that worked.
     */
-    function broadcastNotificationTest(kind, game) {
+    function tellWatchdog(message) {
       try {
         const ws = new WebSocket(`ws://localhost:${settingsWatchdogPort}`);
         const close = () => {
@@ -5730,12 +5730,13 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         };
         ws.onerror = close;
         ws.onmessage = close;
-        ws.onopen = () => ws.send(JSON.stringify({ cmd: 'broadcast-test', kind, game: game || undefined }));
+        ws.onopen = () => ws.send(JSON.stringify(message));
         setTimeout(close, 5000);
       } catch (err) {
-        debug.log(`notification broadcast test failed: ${err && (err.message || err)}`);
+        debug.log(`${message.cmd} failed: ${err && (err.message || err)}`);
       }
     }
+    const broadcastNotificationTest = (kind, game) => tellWatchdog({ cmd: 'broadcast-test', kind, game: game || undefined });
 
     function runNotificationTest(cmd, btn, game) {
       return new Promise((resolve, reject) => setTimeout(() => {
@@ -6141,6 +6142,18 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       if (!settingsReady) return; // form is being populated - not a user interaction
       previewSoundAtVolume($('#option_overlaySound').val());
     });
+    // The vibration sliders do the same: the label follows, and the pad shows on release what was set.
+    function updateVibrationLabels() {
+      const seconds = new Intl.NumberFormat(document.documentElement.lang || undefined, { minimumFractionDigits: 1 }).format($('#option_rumbleSeconds').val());
+      $('#rumbleStrength-value').text(`${$('#option_rumbleStrength').val()}%`);
+      $('#rumbleSeconds-value').text(localeText('settings.notification.option.clipSecondsValue', { seconds }) || `${seconds} s`);
+    }
+    registerLocaleRefresh(updateVibrationLabels);
+    $('#option_rumbleStrength, #option_rumbleSeconds')
+      .on('input change', updateVibrationLabels)
+      .on('change', () => {
+        if (settingsReady) tellWatchdog({ cmd: 'vibration-test', strength: $('#option_rumbleStrength').val(), seconds: $('#option_rumbleSeconds').val() });
+      });
     // Only a sound the user imported can be deleted, since a bundled one comes back with the app.
     let userSounds = new Set();
     async function refreshUserSounds() {

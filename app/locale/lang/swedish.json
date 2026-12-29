@@ -780,6 +780,8 @@
           "name": "Vibration i handkontrollen",
           "description": "Får alla anslutna handkontroller att vibrera när en prestation låses upp"
         },
+        "rumbleStrength": "Vibrationens styrka",
+        "rumbleSeconds": "Vibrationens längd",
         "notifyOnProgress": {
           "name": "Framstegsaviseringar",
           "description": "Visar en avisering när en räknande prestation går framåt (till exempel 3/10 fiender), i spel som rapporterar det."

@@ -69,6 +69,7 @@ test('a test beside a popup vibrates the pad as a real unlock would', async (t) 
   const pad = t.mock.method(notificationTest, 'vibratePad', async () => {});
   for (const kind of ['toast', 'bronze', 'rare', 'platinum']) await captureBroadcast(() => notificationTest.besidePopup(kind));
   assert.equal(pad.mock.callCount(), 4);
+  assert.deepEqual(Object.keys(pad.mock.calls[0].arguments[0]), ['strength', 'durationMs'], 'as strong and as long as the settings say');
   for (const kind of ['progress', 'playtime']) await captureBroadcast(() => notificationTest.besidePopup(kind));
   assert.equal(pad.mock.callCount(), 4, 'progress and playtime never vibrate');
 

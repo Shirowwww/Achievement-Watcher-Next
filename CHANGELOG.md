@@ -52,6 +52,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Bronze, silver and gold for RecompLauncher games.** Their achievements take a tier from the points
   RecompLauncher gives them: 5 or 10 is bronze, 25 silver, 50 gold. The library, the overlay, the popups and
   their sounds, the captures and your level all follow it. A list without points stays as it was.
+- **Vibration strength and length.** Settings > Notification has a slider for each under Gamepad vibration. The
+  controller vibrates as you let go, so you feel what you picked.
 - **Test a bronze, silver or gold popup.** Settings > Notification has a test button for each, with the colour,
   sound and volume you picked for that tier.
 - **Repair game data, without touching the crack (#295).** Settings > Advanced > Setup & maintenance now

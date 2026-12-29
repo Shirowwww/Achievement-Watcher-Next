@@ -780,6 +780,8 @@
           "name": "Wibracje pada",
           "description": "Wibruje wszystkimi podłączonymi padami przy odblokowaniu osiągnięcia"
         },
+        "rumbleStrength": "Siła wibracji",
+        "rumbleSeconds": "Długość wibracji",
         "notifyOnProgress": {
           "name": "Powiadomienia o postępie",
           "description": "Pokazuje powiadomienie, gdy osiągnięcie z licznikiem postępuje (na przykład 3/10 wrogów), w grach, które to zgłaszają."

@@ -780,6 +780,8 @@
           "name": "Vibração do comando",
           "description": "Faz vibrar todos os comandos ligados ao desbloquear uma proeza"
         },
+        "rumbleStrength": "Intensidade da vibração",
+        "rumbleSeconds": "Duração da vibração",
         "notifyOnProgress": {
           "name": "Notificações de progresso",
           "description": "Mostra uma notificação quando uma proeza com contador avança (por exemplo, 3/10 inimigos), nos jogos que o indicam."

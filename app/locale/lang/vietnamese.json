@@ -780,6 +780,8 @@
           "name": "Rung tay cầm",
           "description": "Làm rung tất cả tay cầm đang kết nối khi mở khóa một thành tựu"
         },
+        "rumbleStrength": "Độ mạnh của rung",
+        "rumbleSeconds": "Thời gian rung",
         "notifyOnProgress": {
           "name": "Thông báo tiến độ",
           "description": "Hiện thông báo khi một thành tựu có bộ đếm tiến lên (ví dụ 3/10 kẻ địch), ở các game có báo cáo."

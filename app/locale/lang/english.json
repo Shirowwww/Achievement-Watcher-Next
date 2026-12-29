@@ -780,6 +780,8 @@
           "name": "Gamepad vibration",
           "description": "Vibrates every connected controller when unlocking an achievement"
         },
+        "rumbleStrength": "Vibration strength",
+        "rumbleSeconds": "Vibration length",
         "notifyOnProgress": {
           "name": "Progress notifications",
           "description": "Show a notification when a counted achievement moves forward (for example 3/10 enemies), in games that report it."

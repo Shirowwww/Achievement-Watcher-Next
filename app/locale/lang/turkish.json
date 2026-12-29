@@ -780,6 +780,8 @@
           "name": "Kumanda titreşimi",
           "description": "Bir başarım açıldığında bağlı tüm kumandaları titretir"
         },
+        "rumbleStrength": "Titreşim gücü",
+        "rumbleSeconds": "Titreşim süresi",
         "notifyOnProgress": {
           "name": "İlerleme bildirimleri",
           "description": "Sayaçlı bir başarım ilerlediğinde (örneğin 3/10 düşman), bunu bildiren oyunlarda bildirim gösterir."

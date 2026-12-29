@@ -780,6 +780,8 @@
           "name": "Kontroller rezgése",
           "description": "Teljesítmény feloldásakor megrezegteti az összes csatlakoztatott kontrollert"
         },
+        "rumbleStrength": "Rezgés erőssége",
+        "rumbleSeconds": "Rezgés hossza",
         "notifyOnProgress": {
           "name": "Haladási értesítések",
           "description": "Értesítést mutat, amikor egy számlálós teljesítmény előrehalad (például 3/10 ellenség), azokban a játékokban, amelyek jelzik ezt."

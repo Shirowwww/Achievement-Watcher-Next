@@ -780,6 +780,8 @@
           "name": "Vibrasjon i kontrolleren",
           "description": "Får alle tilkoblede kontrollere til å vibrere når du låser opp en prestasjon"
         },
+        "rumbleStrength": "Vibrasjonsstyrke",
+        "rumbleSeconds": "Vibrasjonens varighet",
         "notifyOnProgress": {
           "name": "Fremgangsvarsler",
           "description": "Viser et varsel når en prestasjon med teller går videre (for eksempel 3/10 fiender), i spill som melder det."

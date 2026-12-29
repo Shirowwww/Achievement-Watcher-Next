@@ -18,7 +18,7 @@ function fill($, config, scope = '#settings') {
   for (const control of controls) {
     const [section, key] = keyOf(control);
     const value = String(config[section][key]);
-    if ([...control.options].some((option) => option.value === value)) control.value = value;
+    if (control.type === 'range' || [...control.options].some((option) => option.value === value)) control.value = value;
   }
   for (const control of controls) $(control).trigger('change');
 }

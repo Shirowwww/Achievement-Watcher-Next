@@ -780,6 +780,8 @@
           "name": "Vibración del control",
           "description": "Hace vibrar todos los controles conectados al desbloquear un logro"
         },
+        "rumbleStrength": "Intensidad de la vibración",
+        "rumbleSeconds": "Duración de la vibración",
         "notifyOnProgress": {
           "name": "Notificaciones de progreso",
           "description": "Muestra una notificación cuando un logro con contador avanza (por ejemplo, 3/10 enemigos), en los juegos que lo informan."

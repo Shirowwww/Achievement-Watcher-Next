@@ -780,6 +780,8 @@
           "name": "Controller-Vibration",
           "description": "Lässt alle verbundenen Controller bei einer Erfolgsfreischaltung vibrieren"
         },
+        "rumbleStrength": "Vibrationsstärke",
+        "rumbleSeconds": "Vibrationsdauer",
         "notifyOnProgress": {
           "name": "Fortschrittsbenachrichtigungen",
           "description": "Zeigt eine Benachrichtigung, wenn ein zählender Erfolg vorankommt (zum Beispiel 3/10 Gegner), in Spielen, die das melden."

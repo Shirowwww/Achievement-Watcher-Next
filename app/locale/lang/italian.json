@@ -780,6 +780,8 @@
           "name": "Vibrazione del gamepad",
           "description": "Fa vibrare tutti i controller collegati quando si sblocca un obiettivo"
         },
+        "rumbleStrength": "Intensità della vibrazione",
+        "rumbleSeconds": "Durata della vibrazione",
         "notifyOnProgress": {
           "name": "Notifiche di avanzamento",
           "description": "Mostra una notifica quando un obiettivo con contatore avanza (per esempio 3/10 nemici), nei giochi che lo segnalano."

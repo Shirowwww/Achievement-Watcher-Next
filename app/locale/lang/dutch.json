@@ -780,6 +780,8 @@
           "name": "Trilling van de gamepad",
           "description": "Laat alle aangesloten controllers trillen bij het ontgrendelen van een prestatie"
         },
+        "rumbleStrength": "Trilsterkte",
+        "rumbleSeconds": "Trilduur",
         "notifyOnProgress": {
           "name": "Voortgangsmeldingen",
           "description": "Toont een melding wanneer een getelde prestatie vordert (bijvoorbeeld 3/10 vijanden), in games die dat doorgeven."

@@ -18,10 +18,10 @@ const humanizeDuration = require('humanize-duration');
 // Load the optional rumble dependency only when needed: XInput on Windows, kernel force feedback elsewhere.
 let xinputPromise = null;
 const loadXinput = () => xinputPromise || (xinputPromise = import('xinput-ffi').catch(() => null));
-async function vibratePad() {
-  if (process.platform !== 'win32') return require('./util/evdevRumble.js').rumble();
+async function vibratePad(vibration) {
+  if (process.platform !== 'win32') return require('./util/evdevRumble.js').rumble(vibration);
   const xinput = await loadXinput();
-  return xinput && require('./util/xinputRumble.js').rumble(xinput);
+  return xinput && require('./util/xinputRumble.js').rumble(xinput, vibration);
 }
 
 const { sharedAppModulePath } = require('./util/sharedAppModule.js');
@@ -30,6 +30,7 @@ const cfg_file = optionsFile(require('./util/userData.js').userDataDir());
 const rarityTiers = require(sharedAppModulePath('util/rarityTiers.js'));
 const captureRules = require(sharedAppModulePath('util/captureRules.js'));
 const playtimeText = require(sharedAppModulePath('util/playtimeText.js'));
+const { vibrationOf } = require(sharedAppModulePath('util/padVibration.js'));
 
 const TEST_APPID = 367520;
 const TEST_GAME = 'Hollow Knight';
@@ -287,7 +288,7 @@ async function runTest(kind, { game = null } = {}) {
 // Progress and playtime never vibrate, live or in a test.
 function vibrateAsUnlock(kind, options) {
   if (kind === 'progress' || kind === 'playtime' || !options.notification?.rumble) return;
-  module.exports.vibratePad().catch((err) => require('./util/log.js').log(`[rumble] test: ${err && (err.message || err)}`));
+  module.exports.vibratePad(vibrationOf(options.notification)).catch((err) => require('./util/log.js').log(`[rumble] test: ${err && (err.message || err)}`));
 }
 
 /*
@@ -325,6 +326,7 @@ module.exports.playtime = (game) => runTest('playtime', { game });
 module.exports.platinum = (game) => runTest('platinum', { game });
 module.exports.besidePopup = besidePopup;
 module.exports.vibratePad = vibratePad;
+module.exports.vibration = (values) => module.exports.vibratePad(vibrationOf(values));
 module.exports.prepare = prepare;
 module.exports.applyToastAppSettings = applyToastAppSettings;
 module.exports.testSound = testSound;

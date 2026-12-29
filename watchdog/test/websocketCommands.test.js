@@ -24,6 +24,7 @@ const runner = (kind) => async (game) => {
 const tests = {
   ...Object.fromEntries(['toast', 'bronze', 'silver', 'gold', 'rare', 'progress', 'playtime', 'platinum'].map((kind) => [kind, runner(kind)])),
   besidePopup: async (kind, { game }) => ran.push(['feed', kind, game]),
+  vibration: async (values) => ran.push(['vibration', values]),
   prepare: async () => ran.push(['prepare']),
 };
 
@@ -73,6 +74,11 @@ test('broadcast-test runs what goes with a popup, an unknown kind as the plain u
   assert.deepEqual(ran, [['feed', 'platinum', null]]);
   await ask({ cmd: 'broadcast-test', kind: 'besidePopup', game: { appid: 1 } });
   assert.deepEqual(ran, [['feed', 'toast', { appid: 1 }]]);
+});
+
+test('vibration-test runs the pad at the values of the sliders', async () => {
+  assert.deepEqual(await ask({ cmd: 'vibration-test', strength: 70, seconds: 1.5 }), { cmd: 'vibration-test', success: true });
+  assert.deepEqual(ran, [['vibration', { rumbleStrength: 70, rumbleSeconds: 1.5 }]]);
 });
 
 test('an unknown command is answered, and test sends the sample unlock', async () => {

@@ -780,6 +780,8 @@
           "name": "Vibrácie ovládača",
           "description": "Pri odomknutí úspechu rozvibruje všetky pripojené ovládače"
         },
+        "rumbleStrength": "Sila vibrácií",
+        "rumbleSeconds": "Dĺžka vibrácií",
         "notifyOnProgress": {
           "name": "Oznámenia o postupe",
           "description": "Zobrazí oznámenie, keď sa posunie počítaný úspech (napríklad 3/10 nepriateľov), v hrách, ktoré to hlásia."

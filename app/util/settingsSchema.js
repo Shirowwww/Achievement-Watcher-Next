@@ -27,6 +27,7 @@ const deckyToast = require('./deckyToast.js');
 const notificationSounds = require('./notificationSounds.js');
 const playtimeText = require('./playtimeText.js');
 const clipProfile = require('./clipProfile.js');
+const padVibration = require('./padVibration.js');
 const captureRules = require('./captureRules.js');
 const { PLAYTIME_PRESET_KEYS } = require('./notificationPreset.js');
 const { ubisoftLevel } = require('./sourceLevels.js');
@@ -307,6 +308,9 @@ const FIELDS = {
   notification: {
     notify: flag(true),
     rumble: flag(true),
+    // Percent of the pad's full force, and how long.
+    rumbleStrength: cleaned(padVibration.normalizeStrength),
+    rumbleSeconds: cleaned(padVibration.normalizeSeconds),
     notifyOnProgress: flag(true),
     // Progress popups only when a counter crosses this percentage of its goal; 0 is every step.
     progressStep: field(0, (value) => (PROGRESS_STEPS.includes(Number(value)) ? Number(value) : 0)),

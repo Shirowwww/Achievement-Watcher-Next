@@ -780,6 +780,8 @@
           "name": "遊戲手把震動",
           "description": "解鎖成就時讓所有已連接的控制器震動"
         },
+        "rumbleStrength": "震動強度",
+        "rumbleSeconds": "震動時間",
         "notifyOnProgress": {
           "name": "進度通知",
           "description": "當帶計數的成就有進展時（例如 3/10 個敵人）顯示通知，僅限會回報進度的遊戲。"

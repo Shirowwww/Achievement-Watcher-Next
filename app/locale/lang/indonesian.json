@@ -780,6 +780,8 @@
           "name": "Getaran gamepad",
           "description": "Menggetarkan semua kontroler yang terhubung saat sebuah pencapaian terbuka"
         },
+        "rumbleStrength": "Kekuatan getaran",
+        "rumbleSeconds": "Durasi getaran",
         "notifyOnProgress": {
           "name": "Notifikasi progres",
           "description": "Menampilkan notifikasi saat pencapaian berhitung maju (misalnya 3/10 musuh), pada game yang melaporkannya."

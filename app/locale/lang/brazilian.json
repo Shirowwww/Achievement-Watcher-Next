@@ -780,6 +780,8 @@
           "name": "Vibração do controle",
           "description": "Faz todos os controles conectados vibrarem ao desbloquear uma conquista"
         },
+        "rumbleStrength": "Força da vibração",
+        "rumbleSeconds": "Duração da vibração",
         "notifyOnProgress": {
           "name": "Notificações de progresso",
           "description": "Mostra uma notificação quando uma conquista com contador avança (por exemplo, 3/10 inimigos), nos jogos que informam isso."

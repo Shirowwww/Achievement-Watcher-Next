@@ -88,16 +88,12 @@ test('the progress rows sit in the Progress card and saved by the auto-save', ()
   assert.match(ui, /\$\('#option_overlayProgressPosition'\)\.val\(cfgOverlay\.notificationProgressPosition \|\| ''\)/);
 });
 
-test('the milestone row is appended to the common rows', () => {
+test('the milestone and platinum scope rows are common rows', () => {
   const html = read('app', 'view', 'app.html');
   const list = html.match(/<ul id="options-notify-common">([\s\S]*?)<\/ul>/)[1];
-  const rows = [...list.matchAll(/<li\b[\s\S]*?<\/li>/g)];
-  assert.equal(rows.length, 11);
-  assert.match(rows[8][0], /id="option_progressStep"/);
-  assert.match(rows[8][0], /<option value="0" selected/);
-  // The platinum scope comes after it, base game first.
-  assert.match(rows[9][0], /id="option_platinumScope"/);
-  assert.match(rows[9][0], /<option value="base" selected/);
+  const row = (id) => [...list.matchAll(/<li\b[\s\S]*?<\/li>/g)].map((match) => match[0]).find((li) => li.includes(`id="${id}"`));
+  assert.match(row('option_progressStep'), /<option value="0" selected/);
+  assert.match(row('option_platinumScope'), /<option value="base" selected/);
 });
 
 test('live progress popups and previews resolve placement through the same helper', () => {

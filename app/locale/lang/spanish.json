@@ -780,6 +780,8 @@
           "name": "Vibración del mando",
           "description": "Hace vibrar todos los mandos conectados al desbloquear un logro"
         },
+        "rumbleStrength": "Intensidad de la vibración",
+        "rumbleSeconds": "Duración de la vibración",
         "notifyOnProgress": {
           "name": "Notificaciones de progreso",
           "description": "Muestra una notificación cuando avanza un logro con contador (por ejemplo, 3/10 enemigos), en los juegos que lo comunican."

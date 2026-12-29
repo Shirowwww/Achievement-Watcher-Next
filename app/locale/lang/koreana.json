@@ -780,6 +780,8 @@
           "name": "게임패드 진동",
           "description": "도전 과제를 달성하면 연결된 모든 컨트롤러를 진동시킵니다"
         },
+        "rumbleStrength": "진동 세기",
+        "rumbleSeconds": "진동 시간",
         "notifyOnProgress": {
           "name": "진행도 알림",
           "description": "카운터가 있는 도전 과제가 진행될 때(예: 적 3/10) 알림을 표시합니다. 이를 보고하는 게임에서 동작합니다."

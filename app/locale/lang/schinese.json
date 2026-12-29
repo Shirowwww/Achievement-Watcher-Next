@@ -780,6 +780,8 @@
           "name": "手柄振动",
           "description": "解锁成就时使所有已连接的手柄震动"
         },
+        "rumbleStrength": "振动强度",
+        "rumbleSeconds": "振动时长",
         "notifyOnProgress": {
           "name": "进度通知",
           "description": "当带计数的成就有进展时（例如 3/10 个敌人）显示通知，仅限会报告进度的游戏。"

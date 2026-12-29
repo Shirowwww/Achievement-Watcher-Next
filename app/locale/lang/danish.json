@@ -780,6 +780,8 @@
           "name": "Vibration i controller",
           "description": "Får alle tilsluttede controllere til at vibrere, når en præstation låses op"
         },
+        "rumbleStrength": "Vibrationens styrke",
+        "rumbleSeconds": "Vibrationens varighed",
         "notifyOnProgress": {
           "name": "Fremskridtsnotifikationer",
           "description": "Viser en notifikation, når en tællende præstation rykker frem (f.eks. 3/10 fjender), i spil der melder det."

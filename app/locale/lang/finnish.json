@@ -780,6 +780,8 @@
           "name": "Peliohjaimen värinä",
           "description": "Värisyttää kaikkia yhdistettyjä ohjaimia, kun saavutus avautuu"
         },
+        "rumbleStrength": "Värinän voimakkuus",
+        "rumbleSeconds": "Värinän kesto",
         "notifyOnProgress": {
           "name": "Edistymisilmoitukset",
           "description": "Näyttää ilmoituksen, kun laskettava saavutus etenee (esimerkiksi 3/10 vihollista), peleissä, jotka kertovat siitä."

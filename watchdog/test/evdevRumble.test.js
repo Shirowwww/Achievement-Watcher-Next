@@ -56,12 +56,32 @@ test('only joystick event devices that can rumble are used', { skip: process.pla
 
 test('rumble asks every pad, fails only when none could rumble', async () => {
   const asked = [];
-  assert.equal(await evdev.rumble({ pads: ['/a', '/b'], play: (device, ms) => asked.push([device, ms]) }), 2);
-  assert.deepEqual(asked, [['/a', 600], ['/b', 600]]);
+  assert.equal(await evdev.rumble({ pads: ['/a', '/b'], strength: 40, durationMs: 900, play: (...order) => asked.push(order) }), 2);
+  assert.deepEqual(asked, [['/a', 900, 40], ['/b', 900, 40]]);
   const failing = () => {
     throw new Error('EVIOCSFF refused');
   };
   await assert.rejects(evdev.rumble({ pads: [] }), /no gamepad/);
   await assert.rejects(evdev.rumble({ pads: ['/a'], play: failing }), /EVIOCSFF refused/);
   assert.equal(await evdev.rumble({ pads: ['/a', '/b'], play: (device) => device === '/a' && failing() }), 1);
+});
+
+test('a pad gets the strength asked for, and a new effect replaces the one still playing', { skip: process.platform === 'win32' && 'Linux-only' }, () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-evdev-'));
+  const device = path.join(root, 'event5');
+  fs.writeFileSync(device, '');
+  const uploaded = [];
+  const call = () => (fd, _request, effect) => {
+    uploaded.push({ fd, strong: effect.readUInt16LE(16), weak: effect.readUInt16LE(18) });
+    effect.writeInt16LE(3, 2); // the kernel answers with the id it gave the effect
+    return 0;
+  };
+  try {
+    evdev.rumblePad(device, 5000, 100, { call });
+    evdev.rumblePad(device, 200, 50, { call });
+    assert.deepEqual(uploaded.map(({ strong, weak }) => [strong, weak]), [[0xffff, 0xffff], [0x8000, 0x8000]]);
+    assert.equal(uploaded[1].fd, uploaded[0].fd, 'the first device handle was closed, which erases its effect');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

@@ -63,6 +63,7 @@ test('each parent switch dims its dependents', () => {
 
   assert.ok(!off('option_mergeDuplicate', 'false').has('option_timeMergeRecentFirst'), 'saves of one game always merge, so the time rule always applies');
   assert.ok(off('option_notifyOnProgress', 'false').has('option_progressStep'));
+  assert.ok(off('option_rumble', 'false').has('option_rumbleStrength'));
   assert.ok(off('option_souvenirScreenshot', 'false').has('option_souvenirHdr'));
   assert.ok(off('option_controllerEnabled', 'false').has('option_controllerToggle1'));
   // The layout serves both controller features, so it stays live while either is on.

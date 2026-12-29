@@ -10,14 +10,16 @@ const { notificationVolumePercent } = require('../util/notificationVolume.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 const rarityTiers = require(sharedAppModulePath('util/rarityTiers.js'));
 const psnTrophyLink = require(sharedAppModulePath('parser/psnTrophyLinkRead.js'));
+const { vibrationOf } = require(sharedAppModulePath('util/padVibration.js'));
 const { withSouvenir } = require('./withSouvenir.js');
 const { withCompletionPopup } = require('../util/completionPopup.js');
 const { withLibraryReport } = require('../util/libraryUnlockReport.js');
 
 /*
   The second argument of notify. `sound: false` drops the toast's own sound (progress, playtime, a
-  title whose platform already chimes) and `rumble: false` the pad; the volume always follows the
-  setting, since the toast still plays a chosen sound file. `prefetch` defaults to the setting.
+  title whose platform already chimes) and `rumble: false` the pad, else told its strength and length;
+  the volume always follows the setting, since the toast still plays a chosen sound file. `prefetch`
+  defaults to the setting.
 */
 function notifyOptions(options, { toastId, attribution, imageIntegration = '0', sound = true, rumble = true, prefetch } = {}) {
   const advanced = options.notification_advanced;
@@ -39,7 +41,7 @@ function notifyOptions(options, { toastId, attribution, imageIntegration = '0', 
       attribution,
     },
     prefetch: prefetch !== undefined ? prefetch : advanced ? advanced.iconPrefetch : true,
-    rumble: rumble ? options.notification.rumble : false,
+    rumble: rumble && options.notification.rumble ? vibrationOf(options.notification) : false,
   };
 }
 

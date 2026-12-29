@@ -2,6 +2,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const { sharedAppModulePath } = require('./sharedAppModule.js');
+const { vibrationOf } = require(sharedAppModulePath('util/padVibration.js'));
 
 /*
   Gamepad rumble on Linux through the kernel's force feedback: every pad whose event device offers
@@ -19,7 +21,6 @@ const FF_RUMBLE = 0x50;
 const FF_EFFECT_SIZE = 48;
 const EVIOCSFF = 0x40304580;
 const INPUT_EVENT_SIZE = 24;
-const DEFAULT_MS = 600;
 const MAX_MAGNITUDE = 0xffff;
 
 // A sysfs `capabilities/*` bitmap: hex words, most significant first, each the width of a long.
@@ -91,26 +92,42 @@ function loadIoctl() {
   return ioctl;
 }
 
-function rumblePad(device, durationMs, { call = loadIoctl } = {}) {
+// The effect each pad is playing. The kernel adds effects up, so a new one replaces the last.
+const playing = new Map();
+
+function stopPad(device) {
+  const effect = playing.get(device);
+  if (!effect) return;
+  playing.delete(device);
+  clearTimeout(effect.timer);
+  fs.closeSync(effect.fd);
+}
+
+function rumblePad(device, durationMs, strength, { call = loadIoctl } = {}) {
+  stopPad(device);
   const fd = fs.openSync(device, 'r+');
   try {
-    const effect = rumbleEffect(durationMs);
+    const magnitude = Math.round((MAX_MAGNITUDE * strength) / 100);
+    const effect = rumbleEffect(durationMs, magnitude, magnitude);
     if (call()(fd, EVIOCSFF, effect) < 0) throw new Error(`EVIOCSFF refused by ${device}`);
     fs.writeSync(fd, playEvent(effect.readInt16LE(2)));
   } catch (err) {
     fs.closeSync(fd);
     throw err;
   }
-  setTimeout(() => fs.closeSync(fd), durationMs + 100).unref();
+  const timer = setTimeout(() => stopPad(device), durationMs + 100);
+  timer.unref();
+  playing.set(device, { fd, timer });
 }
 
 // Same contract as xinput-ffi's rumble(): resolves once every pad was asked, rejects when none could be.
-async function rumble({ durationMs = DEFAULT_MS, pads = rumblePads(), play = rumblePad } = {}) {
+async function rumble(options) {
+  const { strength, durationMs, pads = rumblePads(), play = rumblePad } = { ...vibrationOf(), ...options };
   if (!pads.length) throw new Error('no gamepad with force feedback');
   const failures = [];
   for (const device of pads) {
     try {
-      play(device, durationMs);
+      play(device, durationMs, strength);
     } catch (err) {
       failures.push(`${device}: ${err.message || err}`);
     }
@@ -119,4 +136,4 @@ async function rumble({ durationMs = DEFAULT_MS, pads = rumblePads(), play = rum
   return pads.length - failures.length;
 }
 
-module.exports = { rumble, rumblePads, hasRumbleBit, hasCapabilityBit, loadIoctl, rumbleEffect, playEvent, EVIOCSFF };
+module.exports = { rumble, rumblePad, rumblePads, hasRumbleBit, hasCapabilityBit, loadIoctl, rumbleEffect, playEvent, EVIOCSFF };

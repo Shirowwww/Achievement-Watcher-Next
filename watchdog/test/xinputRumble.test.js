@@ -2,7 +2,10 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { rumble, DURATION_MS, REPEAT_MS } = require('../util/xinputRumble.js');
+const { rumble, REPEAT_MS } = require('../util/xinputRumble.js');
+const { vibrationOf } = require('../../app/util/padVibration.js');
+
+const DURATION_MS = vibrationOf().durationMs;
 
 // `connected` maps a slot to how many orders its pad takes before it goes away; the clock only moves
 // with the pauses and, for a slow link, with the orders.
@@ -57,6 +60,31 @@ test('a pad that leaves midway does not cut the others short', async () => {
   await rumble(pads, pads.timing);
   assert.equal(pads.of(1).length, Math.ceil(DURATION_MS / REPEAT_MS) + 1);
   assert.deepEqual(pads.of(0).at(-1), [0, 0, 0], 'and is still told to stop');
+});
+
+test('the strength and the length asked for are the ones the pad gets', async () => {
+  const pads = fakePads({ 0: Infinity });
+  await rumble(pads, { ...pads.timing, strength: 80, durationMs: 1200 });
+  assert.deepEqual(pads.sent[0], [80, 40, 0]);
+  assert.equal(pads.timing.now(), 1200);
+});
+
+test('a newer vibration takes the pad over, and only it stops the motors', async () => {
+  const pads = fakePads({ 0: Infinity });
+  let next;
+  const first = rumble(pads, {
+    ...pads.timing,
+    strength: 100,
+    wait: async (ms) => {
+      next ??= rumble(pads, { ...pads.timing, strength: 20 });
+      return pads.timing.wait(ms);
+    },
+  });
+  await first;
+  await next;
+  assert.equal(pads.sent.filter(([low]) => low === 100).length, 1, 'the first one is over');
+  assert.equal(pads.sent.filter(([low]) => low === 0).length, 1);
+  assert.deepEqual(pads.sent.at(-1), [0, 0, 0]);
 });
 
 test('no pad left is reported, after the motors were told to stop', async () => {

@@ -13,7 +13,7 @@ const { fill, read } = require(path.join(appDir, 'util', 'settingControls.js'));
 const page = htmlParser.parse(fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8'));
 const controls = page.querySelectorAll('#settings [data-setting]').map((control) => {
   const [section, key] = control.getAttribute('data-setting').split('.');
-  return { id: control.getAttribute('id'), name: `${section}.${key}`, field: FIELDS[section]?.[key], options: control.querySelectorAll('option').map((option) => option.getAttribute('value')) };
+  return { id: control.getAttribute('id'), name: `${section}.${key}`, field: FIELDS[section]?.[key], slider: control.getAttribute('type') === 'range' && control, options: control.querySelectorAll('option').map((option) => option.getAttribute('value')) };
 });
 
 test('every control that names a setting names a real one, and only one control does', () => {
@@ -23,8 +23,14 @@ test('every control that names a setting names a real one, and only one control 
 });
 
 test('a control offers the value a fresh profile starts with, and only values the setting keeps', () => {
-  for (const { id, field, options } of controls) {
+  for (const { id, field, options, slider } of controls) {
     if (id === 'option_lang') continue; // filled from locale/uiLanguages.js
+    if (slider) {
+      const [min, max] = ['min', 'max'].map((end) => slider.getAttribute(end));
+      assert.ok(field.initial >= Number(min) && field.initial <= Number(max), `${id} cannot show ${field.initial}`);
+      for (const end of [min, max]) assert.equal(String(field.read(end, {}, {})), end, `${id} reaches ${end}, which is not kept`);
+      continue;
+    }
     assert.ok(options.includes(String(field.initial)), `${id} cannot show ${field.initial}`);
     for (const option of options) {
       // Installed Xbox games are only on Windows: elsewhere the page hides that choice.
@@ -66,6 +72,12 @@ test('opening Settings shows the stored values and keeps the list as it is when 
   assert.equal(xenia.value, 'false');
   assert.equal(step.value, '0');
   assert.deepEqual(told, ['achievement_source.xenia', 'notification.progressStep']);
+});
+
+test('opening Settings puts a slider at its stored value', () => {
+  const strength = { ...control('notification.rumbleStrength', [], '55'), type: 'range', options: undefined };
+  fill(fakePage(strength).$, { notification: { rumbleStrength: 80 } });
+  assert.equal(strength.value, '80');
 });
 
 test('saving stores switches as booleans and leaves the setting of an empty list alone', () => {

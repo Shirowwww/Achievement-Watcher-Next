@@ -780,6 +780,8 @@
           "name": "Vibrace ovladače",
           "description": "Při odemčení úspěchu rozvibruje všechny připojené ovladače"
         },
+        "rumbleStrength": "Síla vibrací",
+        "rumbleSeconds": "Délka vibrací",
         "notifyOnProgress": {
           "name": "Oznámení o postupu",
           "description": "Zobrazí oznámení, když se posune počítaný úspěch (například 3/10 nepřátel), ve hrách, které to hlásí."

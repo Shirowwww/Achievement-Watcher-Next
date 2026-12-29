@@ -780,6 +780,8 @@
           "name": "Vibration de la manette",
           "description": "Faire vibrer toutes les manettes connectées lorsqu’un succès est débloqué"
         },
+        "rumbleStrength": "Force de la vibration",
+        "rumbleSeconds": "Durée de la vibration",
         "notifyOnProgress": {
           "name": "Notifications de progression",
           "description": "Affiche une notification quand un succès à compteur avance (par exemple 3/10 ennemis), dans les jeux qui le signalent."

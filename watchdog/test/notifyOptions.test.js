@@ -16,7 +16,7 @@ const { notifyOptions, unlockRarity, createUnlockNotify } = require('../notifica
 
 const options = (overrides = {}) => ({
   achievement: { lang: 'french' },
-  notification: { notify: true, rumble: true },
+  notification: { notify: true, rumble: true, rumbleStrength: 80, rumbleSeconds: 1.2 },
   notification_transport: { mode: 'auto', websocket: true, winRT: true, balloon: true },
   notification_toast: { customToastAudio: '2', groupToast: false },
   notification_advanced: { iconPrefetch: true },
@@ -40,7 +40,7 @@ test('an unlock carries the language, the transport, the user sound, the volume 
       attribution: 'Game',
     },
     prefetch: true,
-    rumble: true,
+    rumble: { strength: 80, durationMs: 1200 },
   });
 });
 

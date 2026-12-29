@@ -589,7 +589,7 @@ module.exports = async (message, option = {}) => {
 
       if (options.rumble && !muted) {
         const xinput = process.platform === 'win32' ? await loadXinput() : null;
-        const vibrate = process.platform === 'win32' ? xinput && (() => xinputRumble.rumble(xinput)) : () => require('../util/evdevRumble.js').rumble();
+        const vibrate = process.platform === 'win32' ? xinput && (() => xinputRumble.rumble(xinput, options.rumble)) : () => require('../util/evdevRumble.js').rumble(options.rumble);
         if (vibrate) {
           // A queued toast rumbles when its turn comes; with no toast there is no queue to wait for.
           const queuePosition = deliverToast ? Number(message.delay) || 0 : 0;

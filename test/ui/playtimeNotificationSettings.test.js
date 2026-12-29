@@ -83,7 +83,7 @@ test('the playtime card is its own list, read by id', () => {
   const cardBlock = html.slice(html.lastIndexOf('<div class="arrow-list', html.indexOf('<ul id="options-notify-playtime">')), html.indexOf('<ul id="options-notify-playtime">'));
   assert.doesNotMatch(cardBlock + card[1], /data-advanced/);
   const common = html.match(/<ul id="options-notify-common">([\s\S]*?)<\/ul>/)[1];
-  assert.equal([...common.matchAll(/<li\b/g)].length, 11);
+  assert.doesNotMatch(common, /option_playtime(Launch|End)|option_overlayPresetPlaytime/, 'not repeated among the common rows');
 
   const ui = read('app', 'ui', 'settings.js');
   assert.match(ui, /Object\.assign\(app\.config\.overlay, playtimePresetValues\(\$\('#option_overlayPresetPlaytimeLaunch'\)\.val\(\), \$\('#option_overlayPresetPlaytimeEnd'\)\.val\(\)\)\)/);

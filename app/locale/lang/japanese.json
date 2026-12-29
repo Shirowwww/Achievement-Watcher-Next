@@ -780,6 +780,8 @@
           "name": "コントローラーの振動",
           "description": "実績解除時に接続中のすべてのコントローラーを振動させます"
         },
+        "rumbleStrength": "振動の強さ",
+        "rumbleSeconds": "振動の長さ",
         "notifyOnProgress": {
           "name": "進行状況の通知",
           "description": "カウンター付きの実績が進んだとき（例：敵 3/10）に通知を表示します。対応しているゲームのみ。"
