@@ -213,6 +213,7 @@ renamed in 3.9.0 and the history is kept under one file.
 - **The locked platinum stays on top** when a game's achievements are sorted by percentage.
 - **Pause and enlarge keeps the popup's place.** The enlarged card of a popup set away from the screen's edge
   moved to that edge.
+- **A bigger small trophy on the enlarged PlayStation card**, as tall beside the title as on the console.
 - **Preset preview no longer see-through.** Buttons showed behind the preview while scrolling the Notification
   presets settings.
 - **The in-game overlay opens at once.** For some games, mostly new ones, it waited on the internet and took

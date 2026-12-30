@@ -91,7 +91,7 @@ const PS5_CSS = `
 :is([data-style='ps5'], [data-style='preset']) .aw-x-head { gap: 1.75em; }
 :is([data-style='ps5'], [data-style='preset']) .aw-x-icon { width: 7.1em; height: 7.1em; border-radius: 0.2em; }
 :is([data-style='ps5'], [data-style='preset']) .aw-x-titlerow { gap: 1.1em; }
-:is([data-style='ps5'], [data-style='preset']) :is(.aw-x-glyph, .aw-x-trophy) { width: 1.7em; height: 1.7em; }
+:is([data-style='ps5'], [data-style='preset']) :is(.aw-x-glyph, .aw-x-trophy) { width: 2.3em; height: 2.3em; }
 :is([data-style='ps5'], [data-style='preset']) .aw-x-title { color: #dfe6e8; }
 :is([data-style='ps5'], [data-style='preset']) .aw-x-desc { margin-top: 0.75em; font-size: 1.2em; color: #c3ccce; line-height: 1.25; }
 :is([data-style='ps5'], [data-style='preset']) .aw-x-progress { gap: 0.75em; }
