@@ -20,6 +20,7 @@ const { find: findGames } = require('../util/discoveryHost.js');
 const { createChangeCoalescer } = require('../util/changeCoalescer.js');
 const { iconPathOf } = require('../util/iconPath.js');
 const { completionOf } = require('../util/completionPopup.js');
+const { createProgressTracker } = require('../util/watcherProgress.js');
 const { notifyOptions } = require('../notification/notifyOptions.js');
 const notifyStrings = require('../util/notifyStrings.js');
 const { userDataDir } = require('../util/userData.js');
@@ -141,6 +142,30 @@ async function announceUnlocks(ctx, source) {
     delay += 1;
   }
   return true;
+}
+
+/*
+  The counters of a watcher's games, `{ id, current, max }` for what is still locked. `seed` reads what a
+  game holds when watching begins, once: a settings reload keeps what is known. `follow` announces what
+  went up since, but for a save copied in (`quiet`). Counters that could not be read are null.
+*/
+function createProgressFollower({ tag, debug }) {
+  const tracker = createProgressTracker();
+  return {
+    seed(key, read) {
+      const counters = tracker.knows(key) ? null : read();
+      if (counters) tracker.moved(key, counters);
+    },
+    async follow(ctx, { key, counters, event, readSchema, quiet = false }) {
+      const moved = counters ? tracker.moved(key, counters) : [];
+      if (quiet || moved.length === 0 || typeof ctx.notifyProgress !== 'function') return;
+      try {
+        await ctx.notifyProgress(event, moved, readSchema);
+      } catch (err) {
+        debug.warn(`[${tag}] progress not announced: ${err}`);
+      }
+    },
+  };
 }
 
 // The folders of Settings > Folders that are on, read as the library and the monitor read them.
@@ -545,6 +570,7 @@ module.exports = {
   existingIcon,
   gameArt,
   announceUnlocks,
+  createProgressFollower,
   watchedFolders,
   portWatchFolders,
   reachableFolders,

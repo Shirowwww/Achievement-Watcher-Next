@@ -91,6 +91,7 @@ const { answering } = require('./util/folderReach.js');
 const { fileStamp, sameStamp } = require('./util/fileStamp.js');
 const notificationDedup = require('./util/notificationDedup.js');
 const { reachesProgressMilestone, onePopupPerStat } = require('./util/progressMilestone.js');
+const { createProgressNotify } = require('./util/watcherProgress.js');
 const steam = require('./steam.js');
 const track = require('./track.js');
 const { safeEnv } = require('./util/safeEnv.js');
@@ -278,7 +279,7 @@ const { runXboxPoll, matchesActiveXboxPoll, xboxTitleForGame, startPollLoop, sto
 const { createEpicPolling } = require('./util/epicPolling.js');
 const { createEpicAccountRequest } = require('./util/epicAccountRequest.js');
 const { statsSiblingFile } = require('./util/statsSibling.js');
-const { announcedLocally, recordAccountUnlock } = require('./util/accountUnlockDedupe.js');
+const { announcedLocally, countedLocally, recordAccountUnlock } = require('./util/accountUnlockDedupe.js');
 const { sameTitleAppid } = require(sharedAppModulePath('util/fuzzyAppid.js'));
 const { remapUnlocksOntoSchema, missingAchievements } = require(sharedAppModulePath('util/crossSchemaUnlocks.js'));
 
@@ -434,6 +435,13 @@ let playtimeIndexReloadQueued = false;
 let xboxPollState = null;
 // The same notify as the live watchers below: souvenir, library report, linked trophy, 100% popup.
 const xboxNotify = createUnlockNotify(notify, { getOptions: () => app.options, report: reportUnlockToApp, keepRate: keepWatcherRate });
+// A counter that moved in a live watcher's game or on the Xbox account.
+const notifyProgress = createProgressNotify(notify, {
+  getOptions: () => app.options,
+  getToastId: () => app.toastID,
+  report: reportProgressToApp,
+  isMuted: progressMute.isMuted,
+});
 
 function xboxTitleOf(game) {
   return xboxTitleForGame(game, {
@@ -472,20 +480,44 @@ function addedByXboxId({ schemaList, shownList }) {
   return new Map(missingAchievements(schemaList, shownList, 'xbox').map((entry) => [entry.name.slice('xbox_'.length), entry]));
 }
 
+// Who the shown game is, and the name its list gives an Xbox achievement (`shownName`, else the one it was added under).
+function xboxEventOf({ game, appid: titleId }) {
+  const isXboxGame = String(game.source || '') === SOURCE_LABEL.XBOX_PC;
+  return { source: isXboxGame ? SOURCE_LABEL.XBOX_PC : game.source, appid: isXboxGame ? titleId : String(game.appid), gameDisplayName: game.name || titleId };
+}
+
+function xboxNameOf(lists, id, shownName) {
+  const added = shownName ? null : addedByXboxId(lists).get(id);
+  return shownName || (added ? added.name : id);
+}
+
+// The counters under the names of the shown game's list, less those its own save already counts.
+async function shownCounters(state, lists, progressed) {
+  const counters = [];
+  for (const counter of progressed) {
+    const shownName = shownNameOf(lists, counter.id);
+    if (shownName && (await countedLocally(track, state.game.appid, shownName))) continue;
+    counters.push({ ...counter, id: xboxNameOf(lists, counter.id, shownName), xboxId: counter.id });
+  }
+  return counters;
+}
+
+function xboxProgressSchema({ schema, schemaList }, counters) {
+  const img = (schema && schema.img) || {};
+  const byId = new Map(schemaList.map((entry) => [String(entry.name), entry]));
+  return { img: { icon: img.portrait, header: img.header }, achievement: { list: counters.map(({ id, xboxId }) => ({ displayName: id, ...byId.get(xboxId), name: id })) } };
+}
+
 function xboxUnlockPayload(state, { schema, schemaList, shownList }, id, shownName) {
-  const { game, appid: titleId } = state;
   const ach = schemaList.find((a) => a && String(a.name) === id);
   const added = addedByXboxId({ schemaList, shownList });
   const rows = Object.entries(state.snapshot || {});
   // The list's names and texts let the platinum rules read it; without a schema, the bare ids count.
   const entries = schemaList.length ? schemaList.map((a) => (added.has(String(a.name)) ? { ...a, category: added.get(String(a.name)).category } : a)) : rows.map(([rowId]) => ({ name: rowId }));
-  const isXboxGame = String(game.source || '') === SOURCE_LABEL.XBOX_PC;
   return {
-    source: isXboxGame ? SOURCE_LABEL.XBOX_PC : game.source,
+    ...xboxEventOf(state),
     completion: completionOf(entries, rows.filter(([, row]) => row && row.earned).map(([rowId]) => rowId)),
-    appid: isXboxGame ? titleId : String(game.appid),
-    gameDisplayName: game.name || titleId,
-    achievementName: shownName || (added.has(id) ? added.get(id).name : id),
+    achievementName: xboxNameOf({ schemaList, shownList }, id, shownName),
     achievementDisplayName: (ach && ach.displayName) || id,
     achievementDescription: (ach && ach.description) || '',
     ...unlockRarity(ach ? ach.rarityPct : null, app.options),
@@ -508,7 +540,7 @@ function pollXboxTitle(state) {
     pollOnce: xboxPc.pollOnce,
     writeState: xboxPc.writeState,
     beforeNotifications: (newUnlocked) => {
-      debug.log(`[xbox-pc] ${newUnlocked.length} new unlock(s) for ${game.name}`);
+      if (newUnlocked.length) debug.log(`[xbox-pc] ${newUnlocked.length} new unlock(s) for ${game.name}`);
       lists.schema = xboxPc.readSchema(titleId);
       lists.schemaList = schemaListOf(lists.schema);
     },
@@ -529,6 +561,11 @@ function pollXboxTitle(state) {
       await recordAccountUnlock(track, game.appid, shownName, payload.time).catch((err) => {
         debug.warn(`[xbox-pc] could not mark ${shownName} in the ${game.appid} baseline: ${err && err.message ? err.message : err}`);
       });
+    },
+    notifyProgress: async (progressed) => {
+      if (!lists.shownList.length) lists.shownList = await shownSchemaListOf(game);
+      const counters = await shownCounters(state, lists, progressed);
+      await notifyProgress(xboxEventOf(state), counters, async () => xboxProgressSchema(lists, counters));
     },
     onError: (err) => {
       debug.warn(`[xbox-pc] poll failed${state.failures > 1 ? ` (${state.failures} in a row)` : ''}: ${err && err.message ? err.message : err}`);
@@ -1285,6 +1322,7 @@ var app = {
             options: self.options,
             getToastID: () => self.toastID,
             notify: overlayTarget.wrapNotify(watcherNotify),
+            notifyProgress: overlayTarget.wrapNotify(notifyProgress),
             reportUnlock: reportUnlockToApp,
           });
           subsystemHealth.report(entry.name, true);

@@ -5,8 +5,9 @@
   with its TrophyNX list when its save, or the play time an emulator keeps, is written. What a game
   holds when watching begins is a silent baseline; what it earns after is announced once. The lists
   come from the copy the app downloaded: the Watchdog never goes online for them. An unlock shows
-  when the game saves, not at the moment it is earned in play. An emulator installed later is
-  awaited in the folder above its own, one level at a time (watcherKit.awaitSegment).
+  when the game saves, not at the moment it is earned in play, and so does a counter that moved.
+  An emulator installed later is awaited in the folder above its own, one level at a time
+  (watcherKit.awaitSegment).
 */
 
 const crypto = require('crypto');
@@ -34,6 +35,7 @@ const SECONDS_PER_HOUR = 3600;
 const watchers = kit.createWatcherList(TAG, debug);
 const changes = createChangeCoalescer();
 const baseline = createBaselineCache({ prefix: TAG, tag: TAG, debug });
+const progress = kit.createProgressFollower({ tag: TAG, debug });
 const pendingPaths = new Set();
 let playtimePending = false;
 // Seconds of play last read per game, to tell which game a rewritten play time file is about.
@@ -70,6 +72,10 @@ function seed(record) {
     const state = switchEmu.currentState(record.data, followed);
     if (state) baseline.save(key, [...state.kept.keys()]);
   } else playlog.observe(record.data.titleId, record.data.emulators);
+  progress.seed(key, () => {
+    const state = switchEmu.currentState(record.data, followed, { keep: false });
+    return state && switchEmu.countersOf(state);
+  });
   followedBaseline.set(record.data.titleId, key);
   rememberPlaytime(record);
 }
@@ -104,6 +110,11 @@ async function announce(state, fresh, ctx) {
   }
 }
 
+const schemaOf = (def) => ({
+  name: def.name,
+  achievement: { list: def.achievements.map(({ id, name, desc }) => ({ name: id, displayName: name, description: desc || '' })) },
+});
+
 // Scores one game again and announces what it earned since its baseline.
 async function handleRecord(record, ctx) {
   try {
@@ -127,6 +138,13 @@ async function handleRecord(record, ctx) {
     if (told || played) await announce(state, fresh, ctx);
     baseline.save(key, [...state.kept.keys()]);
     followedBaseline.set(titleId, key);
+    await progress.follow(ctx, {
+      key,
+      counters: switchEmu.countersOf(state),
+      event: { source: switchEmu.SOURCE, appid: switchEmu.appidOf(state.def.title_id) },
+      readSchema: async () => schemaOf(state.def),
+      quiet: !(told || played),
+    });
   } catch (err) {
     debug.warn(`[${TAG}] ${record.data.titleId} could not be scored: ${err}`);
   }

@@ -395,3 +395,20 @@ test('the first look at a title with nothing saved announces only what is earned
   await poll(['old', 'fresh'], { undated: { earned: true } });
   assert.deepEqual(announced, ['fresh', 'undated']);
 });
+
+test('a poll with counters that moved and no unlock still announces them', async () => {
+  const state = createState();
+  const progressed = [{ id: 'kills', previous: 20, current: 35, max: 100 }];
+  const told = [];
+  const ran = await runXboxPoll({
+    state,
+    getCurrentState: () => state,
+    ensureSession: () => ({ token: 'fresh' }),
+    pollOnce: () => ({ snapshot: {}, newUnlocked: [], progressed }),
+    writeState: () => {},
+    notifyUnlock: async (id) => told.push(['unlock', id]),
+    notifyProgress: async (counters) => told.push(['progress', counters]),
+  });
+  assert.equal(ran, true);
+  assert.deepEqual(told, [['progress', progressed]]);
+});

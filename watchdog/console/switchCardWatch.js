@@ -25,13 +25,15 @@ const { pathKey } = require(sharedAppModulePath('util/winHosts.js'));
 
 /**
  * @param {object} parser the system's reader in app/parser. Optional: silentIds names
- *   unlocks never announced, KEEPS_KNOWN_UNLOCKS when a file can come back shorter.
+ *   unlocks never announced, KEEPS_KNOWN_UNLOCKS when a file can come back shorter, progressDir
+ *   (with progressTitleOf, listedTitles and countersOf) where it writes how far each counter is.
  */
 module.exports.createSwitchCardWatch = (parser) => {
   const TAG = parser.TYPE;
   const watchers = kit.createWatcherList(TAG, debug);
   const changes = createChangeCoalescer();
   const baseline = createBaselineCache({ prefix: TAG, tag: TAG, debug });
+  const progress = kit.createProgressFollower({ tag: TAG, debug });
 
   // One baseline per card or copy, hashed so no folder name ends up in the cache's file names.
   const baselineKey = (dataDir) => `card_${crypto.createHash('sha1').update(pathKey(path.resolve(dataDir))).digest('hex').slice(0, 16)}`;
@@ -160,6 +162,50 @@ module.exports.createSwitchCardWatch = (parser) => {
     }
   }
 
+  // How far a game is over every copy watched, the furthest of each counter: a card and its FTP copy move once.
+  function countersOf(titleId, dataDirs) {
+    const furthest = new Map();
+    for (const counter of dataDirs.flatMap((dataDir) => parser.countersOf({ dataDir, titleId }))) {
+      const known = furthest.get(counter.id);
+      if (!known || counter.current > known.current) furthest.set(counter.id, counter);
+    }
+    return [...furthest.values()];
+  }
+
+  function seedProgress(dataDirs) {
+    if (!parser.progressDir) return;
+    for (const titleId of new Set(dataDirs.flatMap((dataDir) => parser.listedTitles(dataDir)))) progress.seed(titleId, () => countersOf(titleId, dataDirs));
+  }
+
+  async function handleProgress(dataDir, file, ctx) {
+    try {
+      await waitForFileStable(file);
+      const titleId = parser.progressTitleOf(path.basename(file));
+      const dataDirs = [...new Set([...watched, dataDir])];
+      const earned = new Set(dataDirs.flatMap((dir) => [...parser.unlocksOfTitle(dir, titleId).keys()]));
+      await progress.follow(ctx, {
+        key: titleId,
+        counters: countersOf(titleId, dataDirs).filter((counter) => !earned.has(counter.id)),
+        event: { source: parser.SOURCE, appid: parser.appidOf(titleId) },
+        readSchema: () => parser.getGameData({ dataDir, titleId }, ctx.options.achievement && ctx.options.achievement.lang),
+      });
+    } catch (err) {
+      debug.warn(`[${TAG}] progress not read: ${err}`);
+    }
+  }
+
+  function watchProgress(dataDir, ctx) {
+    if (!parser.progressDir) return;
+    const target = kit.resolveWatchTarget(parser.progressDir(dataDir));
+    if (target.ready) {
+      watchers.open(target.dir, { recursive: false }, (evt, changed) => {
+        const name = path.basename(String(changed || ''));
+        const titleId = parser.progressTitleOf(name);
+        if (evt === 'update' && titleId) changes.run(`${pathKey(path.resolve(dataDir))}/${titleId}`, () => handleProgress(dataDir, path.join(target.dir, name), ctx));
+      });
+    } else if (target.watchDir) kit.awaitSegment(watchers, target, () => watchProgress(dataDir, ctx));
+  }
+
   function watchStores(dataDir, dir, ctx) {
     const watcher = watchers.open(dir, { recursive: false }, (evt, changed) => {
       const name = path.basename(String(changed || ''));
@@ -199,12 +245,15 @@ module.exports.createSwitchCardWatch = (parser) => {
         debug.warn(`[${TAG}] baseline seed failed: ${err}`);
       }
       attach(dataDir, ctx);
+      watchProgress(dataDir, ctx);
     }
+    seedProgress(dataDirs);
     // Before the first FTP import the copy does not exist yet: it is watched for once it appears.
     const imported = parser.importedDataDir(userDataDir());
     if (!dataDirs.some((dataDir) => sameDir(dataDir, imported))) {
       dataDirs.push(imported);
       attach(imported, ctx);
+      watchProgress(imported, ctx);
     }
     watched = dataDirs;
   };
@@ -215,5 +264,5 @@ module.exports.createSwitchCardWatch = (parser) => {
     watchers.closeAll();
   };
 
-  return { start, stop, _internal: { discover, seed, handleChange, baselineKey, attach } };
+  return { start, stop, _internal: { discover, seed, seedProgress, handleChange, handleProgress, baselineKey, attach } };
 };

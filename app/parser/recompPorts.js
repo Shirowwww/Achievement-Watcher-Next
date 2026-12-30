@@ -280,6 +280,16 @@ function earnedIdsFor(info) {
   return unlocks ? [...unlocks].filter(([, state]) => state.achieved).map(([id]) => id) : null;
 }
 
+// The counters of what is still locked, { id, current, max }, or null when the save cannot be read whole.
+function countersOf(info) {
+  const unlocks = readEntry(info);
+  if (!unlocks) return null;
+  return schemaOf(info.port).achievements.flatMap(({ name, goal }) => {
+    const { achieved = false, progress = 0 } = unlocks.get(String(name)) || {};
+    return goal > 1 && !achieved ? [{ id: String(name), current: progress, max: goal }] : [];
+  });
+}
+
 const earnedIds = (portId, file) => earnedIdsFor({ port: portId, saveFile: file });
 
 const timesFile = () => path.join(dataRoot(), 'cfg', TIMES_FILE);
@@ -348,6 +358,7 @@ module.exports = {
   readUnlocks,
   earnedIds,
   earnedIdsFor,
+  countersOf,
   recordObservedTimes,
   getAchievements,
 };

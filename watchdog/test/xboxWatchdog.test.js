@@ -115,3 +115,37 @@ test('state cache read/write round-trips', () => {
     else process.env['APPDATA'] = original;
   }
 });
+
+const reported = (id, requirements, progressState = 'InProgress') => ({ id, progressState, progression: { requirements } });
+
+test('a counter is read from the requirement Xbox reports, or from how many of several are met', () => {
+  const snapshot = xboxPc.buildSnapshot([
+    reported('percent', [{ id: 'r', current: '45', target: '100', operationType: 'Sum', valueType: 'Integer' }]),
+    reported('untouched', [{ id: 'r', current: null, target: '100' }]),
+    reported('single', [{ id: 'r', current: '0', target: '1' }]),
+    reported('steps', [{ id: 'a', current: '1', target: '1' }, { id: 'b', current: '3', target: '10' }, { id: 'c', current: null, target: '5' }]),
+  ]);
+  assert.deepEqual(
+    Object.entries(snapshot).map(([id, { progress, max_progress: max }]) => [id, progress, max]),
+    [
+      ['percent', 45, 100],
+      ['untouched', 0, 100],
+      ['single', 0, 0],
+      ['steps', 1, 3],
+    ]
+  );
+});
+
+test('a poll tells which counters went up, and stays quiet about one it never had', () => {
+  const at = (current, state) => [reported('kills', [{ id: 'r', current: String(current), target: '100' }], state)];
+  const first = xboxPc.nextSnapshot({ kills: { earned: false, progress: 0, max_progress: 0 } }, at(20));
+  assert.deepEqual(first.progressed, [], 'a state saved before counters were read is no movement');
+
+  const second = xboxPc.nextSnapshot(first.snapshot, at(35));
+  assert.deepEqual(second.progressed, [{ id: 'kills', previous: 20, current: 35, max: 100 }]);
+  assert.deepEqual(second.newUnlocked, []);
+  assert.deepEqual(xboxPc.nextSnapshot(second.snapshot, at(35)).progressed, []);
+
+  const done = xboxPc.nextSnapshot(second.snapshot, at(100, 'Achieved'));
+  assert.deepEqual([done.newUnlocked, done.progressed], [['kills'], []], 'the unlock has its own popup');
+});

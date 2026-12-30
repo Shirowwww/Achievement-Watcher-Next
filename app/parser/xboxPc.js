@@ -613,8 +613,8 @@ async function getGameData(appid) {
       ...a,
       Achieved: entry.earned === true,
       UnlockTime: Number(entry.earned_time) || 0,
-      ...(entry.progress !== undefined ? { CurProgress: entry.progress } : {}),
-      ...(entry.max_progress !== undefined ? { MaxProgress: entry.max_progress } : {}),
+      // Most Xbox achievements are a percent: at zero it says nothing, as on the Xbox app.
+      ...(entry.progress > 0 ? { CurProgress: entry.progress, MaxProgress: entry.max_progress } : {}),
     };
   });
   return {

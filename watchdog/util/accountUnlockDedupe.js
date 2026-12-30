@@ -29,4 +29,10 @@ async function recordAccountUnlock(track, appid, name, unlockTime) {
   return true;
 }
 
-module.exports = { announcedLocally, recordAccountUnlock };
+// Whether the game's own save counts this achievement too: its counter is announced from there.
+async function countedLocally(track, appid, name) {
+  const baseline = await track.load(String(appid));
+  return baseline.some((entry) => entry && Number(entry.MaxProgress) > 0 && sameName(entry.name, name));
+}
+
+module.exports = { announcedLocally, countedLocally, recordAccountUnlock };

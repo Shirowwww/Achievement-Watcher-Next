@@ -43,9 +43,9 @@ function createOverlayTarget({ emulatorGame = () => '' } = {}) {
   }
 
   function wrapNotify(notify, clock = Date.now) {
-    return (payload, opts) => {
+    return (payload, ...rest) => {
       noteLiveUnlock(payload, clock());
-      return notify(payload, opts);
+      return notify(payload, ...rest);
     };
   }
 

@@ -559,14 +559,16 @@ const ownPlaytime = (hosts = listHosts()) => pengvin.playtime(hosts);
 // The progress files to read now: a recorder may have been added since the scan.
 const filesOf = (data) => [...new Set([...(data && typeof data === 'object' && data.stateFile ? [data.stateFile] : []), ...stateFiles()])];
 
+const readAll = (files) => files.filter((file) => fsProbe.isFile(file)).map((file) => readProgress(file));
+
 /*
   What the recorders hold together, Map(id -> { percent, time, unlocked }): each keeps only what it saw,
   so an achievement is unlocked when any of them says so, at the earliest time known.
 */
-function progressOf(data) {
+function mergeProgress(reads) {
   const merged = new Map();
-  for (const file of filesOf(data).filter((entry) => fsProbe.isFile(entry))) {
-    for (const [id, state] of readProgress(file) || []) {
+  for (const progress of reads) {
+    for (const [id, state] of progress || []) {
       const known = merged.get(id) || { percent: 0, time: 0, unlocked: false };
       merged.set(id, {
         percent: Math.max(known.percent, state.percent),
@@ -583,7 +585,7 @@ function progressOf(data) {
   its percent as progress out of 100 (the counters, such as 250 stunts, are only known as a percent).
 */
 function getAchievements(data) {
-  return [...progressOf(data)]
+  return [...mergeProgress(readAll(filesOf(data)))]
     .filter(([, state]) => state.unlocked || state.percent > 0)
     .map(([id, { percent, time, unlocked }]) => ({
       id: String(id),
@@ -592,6 +594,20 @@ function getAchievements(data) {
       CurProgress: percent,
       MaxProgress: 100,
     }));
+}
+
+/*
+  The percents of what is still locked in `files` together, { id, current, max }, or null while one of
+  them cannot be read whole: what it holds would look lost, then moved again.
+*/
+function countersOf(files) {
+  const reads = readAll(files);
+  if (reads.includes(null)) return null;
+  const held = new Map([...mergeProgress(reads)].map(([id, state]) => [String(id), state]));
+  return SCHEMA.achievements.flatMap(({ name }) => {
+    const { percent = 0, unlocked = false } = held.get(String(name)) || {};
+    return unlocked ? [] : [{ id: String(name), current: percent, max: 100 }];
+  });
 }
 
 // The mod's text in `lang`, English for a language Meritline has no catalog for.
@@ -670,6 +686,7 @@ module.exports = {
   isUnlocked,
   scan,
   ownPlaytime,
+  countersOf,
   getAchievements,
   getGameData,
 };

@@ -353,14 +353,24 @@ function achievementIconUrl(url) {
   return `${raw}${raw.includes('?') ? '&' : '?'}w=${XBOX_ICON_SIZE}&h=${XBOX_ICON_SIZE}`;
 }
 
+/*
+  How far an achievement is, { current, max }: its one requirement as Xbox counts it (a percent when the
+  game reports one), or how many of several are met. A single step to do is no counter.
+*/
+function progressOf(raw) {
+  const requirements = Array.isArray(raw?.progression?.requirements) ? raw.progression.requirements : [];
+  const read = requirements.map((entry) => ({ current: Number(entry?.current) || 0, max: Number(entry?.target) || 0 }));
+  if (read.length > 1) return { current: read.filter(({ current, max }) => max > 0 && current >= max).length, max: read.length };
+  return read.length === 1 && read[0].max > 1 ? { current: Math.min(read[0].current, read[0].max), max: read[0].max } : { current: 0, max: 0 };
+}
+
 function normalizeXboxAchievement(raw = {}) {
   const id = firstNonEmpty(raw?.id, raw?.name, raw?.scid);
   if (!id) return null;
   const progressState = raw?.progressState || raw?.progression?.state || '';
   const earned = /achieved/i.test(String(progressState));
   const earnedTime = parseUnlockTimeSeconds(raw?.progression?.timeUnlocked || raw?.unlockTime || raw?.timeUnlocked);
-  const progressCurrent = Number(raw?.progression?.current || raw?.progress || 0);
-  const progressMax = Number(raw?.progression?.target || raw?.maxProgress || 0);
+  const progress = progressOf(raw);
   const rarity = Number(raw?.rarity?.currentPercentage ?? raw?.rarityPercentage ?? raw?.rarity?.percentage);
   const media = raw?.mediaAssets || raw?.media || [];
   const icon = achievementIconUrl(
@@ -383,8 +393,8 @@ function normalizeXboxAchievement(raw = {}) {
     snapshot: {
       earned,
       earned_time: earnedTime > 0 ? earnedTime : undefined,
-      progress: Number.isFinite(progressCurrent) ? progressCurrent : undefined,
-      max_progress: Number.isFinite(progressMax) ? progressMax : undefined,
+      progress: progress.current,
+      max_progress: progress.max,
     },
   };
 }
@@ -453,6 +463,14 @@ function buildSnapshot(rows) {
   return buildXboxStateSnapshot((Array.isArray(rows) ? rows : []).map(normalizeXboxAchievement));
 }
 
+// The counters of what is still locked that went up, { id, previous, current, max }.
+function progressedIn(previous = {}, next = {}) {
+  return Object.entries(next).flatMap(([id, { earned, progress, max_progress: max }]) => {
+    const before = previous[id] || {};
+    return !earned && max > 1 && before.max_progress === max && before.progress < progress ? [{ id, previous: before.progress, current: progress, max }] : [];
+  });
+}
+
 function diffSnapshots(previous = {}, next = {}) {
   const newUnlocked = [];
   let changed = false;
@@ -463,7 +481,7 @@ function diffSnapshots(previous = {}, next = {}) {
     if (Boolean(prev.earned) !== Boolean(nxt.earned) || Number(prev.earned_time || 0) !== Number(nxt.earned_time || 0)) changed = true;
     if (nxt.earned && !prev.earned) newUnlocked.push(key);
   }
-  return { changed, newUnlocked };
+  return { changed, newUnlocked, progressed: progressedIn(previous || {}, next || {}) };
 }
 
 // Merged like the library import: a stale reply while a title syncs must not drop an unlock seen

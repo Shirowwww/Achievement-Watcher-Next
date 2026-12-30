@@ -18,6 +18,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Progress popups for every source that counts.** Switch emulators (Ryujinx, Eden and the yuzu family),
+  TrophyNX on a modded Switch, recompiled PC ports, GTA VI trophies, EA games and Xbox PC games now show a
+  popup when a counter moves, like 12 of 46 grubs, as Steam and most emulators already did. They follow your
+  progress settings: on or off, milestones, muted games. An emulator writes its counters when the game saves,
+  so the popup comes at that moment. The progress of Xbox and EA achievements shows in the library too.
 - **Automatic translation of achievements.** Settings > General > Automatic translation puts the
   achievements a game leaves in another language into yours, in the library, the overlay and the popups.
   Pick your PC (no key, the engine Firefox uses), DeepL or Gemini with your own free key. Texts already in

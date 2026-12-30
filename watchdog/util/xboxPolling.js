@@ -21,6 +21,7 @@ async function runXboxPoll({
   writeState,
   beforeNotifications = () => {},
   notifyUnlock = async () => {},
+  notifyProgress = async () => {},
   onError = () => {},
 }) {
   const isCurrent = () => getCurrentState() === state;
@@ -32,7 +33,7 @@ async function runXboxPoll({
     if (!isCurrent()) return false;
     state.auth = auth;
 
-    const { snapshot, newUnlocked: unlocked } = await pollOnce({
+    const { snapshot, newUnlocked: unlocked, progressed = [] } = await pollOnce({
       auth,
       titleId: state.appid,
       previousSnapshot: state.snapshot,
@@ -46,7 +47,7 @@ async function runXboxPoll({
     // Nothing was saved for this title and account: what was earned before the game started is not news.
     const newUnlocked = state.firstLookAt ? unlocked.filter((id) => Number(snapshot[id].earned_time || 0) * 1000 >= state.firstLookAt) : unlocked;
     state.firstLookAt = 0;
-    if (!newUnlocked.length) return true;
+    if (!newUnlocked.length && !progressed.length) return true;
 
     beforeNotifications(newUnlocked);
     if (!isCurrent()) return false;
@@ -55,6 +56,7 @@ async function runXboxPoll({
       await notifyUnlock(id);
       if (!isCurrent()) return false;
     }
+    if (progressed.length) await notifyProgress(progressed);
     return true;
   } catch (error) {
     if (isCurrent()) {

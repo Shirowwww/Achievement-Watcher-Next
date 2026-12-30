@@ -128,9 +128,10 @@ function followedOf(data) {
  * first seen. Reading it also adds the launches and days the emulators recorded since the last look.
  * @param {object} data a record's data
  * @param {{ dirs: string[], keys: string[] }} [followed] followedOf(data), when the caller has it
+ * @param {{ keep?: boolean }} [options] false only looks: nothing met now is kept
  * @returns {{ def: object, scores: Map, kept: Map<string, number>, keys: string[] } | null}
  */
-function currentState(data, followed = followedOf(data)) {
+function currentState(data, followed = followedOf(data), { keep = true } = {}) {
   const def = listOf(data && data.titleId);
   if (!def) return null;
   const titleId = def.title_id.toUpperCase();
@@ -141,7 +142,7 @@ function currentState(data, followed = followedOf(data)) {
   const met = [...scores].filter(([, result]) => result.met).map(([id]) => id);
   // The emulator keeps no unlock time: dated by the newest save file read when first seen.
   const when = Math.min(nowSeconds(), Math.floor(newest / 1000) || nowSeconds());
-  const kept = rules.keepUnlocks(titleId, met, when, followed.keys);
+  const kept = keep ? rules.keepUnlocks(titleId, met, when, followed.keys) : rules.keptUnlocks(titleId, followed.keys);
   return { def, scores, kept, keys: followed.keys };
 }
 
@@ -151,6 +152,14 @@ const PROGRESS_TYPES = new Set(['count', 'sum', 'playtime_hours', ...Object.keys
 function progressOf(achievement, result) {
   if (!result || result.met || !(result.target > 1) || !PROGRESS_TYPES.has(achievement.rule && achievement.rule.type)) return {};
   return { CurProgress: Math.max(0, Math.min(result.target, Math.floor(result.value))), MaxProgress: Math.floor(result.target) };
+}
+
+// The counters of what is still locked in a currentState, { id, current, max }.
+function countersOf(state) {
+  return state.def.achievements.flatMap((achievement) => {
+    const { CurProgress, MaxProgress } = state.kept.has(achievement.id) ? {} : progressOf(achievement, state.scores.get(achievement.id));
+    return MaxProgress ? [{ id: achievement.id, current: CurProgress, max: MaxProgress }] : [];
+  });
 }
 
 async function getAchievements(data) {
@@ -175,4 +184,4 @@ function stateFiles(data) {
   return [...files, ...saves.playtimeSources(String(data.titleId).toUpperCase(), emulatorsOf(data)), lists.cacheFile(), rules.storeFile()].map((file) => path.resolve(file));
 }
 
-module.exports = { TYPE, SOURCE, appidOf, listOf, scan, getGameData, getAchievements, currentState, followedOf, emulatorNamesOf, stateFiles };
+module.exports = { TYPE, SOURCE, appidOf, listOf, scan, getGameData, getAchievements, currentState, countersOf, followedOf, emulatorNamesOf, stateFiles };

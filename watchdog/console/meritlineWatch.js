@@ -26,6 +26,7 @@ const TAG = 'meritline';
 const watchers = kit.createWatcherList(TAG, debug);
 const changes = createChangeCoalescer();
 const baseline = createBaselineCache({ prefix: TAG, tag: TAG, debug });
+const progress = kit.createProgressFollower({ tag: TAG, debug });
 // The baseline entry listing the files whose unlocks it already covers.
 const FILES_KEY = 'files';
 let queue = Promise.resolve();
@@ -63,15 +64,18 @@ function saveBaseline(ids, seen, files) {
   baseline.save(FILES_KEY, [...new Set(seen)].filter((file) => files.includes(file) && fs.existsSync(file)));
 }
 
+const readList = (ctx) => meritline.getGameData(null, ctx.options.achievement && ctx.options.achievement.lang);
+const EVENT = { source: meritline.SOURCE, appid: meritline.APPID };
+
 // False when the list could not be built: the baseline then stays, and the unlocks are retried.
 function announce(fresh, unlocked, ctx) {
   return kit.announceUnlocks(ctx, {
     tag: TAG,
     debug,
-    readSchema: () => meritline.getGameData(null, ctx.options.achievement && ctx.options.achievement.lang),
+    readSchema: () => readList(ctx),
     fresh,
     unlocked: unlocked.map((entry) => entry.id),
-    event: { source: meritline.SOURCE, appid: meritline.APPID },
+    event: EVENT,
     attribution: (described) => kit.gamerscoreAttribution(ctx, described.gamerscore),
   });
 }
@@ -90,7 +94,9 @@ async function handleChange(file, ctx) {
     const copiedIn = !(known && files.has(file)) && (unlocked.length > kit.COPIED_IN_UNLOCKS || !kit.writtenThisSession([file]));
     const fresh = copiedIn ? [] : unlocked.filter((entry) => !previous.has(entry.id) && !entry.imported);
     if (fresh.length > 0 && !(await announce(fresh, unlocked, ctx))) return;
-    saveBaseline(new Set([...previous, ...unlocked.map((entry) => entry.id)]), [...files, file], [...new Set([file, ...tracked, ...meritline.stateFiles()])]);
+    const all = [...new Set([file, ...tracked, ...meritline.stateFiles()])];
+    saveBaseline(new Set([...previous, ...unlocked.map((entry) => entry.id)]), [...files, file], all);
+    await progress.follow(ctx, { key: TAG, counters: meritline.countersOf(all), event: EVENT, readSchema: () => readList(ctx), quiet: copiedIn });
   } catch (err) {
     debug.warn(`[${TAG}] handleChange failed: ${err}`);
   }
@@ -104,6 +110,7 @@ function seedBaseline(files = meritline.stateFiles()) {
     .map((file) => ({ file, unlocked: unlockedIds(file) }))
     .filter((entry) => entry.unlocked !== null);
   if (read.length === 0) return;
+  progress.seed(TAG, () => meritline.countersOf([files].flat()));
   const cache = baseline.load(TAG);
   const seen = knownFiles();
   const kept = cache && Array.isArray(cache.unlocked) ? cache.unlocked.map(String) : null;

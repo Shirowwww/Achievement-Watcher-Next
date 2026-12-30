@@ -24,6 +24,7 @@ const APPID_PREFIX = 'switch-';
 const STORE_KEY = /^([0-9A-F]{16})\/(.+)$/i;
 const STORE_NAME = /^[\w-]{1,64}\.json$/i;
 const SNAPSHOT_NAME = /^([0-9A-F]{16})\.json$/i;
+const PROGRESS_NAME = /^([0-9A-F]{16})(?:\.live)?\.json$/i;
 // The app's data folder, and its name before 0.9.0 that the live module still reads until the app moves it.
 const DATA_DIR_NAMES = ['trophynx', 'switchachievements'];
 const MAX_STORE_BYTES = 16 * 1024 * 1024;
@@ -132,8 +133,13 @@ function readSnapshot(file) {
   return { titleId, name: text(raw.name).trim() || titleId, list };
 }
 
-const snapshotFile = (dataDir, titleId) => path.join(findChild(dataDir, 'overlay') || path.join(dataDir, 'overlay'), `${titleId}.json`);
-const liveFile = (dataDir, titleId) => path.join(findChild(dataDir, 'overlay') || path.join(dataDir, 'overlay'), `${titleId}.live.json`);
+// Where the progress is written, and the game a file there is about ('' for any other file).
+const progressDir = (dataDir) => findChild(dataDir, 'overlay') || path.join(dataDir, 'overlay');
+const progressTitleOf = (name) => (PROGRESS_NAME.exec(String(name || '')) || ['', ''])[1].toUpperCase();
+const listedTitles = (dataDir) => snapshotFiles(dataDir).map((file) => progressTitleOf(path.basename(file)));
+
+const snapshotFile = (dataDir, titleId) => path.join(progressDir(dataDir), `${titleId}.json`);
+const liveFile = (dataDir, titleId) => path.join(progressDir(dataDir), `${titleId}.live.json`);
 
 // Progress the live module wrote during play, newer than the list's: id -> value.
 function liveValues(dataDir, titleId) {
@@ -287,6 +293,16 @@ function progressOf(entry, live) {
   return max > 0 ? { CurProgress: Math.min(max, Math.max(0, Math.floor(value / entry.divisor))), MaxProgress: max } : {};
 }
 
+// The counters of the list, { id, current, max }, whether earned or not: the unlock store says that.
+function countersOf({ dataDir, titleId }) {
+  const snapshot = readSnapshot(snapshotFile(dataDir, titleId));
+  const live = liveValues(dataDir, titleId);
+  return (snapshot ? snapshot.list : []).flatMap((entry) => {
+    const { CurProgress, MaxProgress } = progressOf(entry, live);
+    return MaxProgress ? [{ id: entry.id, current: CurProgress, max: MaxProgress }] : [];
+  });
+}
+
 async function getAchievements(data) {
   const titleId = String(data.titleId).toUpperCase();
   const snapshot = readSnapshot(snapshotFile(data.dataDir, titleId));
@@ -329,6 +345,10 @@ module.exports = {
   unlocksOfTitle,
   liveValues,
   snapshotFile,
+  progressDir,
+  progressTitleOf,
+  listedTitles,
+  countersOf,
   scan,
   appidOf,
   rgbaToPng,

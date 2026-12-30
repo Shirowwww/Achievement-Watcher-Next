@@ -27,6 +27,7 @@ ports.setDataRoot(userDataDir());
 const watchers = kit.createWatcherList('recompports', debug);
 const changes = createChangeCoalescer();
 const baseline = createBaselineCache({ prefix: 'recompports', tag: 'recompports', debug });
+const progress = kit.createProgressFollower({ tag: 'recompports', debug });
 
 // A port known by its save alone has none until it is first played.
 const newPorts = kit.createNewGamePoll({
@@ -115,6 +116,13 @@ async function handleChange(game, ctx, file, removed = false) {
     const fresh = copiedIn ? [] : unlocked.filter((id) => !previous.has(id));
     if (fresh.length > 0 && !(await announce(game, fresh, ctx, unlocked))) return;
     baseline.save(game.appid, unlocked);
+    await progress.follow(ctx, {
+      key: game.appid,
+      counters: ports.countersOf(game.data),
+      event: { source: ports.SOURCE, appid: game.appid },
+      readSchema: () => ports.getGameData(game.data),
+      quiet: copiedIn,
+    });
   } catch (err) {
     debug.warn(`[recompports] handleChange failed: ${err}`);
   }
@@ -124,6 +132,7 @@ async function handleChange(game, ctx, file, removed = false) {
 function seedBaseline(game) {
   const unlocked = ports.earnedIdsFor(game.data);
   if (unlocked === null) return;
+  progress.seed(game.appid, () => ports.countersOf(game.data));
   const cache = baseline.load(game.appid);
   if (baseline.firstLook(game.appid) || !cache || !Array.isArray(cache.unlocked)) {
     baseline.save(game.appid, unlocked);

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const track = require('../track.js');
-const { announcedLocally, recordAccountUnlock } = require('../util/accountUnlockDedupe.js');
+const { announcedLocally, countedLocally, recordAccountUnlock } = require('../util/accountUnlockDedupe.js');
 
 function isolatedTrack(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-dedupe-'));
@@ -42,4 +42,12 @@ test('no baseline is created for a game the local save has never been read for',
   isolatedTrack(t);
   assert.equal(await recordAccountUnlock(track, '2483190', 'ACHIEVEMENT_3', 1795000100), false);
   assert.deepEqual(await track.load('2483190'), []);
+});
+
+test("an achievement the game's own save counts is told from that save alone", async (t) => {
+  isolatedTrack(t);
+  await track.save('2483190', [{ ...entry('KILLS', false), CurProgress: 3, MaxProgress: 50 }, entry('STORY', false)]);
+  assert.equal(await countedLocally(track, '2483190', 'kills'), true);
+  assert.equal(await countedLocally(track, '2483190', 'STORY'), false);
+  assert.equal(await countedLocally(track, '1551360', 'KILLS'), false);
 });

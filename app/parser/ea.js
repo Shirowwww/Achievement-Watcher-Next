@@ -724,9 +724,18 @@ function unlocksOf(snapshot) {
   return out;
 }
 
+// The counters of what is still locked, { id, current, max }: only a set read from the log says how far each is.
+function countersOf(entry, snapshot) {
+  return entry.achievements
+    .filter((a) => !snapshot[a.id] && a.total > 1 && Number.isFinite(a.progress))
+    .map((a) => ({ id: String(a.id), current: Math.max(0, a.progress), max: a.total }));
+}
+
 module.exports.getAchievements = async (info) => {
   const resolved = resolveSetForAppid(String(info?.appid || ''), info?.data || {});
-  return resolved ? unlocksOf(resolved.snapshot) : {};
+  if (!resolved) return {};
+  const counters = countersOf(resolved.entry, resolved.snapshot).map(({ id, current, max }) => [id, { id, earned: false, CurProgress: current, MaxProgress: max }]);
+  return { ...Object.fromEntries(counters), ...unlocksOf(resolved.snapshot) };
 };
 
 // The unlocks keyed by another source's api-names (a Steam tile this EA game is merged into): EA
@@ -755,6 +764,7 @@ module.exports.resolveEaOfficialLogsRoots = resolveEaOfficialLogsRoots;
 module.exports.resolveEaOfficialVerboseLogPath = resolveEaOfficialVerboseLogPath;
 module.exports.buildEaOfficialSnapshot = buildEaOfficialSnapshot;
 module.exports.readEaAchievementStates = readEaAchievementStates;
+module.exports.countersOf = countersOf;
 module.exports.normalizeEaImageId = normalizeEaImageId;
 module.exports.EA_ICON_BASE = EA_ICON_BASE;
 module.exports.defaultEaLogsRoot = defaultEaLogsRoot;
