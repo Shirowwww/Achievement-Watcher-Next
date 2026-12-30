@@ -111,6 +111,38 @@ test('a record whose install folder was removed as a local entry stays out under
   assert.ok(!isRemoved({ appid: '999999', source: 'GBE Fork', data: { type: 'file', gameDir: path.join(os.tmpdir(), 'Other Game') } }));
 });
 
+test('removing the bare entry of a folder, or one game of a bundle, leaves the ports in it listed', async (t) => {
+  const userData = freshUserData('aw-removed-port-');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-removed-port-root-'));
+  const bundle = path.join(root, 'Ultimate Alliance');
+  fs.mkdirSync(bundle, { recursive: true });
+  for (const exe of ['marvel_ultimate_alliance_mua1.exe', 'marvel_ultimate_alliance_mua2.exe']) fs.writeFileSync(path.join(bundle, exe), peBytes(1024));
+  t.after(async () => {
+    await blacklist.reset();
+    for (const dir of [userData, root]) fs.rmSync(dir, { recursive: true, force: true });
+  });
+  achievements.initDebug({ isDev: false, userDataPath: userData });
+  await libraryDirs.save([{ path: root, origin: 'manual', enabled: true }]);
+  const option = { achievement: { lang: 'english' }, achievement_source: { steamEmu: true, x360recomp: true }, steam: { main: null } };
+  const listed = async () => {
+    achievements.forgetInstallScanCache();
+    return achievements.detectInstalledAppids(option);
+  };
+
+  await blacklist.add(localIdOf(bundle), 'Ultimate Alliance');
+  const beside = await listed();
+  assert.ok(beside.includes('x360-415607DA') && beside.includes('x360-4156082F'), `both ports show (got: ${beside.join(', ')})`);
+  assert.ok(!beside.includes(localIdOf(bundle)), 'the bare entry stays removed');
+
+  await blacklist.reset();
+  const games = await achievements.makeList(option, () => {}, () => {});
+  const first = games.find((game) => game.appid === 'x360-415607DA');
+  await blacklist.add(first.appid, first.name, first.otherIds || []);
+  const after = await listed();
+  assert.ok(after.includes('x360-4156082F'), `the other game of the bundle stays (got: ${after.join(', ')})`);
+  assert.ok(!after.includes('x360-415607DA') && !after.includes(localIdOf(bundle)), 'the removed one stays out, under its folder too');
+});
+
 test('a removed tile is described by the ids of every record it was built from', () => {
   const gameDir = path.join(os.tmpdir(), 'Library', 'Merged Game');
   const ids = blacklist.otherIdsOf('1245620', [

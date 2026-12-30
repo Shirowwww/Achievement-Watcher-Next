@@ -191,6 +191,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **The preset editor follows Trophies grading.** Every achievement is at least a bronze there, but the editor
   still offered a Normal look that no unlock ever showed, so its changes seemed lost in Preview. It now starts
   on Bronze.
+- **Removing a duplicate no longer hides the game itself (#324).** A recompiled game could once show twice, and
+  removing its folder's bare entry later kept the real one out of the library too. It now comes back on its own,
+  and removing one game of a bundle leaves the others in the same folder.
 - **A game's own test notifications have Bronze, Silver and Gold too**, like the ones in Settings.
 - **Finer placement in an imported SAN theme.** An icon or a text moves by tenths of a pixel, so it can sit
   exactly in the middle on a theme or a screen that is scaled up.

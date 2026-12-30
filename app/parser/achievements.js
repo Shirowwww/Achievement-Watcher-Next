@@ -569,6 +569,9 @@ function askReader(record, method, fallback) {
   return reader && reader[method] ? reader[method](record) : fallback;
 }
 
+// A port or console install its own reader names: never the bare entry a scan made of its folder.
+const claimsFolder = (record) => askReader(record, 'claimedDirs', null) !== null;
+
 /*
   Adds to a merged card what only its store account lists, before any unlock is read: the unlocks
   then find those rows by title like the others. A legit Steam card keeps Steam's own list, or a game
@@ -4118,7 +4121,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   mark('consolidate');
 
   try {
-    const isRemoved = blacklist.excludes(await blacklist.get());
+    const isRemoved = blacklist.excludes(await blacklist.get(), claimsFolder);
     data = data.filter((record) => !isRemoved(record));
   } catch (err) {
     debug.error(err);
@@ -6442,7 +6445,7 @@ async function loadListedGame(option, appid, appidList, discoveryLookup) {
   // game.evidenceless); a provisional entry stands for on-disk data found but not yet decorated.
   if (game && !game.evidenceless) {
     // What a removal must hide with the tile: the merged listings and the install's local id.
-    const otherIds = blacklist.otherIdsOf(game.appid, getDiscoverySources(appid, appidList, discoveryLookup));
+    const otherIds = blacklist.otherIdsOf(game.appid, getDiscoverySources(appid, appidList, discoveryLookup), claimsFolder);
     if (otherIds.length > 0) game.otherIds = otherIds;
     debug.log(`[${game.appid}] ${game.name} took ${(endTime - startTime) / 1000} seconds.`);
     return game.artPending === true ? libraryReuse.withArtRetry(game, copyDiscoveryRecord(appid)) : game;

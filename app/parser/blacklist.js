@@ -103,29 +103,30 @@ function localIdsOf(dir) {
   return [...new Set([localIdFor(value), localIdFor(path.resolve(value))])];
 }
 
-// Every id a discovery record or a library game can be known by.
-function idsOf(entry) {
+// Every id a discovery record or a library game can be known by. `claimsFolder` tells the records that
+// name their game themselves: the bare entry removed for their folder was another tile, not them.
+function idsOf(entry, claimsFolder = () => false) {
   if (!entry || entry.appid == null) return [];
   const ids = [String(entry.appid)];
   if (Array.isArray(entry.otherIds)) ids.push(...entry.otherIds.map(String));
-  if (entry.data && typeof entry.data === 'object') ids.push(...localIdsOf(entry.data.gameDir));
+  if (entry.data && typeof entry.data === 'object' && !claimsFolder(entry)) ids.push(...localIdsOf(entry.data.gameDir));
   return ids;
 }
 
 // The ids of the records a tile was built from, other than its own: stored with its removal.
-module.exports.otherIdsOf = (ownId, records) => {
+module.exports.otherIdsOf = (ownId, records, claimsFolder) => {
   const own = String(ownId);
   const ids = new Set();
   for (const record of Array.isArray(records) ? records : []) {
-    for (const id of idsOf(record)) if (id !== own) ids.add(id);
+    for (const id of idsOf(record, claimsFolder)) if (id !== own) ids.add(id);
   }
   return [...ids];
 };
 
 // The one test every way into the library applies: true when any id of the entry was removed.
-module.exports.excludes = (excludeList) => {
+module.exports.excludes = (excludeList, claimsFolder) => {
   const excluded = new Set((Array.isArray(excludeList) ? excludeList : []).map(String));
-  return (entry) => idsOf(entry).some((id) => excluded.has(id));
+  return (entry) => idsOf(entry, claimsFolder).some((id) => excluded.has(id));
 };
 
 // Human-readable names for user-blacklisted appids, kept in a sidecar so exclusion.db stays a plain
