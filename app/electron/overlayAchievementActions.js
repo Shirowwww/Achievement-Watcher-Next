@@ -38,7 +38,7 @@ function stateOf(game) {
     }));
 }
 
-function createOverlayAchievementActions({ manualUnlock, getGame, isGameRunning, notifyMainWindow, forwardRelock, log = () => {} }) {
+function createOverlayAchievementActions({ manualUnlock, getGame, refreshPoints = () => {}, isGameRunning, notifyMainWindow, forwardRelock, log = () => {} }) {
   function setManualState(request = {}) {
     const game = getGame();
     const { appid, action, at } = request;
@@ -59,9 +59,10 @@ function createOverlayAchievementActions({ manualUnlock, getGame, isGameRunning,
     if (!changed) return { changed: false, achievements: stateOf(game) };
     manualUnlock.writeMap(file, map);
     manualUnlock.applyToGame(game, map, game.appid, game.source);
+    refreshPoints(game);
     log(`[overlay] ${action} for ${names.length} achievement(s) of ${game.appid}`);
     notifyMainWindow(String(game.appid));
-    return { changed: true, achievements: stateOf(game) };
+    return { changed: true, achievements: stateOf(game), levelTotal: game.levelTotal };
   }
 
   function relock(request = {}) {

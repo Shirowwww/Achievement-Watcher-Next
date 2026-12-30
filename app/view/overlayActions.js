@@ -231,7 +231,7 @@
       try {
         const result = await api.setManualUnlock({ appid: String(game.appid), names, action, ...(at ? { at } : {}) });
         if (result && result.failed) notify(say('actionFailed', 'This achievement could not be changed.'), '', true);
-        else if (result && result.changed && Array.isArray(result.achievements)) onChanged(String(game.appid), result.achievements);
+        else if (result && result.changed && Array.isArray(result.achievements)) onChanged(String(game.appid), result.achievements, result.levelTotal);
       } catch {
         notify(say('actionFailed', 'This achievement could not be changed.'), '', true);
       } finally {

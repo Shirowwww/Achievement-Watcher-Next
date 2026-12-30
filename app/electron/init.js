@@ -5409,7 +5409,6 @@ function attachOverlayPoints(game) {
 function dressOverlayGame(game) {
   if (game) dressWithTranslation(game);
   attachOverlayRarity(game);
-  attachOverlayPoints(game);
   const { roleOf } = require('../util/retroAchievementsStatus.js');
   for (const achievement of game?.achievement?.list || []) if (achievement) achievement.shownRole = roleOf(achievement);
   markOverlaySoloAside(game);
@@ -5421,6 +5420,7 @@ function dressOverlayGame(game) {
     // Manual unlocks show here as in the main window, and the overlay's menu changes them on this copy.
     manualUnlockStore().loadAndApplyToGame(game, game.appid, game.source);
   }
+  attachOverlayPoints(game);
   overlayGame = game || null;
   return overlayGame;
 }
@@ -6781,6 +6781,7 @@ const senderIsOverlay = (event) => Boolean(overlayWindow) && !overlayWindow.isDe
 const overlayAchievementActions = createOverlayAchievementActions({
   manualUnlock: manualUnlockStore(),
   getGame: () => overlayGame,
+  refreshPoints: attachOverlayPoints,
   isGameRunning: () => anyGameRunning(),
   notifyMainWindow: (appid) => {
     if (MainWin && !MainWin.isDestroyed()) MainWin.webContents.send('overlay-manual-unlock-changed', appid);

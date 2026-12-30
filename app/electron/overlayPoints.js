@@ -2,7 +2,8 @@
 
 /*
   What each achievement of the overlay's list brings to the profile level, by the rules of the game
-  page: the PlayStation trophy it is tied to, the game's own platinum, else its unlock rate.
+  page: the PlayStation trophy it is tied to, the game's own platinum, else its unlock rate. And what
+  the whole game has brought so far out of all it can, the total of the game page.
 */
 const fs = require('fs');
 const path = require('path');
@@ -10,7 +11,7 @@ const psnTrophyLink = require('../parser/psnTrophyLinkRead.js');
 const { platinumNameOf } = require('../util/platinumLike.js');
 const { trophyTypeInScope } = require('../util/platinumScope.js');
 const { sourceTextsOf } = require('../util/machineTranslation.js');
-const { pointsOfRow } = require('../util/trophyStats.js');
+const { gamePoints, pointsOfRow } = require('../util/trophyStats.js');
 
 const levelShown = (config) => config?.achievement?.showTrophies !== false && config?.achievement?.showLevel === true;
 
@@ -24,8 +25,10 @@ function englishListIn(userData) {
   };
 }
 
+// `soloAside` and the manual unlocks must already be on the rows: the total counts them.
 function attachPoints(game, { config, userData }) {
   const list = game?.achievement?.list;
+  if (game) delete game.levelTotal;
   if (!Array.isArray(list) || !levelShown(config)) return;
   const consoleGame = game.system === 'playstation';
   const link = consoleGame ? null : psnTrophyLink.readLink(game.appid, path.join(userData, 'steam_cache', 'psn'));
@@ -43,7 +46,16 @@ function attachPoints(game, { config, userData }) {
     const type = linked || (ownPlatinum === String(achievement.name) ? 'P' : undefined);
     return trophyTypeInScope(type, achievement, list, config.notification?.platinumScope);
   };
-  for (const achievement of list) if (achievement) achievement.levelPoints = pointsOfRow(game, achievement, achievement.rarityPercent, typeOf);
+  const rows = list.filter(Boolean);
+  for (const achievement of rows) achievement.levelPoints = pointsOfRow(game, achievement, achievement.rarityPercent, typeOf);
+  const aside = new Set(rows.filter((achievement) => achievement.soloAside).map((achievement) => achievement.name));
+  game.levelTotal = gamePoints(game, {
+    rarityOf: () => new Map(rows.map((achievement) => [String(achievement.name), achievement.rarityPercent])),
+    trophyTypeOf: typeOf,
+    categoryOf: (_game, achievement) => achievement.category || psnTrophyLink.linkedGroup(config, link, achievement.name),
+    asideOf: () => (aside.size > 0 ? aside : null),
+    scope: config.notification?.platinumScope,
+  });
 }
 
 module.exports = { attachPoints };

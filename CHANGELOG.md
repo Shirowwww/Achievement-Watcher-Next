@@ -49,7 +49,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Screenshots and clips one click away.** On a game's page, an unlocked achievement that has a screenshot or a
   clip shows a small camera or video icon that opens it, as the overlay already did.
 - **The points of every achievement.** With Profile level on, each achievement says how many points it brings,
-  on the game's page and in the overlay, locked ones included.
+  on the game's page and in the overlay, locked ones included. The top of the overlay adds what the game has
+  given you so far, out of all it can give.
 - **Missable and Win condition tags for RecompLauncher games.** The tags RecompLauncher gives its achievements
   show on the game's page. The overlay shows them too, for RetroAchievements games as well.
 - **The overlay remembers where you were.** Close it and open it again while the game runs: the filter, the sort

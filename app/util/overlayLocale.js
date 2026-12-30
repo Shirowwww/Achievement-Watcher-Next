@@ -16,8 +16,10 @@ const CAPTURE_KEYS = {
   captureFolder: 'capture-viewer-folder',
 };
 
-// The points and the tags of a row, as on the game page.
+// The points and the tags of a row, and the game's points, as on the game page.
 const ROW_KEYS = {
+  gamePoints: 'ra-points-earned',
+  gamePointsHint: 'game-level-points',
   rowPoints: 'ra-points',
   rowPointsHint: 'profile-points-each',
   roleMissable: 'ra-type-missable',

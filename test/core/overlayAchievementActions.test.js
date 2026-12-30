@@ -26,6 +26,7 @@ function setup({ running = false, forwarded = true } = {}) {
   const actions = createOverlayAchievementActions({
     manualUnlock,
     getGame: () => game,
+    refreshPoints: (changed) => (changed.levelTotal = { earned: changed.achievement.list.filter((a) => a.Achieved).length, total: 3 }),
     isGameRunning: () => running,
     notifyMainWindow: (appid) => calls.notified.push(appid),
     forwardRelock: (appid, names) => {
@@ -41,6 +42,7 @@ test('marking achievements unlocked with a picked date writes the sidecar and te
   const at = 1600000000;
   const result = actions.setManualState({ appid: '480', names: ['ACH_A', 'ACH_B'], action: 'mark-unlocked', at });
   assert.equal(result.changed, true);
+  assert.deepEqual(result.levelTotal, { earned: 3, total: 3 }, 'the game points follow the change');
   const a = result.achievements.find((entry) => entry.name === 'ACH_A');
   assert.equal(a.Achieved, true);
   assert.equal(a.UnlockTime, at);

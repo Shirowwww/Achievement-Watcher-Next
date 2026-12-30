@@ -33,6 +33,7 @@ test('each row carries what it brings to the level, the platinum what the whole 
     trophyTypeOf: (_game, a) => (a.name === 'ALL' ? 'P' : undefined),
   }).total;
   assert.equal(game.achievement.list.reduce((sum, a) => sum + a.levelPoints, 0), total, 'the rows add up to the total of the game page');
+  assert.deepEqual(game.levelTotal, { earned: 105, total: 405 }, 'the header counts what is unlocked out of it all');
 });
 
 test('an easy platinum is one here too, as on the game page, whose list has no rates', () => {
@@ -46,4 +47,12 @@ test('no points while the level is off', () => {
   const game = gameOf();
   attachPoints(game, { config: config(false), userData: os.tmpdir() });
   assert.ok(game.achievement.list.every((a) => a.levelPoints === undefined));
+  assert.equal(game.levelTotal, undefined);
+});
+
+test('what a solo platinum leaves out is not in the total until it is earned, and the rest done brings the platinum', () => {
+  const game = gameOf();
+  game.achievement.list[2] = { name: 'ONLINE', displayName: 'Online', description: 'Win a match', Achieved: false, rarityPercent: 60, soloAside: true };
+  attachPoints(game, { config: config(true), userData: os.tmpdir() });
+  assert.deepEqual(game.levelTotal, { earned: 405, total: 405 });
 });

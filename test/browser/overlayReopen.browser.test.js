@@ -15,6 +15,7 @@ const GAME = {
   appid: '400',
   name: 'Portal',
   tagsShown: 'all',
+  levelTotal: { earned: 1245, total: 3480 },
   achievement: {
     list: Array.from({ length: 40 }, (_, i) => ({
       name: `A${i}`,
@@ -58,6 +59,7 @@ test('the overlay comes back to the filter and the place it was left at', async 
       });
       window.__showGame(game);
       const badges = [...document.querySelector('[data-name="A1"] .overlay-badges').children].map((badge) => badge.textContent);
+      const points = document.querySelector('#overlay-stats-label .stats-points').textContent;
       document.querySelector('.filter-pill[data-filter="locked"]').click();
       document.getElementById('overlayBody').scrollTop = 300;
       const before = state();
@@ -74,9 +76,10 @@ test('the overlay comes back to the filter and the place it was left at', async 
       document.getElementById('overlayBody').scrollTop = 100;
       window.__showGame(null);
       const searched = window.__left[2].scroll;
-      return { searched, badges, before, after, fresh, left: window.__left.length, appid: view.appid };
+      return { searched, badges, points, before, after, fresh, left: window.__left.length, appid: view.appid };
     }, GAME);
     assert.deepEqual(seen.badges, ['127 pts', 'Missable']);
+    assert.equal(seen.points, '1,245 / 3,480 points');
     assert.deepEqual(seen.before, { filter: 'locked', rows: 20, scroll: 300 });
     assert.deepEqual(seen.after, seen.before);
     assert.deepEqual(seen.fresh, { filter: 'all', rows: 40, scroll: 0 });

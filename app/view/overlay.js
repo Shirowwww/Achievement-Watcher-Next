@@ -40,6 +40,8 @@
     hidden: 'Hidden',
     hiddenDescription: 'Hidden - click to reveal',
     na: 'N/A',
+    gamePoints: '{earned} / {total} points',
+    gamePointsHint: 'Points this game gives to your profile level',
     rowPoints: '{n} pts',
     rowPointsHint: 'Points for each unlock',
     roleMissable: 'Missable',
@@ -428,7 +430,8 @@
     const stats = ui.buildStats(achievements);
     $('overlay-stats-label').innerHTML =
       `<b>${stats.unlocked}</b> ${ui.escapeHtml(overlayStrings.statsOf)} <b>${stats.total}</b>` +
-      (stats.progress > 0 ? ` · <b>${stats.progress}</b> ${ui.escapeHtml(overlayStrings.filterProgress)}` : '');
+      (stats.progress > 0 ? ` · <b>${stats.progress}</b> ${ui.escapeHtml(overlayStrings.filterProgress)}` : '') +
+      gamePointsHtml(currentGame);
     $('overlay-stats-percent').textContent = percentText(stats.percent);
     $('overlay-stats-fill').style.width = stats.percent + '%';
   }
@@ -563,7 +566,15 @@
   // The same bolt as beside the game's points in the main window.
   const POINTS_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.6 1H5L3.4 8.6h3.7L5.8 15l6.8-8.9H8.4L9.6 1Z" fill="currentColor"/></svg>';
 
-  // What the achievement brings to the profile level; the app only sends it while the level is shown.
+  // What the game and each achievement bring to the profile level; the app only sends it while the level is shown.
+  function gamePointsHtml(game) {
+    const { earned, total } = (game && game.levelTotal) || {};
+    if (!(total > 0)) return '';
+    const count = (value) => window.IntlFormat.formatNumber(value, overlayLang);
+    const text = overlayStrings.gamePoints.replace('{earned}', count(earned)).replace('{total}', count(total));
+    return ` · <span class="stats-points" title="${ui.escapeHtml(overlayStrings.gamePointsHint)}">${POINTS_ICON}${ui.escapeHtml(text)}</span>`;
+  }
+
   function pointsHtml(achievement) {
     const points = Number(achievement.levelPoints);
     if (!(points > 0)) return '';
@@ -1672,8 +1683,9 @@
       capturesOf,
       openCaptures,
       // The main process sends back each achievement's state after the change; the rows follow.
-      onChanged: (appid, states) => {
+      onChanged: (appid, states, levelTotal) => {
         if (!currentGame || String(currentGame.appid) !== appid) return;
+        currentGame.levelTotal = levelTotal;
         const byName = new Map(states.map((state) => [state.name, state]));
         const list = currentGame.achievements || (currentGame.achievement && currentGame.achievement.list) || [];
         for (const achievement of list) {
