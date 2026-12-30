@@ -526,7 +526,8 @@ function setAchievementFilter(filter) {
   $('.achievement-list').each(function () {
     paintAchievementFilter($(this));
   });
-  if (typeof window.scheduleRareGlowRefresh === 'function') window.scheduleRareGlowRefresh();
+  // Says whether the typed search still finds a row, and refreshes the halos.
+  if (typeof window.applyAchievementSearch === 'function') window.applyAchievementSearch();
 }
 
 window.resetAchievementFilter = () => setAchievementFilter('all');

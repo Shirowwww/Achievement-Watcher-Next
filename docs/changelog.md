@@ -572,6 +572,17 @@ renamed in 3.9.0 and the history is kept under one file.
   one, and a platinum you ticked by hand is not announced again.
 - **Linux: unlocks seen past the limit of watched folders.** When an editor or a sync client had used up what the
   system allows, some games' achievements were never announced. AW Next now looks at those folders itself.
+- **Changing the language without a connection** no longer empties every game: the texts already on your PC stay
+  until Steam can be reached.
+- **Small windows.** "Add game manually" keeps Cancel and Add in view, the full preset editor keeps Save, Done and
+  its preview buttons, and the backdrop names under a preset are whole.
+- **Light theme.** The status of Game health is readable, and three texts are no longer blurred by a shadow.
+- **Labels left in English.** "Add game manually", the blacklist field and the layer names of the theme editor
+  follow your language.
+- **Game page.** Letters such as "g" and "y" are whole in the title, and a search that finds no achievement
+  says so.
+- **Keyboard.** Tab stays inside Library stats and "Add game manually", and pressing Enter twice in "New
+  collection" creates it once.
 - **A game's own platinum** shows as unlocked at once on its Steam and Playnite page.
 - **Achievement language.** Changing it now applies to a game that is already running.
 - **Playtime** counts for games whose title contains "demo", such as Demon's Souls or Democracy 4.
@@ -583,6 +594,7 @@ renamed in 3.9.0 and the history is kept under one file.
 - **The first start is about ten times faster.** With no cache yet, 400 Steam games took more than three
   minutes to fill in and now take under 20 seconds. The refresh that follows takes 2 seconds instead of
   half a minute, and the DLC labels of a large library are no longer missing for good.
+- **Settings open much faster.** The work done on opening them went from about 280 ms to 7.
 - **Faster library refresh.** Finding your games on F5, at startup and in the background asks the disk
   far fewer questions: that step took half the time on a test library of 84 games.
 - **Large libraries show in seconds.** On a test library of 1,600 games, the first start filled the window in

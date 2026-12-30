@@ -1200,8 +1200,9 @@ var app = {
       // Stamped before the read, so a save landing during it still differs and reloads.
       self.optionsStamp = fileStamp(cfg_file.option);
       self.options = await settings.load(cfg_file.option);
-      // A running game's list is in the language it was loaded in. Copies: a save being read keeps its own.
-      runningGames = runningGames.map((game) => ({ ...game, achievement: undefined }));
+      // A running game's list is in the language it was loaded in: loaded again at its next unlock, the old one
+      // kept for when that fails. Copies: a save being read keeps its own.
+      runningGames = runningGames.map((game) => ({ ...game, achievement: undefined, previousList: game.achievement || game.previousList }));
       // Windows toasts resolve their sound from the same overlay settings as the in-game
       // overlay (Sound / Random Sound / Volume); refresh on every settings reload too.
       notify.setOverlayOptions(self.options.overlay || {});
@@ -1528,8 +1529,13 @@ var app = {
         const running = runningGames.find((g) => String(g.appid) === appID);
         let game = companion ? mergeIndexedGameMetadata({ ...running, ...companion }, appID) : running || (await self.load(appID));
         if (game.achievement === undefined) {
-          let g = await self.load(appID);
-          game.achievement = g.achievement;
+          try {
+            game.achievement = (await self.load(appID)).achievement;
+          } catch (err) {
+            if (!game.previousList) throw err;
+            debug.warn(`[${appID}] no list in the new language, the previous one is used: ${err}`);
+            game = { ...game, achievement: game.previousList };
+          }
         }
 
         let isRunning = false;

@@ -234,6 +234,7 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
       window.__awMouseNavGameBox = this;
       $('#achievement-search-input').val('');
       $('#achievement .achievement-list ul > li').removeClass('search-hidden');
+      $('#achievement-search-empty').prop('hidden', true);
       window.resetAchievementFilter?.();
     });
 
@@ -269,6 +270,8 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
         const desc = elem.find('.achievement .content .description').text().toUpperCase();
         elem.toggleClass('search-hidden', filter !== '' && !title.includes(filter) && !desc.includes(filter));
       });
+      const found = $('#achievement .achievement-list:not(.filter-excluded) ul > li:not(.search-hidden, .filter-hidden)').length > 0;
+      $('#achievement-search-empty').prop('hidden', filter === '' || found);
       scheduleRareGlowRefresh();
     };
     window.applyAchievementSearch = applyAchievementSearch;

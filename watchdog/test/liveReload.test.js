@@ -31,9 +31,13 @@ test('an unlock written while the settings reload is announced once', async (t) 
   assert.deepEqual(results, AFTER_SETTINGS_MS.map(() => ['Name 0']));
 });
 
-test('a language changed while a game runs is the language of its next popup', async (t) => {
+// Without a list in the new language, Steam is asked, and the tests have no network.
+for (const [what, translated, expected] of [
+  ['a language changed while a game runs is the language of its next popup', true, 'Nom 1'],
+  ['a language changed offline to one never read still announces, in the old one', false, 'Name 1'],
+]) test(what, async (t) => {
   const profile = createProfile();
-  profile.writeSchema('french', 'Nom');
+  if (translated) profile.writeSchema('french', 'Nom');
   // This very process stands for the running game.
   const index = [{ appid: '4242', name: 'Live Game', binary: path.basename(process.execPath), exePath: process.execPath }];
   fs.writeFileSync(path.join(profile.userData, 'cfg', 'gameIndex.json'), JSON.stringify(index));
@@ -50,5 +54,5 @@ test('a language changed while a game runs is the language of its next popup', a
   profile.save({ 0: first, 1: nowSeconds() });
   await watchdog.waitForPopups(2);
 
-  assert.deepEqual(watchdog.popups(), ['Name 0', 'Nom 1']);
+  assert.deepEqual(watchdog.popups(), ['Name 0', expected]);
 });

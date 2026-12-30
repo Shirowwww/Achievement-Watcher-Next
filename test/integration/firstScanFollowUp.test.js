@@ -23,6 +23,8 @@ Module._load = function patchedLoad(request, parent, isMain) {
       invoke: async (channel, arg) => {
         if (channel !== 'get-steam-data') return null;
         host.calls.push(arg);
+        if (host.hold) await host.hold;
+        if (host.offline) throw Object.assign(new Error('fetch failed'), { code: 'ENOTFOUND' });
         if (arg.type === 'common') return { name: `Game ${arg.appid}`, isGame: true, header: 'h', background: 'b', portrait: 'p', icon: 'i' };
         if (arg.type === 'steamhunters') return { source: 'official', achievements: structuredClone(host.list) };
         if (arg.type === 'steamgroups') return host.groups;
@@ -132,4 +134,40 @@ test('a list received while the clock of the PC was ahead is checked again once 
   t.mock.timers.reset();
   await load(1006);
   assert.equal(asked('steamhunters').length, 2);
+});
+
+test('a language chosen offline shows the texts already on disk, and asks Steam once it can', async (t) => {
+  setup();
+  host.groups = LABELLED;
+  t.after(() => (host.offline = false));
+  await load(1017);
+  host.offline = true;
+  const shown = await load(1017, { lang: 'french' });
+  assert.deepEqual([shown.name, shown.achievement.list.length], ['Game 1017', 1]);
+  await assert.rejects(async () => {
+    if (!(await load(1018, { lang: 'french' }))) throw new Error('nothing is known of this one');
+  });
+  host.offline = false;
+  await load(1017, { lang: 'french' });
+  assert.equal(asked('steamhunters').at(-1).lang, 'french');
+});
+
+test('blank descriptions are looked up a few games at a time, and again when nobody answered', async (t) => {
+  const saved = setup();
+  const { list } = host;
+  t.after(() => Object.assign(host, { list, offline: false, hold: null }));
+  host.list = [{ ...list[0], description: '' }];
+  host.groups = LABELLED;
+  const appids = Array.from({ length: 12 }, (_, i) => 1030 + i);
+  for (const appid of appids) await load(appid, { fastStart: true });
+  host.calls = [];
+  let answer;
+  host.hold = new Promise((resolve) => (answer = resolve));
+  for (const appid of appids) await load(appid);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.ok(asked('steamhunters').length <= 3, `${asked('steamhunters').length} games asked for at once`);
+  host.offline = true;
+  answer();
+  await steam._waitForBackgroundRechecks();
+  assert.equal(saved(1030).descBackfilledAt, undefined, 'a failed lookup is not a verdict');
 });

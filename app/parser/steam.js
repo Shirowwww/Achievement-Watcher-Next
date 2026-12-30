@@ -822,6 +822,30 @@ function keepTranslationsOnSave(record, filePath, englishPath) {
   if (english) record.achievement.list = achievementLanguages.keepSavedTranslations(record.achievement.list, saved, english);
 }
 
+/*
+  Steam cannot be reached and the game was never read in this language: the record of another one, as
+  it is on disk, English first. The language changed offline emptied every game otherwise. Never
+  saved under the new language, so the next scan that reaches Steam asks for the real texts.
+*/
+function savedInAnotherLanguage({ appID, lang }) {
+  const root = path.join(cacheRoot, 'steam_cache/schema');
+  let langs = [];
+  try {
+    langs = fs.readdirSync(root).filter((name) => name !== lang && steamLanguages.some((language) => language.api === name));
+  } catch {
+    return null;
+  }
+  for (const other of langs.sort((a, b) => (b === 'english') - (a === 'english'))) {
+    try {
+      const record = JSON.parse(fs.readFileSync(path.join(root, other, `${appID}.db`), 'utf8'));
+      if (record?.name && record.achievement?.list?.length > 0) return record;
+    } catch {
+      /* not read in this language either, or damaged */
+    }
+  }
+  return null;
+}
+
 module.exports.getGameData = async (cfg) => {
   if (!steamLanguages.some((language) => language.api === cfg.lang)) {
     throw 'Unsupported API language code';
@@ -860,12 +884,14 @@ module.exports.getGameData = async (cfg) => {
         // Offline, every one of these lookups throws. This is a re-check of an entry we already
         // have, so a throw must not be able to lose it - otherwise one offline scan drops every
         // re-checked game at once. With nothing cached, the original error path is untouched.
+        const known = staleEmpty ? null : savedInAnotherLanguage(cfg);
+        if (known) return known;
         if (!staleEmpty) throw err;
         debug.log(`[${cfg.appID}] empty-schema re-check could not run, keeping the cached entry: ${err.code || err}`);
         stampFailedEmptyRecheck(filePath, staleEmpty);
         return staleEmpty;
       }
-      if (result && result.networkError === true && !staleEmpty) return null;
+      if (result && result.networkError === true && !staleEmpty) return savedInAnotherLanguage(cfg);
       // findInAppList() is an INDEPENDENT lookup from the product-info call in getSteamDataFromSRV,
       // so when that one comes back nameless the name is often already in hand here.
       const listedName = typeof inAppList === 'string' && inAppList.trim() ? inAppList.trim() : '';
@@ -905,6 +931,8 @@ module.exports.getGameData = async (cfg) => {
         if (module.exports.shouldRememberUnresolved({ hasResult: !!(result && result.name), inAppList, answered })) {
           rememberUnresolved(cfg.appID);
         }
+        const known = answered ? null : savedInAnotherLanguage(cfg);
+        if (known) return known;
         throw `Error trying to load steam data for ${cfg.appID}`;
       }
       needSaving = true;
@@ -2424,9 +2452,11 @@ function wantsDescriptions(data, { forceRecheck = false, disableAutoRefresh = fa
   return !triedRecently && Array.isArray(data.achievement?.list) && data.achievement.list.some((ac) => isBlank(ac.description));
 }
 
+// Answers false when no source could be reached: that is no verdict, and the next scan asks again.
 async function fillBlankDescriptions(data, lang) {
   try {
     const updatedDesc = await ipcInvoke('get-steam-data', { appid: data.appid, type: 'steamhunters', lang });
+    let answered = Boolean(updatedDesc) && updatedDesc.networkError !== true;
     // For obscure titles the supplemental lookup can return nothing, leaving `achievements`
     // undefined. Guard against it so a missing response never throws and drops the game.
     const supplemental = updatedDesc && Array.isArray(updatedDesc.achievements) ? updatedDesc.achievements : [];
@@ -2458,6 +2488,7 @@ async function fillBlankDescriptions(data, lang) {
           title: data.name,
           langKeys: [langKey],
         });
+        answered = true;
         const norm = (s) => String(s || '').trim().toLowerCase();
         const byTitle = new Map();
         // A page found by title alone can be a namesake; its descriptions would land on shared titles.
@@ -2479,6 +2510,7 @@ async function fillBlankDescriptions(data, lang) {
         debug.log(`[${data.appid}] exophase description fallback failed: ${err.code || err.message || err}`);
       }
     }
+    if (!answered) return false;
     data.descBackfilledAt = Date.now(); // remember the attempt (even when nothing improved) and persist it
     return true;
   } catch (e) {
@@ -2489,13 +2521,19 @@ async function fillBlankDescriptions(data, lang) {
 
 /*
   One game with a blank description waits for Exophase, twenty seconds when it is busy, and held the
-  whole scan. Its texts are looked up beside the scan and saved for the next one.
+  whole scan. Its texts are looked up beside the scan, a few games at a time, and saved for the next one.
 */
+const DESCRIPTION_LANES = 3;
+const descriptionLanes = Array(DESCRIPTION_LANES).fill(Promise.resolve());
+let nextDescriptionLane = 0;
+
 function fillDescriptionsInBackground(data, lang, filePath) {
   const key = `descriptions\0${filePath}`;
   if (emptyRechecksInFlight.has(key)) return;
   const copy = structuredClone(data);
-  const job = fillBlankDescriptions(copy, lang)
+  const lane = nextDescriptionLane++ % DESCRIPTION_LANES;
+  const job = descriptionLanes[lane]
+    .then(() => fillBlankDescriptions(copy, lang))
     .then((asked) => {
       if (!asked) return;
       // Read again: the scan may have rewritten the record meanwhile.
@@ -2507,6 +2545,7 @@ function fillDescriptionsInBackground(data, lang, filePath) {
     })
     .catch((err) => debug.log(`[${data.appid}] the descriptions found could not be saved: ${err.code || err}`))
     .finally(() => emptyRechecksInFlight.delete(key));
+  descriptionLanes[lane] = job;
   emptyRechecksInFlight.set(key, job);
 }
 
