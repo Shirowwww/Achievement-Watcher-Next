@@ -14,6 +14,7 @@ const { readText } = require('../util/fsProbe.js');
 const { sevenZipBin, ensureExecutable } = require('../util/unpacked.js');
 const { unwrapTarball } = require('../util/tarball.js');
 const { firstUnsafeEntry } = require('../util/archiveEntry.js');
+const { youngerThan } = require('../util/cacheFreshness.js');
 const request = lazyRequire('request-zero');
 
 const RELEASE_API = 'https://api.github.com/repos/alex47exe/gse_fork_tools/releases/latest';
@@ -240,7 +241,7 @@ async function resolveTool({ cacheDir, force = false, preferredTag = null, log =
 
   const cachedTag = readText(path.join(cacheDir, 'latest.txt'));
   const lastCheck = parseInt(readText(path.join(cacheDir, '.last-check')), 10) || 0;
-  const fresh = lastCheck > WEBSOCKET_RELEASE_AT && Date.now() - lastCheck < RECHECK_TTL_MS;
+  const fresh = lastCheck > WEBSOCKET_RELEASE_AT && youngerThan(Date.now() - lastCheck, RECHECK_TTL_MS);
   const cached = cachedTool(cacheDir, cachedTag) || newestCachedTool(cacheDir);
   const compatibleCached = preferredTag ? cachedTool(cacheDir, preferredTag) : null;
   if (compatibleCached && !force) return compatibleCached;

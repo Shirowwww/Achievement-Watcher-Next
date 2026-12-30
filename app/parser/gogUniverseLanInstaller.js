@@ -15,6 +15,7 @@ const pe = require('../util/pe.js');
 const { sevenZipBin } = require('../util/unpacked.js');
 const { firstUnsafeEntry } = require('../util/archiveEntry.js');
 const gogUniverseLan = require('./gogUniverseLan.js');
+const { youngerThan } = require('../util/cacheFreshness.js');
 
 const RELEASE_API = 'https://api.github.com/repos/grasmanek94/UniverseLAN/releases/latest';
 const RELEASES_PAGE = 'https://github.com/grasmanek94/UniverseLAN/releases';
@@ -55,7 +56,7 @@ async function ensureCompatTable({ cacheDir, force = false, log = noopLog } = {}
   fs.mkdirSync(cacheDir, { recursive: true });
   const jsonPath = path.join(cacheDir, 'galaxy_sdk_compat.json');
   const lastCheck = parseInt(readText(path.join(cacheDir, '.compat-last-check')), 10) || 0;
-  const fresh = Date.now() - lastCheck < COMPAT_TTL_MS;
+  const fresh = youngerThan(Date.now() - lastCheck, COMPAT_TTL_MS);
   const cached = () => {
     try {
       return JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
@@ -133,7 +134,7 @@ async function ensureRelease({ cacheDir, force = false, log = noopLog } = {}) {
 
   const cachedTag = readText(path.join(cacheDir, 'latest.txt'));
   const lastCheck = parseInt(readText(path.join(cacheDir, '.last-check')), 10) || 0;
-  const fresh = Date.now() - lastCheck < RECHECK_TTL_MS;
+  const fresh = youngerThan(Date.now() - lastCheck, RECHECK_TTL_MS);
   const cachedBuilds = listCachedBuilds(cacheDir, cachedTag);
   if (cachedBuilds.length > 0 && fresh && !force) return { tag: cachedTag, list: cachedBuilds };
 

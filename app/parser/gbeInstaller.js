@@ -22,6 +22,7 @@ const crackLoaderDetect = require('../util/crackLoaderDetect.js');
 const steamSdkInterfaces = require('./steamSdkInterfaces.js');
 const { INTERFACE_VERSION_LINE, usableInterfacesFile } = require('../util/steamInterfacesFile.js');
 const { replaceFileSync, clearReadOnly } = require('../util/replaceFile.js');
+const { youngerThan } = require('../util/cacheFreshness.js');
 
 const RELEASE_API = 'https://api.github.com/repos/Detanup01/gbe_fork/releases/latest';
 const RELEASES_PAGE = 'https://github.com/Detanup01/gbe_fork/releases';
@@ -946,7 +947,7 @@ async function ensureEmulatorDlls({ cacheDir, force = false, log = noopLog } = {
 async function ensureReleaseDlls({ cacheDir, force = false, log = noopLog } = {}) {
   const cachedTag = readText(path.join(cacheDir, 'latest.txt'));
   const lastCheck = parseInt(readText(path.join(cacheDir, '.last-check')), 10) || 0;
-  const fresh = Date.now() - lastCheck < RECHECK_TTL_MS;
+  const fresh = youngerThan(Date.now() - lastCheck, RECHECK_TTL_MS);
   const cached = cachedDlls(cacheDir, cachedTag);
 
   if (cached && cached.interfaces && fresh && !force) return cached;

@@ -14,7 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readFileRetrySync } = require('../util/replaceFile.js');
 const { ipcInvoke } = require('../util/ipcInvoke.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
 const { CLIENT_ID_RE, CLIENT_SECRET_RE, USER_ID_RE } = require('../util/gogAuth.js');
@@ -336,12 +336,13 @@ function readLibrary(root) {
   if (memo.file === file && memo.mtimeMs === mtimeMs) return memo.library;
   let library = null;
   try {
-    const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const raw = JSON.parse(readFileRetrySync(file, 'utf8'));
     if (raw && raw.version === CACHE_VERSION && Array.isArray(raw.games) && USER_ID_RE.test(String(raw.userId))) {
       library = { ...raw, games: raw.games.slice(0, MAX_GAMES).map(cleanGame).filter(Boolean) };
     }
-  } catch {
-    library = null;
+  } catch (err) {
+    // Held by another program: nothing for now, and read again next time.
+    if (!(err instanceof SyntaxError)) return null;
   }
   memo = { file, mtimeMs, library };
   return library;

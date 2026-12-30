@@ -228,3 +228,18 @@ test('a zeroed settings file with no usable .bak gives the defaults and none of 
   assert.equal(options.overlay.hotkey, 'Ctrl+Shift+K');
   assert.equal(fs.readFileSync(file, 'utf8').includes('\0'), false);
 });
+
+// Notepad's "Unicode" and PowerShell's Out-File write UTF-16: every setting read as missing, then the next save erased them.
+test('a settings file saved as UTF-16 keeps its settings and is written back as UTF-8', async () => {
+  const { file } = withConfig('');
+  const littleEndian = Buffer.from(`\ufeff${COMPLETE}`, 'utf16le');
+  for (const bytes of [littleEndian, Buffer.from(littleEndian).swap16()]) {
+    fs.writeFileSync(file, bytes);
+    const options = settings.load();
+    assert.equal(options.general.theme, 'user:MyTheme');
+    assert.equal(options.steam.main, '76561198000000000');
+    assert.equal(fs.readFileSync(file, 'utf8'), COMPLETE, 'the Watchdog and the main process read it too');
+    await settings.save(options);
+    assert.equal(settings.load().general.theme, 'user:MyTheme');
+  }
+});

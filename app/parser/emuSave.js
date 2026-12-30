@@ -14,6 +14,7 @@ const emuIni = require('../util/emuIni.js');
 const sse = require('./sse.js');
 const ff7 = require('./ff7.js');
 const { isUnambiguousRldBlob, decodeRldBlob } = require('../util/rldBlob.js');
+const { decodeText } = require('../util/textBytes.js');
 
 // Sections some emulators write beside the achievements, never achievements themselves.
 const NON_ACHIEVEMENT_SECTIONS = ['SteamAchievements', 'Steam64', 'Steam'];
@@ -49,10 +50,10 @@ function escapeSectionDots(text) {
 function parseSaveFile(fileName, buffer) {
   const base = path.basename(String(fileName)).toLowerCase();
   if (base === 'stats.bin') return sse.parse(buffer);
-  const text = buffer.toString('utf8');
+  // Exported or edited on Windows, the file can start with a byte order mark or be UTF-16.
+  const text = decodeText(buffer);
   if (base === 'achievement') return parseRazorAchievementFile(text);
-  // Tools that export the file from PowerShell or Playnite write a UTF-8 BOM, which JSON.parse rejects.
-  if (path.extname(base) === '.json') return JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
+  if (path.extname(base) === '.json') return JSON.parse(text);
   return ini.parse(escapeSectionDots(text));
 }
 
@@ -180,7 +181,7 @@ function readSiblingStats(dir) {
     }
     if (size === 0) return {};
     try {
-      const doc = emuIni.parseIni(fs.readFileSync(statsPath, 'utf8'));
+      const doc = emuIni.parseIni(decodeText(fs.readFileSync(statsPath)));
       const raw = { ...emuIni.readIniSectionValues(doc, 'UserStats'), ...emuIni.readIniSectionValues(doc, 'Stats') };
       const values = {};
       for (const [name, value] of Object.entries(raw)) if (Number.isFinite(Number(value))) values[name] = Number(value);

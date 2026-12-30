@@ -17,6 +17,7 @@ const {
   normalizeNameKey,
   socialClubAppId,
 } = require('./socialclubNames.js');
+const { normalizeSaveEntry } = require('./emuSave.js');
 
 const appPath = __dirname;
 const steam = require(path.join(appPath, 'steam.js'));
@@ -279,18 +280,9 @@ function mergeAchievementMaps(maps) {
       const value = entry && typeof entry === 'object' ? entry : {};
       const norm = String(key).toUpperCase();
       const prev = merged.get(norm);
-      const entryUnlocked =
-        !!value.Achieved ||
-        !!value.achieved ||
-        value.State == 1 ||
-        !!value.HaveAchieved ||
-        !!value.Unlocked ||
-        !!value.unlocked ||
-        !!value.earned ||
-        // A producer that writes a bare "1" instead of an object: `value` is coerced above, so the
-        // raw entry is what has to be compared.
-        entry === '1';
-      const entryTime = value.UnlockTime || value.unlocktime || value.unlock_time || value.earned_time || value.HaveAchievedTime || value.Time || 0;
+      const { Achieved: entryUnlocked, UnlockTime: savedTime } = normalizeSaveEntry(entry);
+      // An .ini save says "0" for no date, which would win over another profile's real one.
+      const entryTime = Number(savedTime) === 0 ? 0 : savedTime;
       if (!prev) {
         merged.set(norm, { ...value, Achieved: entryUnlocked ? 1 : 0, UnlockTime: entryTime });
         continue;

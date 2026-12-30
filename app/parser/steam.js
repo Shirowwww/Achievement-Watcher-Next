@@ -35,6 +35,7 @@ const { ipcInvoke, ipcAvailable } = require(path.join(appPath, 'util/ipcInvoke.j
 const steamLanguages = require(path.join(appPath, 'locale/steam.json'));
 const { isUnambiguousRldBlob, decodeRldBlob } = require('../util/rldBlob.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { decodeText } = require('../util/textBytes.js');
 const readAhead = require('../util/readAhead.js');
 const achievementLanguages = require('../util/achievementLanguages.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
@@ -94,8 +95,8 @@ function goldbergSaveWeight(dir) {
   const file = path.join(String(dir || ''), 'achievements.json');
   if (!fs.existsSync(file)) return tenokeSaveWeight(dir);
   try {
-    // The readers accept a BOM, so the weight must too, or a real save scores like an empty one.
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''));
+    // The readers accept a BOM and UTF-16, so the weight must too, or a real save scores like an empty one.
+    const parsed = JSON.parse(decodeText(fs.readFileSync(file)));
     const entries = Array.isArray(parsed) ? parsed : Object.values(parsed || {});
     // Same predicate as goldberg.inspectSaveState, so the scan and the health panel never disagree
     // about whether a save holds progress.
@@ -934,7 +935,7 @@ module.exports.getGameData = async (cfg) => {
     // A user who hand-curates steam_cache can turn this off entirely; forceRecheck is still honored
     // since that is an explicit, one-off action rather than the automatic background pass.
     const lastAnswerAt = Math.max(result?.descBackfilledAt || 0, result?.listAnsweredAt || 0, result?.emptyCheckedAt || 0);
-    const triedRecently = !cfg.forceRecheck && (cfg.disableAutoRefresh || Date.now() - lastAnswerAt < DESC_RECHECK_MS);
+    const triedRecently = !cfg.forceRecheck && (cfg.disableAutoRefresh || cacheFreshness.youngerThan(Date.now() - lastAnswerAt, DESC_RECHECK_MS));
     if ((!fastStart || cfg.forceRecheck) && result && result.achievement && Array.isArray(result.achievement.list) && !triedRecently) {
       let recheckSucceeded = false;
       let attemptedDirect = false;
@@ -1130,6 +1131,17 @@ function isPoisonedAccountCache(cacheFile, cachedAt) {
   }
 }
 
+// { list, at } of one cached answer, or null: a damaged one, newer than Steam's file for ever, is no answer.
+function readUnlockCache(file) {
+  try {
+    const list = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return Array.isArray(list) ? { list, at: moment(fs.statSync(file).mtime).valueOf() } : null;
+  } catch (err) {
+    if (err instanceof SyntaxError || err.code === 'ENOENT') return null;
+    throw err;
+  }
+}
+
 async function readAccountUnlocks(cfg, cacheFile, cachedAt) {
   const account = cfg && cfg.account;
   if (!account || !account.steamid) return null;
@@ -1161,8 +1173,7 @@ async function readAccountUnlocks(cfg, cacheFile, cachedAt) {
   }
 
   try {
-    fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
-    fs.writeFileSync(cacheFile, JSON.stringify(unlocks, null, 2));
+    writeFileAtomicSync(cacheFile, JSON.stringify(unlocks, null, 2));
   } catch (err) {
     debug.log(`[${cfg.appID}] account unlocks could not be cached => ${err}`);
   }
@@ -1180,15 +1191,11 @@ module.exports.getAchievementsFromAPI = async (cfg) => {
       steam: path.join(`${cfg.path}`, `UserGameStats_${cfg.user.user}_${cfg.appID}.bin`),
     };
 
+    const cached = readUnlockCache(cache.local);
     let time = {
-      local: 0,
+      local: cached ? cached.at : 0,
       steam: 0,
     };
-
-    if (fs.existsSync(cache.local)) {
-      let local = fs.statSync(cache.local);
-      if (Object.keys(local).length > 0) time.local = moment(local.mtime).valueOf();
-    }
 
     if (!fs.existsSync(cache.steam)) {
       // Steam writes no stats file until a game first reports one HERE, so this is every game the
@@ -1196,8 +1203,7 @@ module.exports.getAchievementsFromAPI = async (cfg) => {
       // when the account cannot be asked; with a connected account, ask it.
       const remote = await readAccountUnlocks(cfg, cache.local, time.local);
       if (remote) return remote;
-      if (time.local > 0) return JSON.parse(fs.readFileSync(cache.local));
-      return [];
+      return cached ? cached.list : [];
     }
     let steamStats = fs.statSync(cache.steam);
     if (Object.keys(steamStats).length > 0) {
@@ -1216,10 +1222,9 @@ module.exports.getAchievementsFromAPI = async (cfg) => {
       } else {
         result = await getSteamUserStatsFromSRV(cfg.user.id, cfg.appID);
       }
-      fs.mkdirSync(path.dirname(cache.local), { recursive: true });
-      fs.writeFileSync(cache.local, JSON.stringify(result, null, 2));
+      writeFileAtomicSync(cache.local, JSON.stringify(result, null, 2));
     } else {
-      result = JSON.parse(fs.readFileSync(cache.local));
+      result = cached.list;
     }
 
     return result;
@@ -1751,7 +1756,7 @@ module.exports.getDLCList = async (appID) => {
 
   const cacheFile = path.join(cacheRoot, 'steam_cache/dlc', `${id}.json`);
   try {
-    if (fs.existsSync(cacheFile) && Date.now() - fs.statSync(cacheFile).mtimeMs < DLC_CACHE_TTL_MS) {
+    if (fs.existsSync(cacheFile) && cacheFreshness.youngerThan(Date.now() - fs.statSync(cacheFile).mtimeMs, DLC_CACHE_TTL_MS)) {
       const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
       if (cached.version === DLC_CACHE_VERSION && Array.isArray(cached.dlcs)) return cached.dlcs;
     }
@@ -1858,7 +1863,7 @@ function loadAppSearchCache() {
     const file = appSearchCacheFile();
     if (file && fs.existsSync(file)) {
       for (const [key, entry] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')) || {})) {
-        if (entry && Array.isArray(entry.apps) && Date.now() - Number(entry.at) < APP_SEARCH_TTL_MS) _appSearchDisk.set(key, entry);
+        if (entry && Array.isArray(entry.apps) && cacheFreshness.youngerThan(Date.now() - Number(entry.at), APP_SEARCH_TTL_MS)) _appSearchDisk.set(key, entry);
       }
     }
   } catch {
@@ -2398,7 +2403,7 @@ async function GetMissingData(data, showHidden, lang, steamSettings, { forceRech
       // Still no portrait: run the same SteamDB -> SteamGridDB chain the first fetch uses, stamped on
       // the same three-day cadence so a game with genuinely no cover costs one lookup, not one per scan.
       const PORTRAIT_RECHECK_MS = 3 * 24 * 60 * 60 * 1000;
-      const portraitTriedRecently = !forceRecheck && (disableAutoRefresh || (data.portraitCheckedAt && Date.now() - data.portraitCheckedAt < PORTRAIT_RECHECK_MS));
+      const portraitTriedRecently = !forceRecheck && (disableAutoRefresh || (data.portraitCheckedAt && cacheFreshness.youngerThan(Date.now() - data.portraitCheckedAt, PORTRAIT_RECHECK_MS)));
       if (!data.img.portrait && data.name && !portraitTriedRecently) {
         data.img.portrait = await resolvePortrait({ appid: data.appid, name: data.name, portrait: null });
         data.portraitCheckedAt = Date.now(); // remember the attempt even when nothing was found
@@ -2415,7 +2420,7 @@ const isBlank = (text) => !text || String(text).trim() === '';
 
 // Blank descriptions are looked up every 3 days; key-based schemas already include hidden text.
 function wantsDescriptions(data, { forceRecheck = false, disableAutoRefresh = false } = {}) {
-  const triedRecently = !forceRecheck && (disableAutoRefresh || (data.descBackfilledAt && Date.now() - data.descBackfilledAt < DESC_RECHECK_MS));
+  const triedRecently = !forceRecheck && (disableAutoRefresh || (data.descBackfilledAt && cacheFreshness.youngerThan(Date.now() - data.descBackfilledAt, DESC_RECHECK_MS)));
   return !triedRecently && Array.isArray(data.achievement?.list) && data.achievement.list.some((ac) => isBlank(ac.description));
 }
 

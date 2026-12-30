@@ -5,6 +5,7 @@ const path = require('path');
 const gamesInfosDatas = require('../util/gamesInfosDatas.js');
 const { toolCacheDir } = require('../util/toolCaches.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
+const { youngerThan } = require('../util/cacheFreshness.js');
 
 function numericStatValue(entry) {
   if (entry == null) return null;
@@ -210,7 +211,7 @@ async function fetchEpicProgressSchema(epicId, { cacheDir, getJson, list: known 
 async function cachedCommunityTable(appid, cacheDir, read) {
   const noCounter = cacheDir ? path.join(cacheDir, 'steam_cache', 'progress', `${appid}.community-none`) : null;
   try {
-    if (noCounter && Date.now() - fs.statSync(noCounter).mtimeMs < gamesInfosDatas.TTL_MS) return [];
+    if (noCounter && youngerThan(Date.now() - fs.statSync(noCounter).mtimeMs, gamesInfosDatas.TTL_MS)) return [];
   } catch {
     /* never looked */
   }

@@ -65,6 +65,12 @@ function readMap(rel, { strict = false } = {}) {
   } catch (err) {
     // A locked store must not be replaced by a map holding a single entry, nor a damaged one erased.
     if (strict && (err.code || !quarantineCorruptFile(target))) throw err;
+    if (err.code) {
+      // Held by another program: the last names read stand in, and the file is read again next time.
+      map = cached ? cached.map : {};
+      readCache.set(target, { mtimeMs: 0, size: -1, map, checkedAt: now });
+      return map;
+    }
   }
   readCache.set(target, { mtimeMs: stat.mtimeMs, size: stat.size, map, checkedAt: now });
   return map;

@@ -28,6 +28,7 @@ const path = require('path');
 const { lazyRequire } = require('../util/lazyRequire.js');
 const request = lazyRequire('request-zero');
 const { createNetworkCircuit, isSteamTransportFailure, withDeadline } = require(path.join(__dirname, '..', 'util', 'networkCircuit.js'));
+const { youngerThan } = require('../util/cacheFreshness.js');
 
 let cacheRoot = null;
 let debug = { log() {}, warn() {}, error() {} };
@@ -201,7 +202,7 @@ async function fetchCommunity() {
 async function refresh({ force = false } = {}) {
   if (inFlight) return inFlight;
   const store = load();
-  if (!force && store.fetchedAt && Date.now() - store.fetchedAt < REFRESH_AFTER_MS) return store;
+  if (!force && store.fetchedAt && youngerThan(Date.now() - store.fetchedAt, REFRESH_AFTER_MS)) return store;
   if (!force && circuit.unavailable()) return store;
 
   inFlight = (async () => {

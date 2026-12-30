@@ -14,6 +14,7 @@ const os = require('os');
 const path = require('path');
 
 const appInfo = require('../../app/parser/steamAppInfo.js');
+const { whileLocked } = require('../helpers/failingFile.js');
 
 // Minimal appinfo.vdf writer (v29: u32 key indexes into a trailing string table).
 
@@ -181,4 +182,29 @@ test('a verdict from an entry in hand matches the one read from the file', (t) =
   }
   assert.equal(appInfo.libraryVerdict(null), null, 'no entry is unknown, never "not a game"');
   assert.equal(appInfo.libraryVerdict({ appid: '1', type: '' }), null, 'an entry without a type is unknown too');
+});
+
+test('a catalogue held by another program is read again once it is free', () => {
+  const steamPath = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-appinfo-held-'));
+  const file = path.join(steamPath, 'appcache', 'appinfo.vdf');
+  try {
+    fs.mkdirSync(path.dirname(file));
+    fs.writeFileSync(file, buildAppInfo(CATALOGUE));
+    assert.equal(whileLocked(file, () => appInfo.load(steamPath)).size, 0);
+    assert.equal(appInfo.load(steamPath).get('1671210')?.name, 'DELTARUNE');
+  } finally {
+    fs.rmSync(steamPath, { recursive: true, force: true });
+  }
+});
+
+test('a damaged catalogue is parsed once, not again for every game asked', () => {
+  const steamPath = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-appinfo-damaged-'));
+  const file = path.join(steamPath, 'appcache', 'appinfo.vdf');
+  try {
+    fs.mkdirSync(path.dirname(file));
+    fs.writeFileSync(file, buildAppInfo(CATALOGUE).subarray(0, 60));
+    assert.equal(appInfo.load(steamPath), appInfo.load(steamPath));
+  } finally {
+    fs.rmSync(steamPath, { recursive: true, force: true });
+  }
 });

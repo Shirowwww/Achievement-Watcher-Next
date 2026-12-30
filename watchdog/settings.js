@@ -42,7 +42,7 @@ module.exports.load = async (cfg_file) => {
     return options;
   }
   try {
-    const parsed = ini.parse(schema.restoreBlankOptions(cfg_file, text));
+    const parsed = ini.parse(schema.usableOptionsText(cfg_file, text));
     const before = ini.stringify(parsed);
     const options = schema.normalize(parsed);
     if (ini.stringify(options) !== before) writeOptions(cfg_file, options);

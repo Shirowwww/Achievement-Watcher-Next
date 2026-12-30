@@ -9,7 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readFileRetrySync } = require('../util/replaceFile.js');
 
 const ENTITLEMENTS_URL = 'https://api-ubiservices.ubi.com/v1/profiles/me/global/ubiconnect/entitlement/api/entitlements';
 const GRAPHQL_URL = 'https://public-ubiservices.ubi.com/v1/profiles/me/uplay/graphql';
@@ -196,7 +196,7 @@ function readLibrary(userDataDir) {
   if (memo.file === file && memo.mtimeMs === mtimeMs) return memo.library;
   let library = null;
   try {
-    const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const raw = JSON.parse(readFileRetrySync(file, 'utf8'));
     if (raw && raw.version === CACHE_VERSION && Array.isArray(raw.games)) {
       const games = raw.games
         .filter((g) => g && PRODUCT_ID_RE.test(String(g.productId)) && Array.isArray(g.achievements))
@@ -211,8 +211,9 @@ function readLibrary(userDataDir) {
         .filter((g) => g.achievements.length > 0);
       library = { ...raw, games };
     }
-  } catch {
-    library = null;
+  } catch (err) {
+    // Held by another program: nothing for now, and read again next time.
+    if (!(err instanceof SyntaxError)) return null;
   }
   memo = { file, mtimeMs, library };
   return library;

@@ -123,3 +123,13 @@ test('a save naming an achievement the new list lacks does not have the list ask
   assert.equal(gained, 0);
   assert.equal(asked('steamhunters').length, 1);
 });
+
+test('a list received while the clock of the PC was ahead is checked again once it is right', async (t) => {
+  setup();
+  host.groups = LABELLED;
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 400 * 24 * 60 * 60 * 1000 });
+  await load(1006, { fastStart: true });
+  t.mock.timers.reset();
+  await load(1006);
+  assert.equal(asked('steamhunters').length, 2);
+});

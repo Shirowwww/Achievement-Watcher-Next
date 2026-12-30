@@ -12,6 +12,7 @@ const epicIdentity = require('../util/epicIdentity.js');
 const remedyAchievements = require('../util/remedyAchievements.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { youngerThan } = require('../util/cacheFreshness.js');
 
 // Every Epic call goes through epicFetchJson, so one breaker there covers the whole source: offline,
 // a 15s timeout per schema and per player refresh otherwise repeats for every owned game.
@@ -342,7 +343,7 @@ module.exports.noAchievementsSince = (sandboxId, lang) => {
   try {
     const cacheFile = schemaCacheFile(sandboxId, localeFor(lang));
     const { mtimeMs } = fs.statSync(cacheFile);
-    if (Date.now() - mtimeMs >= SCHEMA_CACHE_TTL_MS) return null;
+    if (!youngerThan(Date.now() - mtimeMs, SCHEMA_CACHE_TTL_MS)) return null;
     const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
     return cached && Array.isArray(cached.list) && cached.list.length === 0 ? mtimeMs : null;
   } catch {

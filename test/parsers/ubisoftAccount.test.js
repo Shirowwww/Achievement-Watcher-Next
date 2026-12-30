@@ -15,6 +15,7 @@ fs.mkdirSync(path.join(tmp, 'Achievement Watcher Next', 'logs'), { recursive: tr
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 const account = require('../../app/parser/ubisoftAccount.js');
+const { whileLocked } = require('../helpers/failingFile.js');
 const ubi = require('../../app/parser/ubisoftOfficial.js');
 
 const SPACE_A = '11111111-aaaa-4aaa-8aaa-111111111111';
@@ -309,4 +310,11 @@ test('a game installed while AW is open joins the installed level at the next sc
   assert.deepEqual(installed(), ['uplay-990001']);
   installs = [];
   assert.deepEqual(installed(), []);
+});
+
+test('a library file held by another program is read again once it is free', () => {
+  const dir = path.join(tmp, 'locked');
+  account.writeLibrary(dir, library([accountGame('990001', 'Game A', [{ id: '1', title: 'One', description: '', icon: '', unlockedAt: 7 }])]));
+  assert.equal(whileLocked(account.libraryFile(dir), () => account.readLibrary(dir)), null);
+  assert.equal(account.readLibrary(dir)?.games.length, 1, 'the refused read is not remembered as an empty library');
 });

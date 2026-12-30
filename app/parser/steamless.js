@@ -14,6 +14,7 @@ const { sevenZipBin } = require('../util/unpacked.js');
 const { firstUnsafeEntry } = require('../util/archiveEntry.js');
 const { replaceFileSync, clearReadOnly } = require('../util/replaceFile.js');
 const { readBuildStamp } = require('../util/pe.js');
+const { youngerThan } = require('../util/cacheFreshness.js');
 const request = lazyRequire('request-zero');
 
 const RELEASE_API = 'https://api.github.com/repos/atom0s/Steamless/releases/latest';
@@ -96,7 +97,7 @@ async function ensureSteamless({ cacheDir, force = false, log = noopLog } = {}) 
 
   const cachedTag = readText(path.join(cacheDir, 'latest.txt'));
   const lastCheck = parseInt(readText(path.join(cacheDir, '.last-check')), 10) || 0;
-  const fresh = Date.now() - lastCheck < RECHECK_TTL_MS;
+  const fresh = youngerThan(Date.now() - lastCheck, RECHECK_TTL_MS);
   const cached = cachedCli(cacheDir, cachedTag);
   if (cached && fresh && !force) return cached;
 

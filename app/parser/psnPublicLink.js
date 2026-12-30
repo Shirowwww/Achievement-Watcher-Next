@@ -13,6 +13,7 @@ const cacheFreshness = require('../util/cacheFreshness.js');
 const { numbersAsDigits, keysByNumber } = require('../util/titleNumbers.js');
 const { SITE } = require('../util/links.js');
 const { selectPlatinum, imageHasher } = require('../util/platinumSelection.js');
+const { youngerThan } = require('../util/cacheFreshness.js');
 
 const INDEX_URL = `${SITE}/data/psn-index.json`;
 const INDEX_VERSION = 1;
@@ -335,7 +336,7 @@ async function linkGame(ctx, game, { englishCtx = null, english = null, names = 
 
 // Lookups spent today, per source.
 function dailyQuota(saved, now) {
-  const sameDay = saved && now - Number(saved.since) < DAY_MS;
+  const sameDay = saved && youngerThan(now - Number(saved.since), DAY_MS);
   return { since: sameDay ? Number(saved.since) : now, archive: sameDay ? Number(saved.archive) || 0 : 0, exophase: sameDay ? Number(saved.exophase) || 0 : 0 };
 }
 

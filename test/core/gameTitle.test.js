@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const gameTitle = require('../../app/util/gameTitle.js');
+const { whileLocked } = require('../helpers/failingFile.js');
 
 function profile(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-game-title-'));
@@ -173,4 +174,19 @@ test('renaming a game over a damaged file keeps that file aside', (t) => {
   assert.equal(gameTitle.customTitle(persona), 'P5R');
   const aside = fs.readdirSync(cfg).find((name) => name.startsWith('gameTitles.json.corrupt-'));
   assert.match(fs.readFileSync(path.join(cfg, aside), 'utf8'), /Counter/);
+});
+
+test('a store another program holds for a moment keeps the last names read, then is read again', (t) => {
+  const dir = profile(t);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  gameTitle.setCustomTitle(persona, 'P5R');
+  const file = path.join(dir, 'cfg', 'gameTitles.json');
+  assert.equal(whileLocked(file, () => gameTitle.displayTitle(persona)), 'Persona 5 Royal');
+
+  t.mock.timers.tick(3000);
+  assert.equal(gameTitle.displayTitle(persona), 'P5R', 'the refused read is not remembered as an empty store');
+
+  fs.writeFileSync(file, JSON.stringify({ 'steam:1687950': 'Persona' }));
+  t.mock.timers.tick(3000);
+  assert.equal(whileLocked(file, () => gameTitle.displayTitle(persona)), 'P5R');
 });

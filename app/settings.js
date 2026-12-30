@@ -6,6 +6,7 @@ const ini = require('./util/ini');
 const fs = require('fs');
 const aes = require(path.join(appPath, 'util/aes.js'));
 const { writeFileAtomicSync, readStoreSync, readFileRetrySync } = require(path.join(appPath, 'util/replaceFile.js'));
+const { decodeText, utf16Encoding } = require(path.join(appPath, 'util/textBytes.js'));
 const { optionsFile } = require(path.join(appPath, 'util/dataLayout.js'));
 const notificationPlacement = require(path.join(appPath, 'util/notificationPlacement.js'));
 const playtimeText = require(path.join(appPath, 'util/playtimeText.js'));
@@ -47,7 +48,23 @@ function restoreBlankOptions(file, text) {
   }
   return kept;
 }
-module.exports.restoreBlankOptions = restoreBlankOptions;
+
+// Read as UTF-8 everywhere, so a UTF-16 file is written back as UTF-8: a save would erase it all.
+function convertUtf16Options(file, text) {
+  if (!text.startsWith('\ufffd\ufffd')) return text;
+  const bytes = readFileRetrySync(file);
+  if (!utf16Encoding(bytes)) return text;
+  const converted = decodeText(bytes);
+  try {
+    writeFileAtomicSync(file, converted);
+  } catch (err) {
+    console.log(`could not convert ${file} to UTF-8: ${err}`);
+  }
+  return converted;
+}
+
+// The text of options.ini as the app and the Watchdog parse it, given what a UTF-8 read returned.
+module.exports.usableOptionsText = (file, text) => restoreBlankOptions(file, convertUtf16Options(file, text));
 
 Object.assign(module.exports, { normalize, defaults, ...schemaDefaults });
 
@@ -63,7 +80,7 @@ module.exports.load = () => {
   let options;
   sealedValues = {};
   try {
-    options = normalize(ini.parse(restoreBlankOptions(filename, readFileRetrySync(filename, 'utf8'))));
+    options = normalize(ini.parse(module.exports.usableOptionsText(filename, readFileRetrySync(filename, 'utf8'))));
     unreadFile = '';
 
     // The translators' keys, encrypted the same way.

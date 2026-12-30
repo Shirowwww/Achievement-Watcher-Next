@@ -10,6 +10,7 @@ const { lazyRequire } = require('../util/lazyRequire.js');
 const { readText } = require('../util/fsProbe.js');
 const request = lazyRequire('request-zero');
 const pe = require(path.join(__dirname, '..', 'util', 'pe.js'));
+const { youngerThan } = require('../util/cacheFreshness.js');
 
 const RELEASE_API = 'https://api.github.com/repos/SteamAutoCracks/Steam-API-Check-Bypass/releases/latest';
 const RECHECK_TTL_MS = 24 * 60 * 60 * 1000; // ask GitHub for a newer bypass build at most once per day
@@ -106,7 +107,7 @@ async function ensureBypassDlls({ cacheDir, force = false, log = noopLog } = {})
 
   const cachedTag = readText(path.join(cacheDir, 'latest.txt'));
   const lastCheck = parseInt(readText(path.join(cacheDir, '.last-check')), 10) || 0;
-  const fresh = Date.now() - lastCheck < RECHECK_TTL_MS;
+  const fresh = youngerThan(Date.now() - lastCheck, RECHECK_TTL_MS);
   const cached = cachedDlls(cacheDir, cachedTag);
   if (cached && fresh && !force) return cached;
 

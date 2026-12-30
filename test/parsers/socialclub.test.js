@@ -183,3 +183,22 @@ test('socialclub parser', async () => {
     }
   }
 });
+
+// An .ini save holds text, where "0" is truthy: every locked achievement read as earned.
+test('a locked achievement of an .ini profile stays locked and keeps no date from another profile', async () => {
+  const gameDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-socialclub-ini-'));
+  const profile = (id, text) => {
+    fs.mkdirSync(path.join(gameDir, id));
+    fs.writeFileSync(path.join(gameDir, id, 'achievements.ini'), text);
+  };
+  try {
+    profile('0F74F4C4', '[ACH_ONE]\nAchieved=1\nUnlockTime=1700000000\n[ACH_TWO]\nAchieved=0\nUnlockTime=0\n');
+    profile('1A2B3C4D', '[ACH_ONE]\nAchieved=0\nUnlockTime=0\n[ACH_TWO]\nAchieved=0\nUnlockTime=0\n');
+    const unlocks = await socialclub.getAchievements({ appid: 'socialclub-gta-v', data: { path: gameDir } });
+    assert.equal(unlocks.ACH_TWO.Achieved, 0);
+    assert.equal(unlocks.ACH_ONE.Achieved, 1);
+    assert.equal(Number(unlocks.ACH_ONE.UnlockTime), 1700000000);
+  } finally {
+    fs.rmSync(gameDir, { recursive: true, force: true });
+  }
+});

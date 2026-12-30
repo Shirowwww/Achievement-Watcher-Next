@@ -269,9 +269,18 @@ function load(steamPath) {
     return loadShards(path.join(appcache, 'appinfo'));
   }
   if (cache.byAppid && cache.file === file && cache.mtimeMs === stat.mtimeMs && cache.size === stat.size) return cache.byAppid;
+  const started = Date.now();
+  let buffer;
   try {
-    const started = Date.now();
-    const byAppid = parseAppInfo(fs.readFileSync(file));
+    buffer = fs.readFileSync(file);
+  } catch (err) {
+    // Asked again by the next call: a file held for a moment must not stay empty until Steam rewrites it.
+    if (cache.unreadable !== file) debug.log(`[steam-appinfo] could not read the local Steam app cache: ${err.message || err}`);
+    cache = { unreadable: file };
+    return new Map();
+  }
+  try {
+    const byAppid = parseAppInfo(buffer);
     cache = { file, mtimeMs: stat.mtimeMs, size: stat.size, byAppid };
     debug.log(`[steam-appinfo] read ${byAppid.size} app record(s) from the local Steam cache in ${Date.now() - started}ms`);
     return byAppid;

@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { recordUnlockRarity, readUnlockRarity, FILE_NAME } = require('../../app/util/unlockRarity.js');
+const { whileLocked } = require('../helpers/failingFile');
 
 // #208: the game page shows the global rate an achievement had the day it was earned, beside today's.
 function profile(t) {
@@ -90,4 +91,26 @@ test('a game whose library id differs from its rarity id reads the rates kept un
   const rates = readUnlockRarity([game.appid, resolveGameRarityContext(game).appid], { root });
   assert.deepEqual(rates.get('Nowhere to Stand'), { percent: 12.3, at: 5 });
   assert.equal(readUnlockRarity(['401', undefined, ''], { root }).size, 0, 'unknown or empty ids read nothing');
+});
+
+// An antivirus or a backup holds the file for longer than a retry: the rates of every other unlock were replaced by this one.
+test('an unlock while the file is held by another program leaves the rates it holds', (t) => {
+  const root = profile(t);
+  recordUnlockRarity({ appid: '400', source: 'Steam', name: 'A', percent: 2, at: 10, root });
+  const file = path.join(root, 'cfg', FILE_NAME);
+  const recorded = whileLocked(file, () => recordUnlockRarity({ appid: '500', source: 'Steam', name: 'B', percent: 50, at: 11, root }));
+  assert.equal(recorded, false);
+  assert.deepEqual(readUnlockRarity('400', { root }).get('A'), { percent: 2, at: 10 });
+});
+
+test('a damaged file is set aside before a new rate is written', (t) => {
+  const root = profile(t);
+  recordUnlockRarity({ appid: '400', source: 'Steam', name: 'A', percent: 2, at: 10, root });
+  const file = path.join(root, 'cfg', FILE_NAME);
+  const cut = fs.readFileSync(file, 'utf8').slice(0, -3);
+  fs.writeFileSync(file, cut);
+  assert.equal(recordUnlockRarity({ appid: '500', source: 'Steam', name: 'B', percent: 50, at: 11, root }), true);
+  assert.deepEqual(readUnlockRarity('500', { root }).get('B'), { percent: 50, at: 11 });
+  const aside = fs.readdirSync(path.dirname(file)).filter((name) => name.includes('.corrupt-'));
+  assert.deepEqual(aside.map((name) => fs.readFileSync(path.join(path.dirname(file), name), 'utf8')), [cut]);
 });

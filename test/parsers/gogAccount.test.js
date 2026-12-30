@@ -15,6 +15,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 
 const gogAccount = require('../../app/parser/gogAccount.js');
+const { whileLocked } = require('../helpers/failingFile.js');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-gog-account-'));
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
@@ -220,4 +221,12 @@ test('the cache is read back checked, and feeds the records, the list and the un
   gogAccount.clearLibrary(root);
   assert.equal(gogAccount.readLibrary(root), null);
   assert.deepEqual(gogAccount.scan({ root, installed: new Map() }), []);
+});
+
+test('a library file held by another program is read again once it is free', () => {
+  const root = path.join(tmp, 'locked');
+  const game = { productId: '1207658930', name: 'Held', mode: 'default', achievements: [{ key: 'A', name: 'A', visible: true, unlockedAt: 5 }] };
+  gogAccount.writeLibrary(root, { version: 1, userId: USER, games: [game] });
+  assert.equal(whileLocked(gogAccount.libraryFile(root), () => gogAccount.readLibrary(root)), null);
+  assert.equal(gogAccount.readLibrary(root)?.games.length, 1, 'the refused read is not remembered as an empty library');
 });

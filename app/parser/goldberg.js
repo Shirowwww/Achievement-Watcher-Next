@@ -27,6 +27,7 @@ const { usableInterfacesFile } = require(path.join(__dirname, '..', 'util', 'ste
 const runtimeAppid = require(path.join(__dirname, '..', 'util', 'runtimeAppid.js'));
 const reframeworkStorage = require(path.join(__dirname, '..', 'util', 'reframeworkStorage.js'));
 const pe = require(path.join(__dirname, '..', 'util', 'pe.js'));
+const { decodeText } = require(path.join(__dirname, '..', 'util', 'textBytes.js'));
 
 const APPID_CONFIG_FILES = new Set([
   'steam_appid.txt',
@@ -877,7 +878,7 @@ const isEarnedEntry = (e) => e && (e.earned === true || e.Achieved === true || e
 // { name: entry } of one achievements.json, keyed by position for an array save; null when unreadable.
 function readSaveEntries(file) {
   try {
-    const data = readJsonFile(file);
+    const data = JSON.parse(decodeText(fs.readFileSync(file)));
     if (Array.isArray(data)) return Object.fromEntries(data.map((e, i) => [String((e && (e.name || e.id)) || i), e]));
     return data && typeof data === 'object' ? data : {};
   } catch {

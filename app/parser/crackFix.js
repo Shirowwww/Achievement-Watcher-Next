@@ -13,6 +13,7 @@ const { createNetworkCircuit, isSteamTransportFailure } = require('../util/netwo
 const { sevenZipBin } = require('../util/unpacked.js');
 const { firstUnsafeEntry } = require('../util/archiveEntry.js');
 const { clearReadOnly, removeTreeForce } = require('../util/replaceFile.js');
+const { youngerThan } = require('../util/cacheFreshness.js');
 
 // applyBestFix runs per game, and nothing on disk remembers a failed fetch, so offline every game
 // paid two 20s attempts per list source before falling through.
@@ -90,7 +91,7 @@ async function fetchPixeldrainProxies({ cacheDir, force = false, log = noopLog }
   const cacheFile = cacheDir ? path.join(cacheDir, 'pixeldrain-proxies.json') : null;
   if (cacheFile && !force) {
     try {
-      if (fs.existsSync(cacheFile) && Date.now() - fs.statSync(cacheFile).mtimeMs < PIXELDRAIN_PROXY_TTL_MS) {
+      if (fs.existsSync(cacheFile) && youngerThan(Date.now() - fs.statSync(cacheFile).mtimeMs, PIXELDRAIN_PROXY_TTL_MS)) {
         const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
         if (Array.isArray(cached) && cached.length) return cached;
       }
@@ -176,7 +177,7 @@ async function fetchList({ cacheDir, force = false, log = noopLog } = {}) {
   const cacheFile = cacheDir ? path.join(cacheDir, 'crackfiles.json') : null;
   if (cacheFile && !force) {
     try {
-      if (fs.existsSync(cacheFile) && Date.now() - fs.statSync(cacheFile).mtimeMs < LIST_TTL_MS) {
+      if (fs.existsSync(cacheFile) && youngerThan(Date.now() - fs.statSync(cacheFile).mtimeMs, LIST_TTL_MS)) {
         const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
         if (Array.isArray(cached)) return cached;
       }

@@ -9,7 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync } = require('./replaceFile.js');
+const { writeFileAtomicSync, readFileRetrySync, quarantineCorruptFile } = require('./replaceFile.js');
 
 const FILE_NAME = 'unlock-rarity.json';
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
@@ -19,15 +19,17 @@ function storeFile(root) {
   return dir ? path.join(dir, 'cfg', FILE_NAME) : null;
 }
 
-// null when the file is too big to read: a writer must then leave it alone rather than replace
-// every rate it holds with one new row.
-function readStore(file) {
+// null when the file is too big or refuses to be read: a writer must then leave it alone rather than
+// replace every rate it holds with one new row. `forWriting` sets a damaged file aside.
+function readStore(file, { forWriting = false } = {}) {
   if (!file) return {};
   try {
     if (fs.statSync(file).size > MAX_FILE_BYTES) return null;
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = JSON.parse(forWriting ? readFileRetrySync(file, 'utf8') : fs.readFileSync(file, 'utf8'));
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-  } catch {
+  } catch (err) {
+    if (err.code) return err.code === 'ENOENT' ? {} : null;
+    if (forWriting) quarantineCorruptFile(file);
     return {};
   }
 }
@@ -46,7 +48,7 @@ function recordUnlockRarity({ appid, source, name, percent, at, root } = {}) {
   if (rate === null || appid == null || String(appid) === '' || name == null || String(name) === '') return false;
   const file = storeFile(root);
   if (!file) return false;
-  const store = readStore(file);
+  const store = readStore(file, { forWriting: true });
   if (store === null) return false;
   const key = `${String(appid)}::${String(source || '')}`;
   const unlockedAt = Number.isFinite(Number(at)) && Number(at) > 0 ? Math.floor(Number(at)) : Math.floor(Date.now() / 1000);
