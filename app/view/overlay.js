@@ -10,7 +10,8 @@
   let notice = null;
   let trophyLabels = {};
   const unsorted = () => ({ status: null, achievement: null, rarity: null, time: null });
-  let sortState = unsorted();
+  const SORT_KEY = 'aw-overlay-sort-v1';
+  let sortState = loadSort();
   let filter = 'all';
   let query = '';
   // Names of hidden achievements the player has clicked open; cleared whenever the overlay reopens.
@@ -487,7 +488,25 @@
     const next = cycleSort(sortState[column]);
     sortState = unsorted();
     if (next !== null) sortState[column] = next;
+    saveSort();
     renderRows();
+  }
+
+  // The last sort picked holds for every game, until another one is.
+  function loadSort() {
+    const sort = unsorted();
+    try {
+      const stored = JSON.parse(localStorage.getItem(SORT_KEY)) || {};
+      const column = Object.keys(sort).find((key) => stored[key] === 1 || stored[key] === -1);
+      if (column) sort[column] = stored[column];
+    } catch {}
+    return sort;
+  }
+
+  function saveSort() {
+    try {
+      localStorage.setItem(SORT_KEY, JSON.stringify(sortState));
+    } catch {}
   }
 
   function loadTableData(game) {
@@ -1236,7 +1255,7 @@
     }
     // Closing: how the list stands now is what the next opening of this game finds.
     if (!game && currentGame && window.api.rememberView) {
-      window.api.rememberView({ appid: String(currentGame.appid), filter, sort: sortState, scroll: query ? 0 : $('overlayBody').scrollTop });
+      window.api.rememberView({ appid: String(currentGame.appid), filter, scroll: query ? 0 : $('overlayBody').scrollTop });
     }
     const view = (game && game.view) || {};
     if (window.CaptureViewer) window.CaptureViewer.close();
@@ -1244,7 +1263,6 @@
     revealedDescriptions = new Set();
     openSteps = new Set();
     filter = view.filter || 'all';
-    sortState = { ...unsorted(), ...view.sort };
     $('overlay-search').value = '';
     $('overlay-search-box').classList.remove('has-text');
     document.querySelectorAll('.filter-pill').forEach((pill) => {

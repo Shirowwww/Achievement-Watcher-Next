@@ -4588,13 +4588,14 @@ function detectedSourcePresentationFor(game) {
     case 'ea':
       return { img: getSourceImg('ea'), label: t('ea-app-achievements', 'EA app achievements', 'Succès EA app'), kind };
     case 'pcport': {
-      // A port wears the logo of the console it came from, and the tooltip names that console.
+      // RecompLauncher has its own logo, any other port wears its console's; the tooltip names the console.
       const consoleName = String((game && game.console) || '').trim();
-      const label =
-        String(source || '').toLowerCase() === sourceIdentity.SOURCE_LABEL.RECOMP_LAUNCHER
-          ? t('recomplauncher-achievements', 'RecompLauncher achievements', 'Succès RecompLauncher')
-          : t('pc-port-achievements', 'PC port achievements', 'Succès du portage PC');
-      return { img: getSourceImg(sourceIdentity.portIconFile(consoleName)), label: consoleName ? `${label} - ${consoleName}` : label, kind };
+      const fromLauncher = String(source || '').toLowerCase() === sourceIdentity.SOURCE_LABEL.RECOMP_LAUNCHER;
+      const label = fromLauncher
+        ? t('recomplauncher-achievements', 'RecompLauncher achievements', 'Succès RecompLauncher')
+        : t('pc-port-achievements', 'PC port achievements', 'Succès du portage PC');
+      const img = getSourceImg(fromLauncher ? source : sourceIdentity.portIconFile(consoleName));
+      return { img, label: consoleName ? `${label} - ${consoleName}` : label, kind };
     }
     case 'retroachievements':
       // A brand name, the same in every language.

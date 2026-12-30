@@ -96,7 +96,7 @@ const SOURCE_ROWS = {
   retroachievements: { family: 'retroachievements', icon: 'retroachievements.svg', rarity: 'cache-only', launchable: false, idSpace: 'retroachievements' },
   [SOURCE_LABEL.PC_PORT]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true, recomp: true, ownRuntime: true, settingsSwitch: 'markerpatch' },
   // RecompLauncher's own achievements: the ported console is on the game, as for a PC Port.
-  [SOURCE_LABEL.RECOMP_LAUNCHER]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true, rarity: 'cache-only', recomp: true, ownRuntime: true, settingsSwitch: 'markerpatch' },
+  [SOURCE_LABEL.RECOMP_LAUNCHER]: { family: 'pcport', icon: 'recomplauncher.svg', emulatorData: true, rarity: 'cache-only', recomp: true, ownRuntime: true, settingsSwitch: 'markerpatch' },
   'ubisoft connect': { ...UBISOFT, purchased: 'ubisoft', rarity: 'cache-only', noEmulatorFix: true },
   uplay: { ...UBISOFT, purchased: 'ubisoft', rarity: 'cache-only', noEmulatorFix: true },
   lumaplay: { ...UBISOFT, rarity: 'cache-only', settingsSwitch: 'lumaPlay' },

@@ -53,8 +53,8 @@ renamed in 3.9.0 and the history is kept under one file.
   given you so far, out of all it can give.
 - **Missable and Win condition tags for RecompLauncher games.** The tags RecompLauncher gives its achievements
   show on the game's page. The overlay shows them too, for RetroAchievements games as well.
-- **The overlay remembers where you were.** Close it and open it again while the game runs: the filter, the sort
-  and the scroll are as you left them. The next session starts fresh.
+- **The overlay remembers where you were.** Close it and open it again while the game runs: the filter and the
+  scroll are as you left them. The sort you picked stays for every game, until you pick another.
 - **Bronze, silver and gold for RecompLauncher games.** Their achievements take a tier from the points
   RecompLauncher gives them: 5 or 10 is bronze, 25 silver, 50 gold. The library, the overlay, the popups and
   their sounds, the captures and your level all follow it. A list without points stays as it was.
@@ -168,6 +168,7 @@ renamed in 3.9.0 and the history is kept under one file.
   folders each have their own card, with their list and their own button.
 - **The same percentage everywhere.** The library, the game page, the overlay, the steps and Playnite (extension
   1.3.6) round it the same way: 100% only once everything is unlocked, never 0% after a first unlock.
+- **RecompLauncher games wear its logo**, whatever console they came from. Hover it to see the console.
 - **A game without achievements says so quietly.** Its page shows "No achievements" in place of a large blue
   button that opened an empty list, Game Health no longer calls it ready, and its icon is easier to see. With
   the game page turned off, the empty search, filters and "0 / 0" are gone too.

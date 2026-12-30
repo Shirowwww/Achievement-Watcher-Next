@@ -63,7 +63,7 @@ test('a RecompLauncher game reaches the library with its titles and unlocks', as
 
   assert.equal(sourceIdentity.libraryBadgeOf(game.source), 'pcport');
   assert.equal(game.console, 'Nintendo 64');
-  assert.equal(sourceIdentity.portIconFile(game.console), 'pcport.svg', 'a Nintendo 64 recomp wears the Nintendo logo');
+  assert.equal(sourceIdentity.sourceIconFile(game.source), 'recomplauncher.svg', 'its own logo, whatever the console');
   assert.equal(platformGroupOf('pcport', game.source).key, 'recomp');
 });
 
