@@ -10,6 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { youngerThan } = require('./cacheFreshness.js');
 
 const MISS_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 const MISSING = Object.freeze({ path: null, source: null, reason: 'missing' });
@@ -22,7 +23,7 @@ function createCoverMissStore({ file, ttlMs = MISS_TTL_MS, now = Date.now } = {}
     misses = new Map();
     try {
       for (const [key, at] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')) || {})) {
-        if (now() - Number(at) < ttlMs) misses.set(key, Number(at));
+        if (youngerThan(now() - Number(at), ttlMs)) misses.set(key, Number(at));
       }
     } catch {
       /* missing or corrupt: the same as empty */
@@ -42,7 +43,7 @@ function createCoverMissStore({ file, ttlMs = MISS_TTL_MS, now = Date.now } = {}
     has(key) {
       const at = load().get(key);
       if (at === undefined) return false;
-      if (now() - at < ttlMs) return true;
+      if (youngerThan(now() - at, ttlMs)) return true;
       misses.delete(key);
       return false;
     },

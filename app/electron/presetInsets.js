@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { BrowserWindow } = require('electron');
 const { paintedInsets, mergeInsets } = require('../util/notificationInsets.js');
 const { contentSignature } = require('../util/presetSignature.js');
@@ -129,7 +130,7 @@ function createPresetInsets({ cacheFile, preloadPath, imagePath, dimensions, pre
         win.webContents.once('did-fail-load', (event, code, description) => reject(new Error(description || String(code))));
       });
       // A failed load is reported by did-fail-load or by the timeout below.
-      win.loadFile(path.join(folder, 'index.html')).catch(() => {});
+      win.loadURL(pathToFileURL(path.join(folder, 'index.html')).href).catch(() => {});
       await Promise.race([loaded, wait(LOAD_TIMEOUT_MS).then(() => Promise.reject(new Error('load timeout')))]);
       await dressed;
       win.webContents.setZoomFactor(1);

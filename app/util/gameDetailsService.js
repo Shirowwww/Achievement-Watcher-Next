@@ -12,6 +12,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { writeFileAtomicSync } = require('./replaceFile.js');
+const { youngerThan } = require('./cacheFreshness.js');
 const { steamAppidOf, rawAppId } = require('./platformId.js');
 const sourceIdentity = require('./sourceIdentity.js');
 const { resolveSteamStoreDetails } = require('./steamMetadata.js');
@@ -58,7 +59,7 @@ function readCache(ctx, key) {
     const entry = pendingWrites.has(file) ? pendingWrites.get(file) : JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!entry || entry.key !== key || !Number.isFinite(entry.fetchedAt)) return undefined;
     const ttl = entry.value ? FOUND_TTL_MS : EMPTY_TTL_MS;
-    return ctx.now() - entry.fetchedAt < ttl ? entry.value : undefined;
+    return youngerThan(ctx.now() - entry.fetchedAt, ttl) ? entry.value : undefined;
   } catch {
     return undefined;
   }

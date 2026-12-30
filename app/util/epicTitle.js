@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const epicIdentity = require('./epicIdentity.js');
+const { youngerThan } = require('./cacheFreshness.js');
 
 /*
   Names an Epic game only known by id, cached on disk so a scan never asks twice. A miss is asked
@@ -41,7 +42,7 @@ async function resolveEpicTitle(id, { cacheFile, now = Date.now, identity = epic
   const cache = readCache(cacheFile);
   const entry = cache[key.toLowerCase()];
   if (entry && entry.title) return entry.title;
-  if (entry && now() - Number(entry.missedAt || 0) < MISS_TTL_MS) return '';
+  if (entry && youngerThan(now() - Number(entry.missedAt || 0), MISS_TTL_MS)) return '';
 
   const title = await lookup(key, identity);
   cache[key.toLowerCase()] = title ? { title } : { missedAt: now() };

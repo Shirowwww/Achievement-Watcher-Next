@@ -43,8 +43,16 @@ async function lookUpSteamProduct({ appid, askProductInfo, askStore, onStoreSkip
     onStoreSkipped();
     return { store: NOT_ASKED, productInfo: early };
   }
-  const store = askStore();
-  const both = Promise.all([store, product]).then(([storeAnswer, productInfo]) => ({ store: storeAnswer, productInfo }));
+  let unreachable = null;
+  const store = askStore().catch((err) => {
+    unreachable = err;
+    return NOT_ASKED;
+  });
+  // A store this network cannot reach only fails the lookup when product info did not answer either.
+  const both = Promise.all([store, product]).then(([storeAnswer, productInfo]) => {
+    if (unreachable && productInfo === null) throw unreachable;
+    return { store: storeAnswer, productInfo };
+  });
   // The store request is on its way, but a late complete product info still ends the wait.
   const late = product.then((productInfo) => (isComplete(appInfoOf(productInfo, appid)) ? { store: NOT_ASKED, productInfo } : both));
   return Promise.race([both, late]);

@@ -343,3 +343,12 @@ test('the stored state survives a restart and a corrupt file reads as none', () 
 test('the pass interval is six hours', () => {
   assert.equal(EVERY_MS, 6 * HOUR);
 });
+
+test('stamps written while the PC clock was ahead do not stop the pass until that date', async () => {
+  const ahead = T0 + 400 * 24 * HOUR;
+  const h = harness({ saved: { completedAt: ahead, steps: { updates: ahead, accounts: ahead } } });
+  h.pass.start();
+  await h.clock.advance(MINUTE);
+  assert.deepEqual(h.names(), ['updates', 'accounts']);
+  assert.ok(h.state().completedAt <= h.clock.now());
+});

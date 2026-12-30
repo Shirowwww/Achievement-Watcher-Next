@@ -1037,7 +1037,11 @@ async function resolveSteamData(request) {
       appid,
       askProductInfo: () => steamProducts.ask(appid),
       askStore: async () => {
-        const answer = await fetchStoreAppDetails(appid);
+        const answer = await fetchStoreAppDetails(appid).catch((err) => {
+          // Two in a row and the rest of the scan does not wait for the store.
+          storeAppDetailsCircuit.recordFailure();
+          throw err;
+        });
         if (answer.data) gameDetailsService().rememberSteamStore(appid, answer.data);
         return answer;
       },
@@ -6394,7 +6398,8 @@ function createNotificationWindow(data = {}) {
   } else {
     notif.setIgnoreMouseEvents(true, { forward: true });
   }
-  notif.loadFile(presetHtml);
+  // Not loadFile: it leaves a "%" of the preset's name as the start of an escape.
+  notif.loadURL(require('url').pathToFileURL(presetHtml).href);
 
   // Match the proven overlayWindow pattern: show inactively once content is loaded
   // (no reliance on 'ready-to-show', which the working in-game overlay also avoids).

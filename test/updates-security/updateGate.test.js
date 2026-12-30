@@ -331,3 +331,12 @@ test('a start that finds the old version under a newer note knows the install fa
   assert.equal(offer('3.12.9-nightly.33'), false, 'the failed version waits for the user');
   assert.equal(offer('3.12.9-nightly.34'), true, 'a newer build installs on its own again');
 });
+
+test('an answer given while the PC clock was ahead does not hide updates until that date', () => {
+  const now = Date.UTC(2026, 11, 7);
+  const ahead = now + 400 * 24 * 60 * 60 * 1000;
+  assert.equal(gate.isUpdatePostponed(gate.postponePatch('3.13.0', ahead), '3.13.0', now), false);
+  assert.equal(gate.isUpdatePostponed(gate.postponePatch('3.13.0', now), '3.13.0', now), true);
+  const nightly = { updateChannel: 'nightly', ...gate.nightlyOfferPatch(ahead) };
+  assert.equal(gate.shouldSuppressUpdatePrompt(nightly, '3.14.0-nightly.5', { now, currentVersion: '3.14.0-nightly.4' }).suppress, false);
+});

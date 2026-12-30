@@ -41,6 +41,7 @@ function register(context) {
 */
 const { stampTime, isDue, importIncomplete, createRetries } = require('../util/accountStamp.js');
 const { retryAfterToMs } = require('../util/networkCircuit.js');
+const { youngerThan } = require('../util/cacheFreshness.js');
 const retryLater = createRetries({ log: (line) => debug.log(line) });
 const PSN_LIBRARY_EVERY_MS = 6 * 60 * 60 * 1000;
 const ACCOUNT_LIBRARY_EVERY_MS = 6 * 60 * 60 * 1000;
@@ -185,8 +186,9 @@ function cleanLinkGame(game) {
 
 // The store lookups spent in the current day, and until when Sony asked to slow down.
 function storeQuota(saved, now) {
-  const sameDay = saved && now - Number(saved.since) < DAY_MS;
-  return { since: sameDay ? Number(saved.since) : now, used: sameDay ? Number(saved.used) || 0 : 0, pausedUntil: Number(saved && saved.pausedUntil) || 0 };
+  const sameDay = saved && youngerThan(now - Number(saved.since), DAY_MS);
+  const pausedUntil = Number(saved && saved.pausedUntil) || 0;
+  return { since: sameDay ? Number(saved.since) : now, used: sameDay ? Number(saved.used) || 0 : 0, pausedUntil: pausedUntil - now <= RATE_LIMIT_PAUSE_MS ? pausedUntil : 0 };
 }
 
 async function englishAchievements(links, appid) {
@@ -307,7 +309,7 @@ const backgroundRefreshes = () => [
   ...storeModules.filter(([, account]) => account.refreshInBackground).map(([id, account]) => [id, account.refreshInBackground]),
 ];
 
-module.exports = { register, backgroundRefreshes, answerEpicAccount, trophyLinksSettled };
+module.exports = { register, backgroundRefreshes, answerEpicAccount, trophyLinksSettled, storeQuota };
 
 // Is Steam running? Steam records its pid (ActiveProcess on Windows, steam.pid on Linux), so this is
 // a cheap read plus a liveness check (EPERM still counts as alive). Never cached: Steam toggles.

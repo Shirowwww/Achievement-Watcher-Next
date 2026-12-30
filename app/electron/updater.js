@@ -124,6 +124,7 @@ function getUpdater() {
   if (!updaterModule) {
     updaterModule = require('electron-updater');
     const { autoUpdater } = updaterModule;
+    require('../util/updaterTimeout.js').giveRequestsATimeout(autoUpdater.httpExecutor);
     // Updates require an explicit download and install confirmation.
     autoUpdater.autoDownload = false;
     autoUpdater.autoInstallOnAppQuit = false;
@@ -996,7 +997,12 @@ async function downloadAcceptedOffer(info, { manual, checkedAt, offerOf }) {
 async function skipVersion(version) {
   const config = getConfig();
   config.general.skippedVersion = version;
-  await saveConfig(config, { keepMainOwnedKeys: false });
+  try {
+    await saveConfig(config, { keepMainOwnedKeys: false });
+  } catch (err) {
+    // Still skipped for this session: the window must not stay open on a click that worked.
+    debug.log(`[updater] could not save the skipped version: ${err.message || err}`);
+  }
 }
 
 async function declineOffer(info, answer) {

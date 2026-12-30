@@ -10,6 +10,7 @@ const https = require('https');
 const path = require('path');
 const zlib = require('zlib');
 const { writeFileAtomicSync } = require('./replaceFile.js');
+const { youngerThan } = require('./cacheFreshness.js');
 const { hostPath } = require('./winHosts.js');
 
 const MANIFEST_URL = 'https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml';
@@ -61,7 +62,7 @@ function readCache(file) {
 
 function isFresh(file) {
   try {
-    return Date.now() - fs.statSync(file).mtimeMs < TTL_MS;
+    return youngerThan(Date.now() - fs.statSync(file).mtimeMs, TTL_MS);
   } catch {
     return false;
   }

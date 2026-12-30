@@ -18,6 +18,7 @@ const AdmZip = require('adm-zip');
 const semver = require('semver');
 const yaml = require('js-yaml');
 const { firstUnsafeEntry, writeArchiveEntry } = require('./archiveEntry.js');
+const { youngerThan } = require('./cacheFreshness.js');
 
 const RELEASE_API = 'https://api.github.com/repos/Shirowwww/Achievement-Watcher-Next/releases/latest';
 const DOWNLOAD_PREFIX = `${require('./links.js').REPO}/releases/download/`;
@@ -208,7 +209,7 @@ async function updateExtensions({
     .map((spec) => ({ spec, target: spec.locate(env || {}) }))
     .filter((item) => item.target);
   if (installed.length === 0) return [];
-  if (!force && now() - readCheckedAt() < RECHECK_MS) return [];
+  if (!force && youngerThan(now() - readCheckedAt(), RECHECK_MS)) return [];
 
   let release;
   try {

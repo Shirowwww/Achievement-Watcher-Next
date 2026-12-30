@@ -35,6 +35,7 @@ function start({ general = {}, portable = false, version = '3.12.0', check, down
   const handlers = new Map();
 
   const autoUpdater = Object.assign(new EventEmitter(), {
+    httpExecutor: {},
     installerPath: installer,
     configOnDisk: { value: Promise.resolve({ publisherName: ['AW'] }) },
     setFeedURL() {},
@@ -91,7 +92,10 @@ function start({ general = {}, portable = false, version = '3.12.0', check, down
       debug: { log: (line) => seen.log.push(line) },
       t: (key) => key,
       getConfig: () => state.config,
-      saveConfig: async (config, options) => seen.saves.push([{ ...config.general }, options]),
+      saveConfig: async (config, options) => {
+        if (state.diskFull) throw new Error('ENOSPC');
+        seen.saves.push([{ ...config.general }, options]);
+      },
       loadConfig: async () => {},
       getMainWindow: () => page,
       getTray: () => ({ displayBalloon: (balloon) => seen.balloons.push(balloon), setToolTip() {} }),
@@ -122,6 +126,7 @@ test('a check from Settings that finds nothing answers it, in the page and in a 
   const app = start({ check: (autoUpdater) => autoUpdater.emit('update-not-available', { version: '3.12.0' }) });
   assert.deepEqual(await app.ask('check-for-updates'), { ok: true, status: 'uptodate' });
   assert.deepEqual(app.seen.balloons.map((balloon) => [balloon.iconType, balloon.content]), [['info', 'up-to-date']]);
+  assert.equal(typeof app.autoUpdater.httpExecutor.addTimeOutHandler, 'function', 'a silent server ends the request');
 });
 
 test('a check on its own announces the offer without a window; "Later" is remembered', async () => {
@@ -151,6 +156,18 @@ test('a skipped version is written down, and not offered again', async () => {
   await app.check();
   await settle(() => app.seen.log.some((line) => line.includes('not offered (skipped)')));
   assert.equal(app.seen.notices.length, 0);
+});
+
+test('"Skip" closes the window even when the settings cannot be saved', async () => {
+  const app = start({ check: offering('3.13.0') });
+  await app.ask('check-for-updates');
+  await settle(() => app.win.shown === 1);
+  app.state.diskFull = true;
+  app.win.act('skip');
+  await settle(() => app.phase() === 'idle');
+  assert.equal(app.phase(), 'idle');
+  assert.equal(app.win.open, false);
+  assert.ok(app.seen.log.some((line) => line.includes('could not save the skipped version')));
 });
 
 test('two checks landing together make one offer', async () => {

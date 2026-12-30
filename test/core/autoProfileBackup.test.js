@@ -210,3 +210,13 @@ test('an automatic backup follows the undo copies setting', async () => {
   await h.runner.runNow();
   assert.deepEqual(seen, [true, false]);
 });
+
+test('a backup made while the PC clock was ahead does not stop the schedule until that date', async () => {
+  const h = harness({ at: local(2027, 12, 10, 12) });
+  assert.equal(h.runner.setConfig({ frequency: 'daily', time: '03:00', folder: h.folder }).ok, true);
+  h.clock.now = local(2026, 12, 11, 12);
+  assert.equal((await h.runner.tick()).ok, true);
+  assert.equal(await h.runner.tick(), null, 'once for the slot, not at every tick');
+  h.clock.now = local(2026, 12, 12, 12);
+  assert.equal((await h.runner.tick()).ok, true);
+});

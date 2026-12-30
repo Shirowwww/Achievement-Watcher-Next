@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const schedule = require('./backupSchedule.js');
 const { writeFileAtomicSync } = require('./replaceFile.js');
+const { youngerThan } = require('./cacheFreshness.js');
 
 const SCHEDULE_FILE = 'cfg/profileBackupSchedule.json';
 const STATE_FILE = 'cfg/profileBackupState.json';
@@ -32,13 +33,15 @@ function writeJson(file, value) {
   writeFileAtomicSync(file, JSON.stringify(value, null, 2));
 }
 
-function normalizeState(raw) {
+function normalizeState(raw, at) {
   const created = (Array.isArray(raw.created) ? raw.created : []).filter(
     (entry) => entry && typeof entry.folder === 'string' && typeof entry.name === 'string' && schedule.ARCHIVE_NAME.test(entry.name)
   );
   const lastRun = raw.lastRun && typeof raw.lastRun === 'object' ? raw.lastRun : null;
+  const doneSlot = Number(raw.doneSlot) || 0;
   return {
-    doneSlot: Number(raw.doneSlot) || 0,
+    // A slot in the future was done while the PC's clock was ahead: the real ones are still owed.
+    doneSlot: youngerThan(at - doneSlot, Infinity) ? doneSlot : 0,
     failedSlot: Number(raw.failedSlot) || 0,
     attempts: Number(raw.attempts) || 0,
     retryAt: Number(raw.retryAt) || 0,
@@ -66,7 +69,7 @@ function createAutoProfileBackup(deps) {
   let timer = null;
 
   const config = () => schedule.normalize(readJson(scheduleFile));
-  const state = () => normalizeState(readJson(stateFile));
+  const state = () => normalizeState(readJson(stateFile), now());
   const saveState = (next) => writeJson(stateFile, next);
   const changed = () => {
     if (typeof deps.onChange === 'function') deps.onChange();

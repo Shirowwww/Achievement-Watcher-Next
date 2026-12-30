@@ -92,3 +92,22 @@ test('a store that refuses or cannot be reached is left alone until asked again'
     assert.deepEqual(asked, ['1', '2']);
   }
 });
+
+test('a store that cannot be reached does not lose the game product info names', async () => {
+  const { header_image: _left, ...named } = COMPLETE;
+  const unreachable = async () => Promise.reject(new Error('fetch failed'));
+  const partial = await lookUpSteamProduct({ appid: 7, askProductInfo: async () => productInfoFor(7, named), askStore: unreachable });
+  assert.deepEqual(partial, { store: NOT_ASKED, productInfo: productInfoFor(7, named) });
+
+  let answerProduct;
+  const late = lookUpSteamProduct({
+    appid: 7,
+    askProductInfo: () => new Promise((resolve) => (answerProduct = resolve)),
+    askStore: () => (setTimeout(() => answerProduct(productInfoFor(7, COMPLETE)), 5), unreachable()),
+    headStartMs: 1,
+  });
+  assert.equal((await late).productInfo.apps[7].appinfo.common.name, 'Hades');
+
+  const offline = lookUpSteamProduct({ appid: 7, askProductInfo: async () => null, askStore: unreachable });
+  await assert.rejects(offline, /fetch failed/, 'nobody answered: still an outage');
+});

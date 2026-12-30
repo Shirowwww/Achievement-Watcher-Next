@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { youngerThan } = require('./cacheFreshness.js');
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -83,12 +84,12 @@ function createRefreshPass({
 
   const overdue = () => {
     const { completedAt } = currentState();
-    return heldSince > 0 || !(completedAt > 0) || now() - completedAt >= everyMs - DUE_TOLERANCE_MS;
+    return heldSince > 0 || !(completedAt > 0) || !youngerThan(now() - completedAt, everyMs - DUE_TOLERANCE_MS);
   };
 
   function isDue(step, at) {
     const last = Number(currentState().steps[step.name]) || 0;
-    const fresh = last > 0 && at - last < (step.everyMs || everyMs) - DUE_TOLERANCE_MS;
+    const fresh = last > 0 && youngerThan(at - last, (step.everyMs || everyMs) - DUE_TOLERANCE_MS);
     if (fresh) return false;
     return typeof step.when === 'function' ? step.when() !== false : true;
   }

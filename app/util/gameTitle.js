@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { idSpaceOf } = require('./sourceIdentity.js');
+const { youngerThan } = require('./cacheFreshness.js');
 const { writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require('./replaceFile.js');
 
 const CUSTOM_FILE = path.join('cfg', 'gameTitles.json');
@@ -187,7 +188,7 @@ function staleLocalizedAppids(games, now = Date.now()) {
     const id = localizedSteamAppid(game);
     if (!id) continue;
     const entry = cache[id];
-    if (!entry || !Number.isFinite(entry.at) || now - entry.at > LOCALIZED_TTL_MS) out.add(id);
+    if (!entry || !Number.isFinite(entry.at) || !youngerThan(now - entry.at, LOCALIZED_TTL_MS)) out.add(id);
   }
   return [...out];
 }

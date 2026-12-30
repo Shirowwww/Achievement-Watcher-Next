@@ -8,6 +8,7 @@
 
 const semver = require('semver');
 const { normalizeChannel, isReturnToStable } = require('./updateChannel.js');
+const { youngerThan } = require('./cacheFreshness.js');
 
 const POSTPONE_MS = 24 * 60 * 60 * 1000;
 
@@ -71,7 +72,8 @@ function isVersionSkipped(general, offered) {
 function isUpdatePostponed(general, offered, now = Date.now()) {
   const version = general && typeof general.updatePostponedVersion === 'string' ? general.updatePostponedVersion : '';
   const until = Number(general && general.updatePostponedUntil) || 0;
-  if (!version || !(now < until)) return false;
+  // A deadline further than "Later" can set was written while the PC's clock was ahead.
+  if (!version || !youngerThan(now - (until - POSTPONE_MS), POSTPONE_MS)) return false;
   return covers(version, offered);
 }
 
@@ -101,7 +103,7 @@ function isNightlyOfferedToday(general, offered, now = Date.now()) {
   const version = coerce(offered);
   if (!version || !semver.prerelease(version)) return false;
   const at = Number(general && general.nightlyOfferedAt) || 0;
-  return at > 0 && now - at < NIGHTLY_OFFER_GAP_MS;
+  return at > 0 && youngerThan(now - at, NIGHTLY_OFFER_GAP_MS);
 }
 
 // The general-section patch that records a nightly offer shown now.

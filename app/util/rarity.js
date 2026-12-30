@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { resolveEpicArtifactIdentity } = require('./epicIdentity.js');
 const { userDataDir } = require('./userDataPath.js');
+const { youngerThan } = require('./cacheFreshness.js');
 const { foldAccents } = require('./fuzzyAppid.js');
 const sourceIdentity = require('./sourceIdentity.js');
 
@@ -301,7 +302,7 @@ async function fetchSteamBridgeEntries(steamAppId, names, options = {}) {
 async function getSteamBridgeRarity(cacheId, steamAppId, names, options = {}) {
   const ttlMs = Number.isFinite(options.ttlMs) ? options.ttlMs : DEFAULT_TTL_MS;
   const cached = readRarityCache(cacheId);
-  const fresh = cached && Date.now() - cached.updatedAt < ttlMs && cached.entries.length > 0;
+  const fresh = cached && youngerThan(Date.now() - cached.updatedAt, ttlMs) && cached.entries.length > 0;
   if (fresh && !options.forceRefresh) return cached.entries;
   try {
     const entries = await fetchSteamBridgeEntries(steamAppId, names, options);
@@ -438,7 +439,7 @@ async function getRarityEntries(appid, source = 'steam', options = {}) {
   // Emulator rates once went out labelled as Steam's, from the name-only matcher that missed most
   // of a translated list: those are asked again rather than kept for the TTL.
   const mislabelled = cached && platformFromSource(source) && cached.source === RARITY_SOURCES.steam;
-  const fresh = cached && !mislabelled && Date.now() - cached.updatedAt < ttlMs && cached.entries.length > 0;
+  const fresh = cached && !mislabelled && youngerThan(Date.now() - cached.updatedAt, ttlMs) && cached.entries.length > 0;
   if (fresh && !options.forceRefresh) return cached.entries;
 
   try {
