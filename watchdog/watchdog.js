@@ -85,7 +85,8 @@ const monitor = require('./monitor.js');
 const parseWithRetry = require('./util/parseWithRetry.js');
 const waitForFileStable = require('./util/waitForFileStable.js');
 const { createChangeCoalescer } = require('./util/changeCoalescer.js');
-const { catchUpFiles, unlockedSince } = require('./util/rootCatchUp.js');
+const { catchUpFiles, matchesRoot, unlockedSince } = require('./util/rootCatchUp.js');
+const { createRemovedSaves, withoutRemoved } = require('./util/removedSaves.js');
 const { answering } = require('./util/folderReach.js');
 const { fileStamp, sameStamp } = require('./util/fileStamp.js');
 const notificationDedup = require('./util/notificationDedup.js');
@@ -171,6 +172,8 @@ const { keepUnlockRate, keepPayloadRate } = require('./util/unlockRateKeeper.js'
 const { createReadMemory, isObservedLateUnlock } = require('./util/lateUnlock.js');
 // Shared by every watched root: a save file's previous read, for unlocks it gets written late.
 const previousSaveReads = createReadMemory();
+const removedSaves = createRemovedSaves();
+const saveReads = createChangeCoalescer();
 const uplayR2 = require(sharedAppModulePath('parser/uplayR2Live.js'));
 const { immediateChildDirOf, deriveAppIdFromDir, nestedAppIds } = require('./util/appidFolder.js');
 const steamClientStats = require('./util/steamClientStats.js');
@@ -345,6 +348,10 @@ discoveryHost.enable();
 
 // Trailing-edge window used to fold a burst of options.ini writes into one watchdog restart.
 const OPTIONS_RELOAD_DEBOUNCE_MS = 1500;
+
+// A reload hands over to its new watchers this long before the old ones close: node-watch holds an
+// event for 200 ms, and an unlock written in between would be reported by neither.
+const WATCH_HANDOVER_MS = 1000;
 
 // How often a save root that did not exist at startup is re-checked, so a game that creates its
 // folder on first run is monitored without waiting for a restart. A pass over the missing roots of
@@ -1142,7 +1149,6 @@ var app = {
     }
     this.optionsReloadTimer = setTimeout(() => {
       this.optionsReloadTimer = null;
-      this.closeWatchers();
       if (playtimeMonitorEmitter && typeof playtimeMonitorEmitter.reloadGameIndex === 'function') {
         playtimeMonitorEmitter.reloadGameIndex().catch((err) => {
           debug.warn(`[Playtime] settings reload failed => ${err}`);
@@ -1166,7 +1172,6 @@ var app = {
     try {
       let self = this;
       self.cache = [];
-      self.watcher = [];
 
       debug.log('Achievement Watchdog starting ...');
       const net = require('net');
@@ -1195,6 +1200,8 @@ var app = {
       // Stamped before the read, so a save landing during it still differs and reloads.
       self.optionsStamp = fileStamp(cfg_file.option);
       self.options = await settings.load(cfg_file.option);
+      // A running game's list is in the language it was loaded in. Copies: a save being read keeps its own.
+      runningGames = runningGames.map((game) => ({ ...game, achievement: undefined }));
       // Windows toasts resolve their sound from the same overlay settings as the in-game
       // overlay (Sound / Random Sound / Volume); refresh on every settings reload too.
       notify.setOverlayOptions(self.options.overlay || {});
@@ -1221,11 +1228,12 @@ var app = {
 
       applyToastIdentity(self).catch((err) => debug.error(`[Toast] identity resolution failed: ${err}`));
 
+      let optionsWatcher = null;
       try {
-        self.watcher[0] = watch(cfg_file.option, function (evt) {
+        optionsWatcher = watch(cfg_file.option, function (evt) {
           if (evt === 'update' && !sameStamp(self.optionsStamp, fileStamp(cfg_file.option))) self.scheduleOptionsReload();
         });
-        self.watcher[0].on('error', (err) => debug.error(`[watch:options] ${err}`));
+        optionsWatcher.on('error', (err) => debug.error(`[watch:options] ${err}`));
       } catch (err) {
         debug.warn('No option file > settings live reloading disabled');
       }
@@ -1243,6 +1251,8 @@ var app = {
       const hosts = await monitor.watchHosts();
       self.knownHosts = new Set(hosts.map((host) => host.id));
       const saveFolders = await monitor.getFolders(cfg_file.userDir, self.options, redirectedSaves, hosts);
+      self.retireWatchers();
+      self.watcher = [optionsWatcher];
       for (let folder of [...saveFolders, ...(steamClientRoot ? [steamClientRoot] : [])]) {
         try {
           if (fs.existsSync(folder.dir)) {
@@ -1291,24 +1301,28 @@ var app = {
     }
     if (this.restartPending) {
       this.restartPending = false;
-      this.closeWatchers();
       await this.start();
     }
   },
-  // Close every watcher this pass opened. node-watch tolerates closing an already-closed watcher,
-  // and holes cannot occur (self.watch assigns before the caller advances its index).
-  closeWatchers: function () {
+  // Closes the watchers of the previous pass once those of the new one have taken over. node-watch
+  // tolerates closing an already-closed watcher.
+  retireWatchers: function () {
     if (this.newRootTimer) {
       clearInterval(this.newRootTimer);
       this.newRootTimer = null;
     }
-    for (const watcher of this.watcher) {
-      try {
-        if (watcher) watcher.close();
-      } catch (err) {
-        debug.error(`[watch] close failed: ${err && err.message ? err.message : err}`);
+    const retired = this.watcher.filter(Boolean);
+    if (retired.length === 0) return;
+    const timer = setTimeout(() => {
+      for (const watcher of retired) {
+        try {
+          watcher.close();
+        } catch (err) {
+          debug.error(`[watch] close failed: ${err && err.message ? err.message : err}`);
+        }
       }
-    }
+    }, WATCH_HANDOVER_MS);
+    if (typeof timer.unref === 'function') timer.unref();
   },
   /*
     Re-check the save roots that did not exist yet, and arm each one as it appears. A poll rather
@@ -1554,7 +1568,7 @@ var app = {
         if (isRunning) {
           // Let the game finish writing the save file before reading it (node-watch has no
           // awaitWriteFinish). parseWithRetry below still guards the residual race.
-          await waitForFileStable(name);
+          const lockedMs = await waitForFileStable(name);
 
           // The game's other save folders (its own appid and its shortcut ids) are one save: parsed together,
           // each read as the library reads it, stats folded in (saveState.js).
@@ -1571,6 +1585,8 @@ var app = {
           // is awaited (up to several seconds for an overlay report), and a second unlock written in
           // the same save then aged past the threshold and was dropped as Outatime.
           const readAt = moment();
+          // Nor does the time another program kept the save locked make its unlocks old.
+          if (lockedMs > 0) readAt.subtract(lockedMs, 'milliseconds');
           // Steam stamps its unlocks with its own clock, which a PC's can be a minute away from.
           if (options.steamClient) readAt.add(await steamClock.offsetSeconds(), 'seconds');
           // A repaired setup redirects into GSE Saves, watched without the uplayR2 flag, so the ids
@@ -1590,6 +1606,10 @@ var app = {
 
           if (achievements.length > 0) {
             let cache = await track.load(appID);
+            if (removedSaves.take(name)) {
+              debug.log(`"${name}" was deleted and is back: what it holds is earned again`);
+              cache = withoutRemoved(cache, achievements);
+            }
 
             // Global unlock % per achievement, used to flag a toast as "rare" (15% of players or fewer).
             const { rates: rarityMap, complete: ratesComplete } = await unlockRates.forPopup(game, appID);
@@ -1943,16 +1963,19 @@ var app = {
     /*
       One read of a save at a time, and the writes that land during a read folded into one more read
       of the final state, so two quick unlocks, or one next to another game's write, are both seen.
+      Shared by every root: during a handover two watchers report one write.
     */
-    const saveReads = createChangeCoalescer();
-    self.watcher[i] = watch(dir, { recursive: options.recursive, filter: options.filter }, (evt, name) => {
+    const watcher = watch(dir, { recursive: options.recursive, filter: options.filter }, (evt, name) => {
+      if (evt === 'remove' && !options.steamClient && (matchesRoot(name, options) || path.extname(name) === '')) removedSaves.note(name, dir);
       if (evt !== 'update') return;
       const seenAt = Date.now();
       // Keyed by the save read, so several stat files written at once make one read of it.
       saveReads.run(String(saveFileFor(name, options) || name).toLowerCase(), () => onChange(evt, name, false, seenAt));
     });
-    self.watcher[i].on('error', (err) => debug.error(`[watch:${dir}] ${err}`));
-    self.watcher[i].on('lost', () => self.rootLost({ dir, options, knownChildren: preexistingChildren }));
+    self.watcher[i] = watcher;
+    watcher.on('error', (err) => debug.error(`[watch:${dir}] ${err}`));
+    // A retired watcher says nothing: the one that replaced it reports the loss.
+    watcher.on('lost', () => self.watcher.includes(watcher) && self.rootLost({ dir, options, knownChildren: preexistingChildren }));
 
     if (catchUpSince) {
       const written = catchUpFiles(dir, options, catchUpSince);

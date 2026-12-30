@@ -249,9 +249,9 @@ module.exports.start = async (ctx) => {
   for (const target of targets) {
     try {
       // Seed the baseline up front so we never replay a back-catalogue of unlocks on launch.
-      if (!cacheLoad(target.appid)) {
+      if (baseline.firstLook(target.appid) || !cacheLoad(target.appid)) {
         const data = read(target, ctx.options.achievement.lang);
-        if (data) cacheSave(target.appid, data.list.filter((t) => t.achieved).map((t) => t.id));
+        if (data) baseline.takeIn(target.appid, data.list.filter((t) => t.achieved).map((t) => t.id));
       }
       follow(target, ctx);
     } catch (err) {

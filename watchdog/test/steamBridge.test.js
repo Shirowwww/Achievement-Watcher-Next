@@ -273,6 +273,18 @@ test('a unix time in milliseconds is read as seconds', (t) => {
   assert.equal(ask(bridge, { exe: 'C:\\A\\alpha.exe' }).game.achievements[0].unlockedAt, 1790000000);
 });
 
+test("the achievement that is a game's own platinum is unlocked on the Steam page too", (t) => {
+  const dir = withDir(t);
+  writeUserData(dir, { games: [game('1', 'Alpha', { exe: 'C:\\A\\alpha.exe', exeConfident: true }, [achievement('A1'), achievement('A2')])], savedAt: Date.now() - 60000 });
+  const bridge = bridgeFor(dir);
+
+  bridge.noteNotification({ appID: '1', achievement: 'A2', time: 1790000000, notificationType: 'platinum' });
+  bridge.noteNotification({ appID: '1', displayName: 'Alpha', time: 1790000000, notificationType: 'platinum' });
+
+  const reply = ask(bridge, { exe: 'C:\\A\\alpha.exe' });
+  assert.deepEqual(reply.game.achievements.map((item) => item.unlocked), [false, true]);
+});
+
 async function serve(bridge) {
   const server = http.createServer((req, res) => {
     if (bridge.handleHttp(req, res)) return;

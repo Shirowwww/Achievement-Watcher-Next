@@ -305,7 +305,7 @@ module.exports = async (message, option = {}) => {
   const toastSeconds = () => durationRead || (durationRead = toastDurationSeconds());
   try {
     // Ticked by hand in the library, it was already the user's: the game recording it later is no new unlock.
-    const isUnlock = !message.notificationType || message.notificationType === 'achievement';
+    const isUnlock = !message.notificationType || ['achievement', 'platinum'].includes(message.notificationType);
     if (isUnlock && !message.progress && isManuallyUnlocked(message.appid, message.achievementName)) {
       debug.log(`[notify] ${message.appid} ${message.achievementName} was unlocked by hand already, not announced again`);
       return;

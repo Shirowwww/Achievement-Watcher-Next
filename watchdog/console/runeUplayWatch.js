@@ -130,9 +130,9 @@ function attach(root, ctx) {
 function seedBaselines(roots) {
   for (const entry of runeUplay.discoverFiles(roots)) {
     const key = `${entry.userId}_${entry.uplayId}`;
-    if (baseline.load(key)) continue;
+    if (!baseline.firstLook(key) && baseline.load(key)) continue;
     const read = runeUplay.readAchievementsFile(entry.file);
-    if (read.valid) baseline.save(key, earnedIds(read.snapshot));
+    if (read.valid) baseline.takeIn(key, earnedIds(read.snapshot));
   }
 }
 

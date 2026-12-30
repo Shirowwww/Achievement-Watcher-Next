@@ -14,7 +14,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', '..', 'watchdog', 'wat
 
 test('each watched root snapshots its existing subfolders before the watcher starts', () => {
   const watchFn = source.slice(source.indexOf('watch: function (i, dir, options'));
-  const body = watchFn.slice(0, watchFn.indexOf('self.watcher[i] = watch('));
+  const body = watchFn.slice(0, watchFn.indexOf('const watcher = watch('));
   assert.ok(body.includes('preexistingChildren'), 'a snapshot must be taken before the watcher can fire any event');
 });
 

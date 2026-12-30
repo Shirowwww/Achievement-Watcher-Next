@@ -53,10 +53,11 @@ async function handleChange(changedFile, ctx) {
   try {
     if (changedFile) await waitForFileStable(changedFile);
     let delay = 0;
+    const atStart = !changedFile && baseline.firstLook('start');
 
     for (const { entry, unlocked } of readStates()) {
       const cache = cacheLoad(entry);
-      const isFirstObservation = !cache || !Array.isArray(cache.unlocked);
+      const isFirstObservation = atStart || !cache || !Array.isArray(cache.unlocked);
       const prev = new Set(isFirstObservation ? [] : cache.unlocked.map(String));
       const unlockedNow = new Set(Array.from(unlocked.keys()).map(String));
       const completion = completionOf(

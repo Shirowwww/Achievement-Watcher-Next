@@ -289,10 +289,13 @@ function isWallpaperEngineProcess(process, filepath) {
   return wallpaperProcessNames.has(proc) || file.includes('\\wallpaper_engine\\') || file.includes('/wallpaper_engine/');
 }
 
+// The word on its own: Demon's Souls or Democracy 4 is no demo.
+const DEMO_TITLE = /(?<![a-z])demo(?![a-z])/i;
+
 // Process-name matching stays indexed, but user exclusions and demo filtering run per event since
 // both can change while the Watchdog runs, which would make an indexed match stale.
 function getTrackableGameMatches(binaryIndex, process, isIgnored = isIgnoredAppid) {
-  return getBinaryMatches(binaryIndex, process).filter((game) => !isIgnored(game.appid) && !String(game.name || '').toLowerCase().includes('demo'));
+  return getBinaryMatches(binaryIndex, process).filter((game) => !isIgnored(game.appid) && !DEMO_TITLE.test(String(game.name || '')));
 }
 
 // Where Steam installed this row's game: '' when it is not installed here or the id is not a Steam appid.

@@ -219,6 +219,10 @@ test('an achievement already unlocked by hand is not announced again when the ga
     assert.equal(calls.toasts.length, 2, 'the same name in another game is announced');
     await notify(unlock({ notificationType: 'progress', progress: { current: 3, max: 10 } }), options('toast'));
     assert.equal(calls.toasts.length, 3, 'progress is not an unlock and is still shown');
+    await notify(unlock({ notificationType: 'platinum', realPlatinum: true }), options('toast'));
+    assert.equal(calls.toasts.length, 3, "nor is it as the game's own platinum");
+    await notify(unlock({ notificationType: 'platinum', achievementName: undefined }), options('toast'));
+    assert.equal(calls.toasts.length, 4, 'a plain 100% names no achievement and is shown');
   } finally {
     fs.rmSync(sidecar, { force: true });
   }

@@ -243,7 +243,7 @@ async function handleChange(record, changedFile, ctx) {
 */
 function seedBaseline(record, { keepRecent = false, now = Math.floor(Date.now() / 1000) } = {}) {
   const cache = cacheLoad(record.appid);
-  if (cache && !keepRecent) return;
+  if (!keepRecent && !baseline.firstLook(record.appid) && cache) return;
   const known = cache && Array.isArray(cache.unlocked) ? cache.unlocked.map(String) : [];
   try {
     const unlocked = x360.getAchievements(record.data);

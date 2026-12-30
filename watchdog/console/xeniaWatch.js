@@ -109,7 +109,7 @@ function discover(configFile = kit.userDirFile(), reachable = kit.everyFolder) {
 const baseline = createBaselineCache({ prefix: 'xenia', tag: 'xenia', debug });
 const cacheLoad = (key) => baseline.load(key);
 const cacheSave = (key, unlocked) => baseline.save(key, unlocked);
-const seedBaseline = (key, list) => cacheSave(key, list.filter((a) => a.achieved).map((a) => a.id));
+const seedBaseline = (key, list) => baseline.takeIn(key, list.filter((a) => a.achieved).map((a) => a.id));
 
 // Xenia can rewrite the same GPD several times per unlock.
 const isDuplicateUnlock = kit.createDuplicateGuard();
@@ -183,7 +183,7 @@ module.exports.start = async (ctx) => {
 
   for (const target of targets) {
     // Seed the baseline up front so we never replay a back-catalogue of unlocks on launch.
-    if (!cacheLoad(target.key)) {
+    if (baseline.firstLook(target.key) || !cacheLoad(target.key)) {
       try {
         const data = read(target.gpdPath);
         if (data) seedBaseline(target.key, data.list);

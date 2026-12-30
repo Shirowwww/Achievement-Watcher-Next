@@ -51,7 +51,6 @@ test('a burst of option writes collapses into one reload', (t) => {
   // Faithful model of scheduleOptionsReload: trailing-edge timer, reset by every further write.
   const app = {
     optionsReloadTimer: null,
-    closeWatchers() {},
     start() {
       reloads += 1;
     },
@@ -60,7 +59,6 @@ test('a burst of option writes collapses into one reload', (t) => {
       else logged.push('option file change detected -> reloading');
       this.optionsReloadTimer = setTimeout(() => {
         this.optionsReloadTimer = null;
-        this.closeWatchers();
         this.start();
       }, DEBOUNCE_MS);
     },
@@ -96,7 +94,7 @@ test('overlapping reloads run one pass at a time and leak no watchers', async ()
     starting: false,
     restartPending: false,
     passes: 0,
-    closeWatchers() {
+    retireWatchers() {
       for (const w of this.watcher) {
         if (w && !w.closed) {
           w.closed = true;
@@ -112,6 +110,7 @@ test('overlapping reloads run one pass at a time and leak no watchers', async ()
       this.starting = true;
       try {
         this.passes += 1;
+        this.retireWatchers();
         this.watcher = [];
         for (let i = 0; i < 3; i += 1) {
           await new Promise((r) => setImmediate(r)); // the awaits inside the real start()
@@ -125,7 +124,6 @@ test('overlapping reloads run one pass at a time and leak no watchers', async ()
       }
       if (this.restartPending) {
         this.restartPending = false;
-        this.closeWatchers();
         await this.start();
       }
     },

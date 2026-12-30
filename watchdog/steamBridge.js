@@ -366,14 +366,16 @@ function createBridge({ userData, iconBase, auth = null } = {}) {
     if (!message || message.test === true || message.appID == null || typeof message.achievement !== 'string') return;
     const type = message.notificationType || (message.progress ? 'progress' : 'achievement');
     const progress = message.progress ? cleanProgress(message.progress.current, message.progress.max) : null;
-    if (type !== 'achievement' && !(type === 'progress' && progress)) return;
+    // A game's own platinum achievement comes as 'platinum'; a plain 100% names no achievement.
+    const unlock = type === 'achievement' || type === 'platinum';
+    if (!unlock && !(type === 'progress' && progress)) return;
     const id = String(message.appID);
     const notes = live.get(id) || new Map();
     live.delete(id);
     live.set(id, notes);
     while (live.size > MAX_LIVE_GAMES) live.delete(live.keys().next().value);
     const note = { ...notes.get(message.achievement), notedAt: Date.now() };
-    if (type === 'achievement') note.unlockedAt = toSeconds(message.time) || Math.floor(Date.now() / 1000);
+    if (unlock) note.unlockedAt = toSeconds(message.time) || Math.floor(Date.now() / 1000);
     else note.progress = progress;
     notes.set(message.achievement, note);
   }

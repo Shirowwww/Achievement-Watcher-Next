@@ -96,7 +96,7 @@ async function handleChange(file, ctx) {
   }
 }
 
-// What the files hold at start, silently; a kept baseline gains a file never seen, and loses what none holds.
+// What the files hold at start, silently; later, a kept baseline gains a file never seen, and loses what none holds.
 function seedBaseline(files = meritline.stateFiles()) {
   const read = [files]
     .flat()
@@ -107,7 +107,8 @@ function seedBaseline(files = meritline.stateFiles()) {
   const cache = baseline.load(TAG);
   const seen = knownFiles();
   const kept = cache && Array.isArray(cache.unlocked) ? cache.unlocked.map(String) : null;
-  const added = read.filter((entry) => kept === null || !seen.has(entry.file)).flatMap((entry) => entry.unlocked.map((unlock) => unlock.id));
+  const first = baseline.firstLook(TAG);
+  const added = read.filter((entry) => first || kept === null || !seen.has(entry.file)).flatMap((entry) => entry.unlocked.map((unlock) => unlock.id));
   saveBaseline(new Set([...(kept || []), ...added]), [...seen, ...read.map((entry) => entry.file)], [files].flat());
 }
 

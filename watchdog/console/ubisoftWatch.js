@@ -69,9 +69,10 @@ const copyOf = (target) => pathKey(target.spoolDir);
 function seed(targets) {
   for (const target of targets) {
     const shared = targets.filter((t) => t.appid === target.appid).length > 1;
-    if (!baseline.needsSeed(target.appid, copyOf(target), shared)) continue;
+    const needed = baseline.needsSeed(target.appid, copyOf(target), shared);
+    if (!baseline.firstLook(target.appid, copyOf(target)) && !needed) continue;
     try {
-      baseline.saveCopy(target.appid, copyOf(target), readSpool(target.spoolFilePath).map((r) => r.id));
+      baseline.takeIn(target.appid, readSpool(target.spoolFilePath).map((r) => r.id), copyOf(target));
     } catch (err) {
       debug.warn(`[ubisoft] baseline read failed for ${target.appid}: ${err}`);
     }

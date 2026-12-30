@@ -122,7 +122,7 @@ function seedBaseline(title) {
     const unlocked = kyty.getAchievements(title).map((entry) => entry.id);
     usersSeen.set(title.titleId, { user: kyty.activeUserId(title), at: moment().unix() });
     const cache = cacheLoad(title.titleId);
-    if (cache && Array.isArray(cache.unlocked)) {
+    if (!baseline.firstLook(title.titleId) && cache && Array.isArray(cache.unlocked)) {
       const still = new Set(unlocked.map(String));
       const kept = cache.unlocked.filter((id) => still.has(String(id)));
       if (kept.length !== cache.unlocked.length) cacheSave(title.titleId, kept);

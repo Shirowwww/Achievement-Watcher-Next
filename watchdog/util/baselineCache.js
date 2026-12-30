@@ -48,10 +48,31 @@ function createBaselineCache({ prefix = '', tag = prefix || 'watch', dir = CACHE
   const hasCopy = (cache, copy) => Array.isArray(cache?.copies?.[copy]);
   // Copies that sit beside another: one whose seed failed must not take that one's list for its own.
   const beside = new Set();
+  const lookedAt = new Set();
 
   return {
     file: fileFor,
     load,
+
+    // True once per process: unlocks earned while AW Next was closed are taken in silently then,
+    // or the next one would announce them all. A settings reload is not a first look.
+    firstLook(key, copy = '') {
+      const id = `${key}|${copy}`;
+      if (lookedAt.has(id)) return false;
+      lookedAt.add(id);
+      return true;
+    },
+
+    // Adds to a baseline and never removes: a file read halfway must not make its unlocks new again.
+    takeIn(key, unlocked, copy = null) {
+      const known = (copy === null ? load(key) : this.loadCopy(key, copy))?.unlocked;
+      const all = Array.isArray(known) ? [...known] : [];
+      const seen = new Set(all.map(String));
+      for (const id of unlocked) if (!seen.has(String(id))) all.push(id);
+      if (copy === null) this.save(key, all);
+      else this.saveCopy(key, copy, all);
+    },
+
     save: (key, unlocked) => write(key, { unlocked: Array.from(unlocked || []) }),
 
     // A game held by several installs or accounts keeps one list each. `unlocked` stays their union,

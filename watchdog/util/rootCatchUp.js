@@ -50,4 +50,4 @@ function unlockedSince(unlockTimeSeconds, since) {
   return Boolean(since) && Number(unlockTimeSeconds) * 1000 >= since;
 }
 
-module.exports = { catchUpFiles, unlockedSince };
+module.exports = { catchUpFiles, matchesRoot, unlockedSince };

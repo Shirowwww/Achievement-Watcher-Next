@@ -170,10 +170,11 @@ const copyOf = (target) => pathKey(target.gameplayDir);
 function seed(targets) {
   for (const target of targets) {
     const shared = targets.filter((t) => t.appid === target.appid).length > 1;
-    if (!baseline.needsSeed(target.appid, copyOf(target), shared)) continue;
+    const needed = baseline.needsSeed(target.appid, copyOf(target), shared);
+    if (!baseline.firstLook(target.appid, copyOf(target)) && !needed) continue;
     try {
       const list = read(target);
-      baseline.saveCopy(target.appid, copyOf(target), list.filter((a) => a.earned).map((a) => a.key));
+      baseline.takeIn(target.appid, list.filter((a) => a.earned).map((a) => a.key), copyOf(target));
     } catch (err) {
       debug.warn(`[gog] baseline read failed for ${target.appid}: ${err}`);
     }

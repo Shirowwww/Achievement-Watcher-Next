@@ -31,3 +31,10 @@ test('an id the user hid in the library stops being tracked', () => {
   fs.writeFileSync(file, JSON.stringify([1091500]));
   assert.deepEqual(tracked(['1091500', '70']), ['70']);
 });
+
+test('a game whose title merely starts like "demo" is tracked, a demo is not', () => {
+  const titles = ["Demon's Souls", 'Demon Slayer', 'Democracy 4', 'Demolish & Build', 'Some Game Demo', 'DEMO', 'Some Game (Demo)', 'Some_Game_Demo2'];
+  const games = titles.map((name, i) => ({ appid: `t${i}`, name, binary: 'game.exe' }));
+  const kept = getTrackableGameMatches(buildBinaryIndex(games), 'game.exe', () => false).map((game) => game.name);
+  assert.deepEqual(kept, titles.slice(0, 4));
+});

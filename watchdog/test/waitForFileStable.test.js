@@ -61,7 +61,23 @@ test('waitForFileStable behaves as documented', async () => {
     assert.strictEqual(refusals, 3, 'returned once it could be read');
 
     locked = Infinity;
-    await waitForFileStable(file, { intervalMs: 10, maxWaitMs: 100 });
+    await waitForFileStable(file, { intervalMs: 10, maxWaitMs: 100, lockedMaxWaitMs: 200 });
+    fs.rmSync(file, { force: true });
+  });
+
+  await test('a file held past the usual wait is waited for, and says how long it was held', async (t) => {
+    const file = tmp('held.json');
+    fs.writeFileSync(file, '{}');
+    const { open } = fs.promises;
+    const freeAt = Date.now() + 900;
+    t.mock.method(fs.promises, 'open', async (...args) => {
+      if (Date.now() >= freeAt) return open(...args);
+      throw Object.assign(new Error('EBUSY: simulated'), { code: 'EBUSY' });
+    });
+
+    const heldMs = await waitForFileStable(file, { intervalMs: 10, maxWaitMs: 100 });
+    assert.ok(Date.now() >= freeAt, 'returned only once it could be read');
+    assert.ok(heldMs >= 700, `held ${heldMs}ms`);
     fs.rmSync(file, { force: true });
   });
 

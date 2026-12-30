@@ -62,13 +62,14 @@ function stateUnreadable(file) {
 function seedProfiles(entries) {
   unseeded.clear();
   for (const entry of entries) {
-    if (cacheLoad(entry.profile)) continue;
+    const known = !!cacheLoad(entry.profile);
     if (stateUnreadable(entry.file)) {
-      unseeded.add(entry.profile);
+      if (!known) unseeded.add(entry.profile);
       continue;
     }
+    if (!baseline.firstLook(entry.profile) && known) continue;
     try {
-      cacheSave(entry.profile, bitsOf(madnesspatch.readProfileState(entry.file)));
+      baseline.takeIn(entry.profile, bitsOf(madnesspatch.readProfileState(entry.file)));
     } catch (err) {
       debug.warn(`[madnesspatch] baseline seed failed for profile '${entry.profile}': ${err}`);
     }

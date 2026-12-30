@@ -94,7 +94,7 @@ function seedBaseline(game) {
   if (unlocked === null) return;
   const ids = unlocked.map((entry) => entry.id);
   const cache = baseline.load(TAG);
-  if (!cache || !Array.isArray(cache.unlocked)) {
+  if (baseline.firstLook(TAG) || !cache || !Array.isArray(cache.unlocked)) {
     baseline.save(TAG, ids);
     return;
   }

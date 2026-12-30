@@ -125,7 +125,7 @@ function seedBaseline(game) {
   const unlocked = ports.earnedIdsFor(game.data);
   if (unlocked === null) return;
   const cache = baseline.load(game.appid);
-  if (!cache || !Array.isArray(cache.unlocked)) {
+  if (baseline.firstLook(game.appid) || !cache || !Array.isArray(cache.unlocked)) {
     baseline.save(game.appid, unlocked);
     return;
   }

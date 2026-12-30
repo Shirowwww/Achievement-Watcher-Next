@@ -162,9 +162,9 @@ module.exports.start = async (ctx) => {
 
   for (const game of targets) {
     // Seed the baseline up front so nothing already earned is replayed on launch.
-    if (!cacheLoad(game.titleId)) {
+    if (baseline.firstLook(game.titleId) || !cacheLoad(game.titleId)) {
       try {
-        cacheSave(game.titleId, xlln.getAchievements(game).map((entry) => entry.id));
+        baseline.takeIn(game.titleId, xlln.getAchievements(game).map((entry) => entry.id));
       } catch (err) {
         debug.warn(`[xlln] baseline seed failed for ${game.titleId}: ${err}`);
       }

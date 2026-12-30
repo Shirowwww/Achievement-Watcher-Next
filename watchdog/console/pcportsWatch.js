@@ -112,7 +112,7 @@ async function handleChange(game, file, ctx, removed = false) {
 }
 
 /*
-  The baseline of an unlock file already on disk, silently. One recorded before keeps what it had,
+  The baseline of an unlock file already on disk, silently. After the first look, it keeps what it had,
   minus what the file no longer holds, so a reset made while the Watchdog was stopped does not
   silence the achievements earned again.
 */
@@ -120,7 +120,7 @@ function seedBaseline(file) {
   const unlocked = pcports.earnedIds(file);
   if (unlocked === null) return;
   const cache = cacheLoad();
-  if (!cache || !Array.isArray(cache.unlocked)) {
+  if (baseline.firstLook(pcports.APPID) || !cache || !Array.isArray(cache.unlocked)) {
     cacheSave(unlocked);
     return;
   }

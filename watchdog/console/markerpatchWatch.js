@@ -47,9 +47,9 @@ function stateUnreadable(file) {
 
 // Seed the baseline up front so nothing already earned is replayed on launch.
 function seedBaseline(game, stateFile = markerpatch.stateFilePath()) {
-  if (cacheLoad('markerpatch') || stateUnreadable(stateFile)) return;
+  if (stateUnreadable(stateFile) || (!baseline.firstLook('markerpatch') && cacheLoad('markerpatch'))) return;
   try {
-    cacheSave('markerpatch', markerpatch.getAchievements({ root: game.root, ini: game.paths.ini }).map((entry) => entry.id));
+    baseline.takeIn('markerpatch', markerpatch.getAchievements({ root: game.root, ini: game.paths.ini }).map((entry) => entry.id));
   } catch (err) {
     debug.warn(`[markerpatch] baseline seed failed: ${err}`);
   }
