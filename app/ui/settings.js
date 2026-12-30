@@ -26,7 +26,7 @@ const { steamUserOptions } = require(path.join(appPath, 'util/steamUserOptions.j
 const DEFAULT_THEME_COLOR = themeLayers.BUILTIN_COLORS.default.bg;
 const emulatorFixEligibility = require(path.join(appPath, 'util/emulatorFixEligibility.js'));
 const { panelToClose } = require(path.join(appPath, 'util/panelEscape.js'));
-const { focusTrapTarget, openPrompt, strayEscapeTarget } = require(path.join(appPath, 'util/panelFocus.js'));
+const { focusTrapTarget, openModal, openPrompt, strayEscapeTarget } = require(path.join(appPath, 'util/panelFocus.js'));
 const { t } = require(path.join(appPath, 'locale/t.js'));
 const { askUnsavedSettings } = require(path.join(appPath, 'ui/unsavedSettingsDialog.js'));
 const { writeFailureText } = require(path.join(appPath, 'util/writeFailure.js'));
@@ -1542,7 +1542,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     // The library stays in the DOM under the scrim, so Tab has to be kept inside the open panel.
     document.addEventListener('focusin', function (event) {
       const gameConfig = $('#game-config').is(':visible');
-      const panel = openPrompt(document) || (gameConfig ? $('#game-config .box')[0] : $('#settings').is(':visible') ? $('#settings .box')[0] : null);
+      const panel = openPrompt(document) || openModal(document) || (gameConfig ? $('#game-config .box')[0] : $('#settings').is(':visible') ? $('#settings .box')[0] : null);
       const target = focusTrapTarget({
         panel,
         landed: event.target,
@@ -3665,7 +3665,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     });
 
     // Custom theme editor (Settings > General > Custom…)
-    const CUSTOM_LAYER_META = [
+    // Functions, so the language file has landed by the time the editor asks for its labels.
+    const customLayerMeta = () => [
       {
         id: 'bg',
         icon: 'fa-desktop',
@@ -3721,16 +3722,16 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         hint: t('theme-layer-accent-hint', 'Buttons, highlights, progress', 'Boutons, surlignages, progression'),
       },
     ];
-    const CUSTOM_FIT_LABELS = {
+    const customFitLabels = () => ({
       cover: t('theme-fit-cover', 'Cover', 'Couvrir'),
       contain: t('theme-fit-contain', 'Contain', 'Contenir'),
       repeat: t('theme-fit-repeat', 'Repeat', 'Répéter'),
       fill: t('theme-fit-fill', 'Stretch', 'Étirer'),
-    };
-    const CUSTOM_EFFECT_LABELS = {
+    });
+    const customEffectLabels = () => ({
       veil: t('theme-effect-veil', 'Colored veil', 'Voile coloré'),
       blur: t('theme-effect-blur', 'Blur', 'Flou'),
-    };
+    });
     const CUSTOM_IMAGE_LAYERS = themeLayers.IMAGE_LAYER_IDS;
     // The four colours that make a theme come first; the other layers wait in a folded group.
     const CUSTOM_MAIN_LAYERS = ['bg', 'card', 'text', 'accent'];
@@ -3773,7 +3774,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     function customThemeFromDom() {
       const draft = {};
-      for (const meta of CUSTOM_LAYER_META) {
+      for (const meta of customLayerMeta()) {
         const row = $(`#theme-customizer-layers .theme-layer-row[data-layer="${meta.id}"]`);
         if (!row.length) continue;
         const current = (customThemeDraft && customThemeDraft[meta.id]) || {};
@@ -3863,8 +3864,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const more = $('<details>').addClass('theme-customizer-more').prop('open', moreOpen);
       more.append($('<summary>').text(t('theme-layers-more', 'Fine-tuning', 'Réglages fins')));
       const ordered = [
-        ...CUSTOM_MAIN_LAYERS.map((id) => CUSTOM_LAYER_META.find((meta) => meta.id === id)),
-        ...CUSTOM_LAYER_META.filter((meta) => !CUSTOM_MAIN_LAYERS.includes(meta.id)),
+        ...CUSTOM_MAIN_LAYERS.map((id) => customLayerMeta().find((meta) => meta.id === id)),
+        ...customLayerMeta().filter((meta) => !CUSTOM_MAIN_LAYERS.includes(meta.id)),
       ];
       for (const meta of ordered) {
         const layer = (theme && theme[meta.id]) || {};
@@ -3974,7 +3975,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
             .text('×');
           const filename = $('<span>').addClass('theme-layer-filename').text(layer.image ? path.basename(layer.image) : '');
           const fit = $('<select>').addClass('theme-layer-fit');
-          for (const [value, labelText] of Object.entries(CUSTOM_FIT_LABELS)) {
+          for (const [value, labelText] of Object.entries(customFitLabels())) {
             fit.append($('<option>').attr('value', value).text(labelText));
           }
           fit.val(layer.fit || 'cover');
@@ -3990,7 +3991,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
           const effectPanel = $('<div>').addClass('theme-layer-effect theme-layer-effect-panel' + (effect.enabled === true ? ' open' : ''));
           const effectType = $('<select>').addClass('theme-layer-effect-type');
-          for (const [value, labelText] of Object.entries(CUSTOM_EFFECT_LABELS)) {
+          for (const [value, labelText] of Object.entries(customEffectLabels())) {
             effectType.append($('<option>').attr('value', value).text(labelText));
           }
           effectType.val(effect.type === 'blur' ? 'blur' : 'veil');
@@ -5408,16 +5409,18 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       });
     });
 
-    const blacklistLabel = t('blacklist-add-placeholder', 'Steam App ID', 'ID d’app Steam');
-    $('#blacklist-add-input').attr({ placeholder: blacklistLabel, 'aria-label': blacklistLabel });
-    $('#blacklist-add-btn span').text(t('blacklist-add-button', 'Add', 'Ajouter'));
-    $('#blacklist-add-help').text(
-      t(
-        'blacklist-appid-help',
-        "The Steam App ID is the number in the game's Steam store address: store.steampowered.com/app/ID",
-        "L'ID d'app Steam est le nombre dans l'adresse de la page Steam du jeu : store.steampowered.com/app/ID"
-      )
-    );
+    registerLocaleRefresh(function applyBlacklistAddLabels() {
+      const blacklistLabel = t('blacklist-add-placeholder', 'Steam App ID', 'ID d’app Steam');
+      $('#blacklist-add-input').attr({ placeholder: blacklistLabel, 'aria-label': blacklistLabel });
+      $('#blacklist-add-btn span').text(t('blacklist-add-button', 'Add', 'Ajouter'));
+      $('#blacklist-add-help').text(
+        t(
+          'blacklist-appid-help',
+          "The Steam App ID is the number in the game's Steam store address: store.steampowered.com/app/ID",
+          "L'ID d'app Steam est le nombre dans l'adresse de la page Steam du jeu : store.steampowered.com/app/ID"
+        )
+      );
+    });
 
     // Resolve missing numeric blacklist names with a short, cacheable Steam lookup.
     const BLACKLIST_NAME_LOOKUP_TIMEOUT_MS = 8000;

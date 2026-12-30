@@ -1175,6 +1175,23 @@ body.is-resizing #game-list {
   background: var(--accent-soft);
 }
 
+/* In a short window the dialog moves up, then its fields scroll, so Cancel and Add stay in view. */
+#manual-game > .box {
+  --manual-game-inset: max(12px, min(12vh, 100px, 100vh - 604px));
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 42px - var(--manual-game-inset));
+  margin-top: var(--manual-game-inset);
+}
+#manual-game > .box > .header,
+#manual-game > .box > .footer {
+  flex: none;
+}
+#manual-game .manual-game-fields {
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .manual-game-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2769,7 +2786,7 @@ body.is-resizing #game-list {
   box-sizing: border-box;
   color: var(--text);
   text-align: center;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, calc(0.85 * var(--text-shadow-scale)));
   background: linear-gradient(180deg, color-mix(in srgb, var(--surface-sunken) 58%, transparent), color-mix(in srgb, var(--bg-base) 82%, transparent));
   pointer-events: none;
 }
@@ -8003,7 +8020,7 @@ body.is-resizing #game-list {
   line-height: 1.3;
   color: var(--text);
   max-width: 160px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.6 * var(--text-shadow-scale)));
 }
 #game-list .game-box .loading-overlay .content .status:empty {
   display: none;
@@ -13797,6 +13814,11 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   flex-wrap: wrap;
   gap: 6px;
 }
+/* In the narrowest editor even one group is wider than the pane: it takes a second line too. */
+#settings #pd-state .pd-seg {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
 #settings #pd-state button {
   white-space: nowrap;
 }
@@ -14016,6 +14038,7 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 
 #settings .pd-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   color: var(--text-muted);
@@ -14730,8 +14753,25 @@ body.pd-cv-open #settings .content {
     grid-template-columns: 196px minmax(0, 1fr) 296px;
   }
 
+  /* The names give way before Save and Done do: those two must stay inside the window. */
+  #settings .pd-preview.is-cv-full .pd-cv-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  #settings .pd-preview.is-cv-full .pd-cv-add {
+    justify-content: center;
+    min-width: 0;
+  }
+
   #settings .pd-preview.is-cv-full .pd-cv-add .pd-cv-btn {
-    min-width: 58px;
+    min-width: 0;
+    padding-inline: 5px;
+  }
+
+  #settings .pd-preview.is-cv-full .pd-cv-add .pd-cv-btn span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* The view, state and backdrop switches wrap to a second row rather than run under Play or off the edge. */
@@ -18568,16 +18608,19 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 
 /* The same slim, inset scrollbar the Settings panel and the library use, rather than the platform
    default that a freshly scrollable container gets. */
+.manual-game-fields::-webkit-scrollbar,
 .profile-stats-body::-webkit-scrollbar,
 .profile-stats-table-wrap::-webkit-scrollbar {
   width: 11px;
   height: 11px;
 }
+.manual-game-fields::-webkit-scrollbar-track,
 .profile-stats-body::-webkit-scrollbar-track,
 .profile-stats-table-wrap::-webkit-scrollbar-track {
   background: transparent;
   margin-block: 9px;
 }
+.manual-game-fields::-webkit-scrollbar-thumb,
 .profile-stats-body::-webkit-scrollbar-thumb,
 .profile-stats-table-wrap::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--border) 70%, transparent);
@@ -18585,11 +18628,13 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   border: 3px solid transparent;
   background-clip: padding-box;
 }
+.manual-game-fields::-webkit-scrollbar-thumb:hover,
 .profile-stats-body::-webkit-scrollbar-thumb:hover,
 .profile-stats-table-wrap::-webkit-scrollbar-thumb:hover {
   background: var(--border);
   background-clip: padding-box;
 }
+.manual-game-fields::-webkit-scrollbar-corner,
 .profile-stats-body::-webkit-scrollbar-corner,
 .profile-stats-table-wrap::-webkit-scrollbar-corner {
   background: transparent;
@@ -20120,7 +20165,12 @@ html:not([data-platform='linux']) [data-linux-only] {
   margin: 0;
   padding: 6px 14px;
   font-size: var(--fs-md);
-  background: color-mix(in srgb, var(--chip-state, var(--control-bg)) 22%, rgba(8, 14, 24, 0.86));
+  /* Near-black, or near-white under a light theme, whose state colours are dark. */
+  --chip-ground: oklch(from var(--bg-base) clamp(0.163, (l - 0.62) * 1000, 0.98) 0.022 257 / 0.86);
+  background: color-mix(in srgb, var(--chip-state, var(--control-bg)) 22%, var(--chip-ground));
+}
+[data-theme='light'] #game-config-state {
+  background: color-mix(in srgb, var(--chip-state, var(--control-bg)) 10%, var(--chip-ground));
 }
 #game-config:not([data-gc-view='health']) #game-config-state {
   display: none;
@@ -20803,7 +20853,7 @@ html:not([data-platform='linux']) [data-linux-only] {
   background: linear-gradient(180deg, color-mix(in srgb, var(--bg-base) 88%, transparent) 35%, color-mix(in srgb, var(--bg-base) 50%, transparent) 70%, color-mix(in srgb, var(--bg-base) 16%, transparent) 90%, transparent 100%);
 }
 .game-overview-name {
-  text-shadow: 0 2px 12px rgb(0 0 0 / 45%);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, calc(0.45 * var(--text-shadow-scale)));
 }
 .game-overview-back {
   position: absolute;
@@ -20819,10 +20869,12 @@ html:not([data-platform='linux']) [data-linux-only] {
   bottom: 24px;
 }
 .game-overview-name {
-  margin: 0 0 4px;
+  margin: 0 0 calc(4px - 0.18em);
   font-family: var(--font-strong);
   font-size: 42px;
   line-height: 1.08;
+  /* Room for the descenders, which the clip below would cut; the margin gives the height back. */
+  padding-bottom: 0.18em;
   color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;

@@ -1089,6 +1089,8 @@
     };
     if (remove) remove.onclick = () => confirmDelete(collection) && close();
     ok.onclick = () => {
+      // The dialog still answers Enter while it fades out: a second press would save it again.
+      if (settled) return;
       draft.name = name.input.value.trim() || (creating ? name.input.placeholder : '');
       let made = null;
       if (saveForm(collection, draft, (result) => (made = result))) close(made);
@@ -1116,6 +1118,11 @@
     $('#collection-crumb-all').on('click', () => setActive(''));
     $('#attention-repair-hide').on('click', hideRepairHint);
     $('#repair-data').on('click', repairAttentionGames);
+    // Painted below before the language file lands, then again once it has.
+    document.addEventListener('locale-labels-changed', () => {
+      paintButton();
+      paintCrumb();
+    });
     applyFilter();
   });
 })(window.jQuery, window, document);

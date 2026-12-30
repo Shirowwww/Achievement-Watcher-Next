@@ -27,6 +27,11 @@ function openPrompt(document) {
   return boxes[boxes.length - 1] || null;
 }
 
+// Library stats or "Add game manually", which open over the library; null when neither is up.
+function openModal(document) {
+  return document.querySelector('.simple-modal[aria-hidden="false"] > .box');
+}
+
 /*
   Dialog cards and the colour picker hear Escape on themselves. A click on their empty space gives the
   focus to the page, and the key then reached nobody, or closed Settings under the picker.
@@ -36,4 +41,4 @@ function strayEscapeTarget(document, landed) {
   return document.querySelector('.aw-color-popover:not(.is-closing)') || openPrompt(document);
 }
 
-module.exports = { focusTrapTarget, openPrompt, strayEscapeTarget };
+module.exports = { focusTrapTarget, openModal, openPrompt, strayEscapeTarget };

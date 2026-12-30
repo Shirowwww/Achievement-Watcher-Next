@@ -156,3 +156,19 @@ test('a new collection whose picture is refused is created once, on the next try
   assert.deepEqual(made, { refused: { saved: 0, open: true }, saved: ['Finished'] });
   await page.close();
 });
+
+test('pressing Enter twice in the new collection dialog creates it once', async (t) => {
+  const page = await open(t, menuHarness);
+  if (!page) return;
+  await page.evaluate(() => {
+    window.modules.remote.getCurrentWindow = () => null;
+    $('#sort-box .collection-filter').trigger('click');
+    $('.collection-menu-row[role="menuitem"]').trigger('click');
+    const input = document.querySelector('.aw-collection-editor .aw-prompt-input');
+    input.value = 'Finished';
+    // Both land while the dialog is still fading out.
+    for (let press = 0; press < 2; press += 1) input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  });
+  assert.deepEqual(await page.evaluate(() => window.saved.collections.map((collection) => collection.name)), ['Finished']);
+  await page.close();
+});

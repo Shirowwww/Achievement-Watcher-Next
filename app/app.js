@@ -1835,7 +1835,8 @@ function renderProfileStatsPanel({ animate = false } = {}) {
 // "Completion rate") through localeText(), which only answers once window.appLocale has loaded.
 function applyProfileStatsLabels() {
   $('#profile-stats-title').text(t('profile-stats-title', 'Library stats', 'Statistiques de la bibliothèque'));
-  $('#profile-stats-close').attr('title', t('close', 'Close', 'Fermer'));
+  const closeLabel = t('close', 'Close', 'Fermer');
+  $('#profile-stats-close').attr({ title: closeLabel, 'aria-label': closeLabel });
   const backLabel = t('profile-trophies-back', 'Back', 'Retour');
   $('#profile-stats-back').attr({ title: backLabel, 'aria-label': backLabel });
   $('#profile-stats-overall-label').text(t('profile-stats-overall', 'Overall completion', 'Complétion globale'));
@@ -12100,24 +12101,21 @@ var app = {
       let manualView = null;
       let manualAutoAppid = '';
       let manualAutoName = '';
-      const addManualGameLabel = t('add-game-manually', 'Add game manually', 'Ajouter un jeu manuellement');
-      const manualGameNameLabel = t('manual-game-name', 'Game name', 'Nom du jeu');
-      const manualGameAppidLabel = t('manual-game-appid-optional', 'Steam AppID (optional)', 'AppID Steam (facultatif)');
-      const manualAddLabel = t('blacklist-add-button', 'Add', 'Ajouter');
-      const manualFollowLabel = t('manual-game-follow-folder', 'Follow this folder', 'Suivre ce dossier');
-      const manualEmptyHint = t('manual-game-subtitle-empty', 'Pick its executable, AW Next recognises the rest', "Choisis son exécutable, AW Next reconnaît le reste");
-      $('#add-game-manually span').text(addManualGameLabel);
-      $('#add-game-manually').attr({ title: addManualGameLabel, 'aria-label': addManualGameLabel });
-      $('#manual-game-name-label').text(manualGameNameLabel);
-      const pickExeLabel = t('choose-the-game-executable', 'Choose the game executable', "Choisir l'exécutable du jeu");
-      const dropExeLabel = t('manual-game-drop', 'Drop the executable here', "Glisse l'exécutable ici");
-      $('#manual-game-exe-label').text(pickExeLabel);
-      $('#manual-game-platform-label').text(t('manual-game-platform', 'Platform', 'Plateforme'));
-      $('#manual-game-platform-other').text(t('manual-game-platform-other', 'Other', 'Autre'));
-      $('#manual-game-platform-nintendo').text(t('platform-nintendo', 'Nintendo', 'Nintendo'));
-      $('#manual-game-appid-label').text(manualGameAppidLabel);
-      $('#manual-game-appid-hint').html(`<i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('manual-game-appid-detected', 'detected', 'détecté'))}`);
-      $('#manual-game-cancel').text(t('cancel', 'Cancel', 'Annuler'));
+      // Read when written, not once here: this runs before the language file has landed.
+      const addManualGameLabel = () => t('add-game-manually', 'Add game manually', 'Ajouter un jeu manuellement');
+      const pickExeLabel = () => t('choose-the-game-executable', 'Choose the game executable', "Choisir l'exécutable du jeu");
+      registerLocaleRefresh(function applyManualGameLabels() {
+        $('#add-game-manually span').text(addManualGameLabel());
+        $('#add-game-manually').attr({ title: addManualGameLabel(), 'aria-label': addManualGameLabel() });
+        $('#manual-game-name-label').text(t('manual-game-name', 'Game name', 'Nom du jeu'));
+        $('#manual-game-exe-label').text(pickExeLabel());
+        $('#manual-game-platform-label').text(t('manual-game-platform', 'Platform', 'Plateforme'));
+        $('#manual-game-platform-other').text(t('manual-game-platform-other', 'Other', 'Autre'));
+        $('#manual-game-platform-nintendo').text(t('platform-nintendo', 'Nintendo', 'Nintendo'));
+        $('#manual-game-appid-label').text(t('manual-game-appid-optional', 'Steam AppID (optional)', 'AppID Steam (facultatif)'));
+        $('#manual-game-appid-hint').html(`<i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('manual-game-appid-detected', 'detected', 'détecté'))}`);
+        $('#manual-game-cancel').text(t('cancel', 'Cancel', 'Annuler'));
+      });
 
       const setManualBandImage = (selector, property, url) => {
         const el = $(selector).toggleClass(property === '--mg-art' ? 'has-art' : 'has-icon', !!url);
@@ -12164,13 +12162,13 @@ var app = {
           .html(text ? `<i class="fas fa-info-circle" aria-hidden="true"></i> ${escapeHtml(text)}` : '')
           .toggle(!!text);
       };
-      const syncManualTitle = () => $('#manual-game-title').text((manualExe && $('#manual-game-name').val().trim()) || addManualGameLabel);
+      const syncManualTitle = () => $('#manual-game-title').text((manualExe && $('#manual-game-name').val().trim()) || addManualGameLabel());
       const syncManualAppidHint = () => $('#manual-game-appid-hint').prop('hidden', !manualAutoAppid || $('#manual-game-appid').val().trim() !== manualAutoAppid);
       // Add stays off until there is something to add, so the form says what it still needs.
       const syncManualSave = () => {
         const following = manualView && manualView.route === 'folder';
         const ready = !!manualExe && (following ? manualView.canAdd : !!$('#manual-game-name').val().trim());
-        $('#manual-game-save').prop('disabled', !ready).text(following ? manualFollowLabel : manualAddLabel);
+        $('#manual-game-save').prop('disabled', !ready).text(following ? t('manual-game-follow-folder', 'Follow this folder', 'Suivre ce dossier') : t('blacklist-add-button', 'Add', 'Ajouter'));
       };
 
       const resetManualGame = () => {
@@ -12183,12 +12181,12 @@ var app = {
         $('#manual-game-platform').val('PC').prop('disabled', false);
         $('#manual-game-exe-path').text(t('manual-game-drop-hint', 'or click to choose it', 'ou clique pour le choisir')).removeAttr('title');
         manualPicker.removeClass('has-file is-drop-target');
-        manualPicker.find('.manual-exe-action').text(dropExeLabel);
+        manualPicker.find('.manual-exe-action').text(t('manual-game-drop', 'Drop the executable here', "Glisse l'exécutable ici"));
         manualPicker.find('.manual-exe-change').text('');
         manualPicker.find('.manual-exe-icon').removeClass('has-icon fa-file').addClass('fa-file-import').css('background-image', '');
         setManualBandImage('#manual-game .manual-game-band', '--mg-art', '');
         setManualBandImage('#manual-game .manual-game-band-icon', '--mg-icon', '').removeClass('is-exe-icon');
-        $('#manual-game-subtitle').text(manualEmptyHint);
+        $('#manual-game-subtitle').text(t('manual-game-subtitle-empty', 'Pick its executable, AW Next recognises the rest', "Choisis son exécutable, AW Next reconnaît le reste"));
         $('#manual-game-appid-hint').prop('hidden', true);
         renderManualChecks(pendingManualChecks(), false);
         setManualVerdict(null);
@@ -12307,7 +12305,7 @@ var app = {
         }
         setManualBandImage('#manual-game .manual-game-band', '--mg-art', '');
         setManualBandImage('#manual-game .manual-game-band-icon', '--mg-icon', iconUrl).toggleClass('is-exe-icon', !!iconUrl);
-        $('#manual-game-subtitle').text(addManualGameLabel);
+        $('#manual-game-subtitle').text(addManualGameLabel());
         renderManualChecks(pendingManualChecks(), false);
         setManualVerdict(null);
         setManualNote('');
@@ -12332,7 +12330,7 @@ var app = {
       });
       manualPicker.on('click', async () => {
         const dialog = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
-          title: pickExeLabel,
+          title: pickExeLabel(),
           filters: [{ name: t('dialog-filter-executables', 'Executables', 'Exécutables'), extensions: ['exe', 'bat', 'cmd'] }],
           properties: ['openFile', 'showHiddenFiles', 'dontAddToRecent'],
         });

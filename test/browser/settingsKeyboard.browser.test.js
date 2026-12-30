@@ -121,7 +121,7 @@ async function openDialogs(context) {
   await page.addScriptTag({ content: source('ui/dateTimePrompt.js') });
   await page.addScriptTag({ content: source('ui/colorPicker.js') });
   await page.addScriptTag({
-    content: `{ const { focusTrapTarget, openPrompt, strayEscapeTarget } = ${module('util/panelFocus.js')};
+    content: `{ const { focusTrapTarget, openModal, openPrompt, strayEscapeTarget } = ${module('util/panelFocus.js')};
       const { panelToClose } = ${module('util/panelEscape.js')};
       const shortcutFields = { isRecording: () => false };
       const closeThemePreview = () => {};
@@ -145,6 +145,32 @@ test('Escape still closes a dialog after a click on its empty space, and Tab sta
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => window.answer), null, 'cancelled');
   }));
+
+for (const id of ['manual-game', 'profile-stats']) {
+  test(`Tab stays inside #${id}, not in the library behind it`, (t) =>
+    inContext(t, async (context) => {
+      const page = await openDialogs(context);
+      await page.evaluate((dialog) => {
+        document.querySelector('#home').style.display = 'block';
+        for (const part of document.querySelectorAll('#home [inert]')) part.inert = false; // as once the library is loaded
+        const section = document.getElementById(dialog);
+        section.setAttribute('aria-hidden', 'false');
+        section.style.display = 'block';
+        section.querySelector('.box').style.display = 'block';
+        section.querySelector('.box button:not([hidden])').focus();
+      }, id);
+      const left = [];
+      for (let i = 0; i < 40; i += 1) {
+        await page.keyboard.press('Tab');
+        const outside = await page.evaluate((dialog) => {
+          const at = document.activeElement;
+          return at === document.body || at.closest(`#${dialog}, title-bar`) ? null : at.id || at.className || at.tagName;
+        }, id);
+        if (outside) left.push(outside);
+      }
+      assert.deepEqual(left, []);
+    }));
+}
 
 test('Escape after a click inside the colour picker closes the picker, not Settings', (t) =>
   inContext(t, async (context) => {
