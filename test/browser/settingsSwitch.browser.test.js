@@ -88,3 +88,28 @@ test('the switch flips the setting through the same arrow, once per press', (t) 
   assert.deepEqual(result.afterClick, { value: 'true', checked: 'true', changes: 1 });
   assert.equal(result.afterLoad, 'false', 'a value set from code repaints the switch');
 }));
+
+// Showing Settings changes its style and class several times, and each change painted every row again.
+test('showing Settings paints its switches once', (t) => inContext(t, async (context) => {
+  const page = await openSettingsWithSwitches(context);
+  const passes = await page.evaluate(async (binary) => {
+    const switches = document.querySelectorAll('.setting-switch').length;
+    const button = document.querySelector(binary).closest('.right').querySelector('.setting-switch');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    let painted = 0;
+    const setAttribute = button.setAttribute;
+    button.setAttribute = function (name, value) {
+      if (name === 'aria-checked') painted += 1;
+      return setAttribute.call(this, name, value);
+    };
+    const settings = document.querySelector('#settings');
+    for (let change = 0; change < 5; change += 1) {
+      settings.classList.toggle('is-opening');
+      await Promise.resolve();
+      settings.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    return { several: switches > 10, painted };
+  }, BINARY);
+  assert.deepEqual(passes, { several: true, painted: 1 });
+}));

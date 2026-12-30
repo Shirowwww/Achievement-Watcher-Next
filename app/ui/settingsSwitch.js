@@ -46,7 +46,8 @@
   }
 
   function rowLabel(right) {
-    return $(right).closest('li').find('> .left span').first().text().trim();
+    const label = right.closest('li')?.querySelector(':scope > .left span');
+    return label ? label.textContent.trim() : '';
   }
 
   function paint(right) {
@@ -89,8 +90,11 @@
 
   // Values are also set without a change event (loading options.ini, a row mirrored from another),
   // so the switches repaint after anything in Settings happens, and whenever Settings is shown.
+  let pending = 0;
   function refreshSoon() {
-    window.setTimeout(refresh, 0);
+    // Showing Settings asks for this several times in a row: one pass over the rows is enough.
+    window.clearTimeout(pending);
+    pending = window.setTimeout(refresh, 0);
   }
 
   $(function () {
