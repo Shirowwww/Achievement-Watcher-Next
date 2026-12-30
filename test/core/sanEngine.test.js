@@ -493,6 +493,7 @@ test('a SAN preset has its own settings edited, checked, and can go back to the 
   assert.equal(look.values.main.glowcolor, '#ff0000');
   assert.equal(look.fields.glowcolor.kind, 'color');
   assert.deepEqual([look.values.main.awwidth, look.values.main.awheight], [100, 100], "the theme's own size, so a change can be undone");
+  assert.deepEqual([look.values.main.decorationscale, look.values.main.logoscale], [100, 100], 'a theme that says nothing draws them at their own size');
   assert.equal(look.edited, false);
 
   assert.deepEqual(sanEngine.updateLook(dir, { type: 'main', changes: { glowcolor: '#00ff00', roundness: 5000, bgimg: 'C:/elsewhere.png', preset: 'nope', usertheme: 'x' } }), { ok: true });

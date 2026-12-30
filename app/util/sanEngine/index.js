@@ -475,7 +475,7 @@ const LOOK_KEYS = [
   'usegametitleunlockmsg', 'usegametitletitle', 'usegametitledesc',
   'glow', 'glowcolor', 'glowsize', 'glowanim', 'glowspeed', 'glowrarity', 'glowcolorbronze', 'glowcolorsilver', 'glowcolorgold',
   'useoutline', 'outline', 'outlinecolor', 'outlinewidth',
-  'iconroundness', 'iconscale', 'usegameicon',
+  'iconroundness', 'iconscale', 'usegameicon', 'decorationscale', 'logoscale',
   'awparts',
 ];
 const ORIGINAL_KEY = 'sanOriginal';
@@ -526,8 +526,8 @@ function lookOf(dir) {
   if (!theme) return null;
   const types = engine.TYPES.filter((type) => theme.types[type]);
   const values = {};
-  // AW Next's own settings at rest ('' leaves a line its theme's font): always there, so a change can be undone.
-  const atRest = { awwidth: 100, awheight: 100, ...Object.fromEntries(LOOK_KEYS.filter((key) => /aw(?:font|weight)$/.test(key)).map((key) => [key, ''])) };
+  // What a theme may leave out, at rest ('' leaves a line its theme's font): always there, so a change can be undone.
+  const atRest = { awwidth: 100, awheight: 100, decorationscale: 100, logoscale: 100, ...Object.fromEntries(LOOK_KEYS.filter((key) => /aw(?:font|weight)$/.test(key)).map((key) => [key, ''])) };
   for (const type of types) values[type] = { ...atRest, ...pickLookKeys(theme.types[type]) };
   const fields = {};
   for (const key of LOOK_KEYS) fields[key] = sanTheme.SAN_FIELDS[key] || sanTheme.AW_FIELDS[key];

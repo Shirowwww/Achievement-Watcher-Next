@@ -19,7 +19,7 @@ function page() {
   const domEl = load(${JSON.stringify(read('ui/domEl.js')).replace(/</g, '\\u003c')}, {});
   const { createSanLookPanel } = load(${JSON.stringify(read('ui/sanLookPanel.js')).replace(/</g, '\\u003c')}, {
     '../util/sanEngine/engine.js': { layoutOf: () => 'default' },
-    '../util/sanTheme.js': { SAN_MOVABLE: [], PART_SHIFT: { max: 600 }, partShift: Number },
+    '../util/sanTheme.js': { SAN_MOVABLE: ['title', 'decoration'], PART_SHIFT: { max: 600 }, partShift: Number },
     './domEl.js': domEl,
     '../locale/t.js': { interpolate: (text) => text },
   });
@@ -28,7 +28,7 @@ function page() {
   window.saved = [];
   window.show = (fields, values) => {
     let look = { types: ['main'], edited: false, fields, values: { main: values } };
-    const panel = createSanLookPanel({
+    const panel = (window.panel = createSanLookPanel({
       root: document.getElementById('root'), label: (key) => key, onPreview: nothing, onRestore: nothing, onDrawnBy: nothing, onTierPictures: nothing,
       // As the designer does once the main process has saved.
       onChange: async (type, changes) => {
@@ -37,7 +37,7 @@ function page() {
         look = { ...look, edited: true };
         panel.render(look, view());
       },
-    });
+    }));
     panel.render(look, view());
     for (const group of document.querySelectorAll('.pd-group')) group.classList.add('is-open');
   };
@@ -84,4 +84,21 @@ test('the transparency of a colour is kept when only its tint is changed', (t) =
     });
     await tab.waitForFunction(() => saved.length === 1);
     assert.deepEqual(await tab.evaluate(() => saved), [{ primarycolor: '#00ff0080' }]);
+  }));
+
+test('the small trophy picked on the card is resized beside its place, a line of text is not', (t) =>
+  inContext(t, async (context) => {
+    const tab = await context.newPage();
+    await open(tab, { scale: { kind: 'num', min: 0, max: 1000 }, decorationscale: { kind: 'num', min: 0, max: 1000 } }, { scale: 100, decorationscale: 100 });
+    assert.equal(await tab.$('#pd-sl-decorationscale'), null, 'offered only once it is picked');
+    await tab.evaluate(() => panel.reveal('title'));
+    assert.equal(await tab.$('#pd-sl-decorationscale'), null);
+    await tab.evaluate(() => panel.reveal('decoration'));
+    await tab.$eval('.pd-san-place #pd-sl-decorationscale', (input) => {
+      input.value = '150';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await tab.waitForFunction(() => saved.length === 1);
+    assert.deepEqual(await tab.evaluate(() => saved), [{ decorationscale: 150 }]);
+    assert.equal(await tab.$eval('.pd-san-place [data-san-key] span', (name) => name.textContent.trim().startsWith('field.scale')), true);
   }));

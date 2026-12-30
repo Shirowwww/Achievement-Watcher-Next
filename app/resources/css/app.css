@@ -14219,6 +14219,9 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
+#settings .pd-san-place .pd-fields > [data-san-key] {
+  grid-column: 1 / -1;
+}
 
 #settings .pd-san-place-home {
   align-self: flex-start;

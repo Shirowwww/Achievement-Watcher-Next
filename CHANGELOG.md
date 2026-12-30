@@ -95,7 +95,7 @@ renamed in 3.9.0 and the history is kept under one file.
   achievement is captured until you choose. A size warning, off by default, tells you once when your
   screenshots and clips together go past the size you set, and the page shows what they take now.
 - **Move the small trophy of an imported SAN theme.** In the preset editor, drag the trophy beside the title
-  where you want it, or hide it, like the icon, the logo and the texts.
+  where you want it, resize it, or hide it. The logo can be resized the same way.
 - **Width and height of an imported SAN theme.** In the preset editor, Card > Width and Card > Height stretch
   the card one way only, from 70% to 200%, while the texts keep their size.
 - **Fonts and weights on imported SAN themes.** Settings > Notification presets > Edit a preset > Text:

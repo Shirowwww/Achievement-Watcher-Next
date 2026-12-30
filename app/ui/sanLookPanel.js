@@ -53,6 +53,8 @@ const PARTS = {
   background: { group: 'background' },
   card: { group: 'card' },
 };
+// The theme's own size of an element, offered beside its place and called "Size" there.
+const PLACE_SIZES = { decoration: 'decorationscale', logo: 'logoscale' };
 // What changes a line the theme neither sizes nor colours on its own.
 const EVERY_LINE = ['fontsize', 'fontcolor'];
 const POINTED_MS = 1600;
@@ -77,6 +79,8 @@ const RANGES = {
   outlinewidth: [0, 200, 5, ''],
   iconroundness: [0, 100, 1, ''],
   iconscale: [50, 200, 5, '%'],
+  decorationscale: [50, 300, 5, '%'],
+  logoscale: [50, 300, 5, '%'],
 };
 
 const on = (key) => (v) => Boolean(v[key]);
@@ -263,7 +267,7 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
 
   function fieldLabel(key, extra) {
     const span = el('span');
-    span.appendChild(el('span', '', label(`field.${key}`)));
+    span.appendChild(el('span', '', label(`field.${Object.values(PLACE_SIZES).includes(key) ? 'scale' : key}`)));
     if (extra) span.append(' ', extra);
     return span;
   }
@@ -568,6 +572,8 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
     select.addEventListener('change', () => setPlace(part, { hidden: select.value === 'false' }, true));
     shown.appendChild(select);
     fields.appendChild(shown);
+    const sizeKey = PLACE_SIZES[part];
+    if (look.fields[sizeKey]) fields.appendChild(control(sizeKey, look.fields[sizeKey], look.values[type][sizeKey]));
     const home = el('button', 'inline-action-btn secondary pd-san-place-home', label('home'));
     home.type = 'button';
     home.disabled = !Object.keys(place).length;
