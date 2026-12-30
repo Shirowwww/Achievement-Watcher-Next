@@ -453,6 +453,7 @@ function resetSteamTransportCircuit() {
   storeAppDetailsCircuit.reset();
   productInfoCircuit.reset();
   for (const gate of Object.values(steamGates)) gate.reset();
+  steamProducts.clear();
 }
 
 /*
@@ -471,7 +472,7 @@ function resetSteamTransportCircuit() {
   nothing refuses - is what actually protects them.
 */
 const steamGates = {
-  api: createRequestGate({ concurrency: 8, minIntervalMs: 25, backoffMs: 1500, maxWaitMs: 15000, onThrottled: logThrottle('api.steampowered.com') }),
+  api: createRequestGate({ concurrency: 12, minIntervalMs: 8, backoffMs: 1500, maxWaitMs: 15000, onThrottled: logThrottle('api.steampowered.com') }),
   store: createRequestGate({ concurrency: 1, minIntervalMs: 400, backoffMs: 5000, maxWaitMs: 6000, onThrottled: logThrottle('store.steampowered.com') }),
   steamhunters: createRequestGate({ concurrency: 6, minIntervalMs: 40, backoffMs: 2000, maxWaitMs: 15000, onThrottled: logThrottle('steamhunters.com') }),
   // An HTML page, heavier for the host than a JSON answer, and only reached when the two above
@@ -536,6 +537,14 @@ async function fetchStoreAppDetails(appid, lang = 'english') {
   return { data: (json[appid] && json[appid].data) || null, answered: true };
 }
 
+const steamProductLookup = require('../util/steamProductLookup.js');
+// The store pages a scan did not wait for, kept for the game page.
+const storeBackfill = steamProductLookup.createStoreBackfill({
+  askStore: fetchStoreAppDetails,
+  remember: (appid, data) => gameDetailsService().rememberSteamStore(appid, data),
+  isRefused: () => storeAppDetailsCircuit.unavailable(),
+});
+
 /* steam-user's product info runs over one queued connection with no bound; a cold scan can block all
    scan workers on it at once until the per-game budget kills them. Bound it and stop after two hangs:
    the store payload and app-list name still resolve a usable title without it. */
@@ -570,6 +579,24 @@ async function fetchSteamProductInfo(appid) {
   }
 }
 
+// Best-effort: the store and SteamHunters need no session, so a failed login is no answer, not an error.
+const steamProducts = require('../util/steamProductBatch.js').createProductInfoBatch({
+  fetchProducts: async (appids) => {
+    try {
+      await clientLogOn();
+    } catch (err) {
+      debug.log(`[steam] anonymous login unavailable (${err.message || err}); continuing with the keyless sources`);
+    }
+    return fetchSteamProductInfo(appids);
+  },
+});
+
+// What a scan is about to ask one game at a time, asked at once.
+function warmSteamProducts(appids) {
+  if (steamTransportUnavailable()) return;
+  steamProducts.warm((Array.isArray(appids) ? appids : []).map(Number).filter((appid) => Number.isSafeInteger(appid) && appid > 0));
+}
+
 // Opened by the first scan that needs product info, closed again a few minutes after the last one.
 const steamSession = require('../util/steamAnonymousSession.js').createSteamAnonymousSession({
   loginTimeoutMs: STEAM_CLIENT_LOGIN_TIMEOUT_MS,
@@ -594,6 +621,8 @@ function rememberSteamGroups(cacheKey, groups) {
 /* Circuit breaker for the SteamHunters achievement-groups endpoint: each game asks independently, so
    an unreachable host costs the whole library one 10s timeout apiece. Only transport failures count,
    an HTTP error is a real answer and leaves the breaker alone; any success closes it. */
+const STEAM_GROUPS_PATIENCE_MS = 90 * 1000;
+const STEAM_GROUPS_SCAN_WAIT_MS = 1500;
 const STEAM_GROUPS_COOLDOWN_MS = 5 * 60 * 1000;
 const steamGroupsCircuit = createNetworkCircuit({ failureLimit: 3, cooldownMs: STEAM_GROUPS_COOLDOWN_MS });
 
@@ -967,12 +996,14 @@ async function resolveSteamData(request) {
               headers: { 'User-Agent': STEAM_FETCH_UA, Accept: 'application/json' },
               signal: AbortSignal.timeout(STEAM_KEYLESS_TIMEOUT_MS),
             }),
-          { label: `groups ${appid}` }
+          // A scan does not sit out the pause a refusal asked for: parser/steam.js asks again, patiently.
+          { label: `groups ${appid}`, maxWaitMs: request.patient === true ? STEAM_GROUPS_PATIENCE_MS : STEAM_GROUPS_SCAN_WAIT_MS }
         );
         if (res === null) return { ok: false, groups: [] };
         // A status code is an answer from a live host, so it clears the breaker even when unusable.
         recordSteamGroupsSuccess();
-        if (!res.ok) return { ok: false, groups: [] };
+        // A page SteamHunters does not have is an answer: this game has no groups there.
+        if (!res.ok) return { ok: res.status === 404, groups: [] };
         const json = await res.json();
         const groups = Array.isArray(json && json.groups) ? json.groups : [];
         rememberSteamGroups(cacheKey, groups);
@@ -1001,27 +1032,27 @@ async function resolveSteamData(request) {
     // Best-effort: the anonymous session is only needed by getProductInfo, which has a breaker of
     // its own, while the store and the SteamHunters fallback below need no session at all. Letting a
     // login timeout throw here cost every game its name for the rest of the scan.
-    // The store needs no session, so it is asked while the login and product info are in flight.
-    const [store, productInfo] = await Promise.all([
-      fetchStoreAppDetails(appid),
-      (async () => {
-        try {
-          await clientLogOn();
-        } catch (err) {
-          debug.log(`[${appid}] Steam anonymous login unavailable (${err.message || err}); continuing with the keyless sources`);
-        }
-        return fetchSteamProductInfo(appid);
-      })(),
-    ]);
-    if (store.data) gameDetailsService().rememberSteamStore(appid, store.data);
-    const apps = productInfo?.apps || {};
-    const appInfo = apps[appid]?.appinfo || apps[0]?.appinfo;
+    // The store is one request at a time for the whole library, so it is only waited for when needed.
+    const { store, productInfo } = await steamProductLookup.lookUpSteamProduct({
+      appid,
+      askProductInfo: () => steamProducts.ask(appid),
+      askStore: async () => {
+        const answer = await fetchStoreAppDetails(appid);
+        if (answer.data) gameDetailsService().rememberSteamStore(appid, answer.data);
+        return answer;
+      },
+      onStoreSkipped: () => {
+        if (type === 'common') storeBackfill.add(appid);
+      },
+    });
+    const appInfo = steamProductLookup.appInfoOf(productInfo, appid);
     const metadata = resolveSteamMetadata({
       appInfo,
       storeData: store.data,
       langApi: lang.api,
       langKey: typeof lang === 'string' ? lang : lang.api,
     });
+    if (!metadata.background && metadata.name && store === steamProductLookup.NOT_ASKED) metadata.background = steamProductLookup.storePageBackground(appid);
     // Did anything actually reply about this AppID? A nameless answer and no answer at all look
     // identical from here, and the parser turns the first into a three-day negative cache entry -
     // so a rate-limited scan used to blacklist the games it could not reach (issue #55).
@@ -1328,6 +1359,7 @@ function getScanHost() {
         if (channel === 'game-activity:running') return anyGameRunning();
         if (channel === 'get-steam-dlc') return getSteamDlc(args[0]);
         if (channel === 'get-steam-data') return answerSteamData(args[0]);
+        if (channel === 'warm-steam-products') return warmSteamProducts(args[0]);
         throw new Error(`IPC channel ${channel} is unreachable from the scan host`);
       },
       idleMs: 60 * 1000,
@@ -1381,9 +1413,10 @@ ipcMain.on('config-saved', async () => {
 });
 
 ipcMain.handle('get-steam-data', (event, arg) => answerSteamData(arg));
+ipcMain.handle('warm-steam-products', (event, appids) => warmSteamProducts(appids));
 
 function answerSteamData(arg) {
-  return getSteamData({ appid: +arg.appid, type: arg.type, user: arg.user, lang: arg.lang });
+  return getSteamData({ appid: +arg.appid, type: arg.type, user: arg.user, lang: arg.lang, patient: arg.patient === true });
 }
 
 // Product info for the DLC list: { appid } gives a game's DLC ids, { names: [ids] } their names. Null

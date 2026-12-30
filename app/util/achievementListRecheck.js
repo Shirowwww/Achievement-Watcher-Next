@@ -132,7 +132,8 @@ async function recheckCachedList({ filePath, list, fetchSchema, log = () => {}, 
   if (!record) return 0;
   // The Watchdog keeps its list in memory: what the other process already cached costs no request.
   const known = reconcileAchievementList(list, record.achievement.list).addedCount;
-  const checkedAt = Number(record.unknownCheckedAt);
+  // A list Steam gave less than a day ago (parser/steam.js) is as good as a re-check.
+  const checkedAt = Math.max(Number(record.unknownCheckedAt) || 0, Number(record.listAnsweredAt) || 0);
   if (!force && checkedAt > 0 && now - checkedAt < UNKNOWN_RECHECK_MS) return known;
   let fresh;
   try {

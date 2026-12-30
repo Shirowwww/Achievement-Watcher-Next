@@ -30,7 +30,7 @@ test('the Steam parser never reaches for ipcRenderer directly', () => {
 test('a null answer is handled everywhere a channel is asked something', () => {
   // The two that dereference their answer immediately, and are the ones that used to throw.
   assert.match(code, /updatedImgs = \(await ipcInvoke\('get-steam-data', \{ appid: data\.appid, type: 'common' \}\)\) \|\| \{\}/);
-  assert.match(code, /groupsResult = \(await ipcInvoke\([^)]*'steamgroups'[^)]*\)\) \|\| \{ ok: false, groups: \[\] \}/);
+  assert.match(code, /Array\.isArray\(groupsResult\?\.groups\)/);
   // And the one whose answer is CACHED: writing a null there would record "nothing unlocked" for a
   // question that was never asked, which no later scan would go back and correct.
   assert.match(code, /if \(!Array\.isArray\(result\)\) throw 'Steam user stats could not be fetched'/);

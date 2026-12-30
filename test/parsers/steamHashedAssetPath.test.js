@@ -73,6 +73,12 @@ test('a page background with no flat CDN file falls back to the store background
   assert.equal(await steam.resolveWorkingIconUrl(3357651, 'https://cdn.akamai.steamstatic.com/steam/apps/3357651/page_bg_generated_v6b.jpg', { probe: async () => false }), 'https://cdn.akamai.steamstatic.com/steam/apps/3357651/page_bg_generated_v6b.jpg');
 });
 
+test('a store background the store does not have falls back to the flat CDN file', async () => {
+  const store = 'https://store.akamai.steamstatic.com/images/storepagebackground/app/480';
+  const working = await steam.resolveWorkingIconUrl(480, store, { probe: async (candidate) => candidate.endsWith('page_bg_generated_v6b.jpg') });
+  assert.match(working, /\/480\/page_bg_generated_v6b\.jpg$/);
+});
+
 test('the store background fallback is reserved for page backgrounds', async () => {
   const seen = [];
   await steam.resolveWorkingIconUrl(3357652, 'library_600x900.jpg', { probe: async (candidate) => (seen.push(candidate), false) });

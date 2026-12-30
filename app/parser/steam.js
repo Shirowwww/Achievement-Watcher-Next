@@ -651,9 +651,49 @@ function recheckEmptySchemaInBackground(cfg) {
   emptyRechecksInFlight.set(key, job);
 }
 
-// For the scan host: background re-checks still writing the cache.
-module.exports.backgroundRechecksPending = () => emptyRechecksInFlight.size > 0;
-module.exports._waitForBackgroundRechecks = () => Promise.all(emptyRechecksInFlight.values());
+/*
+  SteamHunters refuses a large library asked all at once, and the DLC labels of the games it did not
+  answer for were never asked again. Those games are loaded without them, marked groupsPending, and
+  asked one by one here; what comes back is written in the cached list, which the next scan reads.
+*/
+const groupsWanted = new Map();
+let groupsJob = null;
+const GROUPS_GIVE_UP_AFTER = 3;
+
+function fillGroupsInBackground(cfg) {
+  groupsWanted.set(`${cfg.lang}\0${cfg.appID}`, { appid: String(cfg.appID), filePath: path.join(cacheRoot, 'steam_cache/schema', cfg.lang, `${cfg.appID}.db`) });
+  if (!groupsJob) groupsJob = fillWantedGroups().finally(() => (groupsJob = null));
+}
+
+async function fillWantedGroups() {
+  // Never on the scan's path, not even for its first step.
+  await new Promise((resolve) => setImmediate(resolve));
+  let unanswered = 0;
+  for (const [key, { appid, filePath }] of groupsWanted) {
+    const answer = await ipcInvoke('get-steam-data', { appid, type: 'steamgroups', patient: true });
+    if (!answer || answer.ok !== true) {
+      // Refused or unreachable: the games left keep their mark for the next scan.
+      if ((unanswered += 1) >= GROUPS_GIVE_UP_AFTER) break;
+      continue;
+    }
+    unanswered = 0;
+    groupsWanted.delete(key);
+    try {
+      const record = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      if (!record.groupsPending) continue;
+      delete record.groupsPending;
+      record.achievement.list = steamSchemaFetch.applySteamHuntersGroups(record.achievement.list, answer.groups);
+      writeFileAtomicSync(filePath, JSON.stringify(record, null, 2));
+    } catch (err) {
+      debug.log(`[${appid}] DLC labels could not be saved: ${err.code || err}`);
+    }
+  }
+  groupsWanted.clear();
+}
+
+// For the scan host: background work still writing the cache.
+module.exports.backgroundRechecksPending = () => emptyRechecksInFlight.size > 0 || groupsJob !== null;
+module.exports._waitForBackgroundRechecks = () => Promise.all([...emptyRechecksInFlight.values(), groupsJob]);
 
 // Cache definitive Steam misses briefly; never cache a network outage.
 const NEGATIVE_CACHE_TTL_MS = 3 * 24 * 60 * 60 * 1000;
@@ -873,6 +913,8 @@ module.exports.getGameData = async (cfg) => {
       if (!staleEmpty && result.name && Array.isArray(result.achievement?.list) && result.achievement.list.length === 0 && !result.schemaUnanswered) {
         stampEmptyVerdict(result);
       }
+      // A list just received needs no re-check: the next scan asked for every new game a second time.
+      if (result.achievement?.list?.length > 0 && !result.schemaUnanswered) result.listAnsweredAt = Date.now();
     }
 
     if (staleEmpty && result && result.schemaUnanswered === true) {
@@ -891,7 +933,8 @@ module.exports.getGameData = async (cfg) => {
     // change notification). Runs every 3 days, or immediately if forced (Settings > Advanced, or one game's menu).
     // A user who hand-curates steam_cache can turn this off entirely; forceRecheck is still honored
     // since that is an explicit, one-off action rather than the automatic background pass.
-    const triedRecently = !cfg.forceRecheck && (cfg.disableAutoRefresh || (result && result.descBackfilledAt && Date.now() - result.descBackfilledAt < DESC_RECHECK_MS));
+    const lastAnswerAt = Math.max(result?.descBackfilledAt || 0, result?.listAnsweredAt || 0, result?.emptyCheckedAt || 0);
+    const triedRecently = !cfg.forceRecheck && (cfg.disableAutoRefresh || Date.now() - lastAnswerAt < DESC_RECHECK_MS);
     if ((!fastStart || cfg.forceRecheck) && result && result.achievement && Array.isArray(result.achievement.list) && !triedRecently) {
       let recheckSucceeded = false;
       let attemptedDirect = false;
@@ -937,6 +980,9 @@ module.exports.getGameData = async (cfg) => {
       needSaving ||
       (!fastStart &&
         (await GetMissingData(result, cfg.showHidden, cfg.lang, cfg.steamSettings, { forceRecheck: cfg.forceRecheck, disableAutoRefresh: cfg.disableAutoRefresh })));
+    const describe = !fastStart && wantsDescriptions(result, cfg);
+    // Only an explicit re-check waits for the texts.
+    if (describe && cfg.forceRecheck && (await fillBlankDescriptions(result, cfg.lang))) needSaving = true;
     if (needSaving) {
       // A record with no name is a failed lookup wearing one, not a schema; keep it in memory for
       // this scan only and let the next one retry the fetch.
@@ -952,11 +998,20 @@ module.exports.getGameData = async (cfg) => {
         debug.log(`[${cfg.appID}] not caching a schema with no name - the next scan will retry the lookup`);
       }
     }
+    if (result?.groupsPending === true && result.name && !cfg.disableAutoRefresh) fillGroupsInBackground(cfg);
+    if (describe && !cfg.forceRecheck && result.name) fillDescriptionsInBackground(result, cfg.lang, filePath);
     return result;
   } catch (err) {
     if (err.code) debug.log(`Could not load Steam data [${cfg.appID}]: ${err.code} - ${err.message}${err.url ? ' url=' + err.url : ''}`);
     else debug.log(`Could not load Steam data [${cfg.appID}]: ${err}`);
   }
+};
+
+// Tells the main process which games a scan is about to look up, so Steam is asked for all of them at once.
+module.exports.warmProducts = (records, lang) => {
+  const wanted = records.map((record) => String(record?.appid ?? '')).filter((appid) => /^\d{1,10}$/.test(appid));
+  const unknown = [...new Set(wanted)].filter((appid) => !isKnownUnresolved(appid) && !fs.existsSync(path.join(cacheRoot, 'steam_cache/schema', lang, `${appid}.db`)));
+  if (unknown.length > 1) ipcInvoke('warm-steam-products', unknown);
 };
 
 module.exports._internal = Object.assign({}, module.exports._internal, {
@@ -1557,18 +1612,18 @@ async function getSteamDataFromSRV(appID, lang) {
   // SteamHunters groups tag DLC/update achievements by apiName. Only worth asking for a real game
   // with achievements whose Steam schema has no sets of its own. Best-effort: untagged entries are
   // left untouched, a failure never fails the load.
-  let groupsResult = { ok: false, groups: [] };
-  if (achievements.length > 0 && !achievements.some((achievement) => achievement && achievement.category)) {
-    groupsResult = (await ipcInvoke('get-steam-data', { appid: appID, type: 'steamgroups' })) || { ok: false, groups: [] };
-  }
-  if (Array.isArray(groupsResult.groups) && groupsResult.groups.length) {
-    achievements = steamSchemaFetch.applySteamHuntersGroups(achievements, groupsResult.groups);
-  }
-
+  const wantsGroups = achievements.length > 0 && !achievements.some((achievement) => achievement && achievement.category);
   // Product info often carries no library capsule at all (brand-new appids above all); see
   // resolvePortrait for the recovery chain. If both Steam transports already reported an outage,
   // don't launch SteamDB/Puppeteer to confirm the same missing portrait - retry next scan.
-  const portrait = networkError ? null : await resolvePortrait({ appid: appID, name: result.name, portrait: result.portrait });
+  const [groupsResult, portrait] = await Promise.all([
+    wantsGroups ? ipcInvoke('get-steam-data', { appid: appID, type: 'steamgroups' }) : null,
+    networkError ? null : resolvePortrait({ appid: appID, name: result.name, portrait: result.portrait }),
+  ]);
+  const groupsPending = wantsGroups && groupsResult?.ok !== true;
+  if (Array.isArray(groupsResult?.groups) && groupsResult.groups.length) {
+    achievements = steamSchemaFetch.applySteamHuntersGroups(achievements, groupsResult.groups);
+  }
 
   return {
     name: result.name,
@@ -1587,6 +1642,7 @@ async function getSteamDataFromSRV(appID, lang) {
       total: achievements.length,
       list: achievements,
     },
+    ...(groupsPending ? { groupsPending: true } : {}),
     ...(networkError ? { networkError: true } : {}),
     // Kept apart from `networkError`, which only fires when BOTH transports failed. The negative
     // cache is about the name, so it needs to know whether anything answered about the product -
@@ -2310,7 +2366,7 @@ function findWorkingAssetPath(appid, relativePath, probe = probeUrl) {
 async function GetMissingData(data, showHidden, lang, steamSettings, { forceRecheck = false, disableAutoRefresh = false } = {}) {
   let updated = false;
   try {
-    let updatedImgs, updatedDesc;
+    let updatedImgs;
     if (Object.values(data.img).some((im) => !im)) {
       updated = true;
       // Local-first: a GBE/Goldberg install often ships the store's own library-asset metadata in
@@ -2349,71 +2405,104 @@ async function GetMissingData(data, showHidden, lang, steamSettings, { forceRech
         if (data.img.portrait) debug.log(`[${data.appid}] recovered a library cover for "${data.name}"`);
       }
     }
-    // Backfill blank descriptions every 3 days; key-based schemas already include hidden text.
-    const triedRecently = !forceRecheck && (disableAutoRefresh || (data.descBackfilledAt && Date.now() - data.descBackfilledAt < DESC_RECHECK_MS));
-    const hasBlankVisible = data.achievement.list.some((ac) => ac.hidden != 1 && (!ac.description || String(ac.description).trim() === ''));
-    const hasBlankHidden = data.achievement.list.some((ac) => ac.hidden == 1 && (!ac.description || String(ac.description).trim() === ''));
-    if (!triedRecently && (hasBlankVisible || hasBlankHidden)) {
-      updatedDesc = await ipcInvoke('get-steam-data', { appid: data.appid, type: 'steamhunters', lang });
-      // For obscure titles the supplemental lookup can return nothing, leaving `achievements`
-      // undefined. Guard against it so a missing response never throws and drops the game.
-      const supplemental = updatedDesc && Array.isArray(updatedDesc.achievements) ? updatedDesc.achievements : [];
-      if (supplemental.length) {
-        // The scraper falls back to a single space for achievements it doesn't know; drop those here
-        // or a truthy-but-blank value would survive the UI fallback and block future retries.
-        const map = new Map(
-          supplemental.filter((item) => item.description && String(item.description).trim() !== '').map((item) => [item.name, item.description])
-        );
-        for (let ach of data.achievement.list) {
-          // Treat a whitespace-only description (e.g. the scraper's single-space fallback baked into an
-          // older cache) as blank too - otherwise `!ach.description` is false for " " and the real text
-          // never replaces it, leaving the achievement stuck on the UI's "..." fallback forever.
-          if ((!ach.description || String(ach.description).trim() === '') && (map.has(ach.displayName) || map.has(ach.name))) {
-            ach.description = map.get(ach.displayName) || map.get(ach.name);
-          }
-        }
-      }
-      // Exophase fallback for whatever SteamHunters still left blank; unlike SteamHunters it also
-      // serves the schema's own language. Matching is by displayName only, never by list position,
-      // so a miss can't attach another achievement's description.
-      const stillBlank = data.achievement.list.some((ac) => !ac.description || String(ac.description).trim() === '');
-      if (stillBlank && data.name) {
-        try {
-          const exophase = require('./exophase.js');
-          const langKey = lang && exophase.EXOPHASE_LANG_MAP[lang] ? lang : 'english';
-          const res = await exophase.fetchExophaseAchievementsMultiLang({
-            platform: 'steam',
-            title: data.name,
-            langKeys: [langKey],
-          });
-          const norm = (s) => String(s || '').trim().toLowerCase();
-          const byTitle = new Map();
-          // A page found by title alone can be a namesake; its descriptions would land on shared titles.
-          const items = exophase.exophasePageAgrees(data.achievement.list, res.items) ? res.items : [];
-          if (items.length === 0 && res.items.length > 0) debug.log(`[${data.appid}] exophase description fallback: the page found is another game's`);
-          for (const item of items) {
-            const desc = item.descriptions[langKey] || item.descriptions.english;
-            if (!desc || String(desc).trim() === '') continue;
-            for (const title of [item.titles[langKey], item.titles.english]) {
-              if (title) byTitle.set(norm(title), desc);
-            }
-          }
-          for (const ach of data.achievement.list) {
-            if (ach.description && String(ach.description).trim() !== '') continue;
-            const desc = byTitle.get(norm(ach.displayName));
-            if (desc) ach.description = desc;
-          }
-        } catch (err) {
-          debug.log(`[${data.appid}] exophase description fallback failed: ${err.code || err.message || err}`);
-        }
-      }
-      data.descBackfilledAt = Date.now(); // remember the attempt (even when nothing improved) and persist it
-      updated = true;
-    }
   } catch (e) {
     debug.log(e);
   }
   return updated;
+}
+
+const isBlank = (text) => !text || String(text).trim() === '';
+
+// Blank descriptions are looked up every 3 days; key-based schemas already include hidden text.
+function wantsDescriptions(data, { forceRecheck = false, disableAutoRefresh = false } = {}) {
+  const triedRecently = !forceRecheck && (disableAutoRefresh || (data.descBackfilledAt && Date.now() - data.descBackfilledAt < DESC_RECHECK_MS));
+  return !triedRecently && Array.isArray(data.achievement?.list) && data.achievement.list.some((ac) => isBlank(ac.description));
+}
+
+async function fillBlankDescriptions(data, lang) {
+  try {
+    const updatedDesc = await ipcInvoke('get-steam-data', { appid: data.appid, type: 'steamhunters', lang });
+    // For obscure titles the supplemental lookup can return nothing, leaving `achievements`
+    // undefined. Guard against it so a missing response never throws and drops the game.
+    const supplemental = updatedDesc && Array.isArray(updatedDesc.achievements) ? updatedDesc.achievements : [];
+    if (supplemental.length) {
+      // The scraper falls back to a single space for achievements it doesn't know; drop those here
+      // or a truthy-but-blank value would survive the UI fallback and block future retries.
+      const map = new Map(
+        supplemental.filter((item) => item.description && String(item.description).trim() !== '').map((item) => [item.name, item.description])
+      );
+      for (let ach of data.achievement.list) {
+        // Treat a whitespace-only description (e.g. the scraper's single-space fallback baked into an
+        // older cache) as blank too - otherwise `!ach.description` is false for " " and the real text
+        // never replaces it, leaving the achievement stuck on the UI's "..." fallback forever.
+        if ((!ach.description || String(ach.description).trim() === '') && (map.has(ach.displayName) || map.has(ach.name))) {
+          ach.description = map.get(ach.displayName) || map.get(ach.name);
+        }
+      }
+    }
+    // Exophase fallback for whatever SteamHunters still left blank; unlike SteamHunters it also
+    // serves the schema's own language. Matching is by displayName only, never by list position,
+    // so a miss can't attach another achievement's description.
+    const stillBlank = data.achievement.list.some((ac) => !ac.description || String(ac.description).trim() === '');
+    if (stillBlank && data.name) {
+      try {
+        const exophase = require('./exophase.js');
+        const langKey = lang && exophase.EXOPHASE_LANG_MAP[lang] ? lang : 'english';
+        const res = await exophase.fetchExophaseAchievementsMultiLang({
+          platform: 'steam',
+          title: data.name,
+          langKeys: [langKey],
+        });
+        const norm = (s) => String(s || '').trim().toLowerCase();
+        const byTitle = new Map();
+        // A page found by title alone can be a namesake; its descriptions would land on shared titles.
+        const items = exophase.exophasePageAgrees(data.achievement.list, res.items) ? res.items : [];
+        if (items.length === 0 && res.items.length > 0) debug.log(`[${data.appid}] exophase description fallback: the page found is another game's`);
+        for (const item of items) {
+          const desc = item.descriptions[langKey] || item.descriptions.english;
+          if (!desc || String(desc).trim() === '') continue;
+          for (const title of [item.titles[langKey], item.titles.english]) {
+            if (title) byTitle.set(norm(title), desc);
+          }
+        }
+        for (const ach of data.achievement.list) {
+          if (ach.description && String(ach.description).trim() !== '') continue;
+          const desc = byTitle.get(norm(ach.displayName));
+          if (desc) ach.description = desc;
+        }
+      } catch (err) {
+        debug.log(`[${data.appid}] exophase description fallback failed: ${err.code || err.message || err}`);
+      }
+    }
+    data.descBackfilledAt = Date.now(); // remember the attempt (even when nothing improved) and persist it
+    return true;
+  } catch (e) {
+    debug.log(e);
+    return false;
+  }
+}
+
+/*
+  One game with a blank description waits for Exophase, twenty seconds when it is busy, and held the
+  whole scan. Its texts are looked up beside the scan and saved for the next one.
+*/
+function fillDescriptionsInBackground(data, lang, filePath) {
+  const key = `descriptions\0${filePath}`;
+  if (emptyRechecksInFlight.has(key)) return;
+  const copy = structuredClone(data);
+  const job = fillBlankDescriptions(copy, lang)
+    .then((asked) => {
+      if (!asked) return;
+      // Read again: the scan may have rewritten the record meanwhile.
+      const record = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      const found = new Map(copy.achievement.list.map((ach) => [ach.name, ach.description]));
+      for (const ach of record.achievement.list) if (isBlank(ach.description) && !isBlank(found.get(ach.name))) ach.description = found.get(ach.name);
+      record.descBackfilledAt = copy.descBackfilledAt;
+      writeFileAtomicSync(filePath, JSON.stringify(record, null, 2));
+    })
+    .catch((err) => debug.log(`[${data.appid}] the descriptions found could not be saved: ${err.code || err}`))
+    .finally(() => emptyRechecksInFlight.delete(key));
+  emptyRechecksInFlight.set(key, job);
 }
 
 // A schema `icon`/`icongray` URL, checked and swapped for a mirror that actually answers - new
@@ -2434,7 +2523,9 @@ async function resolveWorkingIconUrl(appID, url, { probe = probeUrl } = {}) {
   } else if (await probe(url)) {
     return url;
   }
-  const working = (await findWorkingLink(appID, basenameOf(url), probe)) || (await findStorePageBackground(appID, basenameOf(url), probe));
+  // The store's own background path misses the older appids, whose picture is the flat file on the CDN.
+  const basename = /\/storepagebackground\/app\/\d+/.test(url) ? 'page_bg_generated_v6b' : basenameOf(url);
+  const working = (await findWorkingLink(appID, basename, probe)) || (await findStorePageBackground(appID, basename, probe));
   return working || url;
 }
 

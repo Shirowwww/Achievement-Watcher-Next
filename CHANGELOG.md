@@ -548,6 +548,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Performance
 
+- **The first start is about ten times faster.** With no cache yet, 400 Steam games took more than three
+  minutes to fill in and now take under 20 seconds. The refresh that follows takes 2 seconds instead of
+  half a minute, and the DLC labels of a large library are no longer missing for good.
 - **Faster library refresh.** Finding your games on F5, at startup and in the background asks the disk
   far fewer questions: that step took half the time on a test library of 84 games.
 - **Large libraries show in seconds.** On a test library of 1,600 games, the first start filled the window in

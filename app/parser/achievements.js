@@ -1048,7 +1048,7 @@ let _readAheadListed = 0;
 let _scanFingerprint = null;
 let _lastDiscoveredAppids = null;
 const GAME_LOAD_TIMEOUT_MS = 30000;
-const GAME_LOAD_CONCURRENCY = 8;
+const GAME_LOAD_CONCURRENCY = 16;
 const WATCHED_FOLDER_CONCURRENCY = 4;
 
 async function buildDiscoverCacheKey(option) {
@@ -6556,6 +6556,7 @@ const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
     await refreshSteamOwnership(appidList);
     if (finalList.length > 0) {
       gameIndex.beginBatch();
+      steam.warmProducts(finalList, option.achievement.lang);
       const ahead = readAhead.start(finalList, (record) => {
         const sources = getDiscoverySources(record, appidList, discoveryLookup);
         const saveDirs = sources.filter((source) => source.data?.type === 'file' && source.data.path).map((source) => source.data.path);
