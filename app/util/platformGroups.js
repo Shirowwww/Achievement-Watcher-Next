@@ -26,11 +26,12 @@ const PLATFORMS = {
   pc: { label: 'PC', img: 'Unconfigured' },
   // Every Nintendo console, from the NES to the Switch: one maker, one logo.
   nintendo: { label: 'Nintendo', img: 'pcport.svg' },
+  recomplauncher: { label: 'RecompLauncher', img: 'RecompLauncher' },
   other: { label: 'Other', img: 'Unconfigured' },
 };
 
-// The platforms a game can be given by hand: PC and its stores, then the consoles.
-const PLATFORM_CHOICES = Object.freeze(['pc', 'steam', 'gog', 'epic', 'ubisoft', 'ea', 'socialclub', 'xbox', 'playstation', 'nintendo', 'other']);
+// The platforms a game can be given by hand: PC, its stores and RecompLauncher, then the consoles.
+const PLATFORM_CHOICES = Object.freeze(['pc', 'steam', 'gog', 'epic', 'ubisoft', 'ea', 'socialclub', 'recomplauncher', 'xbox', 'playstation', 'nintendo', 'other']);
 // Earlier spellings a saved pick may still carry.
 const LEGACY_CHOICES = { 'nintendo-switch': 'nintendo' };
 const isPlatformChoice = (key) => PLATFORM_CHOICES.includes(key);
@@ -47,6 +48,16 @@ function platformChoiceOf(game, override) {
   if (MANUAL_CONSOLES.has(portFamily)) return portFamily;
   // No source names a store, but the files on the disk are GOG's (gogUniverseLan.isGogCopy).
   return game && game.gogCopy && !game.system ? 'gog' : '';
+}
+
+/*
+  The logo that replaces the one of the game's source, '' to keep it: the platform picked by hand, else
+  RecompLauncher's for whatever it installed, else the console or the store platformChoiceOf names.
+*/
+function platformLogoOf(game, override) {
+  const byHand = normalizePlatformChoice(override) || (game && game.manual && MANUAL_CONSOLES.has(game.system) ? game.system : '');
+  const fromLauncher = game && (game.recompLauncher || String(game.source || '').toLowerCase() === sourceIdentity.SOURCE_LABEL.RECOMP_LAUNCHER);
+  return platformImgOf(byHand || (fromLauncher ? 'recomplauncher' : platformChoiceOf(game, '')));
 }
 
 // Not store names: labels the app translates, in the user's language.
@@ -84,4 +95,4 @@ function groupOf(key, localeText) {
 
 const platformImgOf = (key) => (PLATFORMS[key] ? PLATFORMS[key].img : '');
 
-module.exports = { MANUAL_CONSOLES, PLATFORM_CHOICES, isPlatformChoice, normalizePlatformChoice, platformChoiceOf, platformGroupOf, platformImgOf };
+module.exports = { MANUAL_CONSOLES, PLATFORM_CHOICES, isPlatformChoice, normalizePlatformChoice, platformChoiceOf, platformGroupOf, platformImgOf, platformLogoOf };

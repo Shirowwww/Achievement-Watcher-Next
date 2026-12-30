@@ -76,4 +76,9 @@ function portedGame(root) {
   return recompLauncher.portedGameAt(root);
 }
 
-module.exports = { installFolders, chosenPortFolders, gameProgram, portedGame };
+// Whether RecompLauncher installed the game in `root`, whatever reads its achievements.
+function fromRecompLauncher(root) {
+  return recompLauncher.installAt(root) !== null;
+}
+
+module.exports = { installFolders, chosenPortFolders, gameProgram, portedGame, fromRecompLauncher };

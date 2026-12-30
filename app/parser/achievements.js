@@ -4324,6 +4324,7 @@ async function readManualSchema(appid, { option, appids = [] }) {
   game.exe = appid.data.exe;
   game.exeConfident = true;
   game.detailsTitle = game.detailsTitle || portLaunchers.portedGame(game.gameDir) || undefined;
+  if (portLaunchers.fromRecompLauncher(game.gameDir)) game.recompLauncher = true;
   const system = manualSystemOf(appid.data.platform);
   if (system) game.system = system;
   return game;
@@ -4971,6 +4972,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
         system: appid.data.uplayR2 ? 'uplay' : undefined,
         gameDir: appid.data.gameDir,
         detailsTitle: portLaunchers.portedGame(appid.data.gameDir) || undefined,
+        ...(portLaunchers.fromRecompLauncher(appid.data.gameDir) ? { recompLauncher: true } : {}),
         unconfigured: true,
         uplayR2: !!appid.data.uplayR2,
         ...(gogUniverseLan.isGogCopy(appid.data.gameDir) ? { gogCopy: true } : {}),
@@ -5071,6 +5073,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     // some other game.
     if (!resolvedGameDir && game.name && dataType !== 'retroAchievements' && dataType !== 'psnLibrary') resolvedGameDir = await resolveGameDirByName(game.name);
     if (resolvedGameDir) game.gameDir = resolvedGameDir;
+    if (portLaunchers.fromRecompLauncher(resolvedGameDir)) game.recompLauncher = true;
     /*
       The ROM's folder is shown as the install folder but kept out of resolvedGameDir: everything
       below it looks for a PC executable to launch and to follow for play time, and a ROM folder is

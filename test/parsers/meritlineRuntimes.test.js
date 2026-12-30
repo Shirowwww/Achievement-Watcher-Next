@@ -103,6 +103,8 @@ test('the launcher names the game a port recreates: its record first, else its c
   assert.equal(recompLauncher.portedGameAt(vodka), TITLE, 'by its folder, whatever reads it');
   assert.equal(recompLauncher.portedGameAt(path.join(vodka, 'saves')), TITLE, 'or a folder inside');
   assert.equal(recompLauncher.portedGameAt(`${vodka}-other`), '');
+  assert.equal(recompLauncher.installAt(vodka).id, 'vodka');
+  assert.equal(recompLauncher.installAt(`${vodka}-other`), null);
   const own = JSON.parse(fs.readFileSync(path.join(dataDir, 'library.json'), 'utf8'));
   own.installed.vodka.game = 'Something Else';
   write(path.join(dataDir, 'library.json'), own);

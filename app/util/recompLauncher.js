@@ -195,15 +195,21 @@ function portedGame(folder, id) {
   return (catalog && catalog.get(key)) || '';
 }
 
-// The game recreated by the install that is `dir` or holds it, '' when the launcher names none.
-function portedGameAt(dir, where = {}) {
-  if (!asText(dir)) return '';
+// The install that is `dir` or holds it, with the data folder that records it; null when there is none.
+function installAt(dir, where = {}) {
+  if (!asText(dir)) return null;
   const key = folderKey(dir, where.platform);
   for (const folder of dataFolders(where)) {
     const game = Object.values(installedIn(folder)).find((entry) => `${key}${path.sep}`.startsWith(folderKey(entry.path, where.platform) + path.sep));
-    if (game) return portedGame(folder, game.id);
+    if (game) return { folder, id: game.id };
   }
-  return '';
+  return null;
+}
+
+// The game recreated by the install that is `dir` or holds it, '' when the launcher names none.
+function portedGameAt(dir, where = {}) {
+  const install = installAt(dir, where);
+  return install ? portedGame(install.folder, install.id) : '';
 }
 
 // The library.json record of the install in `root`, null when the launcher records none there.
@@ -353,6 +359,7 @@ module.exports = {
   installedIn,
   portedGame,
   portedGameAt,
+  installAt,
   recordAt,
   manifestOf,
   manifestConsole,

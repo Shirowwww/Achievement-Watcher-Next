@@ -175,7 +175,8 @@ renamed in 3.9.0 and the history is kept under one file.
   folders each have their own card, with their list and their own button.
 - **The same percentage everywhere.** The library, the game page, the overlay, the steps and Playnite (extension
   1.3.6) round it the same way: 100% only once everything is unlocked, never 0% after a first unlock.
-- **RecompLauncher games wear its logo**, whatever console they came from. Hover it to see the console.
+- **RecompLauncher games wear its logo**: every game it installed, whatever console it came from, with or
+  without achievements. You can also pick RecompLauncher yourself with right-click > Platform.
 - **A game without achievements says so quietly.** Its page shows "No achievements" in place of a large blue
   button that opened an empty list, Game Health no longer calls it ready, and its icon is easier to see. With
   the game page turned off, the empty search, filters and "0 / 0" are gone too.

@@ -4508,12 +4508,12 @@ function purchasedPlatformFor(game) {
   return sourceIdentity.purchasedPlatformOf(source);
 }
 
-// A picked or manually added console platform changes the logo only: the label still says where the
-// achievements come from (or that there are none), and `kind` keeps driving everything else.
+// A picked platform, a console set by hand or RecompLauncher changes the logo only: the label still says
+// where the achievements come from (or that there are none), and `kind` keeps driving everything else.
 function sourcePresentationFor(game) {
   const detected = detectedSourcePresentationFor(game);
-  const choice = platformChoiceFor(game);
-  return choice ? { ...detected, img: getSourceImg(platformGroups.platformImgOf(choice)), platform: choice } : detected;
+  const logo = platformGroups.platformLogoOf(game, platformOverrideFor(game && game.appid));
+  return logo ? { ...detected, img: getSourceImg(logo) } : detected;
 }
 
 function detectedSourcePresentationFor(game) {
@@ -4588,13 +4588,13 @@ function detectedSourcePresentationFor(game) {
     case 'ea':
       return { img: getSourceImg('ea'), label: t('ea-app-achievements', 'EA app achievements', 'Succès EA app'), kind };
     case 'pcport': {
-      // RecompLauncher has its own logo, any other port wears its console's; the tooltip names the console.
+      // A port wears its console's logo (RecompLauncher's own: platformLogoOf); the tooltip names the console.
       const consoleName = String((game && game.console) || '').trim();
       const fromLauncher = String(source || '').toLowerCase() === sourceIdentity.SOURCE_LABEL.RECOMP_LAUNCHER;
       const label = fromLauncher
         ? t('recomplauncher-achievements', 'RecompLauncher achievements', 'Succès RecompLauncher')
         : t('pc-port-achievements', 'PC port achievements', 'Succès du portage PC');
-      const img = getSourceImg(fromLauncher ? source : sourceIdentity.portIconFile(consoleName));
+      const img = getSourceImg(sourceIdentity.portIconFile(consoleName));
       return { img, label: consoleName ? `${label} - ${consoleName}` : label, kind };
     }
     case 'retroachievements':

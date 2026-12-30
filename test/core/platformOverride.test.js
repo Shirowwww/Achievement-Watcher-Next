@@ -10,7 +10,7 @@ const { makeTempDir } = require('../helpers/tempDir');
 
 const appDir = path.join(__dirname, '..', '..', 'app');
 const store = require(path.join(appDir, 'util', 'platformOverrideStore.js'));
-const { PLATFORM_CHOICES, platformChoiceOf, platformGroupOf } =require(path.join(appDir, 'util', 'platformGroups.js'));
+const { PLATFORM_CHOICES, platformChoiceOf, platformGroupOf, platformLogoOf } = require(path.join(appDir, 'util', 'platformGroups.js'));
 const { matchesFilters } = require(path.join(appDir, 'util', 'libraryFilter.js'));
 const { classify } = require(path.join(appDir, 'util', 'profileInventory.js'));
 
@@ -28,7 +28,7 @@ const groupOf = (game, kind) => platformGroupOf(kind, game.source, { override: s
 const scannedRecomp = () => ({ appid: 'recomp-zelda64', name: 'Zelda 64', source: 'RecompLauncher', console: 'Nintendo 64', achievement: { total: 0, unlocked: 0, list: [] } });
 
 test('every store and console can be picked, each with its own group and badge', () => {
-  assert.deepEqual([...PLATFORM_CHOICES], ['pc', 'steam', 'gog', 'epic', 'ubisoft', 'ea', 'socialclub', 'xbox', 'playstation', 'nintendo', 'other']);
+  assert.deepEqual([...PLATFORM_CHOICES], ['pc', 'steam', 'gog', 'epic', 'ubisoft', 'ea', 'socialclub', 'recomplauncher', 'xbox', 'playstation', 'nintendo', 'other']);
   const groups = PLATFORM_CHOICES.map((key) => platformGroupOf('empty', 'RecompLauncher', { override: key }));
   assert.deepEqual(groups.map((group) => group.key), [...PLATFORM_CHOICES]);
   const nintendo = groups.find((group) => group.key === 'nintendo');
@@ -44,6 +44,24 @@ test('a GOG copy no source names is a GOG game, until another platform is picked
   assert.equal(platformChoiceOf(game, 'steam'), 'steam');
   assert.equal(platformChoiceOf({ ...game, system: 'playstation' }, null), 'playstation');
   assert.equal(platformChoiceOf({ ...game, gogCopy: undefined }, null), '');
+});
+
+test('whatever RecompLauncher installed wears its logo, until another platform is picked', () => {
+  const games = [
+    scannedRecomp(),
+    { source: 'PS4 Recomp', recompLauncher: true },
+    { source: 'Unconfigured', recompLauncher: true, knownPort: 'dkb', platform: 'Nintendo Switch' },
+    { source: 'Manual', manual: true, recompLauncher: true },
+  ];
+  for (const game of games) {
+    assert.equal(platformLogoOf(game, null), 'RecompLauncher', game.source);
+    assert.equal(platformLogoOf(game, 'playstation'), 'RPCS3 Emulator', game.source);
+  }
+  assert.equal(platformLogoOf({ source: 'Manual', manual: true, system: 'nintendo', recompLauncher: true }, null), 'pcport.svg', 'the console set by hand');
+  assert.equal(platformLogoOf({ source: 'Unconfigured', knownPort: 'dkb', platform: 'Nintendo Switch' }, null), 'pcport.svg');
+  assert.equal(platformLogoOf({ source: 'PS4 Recomp' }, null), '', 'its source keeps its own logo');
+  assert.equal(platformLogoOf({ source: 'PC Port' }, 'recomplauncher'), 'RecompLauncher', 'picked by hand');
+  assert.equal(platformGroupOf('playstation', 'PS4 Recomp', { override: platformChoiceOf(games[1], null) }).key, 'recomp', 'the filter keeps its group');
 });
 
 test('Nintendo and Other are translated like the manual add dialog', () => {

@@ -238,6 +238,10 @@ test('each port gets its name, the program that plays it, and no-achievements in
   const dkb = await achievements.getSavedAchievementsForAppid(OPTION, records['recomplauncher-dkb-pc-recomp'], [records['recomplauncher-dkb-pc-recomp']]);
   assert.equal(dkb.name, 'Donkey Kong Bananza PC Recomp');
   assert.equal(dkb.achievement.none, true);
+
+  const trophies = native.find((record) => record.appid === 'ps3recomp-NPWR00104_00');
+  const odyssey = await achievements.getSavedAchievementsForAppid(OPTION, trophies, [trophies]);
+  assert.deepEqual([odyssey.source, odyssey.recompLauncher], ['PS3 Recomp', true], 'a port read by its console reader is still known as installed by the launcher');
 });
 
 test('the program comes from the manifest first, else the exe library.json records, never outside the install', () => {
