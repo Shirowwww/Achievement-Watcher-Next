@@ -187,6 +187,22 @@ test('the popup makes room for the largest look a tier gives an item', () => {
   assert.equal(goldOnly.width, plain.width + 30, 'a look no state draws takes no room');
 });
 
+test('the popup makes room for a part of the card that is moved, enlarged or lit past its edge', () => {
+  const plain = generator.presetBoxSize({});
+  const sized = (canvas, options = {}) => generator.presetBoxSize({ ...options, canvas });
+  const { padX, padY } = schema.normalizeOptions({});
+  assert.equal(sized({ move: { icon: { x: -60 } } }).width, plain.width + 60 - padX);
+  assert.equal(sized({ move: { title: { y: -80 } } }).height, plain.height + 80 - padY);
+  assert.equal(sized({ move: { text: { y: -40 }, title: { y: -40 } } }).height, plain.height + 80 - padY, 'a line moves with its column');
+  assert.ok(sized({ move: { icon: { s: 3 } } }).height > plain.height, 'an enlarged icon');
+  assert.ok(sized({ motion: { icon: { enter: 'burst' } } }).width > plain.width, 'the halo of a flash');
+  assert.ok(sized({ tiers: { gold: { motion: { icon: { enter: 'burst' } } } } }).width > plain.width, 'a flash of one state');
+  assert.ok(sized({}, { iconGlow: 100 }).width > plain.width, 'the icon glow');
+  assert.ok(sized({ style: { title: { size: 60 } } }).height > plain.height + 30, 'a larger title makes a taller card');
+  assert.deepEqual(sized({ hidden: ['icon'], motion: { icon: { enter: 'burst' } } }), plain, 'a hidden part asks for nothing');
+  assert.deepEqual(sized({ move: { icon: { x: 5 } }, motion: { icon: { enter: 'fade' } } }), plain, 'what stays on the card costs nothing');
+});
+
 test('the popup grows for what touches the card and leaves out what floats away from it', () => {
   const plain = generator.presetBoxSize({});
   const touching = { items: [{ kind: 'shape', shape: 'rect', x: -40, y: 10, w: 60, h: 20 }] };

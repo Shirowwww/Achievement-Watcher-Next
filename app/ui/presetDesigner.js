@@ -710,7 +710,7 @@ function createPresetDesigner({
       : presetSnapshot
         ? { width: presetSnapshot.width, height: presetSnapshot.height }
         : layerMode
-        ? { width: layerMode.width, height: layerMode.height }
+        ? layerPreviewBox(values, editing)
         : presetGenerator.presetBoxSize(values, { editing });
 
   // The bundled card as the preview lays it out, which the popup needs to fit items reaching past it.
@@ -721,6 +721,14 @@ function createPresetDesigner({
     } catch {
       return null;
     }
+  }
+
+  // As large as its popup will be. The card is only measurable while its frame is on screen.
+  function layerPreviewBox(options, editing) {
+    const box = { width: layerMode.width, height: layerMode.height };
+    if (editing) return box;
+    layerMode.card = layerCardSize() || layerMode.card;
+    return presetLayerTool.layerBoxSize({ base: layerMode.base, sections: [...layerSections], options, card: layerMode.card }, box);
   }
 
   // The logo is one extra element inside the card; the preview document is built without it.
@@ -832,6 +840,7 @@ function createPresetDesigner({
       } catch (e) {
         debug.log(e);
       }
+      if (layerMode) layoutPreview(values);
       if (canvasEditor) canvasEditor.refresh();
     };
     layoutPreview(values);
@@ -1565,7 +1574,7 @@ function createPresetDesigner({
   }
 
   function renderComparePreviews(values) {
-    const rows = document.querySelectorAll('#pd-compare .pd-compare-row');
+    const rows = document.querySelectorAll('#pd-compare .pd-compare-row:not([hidden])');
     if (!rows.length) return;
     markCurrentCompareRow();
     const box = previewBox(values, false);
@@ -1663,15 +1672,35 @@ function createPresetDesigner({
     stage.style.backgroundImage = artwork ? `url("${artwork}")` : '';
   });
 
+  function pickState(state) {
+    previewState = state;
+    $('#pd-state button').each(function () {
+      $(this).toggleClass('is-on', $(this).attr('data-state') === state);
+    });
+    showStateFields();
+  }
+
+  // Trophy grading makes every unlock at least a bronze: no popup is drawn as a plain one there.
+  function followGrading() {
+    const trophy = settingsRarityTiers.normalizeMode($('#option_rarityMode').val()) === settingsRarityTiers.MODE_TROPHY;
+    const plain = $('#pd-state button[data-state="normal"], #pd-compare .pd-compare-row[data-state="normal"]');
+    if (plain.first().prop('hidden') === trophy) return;
+    plain.prop('hidden', trophy);
+    if (trophy && previewState === 'normal') {
+      pickState('bronze');
+      replayPreview();
+    }
+    if (previewView === 'compare') renderComparePreviews(readPresetOptions());
+    if (canvasEditor) canvasEditor.refresh();
+  }
+  $('#option_rarityMode').on('change', followGrading);
+
   $('#pd-state button').on('click', function () {
-    previewState = String($(this).attr('data-state') || 'normal');
-    $('#pd-state button').removeClass('is-on');
-    $(this).addClass('is-on');
+    pickState(String($(this).attr('data-state') || 'normal'));
     // Every state but normal has its colours in a group that starts collapsed, so asking for one opens it.
     if (previewState !== 'normal' && !PLAYTIME_STATES.includes(previewState)) {
       $("#options-notify-designer .pd-group[data-group='state']").addClass('is-open');
     }
-    showStateFields();
     // In Compare every state is on screen at once, so asking for one marks it rather than
     // swapping to it - the switch keeps meaning something in a view that shows them all.
     if (previewView === 'compare') markCurrentCompareRow();
@@ -1689,7 +1718,7 @@ function createPresetDesigner({
     // A SAN card plays at its own pace and says when it is done; Compare plays every row.
     if (sanLive) {
       if (previewView !== 'compare') return void showSanLiveIn(previewFrame(), previewState, { hold: false });
-      for (const row of document.querySelectorAll('#pd-compare .pd-compare-row')) {
+      for (const row of document.querySelectorAll('#pd-compare .pd-compare-row:not([hidden])')) {
         const frame = row.querySelector('iframe');
         if (frame) showSanLiveIn(frame, String(row.getAttribute('data-state') || 'normal'), { hold: false });
       }
@@ -3184,6 +3213,7 @@ function createPresetDesigner({
   // the starting points on show: it is what a new design looks like.
   let followedInUse = DEFAULT_PRESET_NAME;
   $("#settingNav li[data-view='presets']").on('click', () => {
+    followGrading();
     const inUse = String($('#option_overlayPreset').val() || '');
     if (!inUse || inUse === followedInUse) return;
     followedInUse = inUse;

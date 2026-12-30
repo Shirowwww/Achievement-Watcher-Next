@@ -64,6 +64,9 @@ function applyGameConfigTabLabels() {
   $('#game-notification-test-title').text(localeText('settings.notification.title.test'));
   const labels = {
     toast: localeText('settings.notification.test.achievement'),
+    bronze: localeText('dialogs.trophy-bronze'),
+    silver: localeText('dialogs.trophy-silver'),
+    gold: localeText('dialogs.trophy-gold'),
     rare: localeText('settings.notification.test.rare'),
     progress: localeText('settings.notification.test.progress'),
     playtime: localeText('settings.notification.test.playtime'),

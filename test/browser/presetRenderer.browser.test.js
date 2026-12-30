@@ -45,6 +45,38 @@ const payloadFor = (state) => {
   return { ...base, notificationType: 'achievement' };
 };
 
+// The strongest alpha a design paints outside the window it is given, its flash caught at its widest.
+async function paintedPastWindow(page, options) {
+  const MARGIN = 120;
+  const box = generator.presetBoxSize(options);
+  await page.setViewport({ width: box.width + MARGIN * 2, height: box.height + MARGIN * 2 });
+  await page.setContent(generator.buildPresetPreviewHtml(options), { waitUntil: 'load' });
+  await page.evaluate((payload) => window.awPreviewApply(payload), payloadFor('platinum'));
+  await page.evaluate(() => {
+    for (const animation of document.getAnimations()) {
+      if (animation.animationName === 'aw_in' || animation.animationName === 'aw-cv-appear') animation.finish();
+      if (animation.animationName !== 'aw-cv-burst') continue;
+      animation.pause();
+      animation.currentTime = 300;
+    }
+  });
+  const shot = await page.screenshot({ omitBackground: true, encoding: 'base64' });
+  return page.evaluate(
+    async (src, margin) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${src}`;
+      await image.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+      const context = canvas.getContext('2d');
+      context.drawImage(image, 0, 0);
+      context.clearRect(margin, margin, image.width - margin * 2, image.height - margin * 2);
+      return context.getImageData(0, 0, image.width, image.height).data.reduce((max, value, index) => (index % 4 === 3 && value > max ? value : max), 0);
+    },
+    shot,
+    MARGIN
+  );
+}
+
 // Render one design in one state and report what the browser computed for it.
 async function renderPreset(page, options, state = 'normal', assetUrl = undefined) {
   const box = generator.presetBoxSize(options);
@@ -501,6 +533,22 @@ test('a designed preset renders every property it was given', { concurrency: 1, 
         assert.ok(rendered.card.width <= rendered.window.width + 0.5, `${label}: the card is wider than its window`);
         assert.ok(rendered.card.height <= rendered.window.height + 0.5, `${label}: the card is taller than its window`);
         assert.ok(rendered.card.left >= -0.5 && rendered.card.top >= -0.5, `${label}: the card starts outside its window`);
+      }
+    });
+
+    await t.test('nothing a design paints past its card is cut at the edge of the window', async () => {
+      const lit = { shadow: 40, shadowStyle: 'glow', shadowColor: 'accent' };
+      const designs = [
+        { canvas: { motion: { icon: { enter: 'burst' } } }, padX: 4, padY: 4, minHeight: 40 },
+        { canvas: { move: { icon: { x: -60 } } }, iconGlow: 100 },
+        { canvas: { move: { text: { x: -60 }, title: { y: -40, r: 20 } }, style: { title: lit } } },
+        { canvas: { items: [{ kind: 'text', text: 'Hello', x: 0, y: -10, w: 120, size: 20, ...lit }] } },
+        { canvas: { items: [{ kind: 'shape', shape: 'rect', x: -10, y: -10, w: 60, h: 60, fill: '#ffffff', enter: 'burst' }] } },
+        { canvas: { style: { title: { size: 60 } } } },
+      ];
+      for (const design of designs) {
+        const strongest = await paintedPastWindow(page, { glow: 0, rareGlow: 0, platinumGlow: 0, ...design });
+        assert.ok(strongest <= 5, `${JSON.stringify(design)}: alpha ${strongest} is painted past the window`);
       }
     });
 

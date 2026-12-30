@@ -7070,14 +7070,20 @@ body.is-resizing #game-list {
   font-size: var(--fs-sm);
 }
 
+/* Eight of them, four to a line at most, as on the Notifications tab. */
 #game-notification-tests {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(110px, (100% - 24px) / 4), 1fr));
   gap: 8px;
 }
 
 #game-notification-tests .btn {
-  flex: 1 1 110px;
+  margin: 0;
+  white-space: normal;
+}
+
+#game-notification-tests .btn[class*='trophy-'] i {
+  color: var(--trophy);
 }
 
 #game-notification-tests .btn.is-running {
@@ -13806,6 +13812,10 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   border-left: 1px solid var(--set-hairline-soft);
 }
 
+#settings .pd-seg button[hidden] + button {
+  border-left: 0;
+}
+
 #settings .pd-seg button.is-on {
   background: var(--accent);
   color: var(--on-accent);
@@ -13980,6 +13990,10 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   justify-content: flex-start;
   gap: 4px;
   min-width: 0;
+}
+
+#settings .pd-compare-row[hidden] {
+  display: none;
 }
 
 /*

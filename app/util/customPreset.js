@@ -1243,6 +1243,7 @@ const HIDDEN_LOCK_MASK =
   window against the edge, so a card with neither gets almost none.
 */
 const GLOW_RADIUS_PX = 22;
+const ICON_GLOW_RADIUS_PX = 26;
 const MAX_PRESET_HEIGHT = 460;
 const EDGE_BASE_PX = 4;
 // The card's box-shadow is `0 4px 12px`: 12px of blur each side, shifted 4px down.
@@ -1275,11 +1276,14 @@ function presetBoxSize(options = {}, { editing = false } = {}) {
 
 function cardSize(values) {
   const lineHeight = 1.35;
-  const titleHeight = values.fontSize * lineHeight;
-  const detailHeight = values.fontSize * (values.detailScale / 100) * lineHeight * values.descriptionLines;
+  // The free layout can give a line a size of its own, state by state: the tallest one counts.
+  const styles = ALL_STATES.map((state) => schema.canvasPartsIn(values.canvas, state).style);
+  const sizeOf = (part, usual) => Math.max(...styles.map((style) => (style[part] && style[part].size) || usual));
+  const titleHeight = sizeOf('title', values.fontSize) * lineHeight;
+  const detailHeight = sizeOf('detail', values.fontSize * (values.detailScale / 100)) * lineHeight * values.descriptionLines;
   // Everything below only appears for some notifications, but the window cannot be resized once it
   // is up - so a preset that CAN show a row is measured as though it does.
-  const metaHeight = values.showGameName || values.showRarity ? values.fontSize * 0.66 * 1.2 + 2 : 0;
+  const metaHeight = values.showGameName || values.showRarity ? Math.max(...['meta', 'game', 'rarity'].map((part) => sizeOf(part, values.fontSize * 0.66))) * 1.2 + 2 : 0;
   const progressHeight = values.showProgress ? values.progressHeight + 12 : 0;
   const textHeight = metaHeight + titleHeight + detailHeight + progressHeight;
   const iconHeight = values.layout === 'text-only' ? 0 : values.iconSize;
@@ -1299,7 +1303,11 @@ const CANVAS_MAX_ROOM = 400;
 const CANVAS_EDIT_ROOM = { x: 240, y: 160 };
 const CANVAS_EDIT_PAD = 28;
 
-function canvasItemBounds(item) {
+// How far a halo is still seen past what casts it: twice its blur, and what the Flash entrance throws.
+const CANVAS_BURST_REACH = 30;
+const lightReach = ({ shadow = 0, shadowDistance = 0, blur = 0, enter }) => Math.max(shadow * 2 + shadowDistance + blur * 2, enter === 'burst' ? CANVAS_BURST_REACH : 0);
+
+function canvasItemBounds(item, spread) {
   let h = item.h;
   if (item.kind === 'text') {
     const perLine = Math.max(1, Math.floor(item.w / (item.size * 0.55)));
@@ -1309,38 +1317,81 @@ function canvasItemBounds(item) {
   const rad = (item.r * Math.PI) / 180;
   const halfW = (Math.abs(item.w * Math.cos(rad)) + Math.abs(h * Math.sin(rad))) / 2;
   const halfH = (Math.abs(item.w * Math.sin(rad)) + Math.abs(h * Math.cos(rad))) / 2;
-  const spread = item.kind === 'shape' || item.kind === 'icon' ? item.shadow + (item.shadowDistance || 0) + item.blur + (item.stroke || 0) : 0;
   const cx = item.x + item.w / 2;
   const cy = item.y + h / 2;
   return { left: cx - halfW - spread, right: cx + halfW + spread, top: cy - halfH - spread, bottom: cy + halfH + spread };
 }
 
-const touchesCard = (box, card) =>
-  box.left <= card.width + CANVAS_TOUCH_PX && box.right >= -CANVAS_TOUCH_PX && box.top <= card.height + CANVAS_TOUCH_PX && box.bottom >= -CANVAS_TOUCH_PX;
+// Judged on the item and its shadow, not on how far its light fades.
+function touchesCard(item, card) {
+  const box = canvasItemBounds(item, item.kind === 'text' ? 0 : (item.shadow || 0) + (item.shadowDistance || 0) + (item.blur || 0) + (item.stroke || 0));
+  return box.left <= card.width + CANVAS_TOUCH_PX && box.right >= -CANVAS_TOUCH_PX && box.top <= card.height + CANVAS_TOUCH_PX && box.bottom >= -CANVAS_TOUCH_PX;
+}
+
+const SIDES = ['left', 'top', 'right', 'bottom'];
+// What each part of the card sits in, and moves with.
+const CANVAS_PART_PARENTS = { title: 'text', detail: 'text', meta: 'text', progress: 'text', game: 'meta', rarity: 'meta', iconBefore: 'icon', iconAfter: 'icon' };
+// These are drawn from the card's very edge, whatever its padding.
+const CANVAS_EDGE_PARTS = ['mark', 'cardBefore', 'cardAfter'];
+const CANVAS_STILL = { x: 0, y: 0, r: 0, s: 1 };
+
+/*
+  The most a part of the card can reach past it in one state, moved, turned, enlarged or lit. Where
+  it sits is not known here, so it counts as touching the card's edge, less the card's own padding.
+*/
+function partOverhang(part, { move, style, motion }, card) {
+  const { x, y, r, s } = move[part] || CANVAS_STILL;
+  const rad = (r * Math.PI) / 180;
+  const [sin, cos] = [Math.abs(Math.sin(rad)) * s, Math.abs(Math.cos(rad)) * s];
+  const width = part.startsWith('icon') ? card.height : card.width;
+  const growX = (Math.max(0, cos - 1) * width + sin * card.height) / 2;
+  const growY = (Math.max(0, cos - 1) * card.height + sin * width) / 2;
+  const light = Math.max(lightReach({ ...style[part], ...motion[part] }), part === 'icon' ? card.iconGlow || 0 : 0) * s;
+  const parent = CANVAS_PART_PARENTS[part] ? partOverhang(CANVAS_PART_PARENTS[part], { move, style: {}, motion: {} }, { ...card, iconGlow: 0 }) : { left: 0, top: 0, right: 0, bottom: 0 };
+  return {
+    left: parent.left + Math.max(0, growX + light - x),
+    top: parent.top + Math.max(0, growY + light - y),
+    right: parent.right + Math.max(0, growX + light + x),
+    bottom: parent.bottom + Math.max(0, growY + light + y),
+  };
+}
 
 // Room each side of the card needs for every state's items, and the elements the popup leaves out.
 function canvasRoom(values, { editing = false } = {}) {
-  const room = canvasOverhang(values.canvas, cardSize(values), { editing });
+  const card = { ...cardSize(values), padX: values.padX, padY: values.padY, iconGlow: values.layout === 'text-only' ? 0 : (values.iconGlow / 100) * ICON_GLOW_RADIUS_PX };
+  const room = canvasOverhang(values.canvas, card, { editing });
   if (editing) {
     // Even on both sides, so the card stays centred and still under the pointer as the room grows.
     const x = Math.min(CANVAS_EDIT_ROOM.x, Math.max(room.left, room.right)) + CANVAS_EDIT_PAD;
     const y = Math.min(CANVAS_EDIT_ROOM.y, Math.max(room.top, room.bottom)) + CANVAS_EDIT_PAD;
     return { left: Math.ceil(x), right: Math.ceil(x), top: Math.ceil(y), bottom: Math.ceil(y), detached: room.detached };
   }
-  for (const side of ['left', 'top', 'right', 'bottom']) room[side] = Math.min(CANVAS_MAX_ROOM, Math.ceil(room[side]));
+  for (const side of SIDES) room[side] = Math.min(CANVAS_MAX_ROOM, Math.ceil(room[side]));
   return room;
 }
 
-// How far the items reach past a card of this size, unclamped. A bundled card under a layer is
-// measured by the designer; a generated one is estimated from the options.
+// How far the items and the card's own parts reach past a card of this size, unclamped. A bundled
+// card under a layer is measured by the designer; a generated one is estimated from the options.
 function canvasOverhang(rawCanvas, card, { editing = false } = {}) {
   const room = { left: 0, top: 0, right: 0, bottom: 0, detached: [] };
-  canvasVariants(schema.normalizeCanvas(rawCanvas)).forEach(({ item, select, shown }) => {
+  const canvas = schema.normalizeCanvas(rawCanvas);
+  for (const state of ALL_STATES) {
+    const view = schema.canvasPartsIn(canvas, state);
+    for (const part of schema.CANVAS_PARTS) {
+      if (view.hidden.includes(part)) continue;
+      const reach = partOverhang(part, view, card);
+      for (const side of SIDES) {
+        const inset = CANVAS_EDGE_PARTS.includes(part) ? 0 : (side === 'left' || side === 'right' ? card.padX : card.padY) || 0;
+        room[side] = Math.max(room[side], reach[side] - inset);
+      }
+    }
+  }
+  canvasVariants(canvas).forEach(({ item, select, shown }) => {
     // Switched off in every state it stands for, it is never drawn: only the designer shows it. A
     // see-through shape paints nothing of its own.
     if (!editing && (!shown.length || item.cut)) return;
-    const box = canvasItemBounds(item);
-    if (!touchesCard(box, card)) {
+    const box = canvasItemBounds(item, lightReach(item) + (item.stroke || 0));
+    if (!touchesCard(item, card)) {
       room.detached.push(select);
       if (!editing) return;
     }
@@ -1585,7 +1636,7 @@ function iconImageRule(values) {
     '.ach .icon img { display: block; box-sizing: border-box; width: var(--icon-size); height: var(--icon-size); object-fit: cover;';
   const shape = ICON_SHAPES[values.iconShape] || ICON_SHAPES.rounded;
   if (!shape.clip) {
-    return `${base} border: var(--icon-border) solid var(--accent); border-radius: ${shape.radius}; box-shadow: 0 0 calc(var(--icon-glow) * 26px) color-mix(in srgb, var(--accent) 70%, transparent); }`;
+    return `${base} border: var(--icon-border) solid var(--accent); border-radius: ${shape.radius}; box-shadow: 0 0 calc(var(--icon-glow) * ${ICON_GLOW_RADIUS_PX}px) color-mix(in srgb, var(--accent) 70%, transparent); }`;
   }
   const rules = [
     '.ach .icon { position: relative; filter: drop-shadow(0 0 calc(var(--icon-glow) * 18px) color-mix(in srgb, var(--accent) 70%, transparent)); }',

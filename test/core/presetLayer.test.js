@@ -201,6 +201,8 @@ test('items reaching past a bundled card grow its popup evenly, so the popup cut
   const grown = layerTool.layerBoxSize(layer, box);
   assert.ok(grown.width >= card.width + 2 * 60, `the popup is ${grown.width}px wide`);
   assert.equal(grown.height, box.height, 'nothing reaches past the top or the bottom');
+  const flash = layerTool.layerBoxSize({ ...layer, options: { canvas: { motion: { icon: { enter: 'burst' } } } } }, box);
+  assert.ok(flash.width > box.width && flash.height > box.height, 'the halo of a flashing icon is cut at the edge of the popup');
   // A layer saved before the card was measured keeps the bundled box, as it always had.
   assert.deepEqual(layerTool.layerBoxSize({ ...layer, card: undefined }, box), box);
   assert.equal(layerTool.normalizeLayer({ ...layer, card: { width: 'wide', height: 9 } }).card, null);

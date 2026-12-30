@@ -178,6 +178,13 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Glows and moved parts are no longer cut in notification presets.** The halo of an icon that comes in with
+  Flash, and an icon or a text moved or enlarged past the card, stopped dead at the edge of the popup. The
+  popup now makes room for them. A preset you made from scratch needs to be saved once more.
+- **The preset editor follows Trophies grading.** Every achievement is at least a bronze there, but the editor
+  still offered a Normal look that no unlock ever showed, so its changes seemed lost in Preview. It now starts
+  on Bronze.
+- **A game's own test notifications have Bronze, Silver and Gold too**, like the ones in Settings.
 - **Several controllers connected at once.** With the input on Auto, AW Next stayed on the first controller it
   saw, so the shortcuts did nothing on the others. It now follows the one you press a button on.
 - **The controller, popups and clips no longer pause after a start or a saved setting.** With a big library or a

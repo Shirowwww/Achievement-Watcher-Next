@@ -16,7 +16,7 @@ const { contentSignature } = require('../util/presetSignature.js');
 const { createRenderQueue } = require('../util/renderQueue.js');
 
 // Bumped when the measurement itself changes, so every stored profile is taken again.
-const MEASURE_VERSION = 5;
+const MEASURE_VERSION = 6;
 // Every bundled preset settles by 2.7s and none starts leaving before 4.7s.
 const PROFILE_STEP_MS = 300;
 const PROFILE_END_MS = 3300;

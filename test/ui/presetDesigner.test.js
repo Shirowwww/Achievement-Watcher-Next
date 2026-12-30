@@ -441,6 +441,21 @@ test('every state can be compared side by side', () => {
   assert.match(compareCss, /#settings \.pd-compare-row\.is-current \{/, 'the marked row looks no different');
 });
 
+test('trophy grading leaves no plain unlock to edit or compare', () => {
+  assert.match(designerJs, /\$\('#option_rarityMode'\)\.on\('change', followGrading\)/);
+  assert.match(designerJs, /#pd-state button\[data-state="normal"\], #pd-compare \.pd-compare-row\[data-state="normal"\]/);
+  assert.match(designerJs, /querySelectorAll\('#pd-compare \.pd-compare-row:not\(\[hidden\]\)'\)/, 'a hidden row still takes a place in the grid');
+});
+
+test('a game offers the same test notifications as the Notifications tab', () => {
+  const general = document.querySelectorAll('#options-notify-test .btn').map((button) => button.getAttribute('id').replace(/^notify_|_?test$/g, '') || 'toast');
+  const perGame = document.querySelectorAll('#game-notification-tests [data-notification-kind]').map((button) => button.getAttribute('data-notification-kind'));
+  assert.deepEqual(perGame, general);
+  const panel = fs.readFileSync(path.join(appRoot, 'ui', 'gameHealthPanel.js'), 'utf8');
+  const labels = panel.slice(panel.indexOf('const labels = {'), panel.indexOf("$('#game-notification-tests [data-notification-kind]')"));
+  for (const kind of perGame) assert.match(labels, new RegExp(`\\b${kind}: localeText\\(`), `${kind} has no label`);
+});
+
 test('scale and position are mirrored from the app settings, never duplicated', () => {
   const scales = designer.querySelectorAll('#pd-scale option').map((option) => option.getAttribute('value'));
   const appScales = document.querySelectorAll('#option_overlayScale option').map((option) => option.getAttribute('value'));
