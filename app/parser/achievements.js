@@ -4103,7 +4103,9 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
   mark('importCache');
 
-  data = rockstarOfficial.dropPlayedElsewhere(data);
+  // The Watchdog's copy of a game AW never showed with unlocks makes no card, so it hides none.
+  const makesCard = ({ appid, data }) => !data || data.type !== 'cached' || rememberedGames.isRecorded(_userDataPath || userDataDir(), appid);
+  data = rockstarOfficial.dropPlayedElsewhere(data, makesCard);
   data = await dropSteamOwnedRecords(data, source.legitSteam > 0);
 
   mark('dropSteamOwned');

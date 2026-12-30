@@ -46,9 +46,10 @@ function isDirectory(dir) {
 }
 
 /*
-  Every title the launcher has a key for: [{ title, dir, ofStore }], `dir` empty once uninstalled,
-  since the key stays. A copy bought on Steam or Epic fills InstallFolderSteam / InstallFolderEpic
-  instead of InstallFolder (`ofStore`), and those stores' own sources list it.
+  Every title the launcher has a key for: [{ title, dir, own, ofStore }], `dir` empty once
+  uninstalled, since the key stays. `own` is a copy the launcher installed itself; one bought on
+  Steam or Epic fills InstallFolderSteam / InstallFolderEpic instead of InstallFolder (`ofStore`),
+  and those stores' own sources list it.
 */
 function launcherTitles(hosts) {
   const found = new Map();
@@ -59,7 +60,7 @@ function launcherTitles(hosts) {
       const value = (name) => String(host.regValue('HKLM', `${TITLES_ROOT}/${title}`, name) || '').trim();
       const raw = value('InstallFolder');
       const dir = raw ? host.localPath(raw) : '';
-      found.set(key, { title: String(title), dir: dir && isDirectory(dir) ? dir : '', ofStore: !raw && !!(value('InstallFolderSteam') || value('InstallFolderEpic')) });
+      found.set(key, { title: String(title), dir: dir && isDirectory(dir) ? dir : '', own: !!raw, ofStore: !raw && !!(value('InstallFolderSteam') || value('InstallFolderEpic')) });
     }
   }
   return [...found.values()];
@@ -74,16 +75,19 @@ const steamIdOf = (title) => String(ROCKSTAR_STEAM_APPIDS.get(normalizeNameKey(t
   Titles played on this PC and gone from it, one name per game. Rockstar gives no list of an
   account's games, so each trace is followed: the id AW knew the game under (its playtime is kept
   there), the key an uninstall leaves, and the folder of its achievement list. Only titles whose
-  unlocks can be asked are worth a card.
+  unlocks can be asked are worth a card. `own` is a copy the launcher installed (AW lists no other
+  under this id): it had a card beside the Steam or Epic one, and keeps it.
 */
 function playedTitles(titles, { isKnown, folders }) {
-  const taken = new Set(titles.filter(({ dir, ofStore }) => dir || ofStore).map(({ title }) => steamIdOf(title)));
+  const known = Object.keys(API_TITLES).filter((name) => isKnown(rockstarAppId(name)));
+  const own = new Set([...known, ...titles.filter((entry) => entry.own).map((entry) => entry.title)].map(steamIdOf));
+  const taken = new Set(titles.filter(({ title, dir, ofStore }) => dir || (ofStore && !own.has(steamIdOf(title)))).map(({ title }) => steamIdOf(title)));
   const played = [];
-  for (const title of [...Object.keys(API_TITLES).filter((name) => isKnown(rockstarAppId(name))), ...titles.map((entry) => entry.title), ...folders]) {
+  for (const title of [...known, ...titles.map((entry) => entry.title), ...folders]) {
     const id = steamIdOf(title);
     if (!id || !apiTitleOf(title) || taken.has(id)) continue;
     taken.add(id);
-    played.push(title);
+    played.push({ title, own: own.has(id) });
   }
   return played;
 }
@@ -100,8 +104,8 @@ function scan(hosts = appHosts(), { played = false, isKnown = gameIndex.has, fol
       records.push(record(title, { gameDir: dir }));
       debug.log(`[rockstar] ${title} installed in ${dir}`);
     }
-    for (const title of played ? playedTitles(titles, { isKnown, folders: folders() }) : []) {
-      records.push(record(title, { played: true }));
+    for (const { title, own } of played ? playedTitles(titles, { isKnown, folders: folders() }) : []) {
+      records.push(record(title, { played: true, own }));
       debug.log(`[rockstar] ${title} was played here and is not installed`);
     }
   } catch (err) {
@@ -110,11 +114,11 @@ function scan(hosts = appHosts(), { played = false, isKnown = gameIndex.has, fol
   return records;
 }
 
-// A played game another source lists has its card already: its Steam or Epic copy leaves the same traces.
-function dropPlayedElsewhere(records) {
-  const isPlayed = ({ data }) => !!data && data.type === 'rockstarOfficial' && data.played === true;
+// A game another source lists has its card already: its Steam or Epic copy leaves the same traces.
+function dropPlayedElsewhere(records, makesCard = () => true) {
+  const isPlayed = ({ data }) => !!data && data.type === 'rockstarOfficial' && data.played === true && !data.own;
   if (!records.some(isPlayed)) return records;
-  const listed = new Set(records.filter((record) => !isPlayed(record)).flatMap(({ appid, steamappid, name }) => [String(appid), String(steamappid || ''), steamIdOf(name)]));
+  const listed = new Set(records.filter((record) => !isPlayed(record) && makesCard(record)).flatMap(({ appid, steamappid, name }) => [String(appid), String(steamappid || ''), steamIdOf(name)]));
   return records.filter((record) => !isPlayed(record) || !listed.has(steamIdOf(record.name)));
 }
 

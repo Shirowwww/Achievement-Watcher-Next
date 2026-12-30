@@ -15,6 +15,7 @@ const { metadataBytes } = require('../helpers/rockstarMetadata.js');
 let awarded = {};
 const library = libraryScan('rockstar-played', { invoke: async (channel) => (channel === 'rockstar:awarded' ? { ok: true, awarded } : null) });
 
+const { hostPaths } = require('../../app/util/winHosts.js');
 const NAMES = ['Feel The Payne', 'Serious Payne', 'Maximum Payne'];
 const APPID = 'rockstar-max-payne-3';
 const account = path.join(library.userData, 'cfg', 'rockstar-auth.json');
@@ -52,4 +53,19 @@ test('Installed, or no account, lists only what is on this PC', async () => {
 test('a trace of a game the account has no unlock in makes no card', async () => {
   awarded = {};
   assert.equal(await card(2), undefined);
+});
+
+test("the Watchdog's old copy of the Steam release does not hide the played game", async () => {
+  write(path.join(library.userData, 'steam_cache', 'data', '204100.db'), JSON.stringify([{ name: 'ACH_1', Achieved: 1, UnlockTime: 1600000000 }]));
+  const games = await library.scan({ rockstarOfficial: 2, importCache: true });
+  assert.deepEqual(games.map((game) => game.appid), [APPID]);
+});
+
+test('a game the launcher had installed keeps its card beside a Steam copy of it', async () => {
+  const [save] = hostPaths('APPDATA', 'GSE Saves', '204100', 'achievements.json');
+  write(save, JSON.stringify({ ACH_1: { earned: true, earned_time: 1600000000 } }));
+  const shown = async () => (await library.scan({ rockstarOfficial: 2, steamEmu: true })).map((game) => String(game.appid)).sort();
+  assert.deepEqual(await shown(), ['204100']);
+  write(path.join(library.userData, 'cfg', 'gameIndex.json'), JSON.stringify([{ appid: APPID, name: 'Max Payne 3', binary: 'MaxPayne3.exe', source: 'Rockstar Games' }]));
+  assert.deepEqual(await shown(), ['204100', APPID]);
 });

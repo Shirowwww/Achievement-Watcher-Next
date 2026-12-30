@@ -90,6 +90,17 @@ test('Played adds nothing for a game still installed, or for a copy of another s
   assert.deepEqual(playedScan(keys, { folders: ['GTA V', 'Max Payne 3', 'L.A. Noire'] }), [['rockstar-grand-theft-auto-v', false]]);
 });
 
+test('a copy the launcher installed is told apart from another store\'s, so both keep their card', (t) => {
+  const dir = tempDir(t);
+  const scan = (keys, known = []) => rockstar.scan([fakeHost(keys)], { played: true, isKnown: (appid) => known.includes(appid), folders: () => ['GTAV Enhanced'] });
+  const steamCopy = { appid: '3240220', data: { type: 'steamAPI' } };
+  const ids = (records) => rockstar.dropPlayedElsewhere([...records, steamCopy]).map(({ appid }) => appid);
+  // The key turned to the Steam copy once the launcher's was uninstalled: AW still knows it had one.
+  assert.deepEqual(ids(scan({ 'GTAV Enhanced': { InstallFolderSteam: dir } }, ['rockstar-gtav-enhanced'])), ['rockstar-gtav-enhanced', '3240220']);
+  assert.deepEqual(ids(scan({ 'GTAV Enhanced': { InstallFolder: path.join(dir, 'uninstalled') } })), ['rockstar-gtav-enhanced', '3240220']);
+  assert.deepEqual(ids(scan({})), ['3240220'], 'a folder alone may be the Steam copy\'s');
+});
+
 test('a played game another source lists has no second card', () => {
   const played = { appid: 'rockstar-gta-v', name: 'GTA V', data: { type: 'rockstarOfficial', played: true } };
   const others = [
