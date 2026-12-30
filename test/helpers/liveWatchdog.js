@@ -43,7 +43,8 @@ screenshot=false
 
 /** A profile holding one GBE game with `count` achievements, ACH_0 shown as "Name 0". */
 function createProfile({ count = 5 } = {}) {
-  const root = makeTempDir('aw-live-');
+  // Long form: Node 24.19 ends the Watchdog on the first event under a short name (C:\\Users\\RUNNER~1).
+  const root = fs.realpathSync.native(makeTempDir('aw-live-'));
   const userData = path.join(root, 'userData');
   const appData = path.join(root, 'Roaming');
   const optionsFile = path.join(userData, 'cfg', 'options.ini');
@@ -117,7 +118,12 @@ async function startWatchdog(profile) {
       const killer = setTimeout(() => child.kill('SIGKILL'), 5000);
       await exited;
       clearTimeout(killer);
-      fs.rmSync(root, { recursive: true, force: true, maxRetries: 30, retryDelay: 100 });
+      try {
+        fs.rmSync(root, { recursive: true, force: true, maxRetries: 30, retryDelay: 100 });
+      } catch (err) {
+        // Still held on a loaded PC: test/run.js empties the temp folder at the end.
+        if (!['EPERM', 'EBUSY', 'ENOTEMPTY'].includes(err.code)) throw err;
+      }
     },
   });
   if (!(await watchdog.waitForPass(1))) {

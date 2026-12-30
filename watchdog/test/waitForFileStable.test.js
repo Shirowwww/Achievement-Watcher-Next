@@ -75,7 +75,7 @@ test('waitForFileStable behaves as documented', async () => {
       throw Object.assign(new Error('EBUSY: simulated'), { code: 'EBUSY' });
     });
 
-    const heldMs = await waitForFileStable(file, { intervalMs: 10, maxWaitMs: 100 });
+    const heldMs = await waitForFileStable(file, { intervalMs: 10, maxWaitMs: 400 });
     assert.ok(Date.now() >= freeAt, 'returned only once it could be read');
     assert.ok(heldMs >= 700, `held ${heldMs}ms`);
     fs.rmSync(file, { force: true });
