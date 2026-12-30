@@ -29,7 +29,10 @@ How `test/run.js` keeps the run short:
   globals and the patched built-ins, so each file starts as if alone. A file that calls
   `process.exit()` or `process.chdir()`, or runs as a bare async script, keeps a process of its own.
   Node 22 runs one process per file, and so does `AW_TEST_SHARE=0`;
-- the long files listed in `LONGEST_FIRST` are dealt out first, so none is left to end the run alone;
+- the long files listed in `LONGEST_FIRST` are dealt out first, so none is left to end the run alone. Node
+  sorts its files by name, so the shared files are numbered to keep that order;
+- the browser files go through a lane of their own, five processes at most, beside the others: more
+  browsers at once made every one of them slower;
 - `AW_TEST_CONCURRENCY` sets how many app files run together (default: cores minus one, at most 8;
   more is slower, the suite is CPU-bound);
 - a file that fails is rerun alone once: it is reported as `flaky` if it then passes (load, or

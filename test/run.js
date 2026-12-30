@@ -35,13 +35,20 @@ const LONGEST_FIRST = [
   'sanPreset.browser.test.js',
   'previewIsolation.browser.test.js',
   'galleryStates.browser.test.js',
+  'notificationPaint.browser.test.js',
   'notificationHold.browser.test.js',
   'onboardingFlow.browser.test.js',
   'sanPackage.browser.test.js',
+  'libraryChrome.browser.test.js',
   'sortRenderer.browser.test.js',
-  'presetRenderer.browser.test.js',
   'themeRender.browser.test.js',
-  'notificationPaint.browser.test.js',
+  'gamePageRedraw.browser.test.js',
+  'pcportsWatch.test.js',
+  'folderReach.test.js',
+  'crackFix.test.js',
+  'processSnapshot.test.js',
+  'liveReload.test.js',
+  'crackFixRollback.test.js',
   'genEmuIdleTimeout.test.js',
 ];
 
@@ -63,7 +70,7 @@ const PER_PROCESS = { plain: 14, browser: 9 };
 // A file that ends or moves its process, or runs as a bare script nobody can wait for, stays alone.
 function runsAlone(source) {
   if (/\bprocess\.(exit|chdir)\(/.test(source)) return true;
-  return !/require\('node:test'\)/.test(source) && /\basync\b|\.then\(/.test(source);
+  return !/require\(['"]node:test['"]\)/.test(source) && /\basync\b|\.then\(/.test(source);
 }
 
 // Deals the files over as many processes as needed, so the long ones at the head of the list end up apart.
@@ -84,14 +91,15 @@ function planProcesses(files) {
     else if (!file.includes(`${path.sep}browser${path.sep}`)) kinds.plain.push(file);
     else kinds[source.includes(FILE_ACCESS) ? 'browserFileAccess' : 'browser'].push(file);
   }
-  const groups = [...deal(kinds.browser, PER_PROCESS.browser), ...deal(kinds.browserFileAccess, PER_PROCESS.browser)];
+  const groups = [...deal(kinds.browser, PER_PROCESS.browser), ...deal(kinds.browserFileAccess, PER_PROCESS.browser)].sort((left, right) => startOrder(left[0]) - startOrder(right[0]));
   return [...groups.map(shareProcess), ...alone.map((file) => ({ file, members: [file] })), ...deal(kinds.plain, PER_PROCESS.plain).map(shareProcess)];
 }
 
 let sharedCount = 0;
 
 function shareProcess(members) {
-  const file = path.join(REPORT_DIR, `shared-${sharedCount++}.test.js`);
+  // Node runs its files in the order of their names, whatever order it is given: the number is padded to keep ours.
+  const file = path.join(REPORT_DIR, `shared-${String(sharedCount++).padStart(3, '0')}.test.js`);
   const runner = path.join(__dirname, 'helpers', 'sharedProcess.js');
   fs.writeFileSync(file, `require(${JSON.stringify(runner)})(${JSON.stringify(members)});\n`);
   return { file, members };
@@ -102,6 +110,8 @@ const CPUS = Math.max(1, os.availableParallelism ? os.availableParallelism() : o
 const PARALLEL = Number(process.env.AW_TEST_CONCURRENCY) || Math.max(2, Math.min(CPUS - 1, 8));
 // The Watchdog suite is short and runs beside the app suite's parallel group.
 const WATCHDOG_PARALLEL = 4;
+// Browsers draw on several cores each: more of them at once made every browser file slower.
+const BROWSERS = Math.min(PARALLEL, 5);
 
 // Watchdog tests resolve regodit/koffi from watchdog/node_modules, so they run as a second process
 // with that cwd - cwd=app would resolve the wrong node_modules. Both suites run here because `npm
@@ -213,17 +223,25 @@ async function runGroup(label, files, concurrency, cwd) {
   const outcome = { passed: 0, failed: [], times: new Map() };
   if (files.length === 0) return outcome;
   const processes = planProcesses(files);
-  console.log(`\n--- ${label} (${files.length} files in ${processes.length} processes, concurrency ${concurrency}) ---`);
   const members = new Map(processes.map((entry) => [entry.file, entry.members]));
-  for (const batch of batchFiles(processes.map((entry) => path.relative(cwd, entry.file)))) {
-    const result = await runBatch(batch, concurrency, cwd);
-    outcome.passed += result.passed;
-    for (const [file, ms] of result.times) outcome.times.set(file, ms);
-    // A shared process that died names itself: every file it held is run again.
-    const failed = new Set(result.failedFiles.flatMap((file) => members.get(path.resolve(cwd, file)) || [file]));
-    for (const file of failed) outcome.failed.push({ file, cwd });
-    if (result.code !== 0 && result.failedFiles.length === 0) outcome.failed.push({ file: `${label} (the run itself failed)`, cwd, unrunnable: true });
-  }
+  const runLane = async (lane, atOnce) => {
+    for (const batch of batchFiles(lane.map((entry) => path.relative(cwd, entry.file)))) {
+      const result = await runBatch(batch, atOnce, cwd);
+      outcome.passed += result.passed;
+      for (const [file, ms] of result.times) outcome.times.set(file, ms);
+      // A shared process that died names itself: every file it held is run again.
+      const failed = new Set(result.failedFiles.flatMap((file) => members.get(path.resolve(cwd, file)) || [file]));
+      for (const file of failed) outcome.failed.push({ file, cwd });
+      if (result.code !== 0 && result.failedFiles.length === 0) outcome.failed.push({ file: `${label} (the run itself failed)`, cwd, unrunnable: true });
+    }
+  };
+  // The browser files keep a lane of their own, and the others go through beside them.
+  const inBrowser = (entry) => entry.members[0].includes(`${path.sep}browser${path.sep}`);
+  const browsers = Math.min(BROWSERS, concurrency);
+  const others = Math.max(1, Math.min(concurrency, processes.some(inBrowser) ? concurrency - BROWSERS + 3 : concurrency));
+  console.log(`\n--- ${label} (${files.length} files in ${processes.length} processes, concurrency ${concurrency}) ---`);
+  const lanes = [[processes.filter(inBrowser), browsers], [processes.filter((entry) => !inBrowser(entry)), others]];
+  await Promise.all(lanes.filter(([lane]) => lane.length > 0).map(([lane, atOnce]) => runLane(lane, atOnce)));
   return outcome;
 }
 

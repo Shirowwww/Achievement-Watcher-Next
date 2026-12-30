@@ -26,32 +26,37 @@ async function playedThenDeleted(t, remove) {
   return { profile, watchdog, earned };
 }
 
-for (const [what, remove] of Object.entries({
-  'a deleted save': (file) => fs.rmSync(file),
-  'a deleted game folder': (file) => fs.rmSync(path.dirname(file), { recursive: true }),
-  'a game folder moved to the bin': (file) => fs.renameSync(path.dirname(file), path.join(makeTempDir('aw-bin-'), 'gone')),
-})) {
-  test(`${what}: the same achievement earned again is announced again, once`, async (t) => {
-    const { profile, watchdog } = await playedThenDeleted(t, remove);
-    const again = nowSeconds();
-    profile.save({ 0: again });
+// Four Watchdogs, each on its own profile, that mostly wait: side by side.
+test('a save deleted while the Watchdog runs', { concurrency: true }, async (t) => {
+  const cases = [];
+  for (const [what, remove] of Object.entries({
+    'a deleted save': (file) => fs.rmSync(file),
+    'a deleted game folder': (file) => fs.rmSync(path.dirname(file), { recursive: true }),
+    'a game folder moved to the bin': (file) => fs.renameSync(path.dirname(file), path.join(makeTempDir('aw-bin-'), 'gone')),
+  })) {
+    cases.push(t.test(`${what}: the same achievement earned again is announced again, once`, async (t) => {
+      const { profile, watchdog } = await playedThenDeleted(t, remove);
+      const again = nowSeconds();
+      profile.save({ 0: again });
+      await watchdog.waitForPopups(2);
+      await sleep(500);
+      profile.save({ 0: again, 1: nowSeconds() });
+      await watchdog.waitForPopups(3);
+      await sleep(500);
+      assert.deepEqual(watchdog.popups(), ['Name 0', 'Name 0', 'Name 1']);
+    }));
+  }
+
+  cases.push(t.test('a deleted save put back from a copy announces nothing old', async (t) => {
+    const { profile, watchdog } = await playedThenDeleted(t, (file) => fs.rmSync(file));
+    profile.save({ 0: nowSeconds() - DAY, 1: nowSeconds() - 2 * DAY, 2: nowSeconds() - 3 * DAY });
+    await sleep(2000);
+    profile.save({ 0: nowSeconds() - DAY, 1: nowSeconds() - 2 * DAY, 2: nowSeconds() - 3 * DAY, 3: nowSeconds() });
     await watchdog.waitForPopups(2);
     await sleep(500);
-    profile.save({ 0: again, 1: nowSeconds() });
-    await watchdog.waitForPopups(3);
-    await sleep(500);
-    assert.deepEqual(watchdog.popups(), ['Name 0', 'Name 0', 'Name 1']);
-  });
-}
-
-test('a deleted save put back from a copy announces nothing old', async (t) => {
-  const { profile, watchdog } = await playedThenDeleted(t, (file) => fs.rmSync(file));
-  profile.save({ 0: nowSeconds() - DAY, 1: nowSeconds() - 2 * DAY, 2: nowSeconds() - 3 * DAY });
-  await sleep(2000);
-  profile.save({ 0: nowSeconds() - DAY, 1: nowSeconds() - 2 * DAY, 2: nowSeconds() - 3 * DAY, 3: nowSeconds() });
-  await watchdog.waitForPopups(2);
-  await sleep(500);
-  assert.deepEqual(watchdog.popups(), ['Name 0', 'Name 3']);
+    assert.deepEqual(watchdog.popups(), ['Name 0', 'Name 3']);
+  }));
+  await Promise.all(cases);
 });
 
 test('a save rewritten at once, or gone with its whole drive, was not removed', async () => {

@@ -13,6 +13,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 
 const { sharedBrowser } = require('../helpers/chromium');
+const { makeTempDir } = require('../helpers/tempDir');
 
 const inContext = sharedBrowser();
 
@@ -49,12 +50,13 @@ function page() {
 </body></html>`;
 }
 
-// The page has to be a real file: the stylesheets and their fonts are relative to app/view.
+// A real file, for the stylesheets and their fonts. Beside app.html, it broke the tests reading that folder.
 async function open(context, viewport) {
   const tab = await context.newPage();
   await tab.setViewport(viewport);
-  const file = path.join(appDir, 'view', `__workspace-${viewport.width}x${viewport.height}.html`);
-  fs.writeFileSync(file, page(), 'utf8');
+  const file = path.join(makeTempDir('aw-workspace-'), 'page.html');
+  const base = require('node:url').pathToFileURL(path.join(appDir, 'view', 'app.html')).href;
+  fs.writeFileSync(file, page().replace('<head>', `<head><base href="${base}">`), 'utf8');
   await tab.goto(require('node:url').pathToFileURL(file).href, { waitUntil: 'load' });
   // Every group open, so the controls are genuinely taller than the pane - which is the only state
   // in which staying visible means anything.
@@ -64,7 +66,6 @@ async function open(context, viewport) {
     tab,
     async close() {
       await tab.close();
-      fs.unlinkSync(file);
     },
   };
 }

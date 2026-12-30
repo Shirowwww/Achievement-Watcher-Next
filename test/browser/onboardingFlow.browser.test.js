@@ -163,13 +163,28 @@ const state = (page) =>
 
 const settle = (page, ms = 120) => new Promise((resolve) => setTimeout(resolve, ms)).then(() => page.evaluate(() => null));
 
+// page.click() aims at where the button was: on a loaded PC it could still be moving with its step.
+async function press(page, selector) {
+  await page.waitForFunction(
+    (target) => {
+      const { x, y } = document.querySelector(target).getBoundingClientRect();
+      const still = window.__lastPlace === `${target} ${x} ${y}`;
+      window.__lastPlace = `${target} ${x} ${y}`;
+      return still;
+    },
+    { timeout: 5000, polling: 'raf' },
+    selector
+  );
+  await page.click(selector);
+}
+
 const inContext = sharedBrowser(['--allow-file-access-from-files']);
 
 const withGuide = (t, fn, world) => inContext(t, async (context) => fn(await openGuide(context, world)));
 
 async function answerBasics(page, { language = 'english', mode = 'simple' } = {}) {
   await page.select('#onboard-language', language);
-  await page.click(`.onboarding-mode-card[data-mode="${mode}"]`);
+  await press(page, `.onboarding-mode-card[data-mode="${mode}"]`);
 }
 
 // The cases mostly wait on the page, each in a context of its own, so they run side by side.
@@ -180,20 +195,20 @@ test('a first run needs a language and an interface before it moves on, and Back
   await withGuide(t, async (page) => {
     assert.deepEqual(await state(page), { step: '0', status: '', next: 'Next', progress: '1 / 6', skipLabel: 'Skip setup', backDisabled: true });
 
-    await page.click('#onboarding-next');
+    await press(page, '#onboarding-next');
     assert.equal((await state(page)).step, '0', 'no language, no step');
     assert.match((await state(page)).status, /language/i);
 
     await page.select('#onboard-language', 'english');
     // The app locale follows at once, or the account cards would keep the previous language.
     await page.waitForFunction(() => window.__calls.some((call) => call[0] === 'locale' && call[1] === 'english'), { timeout: 5000 });
-    await page.click('#onboarding-next');
+    await press(page, '#onboarding-next');
     assert.equal((await state(page)).step, '0', 'a language alone is not enough');
     assert.match((await state(page)).status, /Simple or Advanced/);
 
-    await page.click('.onboarding-mode-card[data-mode="advanced"]');
+    await press(page, '.onboarding-mode-card[data-mode="advanced"]');
     for (let expected = 1; expected <= 5; expected += 1) {
-      await page.click('#onboarding-next');
+      await press(page, '#onboarding-next');
       assert.equal((await state(page)).step, String(expected));
       assert.equal((await state(page)).progress, `${expected + 1} / 6`);
     }
@@ -202,7 +217,7 @@ test('a first run needs a language and an interface before it moves on, and Back
     assert.equal(last.skipLabel, null, 'Finish replaces Skip on the last step');
 
     for (let expected = 4; expected >= 0; expected -= 1) {
-      await page.click('#onboarding-prev');
+      await press(page, '#onboarding-prev');
       assert.equal((await state(page)).step, String(expected));
     }
     assert.equal((await state(page)).backDisabled, true);
@@ -212,21 +227,21 @@ test('a first run needs a language and an interface before it moves on, and Back
 test('Finish saves each choice where Settings reads it, then starts the first scan', async (t) => {
   await withGuide(t, async (page) => {
     await answerBasics(page, { language: 'german', mode: 'simple' });
-    await page.click('#onboarding-next');
+    await press(page, '#onboarding-next');
     await page.$eval('#onboard-username', (input) => {
       input.value = 'Ada';
     });
-    await page.click('#onboarding-next');
-    await page.click('#onboarding-next');
-    await page.click('#onboarding-next');
+    await press(page, '#onboarding-next');
+    await press(page, '#onboarding-next');
+    await press(page, '#onboarding-next');
     await page.select('#onboard-theme', 'steam-blue');
     await page.select('#onboard-notification-mode', 'overlay');
     await page.select('#onboard-notification-preset', 'Deck');
     await page.select('#onboard-playtime', 'false');
     await page.select('#onboard-hidden', 'true');
-    await page.click('#onboarding-next');
+    await press(page, '#onboarding-next');
     assert.equal((await state(page)).step, '5');
-    await page.click('#onboarding-next');
+    await press(page, '#onboarding-next');
     await page.waitForFunction(() => window.__calls.some((call) => call[0] === 'resetUI'), { timeout: 5000 });
 
     const calls = await page.evaluate(() => window.__calls);
@@ -258,7 +273,7 @@ test('folders found after Finish are still saved, and the library reads them', a
       window.app.onStart = () => window.__calls.push(['onStart']);
     });
     await answerBasics(page);
-    for (let step = 0; step < 6; step += 1) await page.click('#onboarding-next');
+    for (let step = 0; step < 6; step += 1) await press(page, '#onboarding-next');
     await page.waitForFunction(() => window.__calls.some((call) => call[0] === 'resetUI'), { timeout: 5000 });
     await page.evaluate(() => {
       window.__calls.length = 0;
@@ -290,7 +305,7 @@ test('a theme picked in a reopened guide replaces a custom one at once, and the 
 
 test('Skip works from any step of a first run and saves only what was answered', async (t) => {
   await withGuide(t, async (page) => {
-    await page.click('#onboarding-skip');
+    await press(page, '#onboarding-skip');
     await page.waitForFunction(() => window.__calls.some((call) => call[0] === 'resetUI'), { timeout: 5000 });
     const calls = await page.evaluate(() => window.__calls);
     const saved = calls.find((call) => call[0] === 'settings.save')[1];
@@ -305,8 +320,8 @@ test('Skip works from any step of a first run and saves only what was answered',
 test('Skip after the answers keeps them, and the corner button does the same', async (t) => {
   await withGuide(t, async (page) => {
     await answerBasics(page, { language: 'french', mode: 'advanced' });
-    await page.click('#onboarding-next');
-    await page.click('#onboarding-close');
+    await press(page, '#onboarding-next');
+    await press(page, '#onboarding-close');
     await page.waitForFunction(() => window.__calls.some((call) => call[0] === 'resetUI'), { timeout: 5000 });
     const saved = (await page.evaluate(() => window.__calls)).find((call) => call[0] === 'settings.save')[1];
     assert.equal(saved.general.interfaceMode, 'advanced');
@@ -317,8 +332,8 @@ test('Skip after the answers keeps them, and the corner button does the same', a
 test('the guide reports what it found: launchers by their own files, folders by scanning them', async (t) => {
   await withGuide(t, async (page) => {
     await answerBasics(page);
-    await page.click('#onboarding-next');
-    await page.click('#onboarding-next');
+    await press(page, '#onboarding-next');
+    await press(page, '#onboarding-next');
     // The launchers are counted first, the save folders join once scanned: 7 is the finished report.
     await page.waitForFunction(() => $('#onboard-detect-total').text() === 'Games found: 7', { timeout: 8000 });
     const found = await page.evaluate(() => ({
@@ -346,7 +361,7 @@ test('the guide reports what it found: launchers by their own files, folders by 
 test('the last step lists the choices and each Change returns to its step', async (t) => {
   await withGuide(t, async (page) => {
     await answerBasics(page, { language: 'french', mode: 'simple' });
-    for (let i = 0; i < 5; i += 1) await page.click('#onboarding-next');
+    for (let i = 0; i < 5; i += 1) await press(page, '#onboarding-next');
     await page.waitForFunction(() => $('#onboard-recap li').length === 4, { timeout: 5000 });
     const rows = await page.evaluate(() =>
       $('#onboard-recap li')
@@ -372,22 +387,22 @@ test('Simple keeps the search, the accounts and the look, each fold one link awa
     // Rendered at all: a control inside a hidden label keeps its own display value.
     const shown = (selector) => page.$eval(selector, (el) => el.getClientRects().length > 0);
     await answerBasics(page, { language: 'english', mode: 'simple' });
-    await page.click('#onboarding-next');
-    await page.click('#onboarding-next');
+    await press(page, '#onboarding-next');
+    await press(page, '#onboarding-next');
     assert.equal(await shown('#onboard-smart-find'), true);
     assert.equal(await shown('#onboard-add-save-dir'), false, 'the manual pickers wait behind the link');
     assert.equal(await shown('.onboarding-lists'), false);
-    await page.click('#onboard-add-folder-more');
+    await press(page, '#onboard-add-folder-more');
     assert.equal(await shown('#onboard-add-save-dir'), true);
     assert.equal(await shown('.onboarding-lists'), true);
     assert.equal(await shown('#onboard-add-folder-more'), false);
 
-    await page.click('#onboarding-next');
+    await press(page, '#onboarding-next');
     assert.equal(await shown('#onboard-sources-details'), false, 'Simple shows the accounts alone');
     assert.equal(await shown('[data-account="psn"]'), true);
     assert.equal(await shown('[data-account="ra"]'), true);
 
-    await page.click('#onboarding-next');
+    await press(page, '#onboarding-next');
     assert.equal(await shown('#onboard-more-details'), false);
     assert.equal(await shown('#onboard-notification-mode'), false);
     assert.equal(await shown('#onboard-notification-test'), true, 'the test stays: it is an action, not an option');
@@ -432,7 +447,7 @@ test('keyboard: arrows move the interface choice, Enter in the name moves on, Ta
     await page.keyboard.press('ArrowLeft');
     assert.equal(await page.evaluate(() => $('.onboarding-mode-card[aria-checked="true"]').data('mode')), 'simple');
 
-    await page.click('#onboarding-next');
+    await press(page, '#onboarding-next');
     await page.focus('#onboard-username');
     await page.keyboard.press('Enter');
     assert.equal((await state(page)).step, '2');
@@ -453,10 +468,10 @@ test('keyboard: arrows move the interface choice, Enter in the name moves on, Ta
 test('the notification test button previews the preset picked here, not the saved one', async (t) => {
   await withGuide(t, async (page) => {
     await answerBasics(page);
-    for (let i = 0; i < 4; i += 1) await page.click('#onboarding-next');
+    for (let i = 0; i < 4; i += 1) await press(page, '#onboarding-next');
     await page.select('#onboard-notification-preset', 'Deck');
     await page.select('#onboard-notification-mode', 'overlay');
-    await page.click('#onboard-notification-test');
+    await press(page, '#onboard-notification-test');
     const call = (await page.evaluate(() => window.__calls)).find((entry) => entry[0] === 'notificationTest');
     assert.deepEqual(call, ['notificationTest', 'overlay', 'Deck']);
   });
@@ -472,7 +487,7 @@ test('every step fits the window or scrolls inside its own panel, never past the
         return { insideBox: active.bottom <= box.bottom + 1 && active.right <= box.right + 1, boxInsideWindow: box.bottom <= innerHeight && box.right <= innerWidth };
       });
       assert.deepEqual(fit, { insideBox: true, boxInsideWindow: true }, `step ${i}`);
-      if (i < 5) await page.click('#onboarding-next');
+      if (i < 5) await press(page, '#onboarding-next');
     }
   });
 });

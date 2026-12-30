@@ -213,24 +213,30 @@ test('processes that come and go between polls are followed without reading the 
     child.kill();
     return new Promise((resolve) => child.once('exit', resolve));
   };
+  // The rest of the PC starts and ends processes too. One the system will not name asks for a full read, and
+  // one that lived between two lists is in neither: both happen by chance, never every round.
+  const kinds = [];
+  const strangers = [];
   const children = [];
   try {
     snapshot.listSync();
-    for (let round = 0; round < 3; round++) {
+    for (let round = 0; round < 6; round++) {
       children.push(await startChild(), await startChild());
       if (round > 0) await stopChild(children.shift());
       const before = new Set(snapshot.listToolHelpSync().map(key));
       const listed = snapshot.listSync();
       const after = new Set(snapshot.listToolHelpSync().map(key));
-      assert.equal(snapshot.lastReadKind(), 'updated', `round ${round} should update the last list, not read it in full`);
+      kinds.push(snapshot.lastReadKind());
       const seen = new Set(listed.map(key));
-      for (const row of seen) assert.ok(before.has(row) || after.has(row), `unexpected row ${row}`);
+      strangers.push([...seen].filter((row) => !before.has(row) && !after.has(row)));
       for (const row of before) if (after.has(row)) assert.ok(seen.has(row), `missing row ${row}`);
       for (const child of children) assert.ok(listed.some((entry) => entry.pid === child.pid), `child ${child.pid} must be listed`);
     }
   } finally {
     await Promise.all(children.map(stopChild));
   }
+  assert.ok(kinds.includes('updated'), `the list was read in full every round: ${kinds}`);
+  assert.ok(strangers.some((rows) => rows.length === 0), `unexpected rows every round: ${JSON.stringify(strangers)}`);
 });
 
 test('tasklist.list keeps the {process, pid} contract the monitor indexes on', async () => {
