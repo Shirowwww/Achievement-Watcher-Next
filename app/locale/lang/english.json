@@ -1449,6 +1449,7 @@
               "preset": "Base card",
               "scale": "Size",
               "awwidth": "Width",
+              "awheight": "Height",
               "roundness": "Roundness",
               "opacity": "Opacity",
               "displaytime": "Time on screen",

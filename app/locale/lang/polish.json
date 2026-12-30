@@ -1449,6 +1449,7 @@
               "preset": "Karta bazowa",
               "scale": "Rozmiar",
               "awwidth": "Szerokość",
+              "awheight": "Wysokość",
               "roundness": "Zaokrąglenie",
               "opacity": "Krycie",
               "displaytime": "Czas na ekranie",

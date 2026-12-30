@@ -118,7 +118,7 @@
 
   /*
     Applies a runtime to the card just drawn. `runtime` is the theme's cleaned block; `opts`:
-    { type, platinum, pos, url, width }. Resolves once the card may play: fonts are in, the plate fitted.
+    { type, platinum, pos, url, stretch }. Resolves once the card may play: fonts are in, the plate fitted.
   */
   function apply(runtime, opts) {
     reset();
@@ -127,10 +127,10 @@
     var html = document.documentElement;
     body.setAttribute('data-san-custom-runtime', runtime.adapter || 'css');
     var dims = runtime.dimensions;
-    var widened = Number(opts.width) || 1;
+    var stretch = opts.stretch || { width: 1, height: 1 };
     if (dims) {
-      html.style.setProperty('--notifywidth', Math.round(dims.width * widened) + 'px');
-      html.style.setProperty('--notifyheight', dims.height + 'px');
+      html.style.setProperty('--notifywidth', Math.round(dims.width * stretch.width) + 'px');
+      html.style.setProperty('--notifyheight', Math.round(dims.height * stretch.height) + 'px');
       html.style.setProperty('--sanvw', (dims.width + SAN_ROOM) / 100 + 'px');
       html.style.setProperty('--sanvh', (dims.height + SAN_ROOM) / 100 + 'px');
     }
@@ -173,7 +173,7 @@
     });
     return Promise.race([fontsReady, timeout]).then(function () {
       if (signal.aborted) return;
-      fitPlate(dims || { width: 420, height: 50, offset: 20 }, opts.platinum, widened);
+      fitPlate(dims || { width: 420, height: 50, offset: 20 }, opts.platinum, stretch.width);
       var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.id = 'san-xbox-tint-svg';
       svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';

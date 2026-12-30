@@ -1449,6 +1449,7 @@
               "preset": "Basiskaart",
               "scale": "Grootte",
               "awwidth": "Breedte",
+              "awheight": "Hoogte",
               "roundness": "Afronding",
               "opacity": "Dekking",
               "displaytime": "Tijd op het scherm",

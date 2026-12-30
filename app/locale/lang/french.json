@@ -1449,6 +1449,7 @@
               "preset": "Carte de base",
               "scale": "Taille",
               "awwidth": "Largeur",
+              "awheight": "Hauteur",
               "roundness": "Arrondi",
               "opacity": "Opacité",
               "displaytime": "Durée d’affichage",

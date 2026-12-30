@@ -1449,6 +1449,7 @@
               "preset": "Základná karta",
               "scale": "Veľkosť",
               "awwidth": "Šírka",
+              "awheight": "Výška",
               "roundness": "Zaoblenie",
               "opacity": "Priehľadnosť",
               "displaytime": "Čas zobrazenia",

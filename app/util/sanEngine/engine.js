@@ -99,12 +99,13 @@
     return Math.min(1000, Math.max(10, num(customisation && customisation.scale, 100))) / 100;
   }
 
-  // AW Next's own setting: the card's width as a percentage of the theme's own.
-  const CARD_WIDTH = { min: 70, max: 200 };
+  // AW Next's own settings: the card's width and height as percentages of the theme's own.
+  const CARD_STRETCH = { min: 70, max: 200 };
   // What SAN's window has beyond the card, both sides together, in pixels.
   const SAN_ROOM = 50;
-  function widthOf(customisation) {
-    return Math.min(CARD_WIDTH.max, Math.max(CARD_WIDTH.min, num(customisation && customisation.awwidth, 100))) / 100;
+  function stretchOf(customisation) {
+    const factor = (value) => Math.min(CARD_STRETCH.max, Math.max(CARD_STRETCH.min, num(value, 100))) / 100;
+    return { width: factor(customisation && customisation.awwidth), height: factor(customisation && customisation.awheight) };
   }
 
   // SAN's own defaults for its two rarity cut-offs, in percent.
@@ -636,11 +637,15 @@
       height: attr('height', spec.height),
       offset: attr('offset', spec.offset != null ? spec.offset : 20),
     };
-    // The texts and pictures are sized from the card's own width: they keep their size as it changes.
-    const widened = widthOf(c);
-    if (widened !== 1) {
+    // The texts are sized from the card's own dimensions: they keep their size as it changes.
+    const stretch = stretchOf(c);
+    if (stretch.width !== 1) {
       html.style.setProperty('--sanvw', (dims.width + SAN_ROOM) / 100 + 'px');
-      dims.width = Math.round(dims.width * widened);
+      dims.width = Math.round(dims.width * stretch.width);
+    }
+    if (stretch.height !== 1) {
+      html.style.setProperty('--sanvh', (dims.height + SAN_ROOM) / 100 + 'px');
+      dims.height = Math.round(dims.height * stretch.height);
     }
     html.style.setProperty('--notifywidth', dims.width + 'px');
     html.style.setProperty('--notifyheight', dims.height + 'px');
@@ -787,8 +792,8 @@
     layoutOf: layoutOf,
     layoutSpec: layoutSpec,
     scaleOf: scaleOf,
-    widthOf: widthOf,
-    CARD_WIDTH: CARD_WIDTH,
+    stretchOf: stretchOf,
+    CARD_STRETCH: CARD_STRETCH,
     notifyType: notifyType,
     stateOf: stateOf,
     tierOf: tierOf,

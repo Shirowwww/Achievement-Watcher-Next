@@ -1449,6 +1449,7 @@
               "preset": "Kartu dasar",
               "scale": "Ukuran",
               "awwidth": "Lebar",
+              "awheight": "Tinggi",
               "roundness": "Kebulatan",
               "opacity": "Opasitas",
               "displaytime": "Waktu tampil",

@@ -1449,6 +1449,7 @@
               "preset": "Temel kart",
               "scale": "Boyut",
               "awwidth": "Genişlik",
+              "awheight": "Yükseklik",
               "roundness": "Yuvarlaklık",
               "opacity": "Opaklık",
               "displaytime": "Ekranda kalma süresi",

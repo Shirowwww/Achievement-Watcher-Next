@@ -248,6 +248,8 @@ test('the window holds the runtime card and its paint room at the theme scale', 
   assert.deepEqual(sanEngine.windowSize({ types: { main: { ...look, preset: 'ps5' } }, sanRuntime: runtime }), { width: 450, height: 75 });
   // (420 x 1.2 + 2 x 80) x 1.5.
   assert.deepEqual(sanEngine.windowSize({ types: { main: { ...look, awwidth: 120 } }, sanRuntime: runtime }), { width: 996, height: 315 });
+  // (50 x 1.2 + 2 x 80) x 1.5.
+  assert.deepEqual(sanEngine.windowSize({ types: { main: { ...look, awheight: 120 } }, sanRuntime: runtime }), { width: 870, height: 330 });
 });
 
 test('the Xbox Series X runtime prints a rare rate as " - 12.3%"', () => {

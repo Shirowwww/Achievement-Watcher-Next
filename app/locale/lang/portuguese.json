@@ -1449,6 +1449,7 @@
               "preset": "Cartão base",
               "scale": "Tamanho",
               "awwidth": "Largura",
+              "awheight": "Altura",
               "roundness": "Arredondamento",
               "opacity": "Opacidade",
               "displaytime": "Tempo no ecrã",

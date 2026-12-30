@@ -1449,6 +1449,7 @@
               "preset": "Scheda di base",
               "scale": "Dimensione",
               "awwidth": "Larghezza",
+              "awheight": "Altezza",
               "roundness": "Arrotondamento",
               "opacity": "Opacità",
               "displaytime": "Tempo sullo schermo",

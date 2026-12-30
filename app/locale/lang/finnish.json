@@ -1449,6 +1449,7 @@
               "preset": "Pohjakortti",
               "scale": "Koko",
               "awwidth": "Leveys",
+              "awheight": "Korkeus",
               "roundness": "Pyöreys",
               "opacity": "Läpinäkyvyys",
               "displaytime": "Näkyvissä oloaika",

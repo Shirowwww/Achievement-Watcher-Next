@@ -1449,6 +1449,7 @@
               "preset": "Alapkártya",
               "scale": "Méret",
               "awwidth": "Szélesség",
+              "awheight": "Magasság",
               "roundness": "Lekerekítés",
               "opacity": "Átlátszatlanság",
               "displaytime": "Megjelenítési idő",

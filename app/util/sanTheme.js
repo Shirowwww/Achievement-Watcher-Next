@@ -7,7 +7,7 @@
 */
 
 const path = require('path');
-const { LAYOUT_IDS, PART_ELEMENTS, FONT_FILE_PREFIX, CARD_WIDTH } = require('./sanEngine/engine.js');
+const { LAYOUT_IDS, PART_ELEMENTS, FONT_FILE_PREFIX, CARD_STRETCH } = require('./sanEngine/engine.js');
 const { FONT_NAME_RE } = require('./presetSchema.js');
 
 // The id a card brought by a theme package may have: it names a file and a CSS selector.
@@ -174,7 +174,8 @@ const SAN_FIELDS = {
 const FONT_WEIGHTS = ['300', '400', '500', '600', '700', '800', '900'];
 const AW_FIELDS = {
   awparts: { kind: 'parts' },
-  awwidth: num(CARD_WIDTH.min, CARD_WIDTH.max),
+  awwidth: num(CARD_STRETCH.min, CARD_STRETCH.max),
+  awheight: num(CARD_STRETCH.min, CARD_STRETCH.max),
   awown: { kind: 'own' },
   ...Object.fromEntries(TEXT_ELEMENTS.flatMap((line) => [[`${line}awfont`, { kind: 'font' }], [`${line}awweight`, oneOf('', ...FONT_WEIGHTS)]])),
 };

@@ -1449,6 +1449,7 @@
               "preset": "ベースカード",
               "scale": "サイズ",
               "awwidth": "幅",
+              "awheight": "高さ",
               "roundness": "角の丸さ",
               "opacity": "不透明度",
               "displaytime": "表示時間",

@@ -1449,6 +1449,7 @@
               "preset": "Basiskort",
               "scale": "Størrelse",
               "awwidth": "Bredde",
+              "awheight": "Høyde",
               "roundness": "Avrunding",
               "opacity": "Dekkevne",
               "displaytime": "Tid på skjermen",

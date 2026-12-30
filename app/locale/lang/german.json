@@ -1449,6 +1449,7 @@
               "preset": "Basiskarte",
               "scale": "Größe",
               "awwidth": "Breite",
+              "awheight": "Höhe",
               "roundness": "Rundung",
               "opacity": "Deckkraft",
               "displaytime": "Anzeigedauer",
