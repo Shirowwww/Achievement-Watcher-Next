@@ -43,21 +43,13 @@ function platformChoiceOf(game, override) {
   const picked = normalizePlatformChoice(override);
   if (picked) return picked;
   if (game && game.manual && MANUAL_CONSOLES.has(game.system)) return game.system;
+  // Whatever RecompLauncher installed, whichever source reads its achievements.
+  if (game && (game.recompLauncher || String(game.source || '').toLowerCase() === sourceIdentity.SOURCE_LABEL.RECOMP_LAUNCHER)) return 'recomplauncher';
   // A known port (parser/knownPorts.js) names the console its game came from.
   const portFamily = game && game.knownPort ? sourceIdentity.portConsoleFamily(game.platform) : '';
   if (MANUAL_CONSOLES.has(portFamily)) return portFamily;
   // No source names a store, but the files on the disk are GOG's (gogUniverseLan.isGogCopy).
   return game && game.gogCopy && !game.system ? 'gog' : '';
-}
-
-/*
-  The logo that replaces the one of the game's source, '' to keep it: the platform picked by hand, else
-  RecompLauncher's for whatever it installed, else the console or the store platformChoiceOf names.
-*/
-function platformLogoOf(game, override) {
-  const byHand = normalizePlatformChoice(override) || (game && game.manual && MANUAL_CONSOLES.has(game.system) ? game.system : '');
-  const fromLauncher = game && (game.recompLauncher || String(game.source || '').toLowerCase() === sourceIdentity.SOURCE_LABEL.RECOMP_LAUNCHER);
-  return platformImgOf(byHand || (fromLauncher ? 'recomplauncher' : platformChoiceOf(game, '')));
 }
 
 // Not store names: labels the app translates, in the user's language.
@@ -95,4 +87,4 @@ function groupOf(key, localeText) {
 
 const platformImgOf = (key) => (PLATFORMS[key] ? PLATFORMS[key].img : '');
 
-module.exports = { MANUAL_CONSOLES, PLATFORM_CHOICES, isPlatformChoice, normalizePlatformChoice, platformChoiceOf, platformGroupOf, platformImgOf, platformLogoOf };
+module.exports = { MANUAL_CONSOLES, PLATFORM_CHOICES, isPlatformChoice, normalizePlatformChoice, platformChoiceOf, platformGroupOf, platformImgOf };

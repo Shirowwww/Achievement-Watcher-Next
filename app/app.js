@@ -3851,7 +3851,7 @@ function reloadPlatformOverrides() {
 function platformOverrideFor(appid) {
   return (appid != null && platformOverrides[String(appid)]) || null;
 }
-// The picked platform, else the console a game added by hand was given: '' keeps the detected one.
+// The picked platform, else the console a game added by hand was given or RecompLauncher: '' keeps the detected one.
 function platformChoiceFor(game) {
   return platformGroups.platformChoiceOf(game, platformOverrideFor(game && game.appid));
 }
@@ -4512,8 +4512,8 @@ function purchasedPlatformFor(game) {
 // where the achievements come from (or that there are none), and `kind` keeps driving everything else.
 function sourcePresentationFor(game) {
   const detected = detectedSourcePresentationFor(game);
-  const logo = platformGroups.platformLogoOf(game, platformOverrideFor(game && game.appid));
-  return logo ? { ...detected, img: getSourceImg(logo) } : detected;
+  const choice = platformChoiceFor(game);
+  return choice ? { ...detected, img: getSourceImg(platformGroups.platformImgOf(choice)) } : detected;
 }
 
 function detectedSourcePresentationFor(game) {
@@ -4588,7 +4588,7 @@ function detectedSourcePresentationFor(game) {
     case 'ea':
       return { img: getSourceImg('ea'), label: t('ea-app-achievements', 'EA app achievements', 'Succès EA app'), kind };
     case 'pcport': {
-      // A port wears its console's logo (RecompLauncher's own: platformLogoOf); the tooltip names the console.
+      // A port wears its console's logo (RecompLauncher's own: platformChoiceOf); the tooltip names the console.
       const consoleName = String((game && game.console) || '').trim();
       const fromLauncher = String(source || '').toLowerCase() === sourceIdentity.SOURCE_LABEL.RECOMP_LAUNCHER;
       const label = fromLauncher

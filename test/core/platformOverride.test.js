@@ -10,7 +10,7 @@ const { makeTempDir } = require('../helpers/tempDir');
 
 const appDir = path.join(__dirname, '..', '..', 'app');
 const store = require(path.join(appDir, 'util', 'platformOverrideStore.js'));
-const { PLATFORM_CHOICES, platformChoiceOf, platformGroupOf, platformLogoOf } = require(path.join(appDir, 'util', 'platformGroups.js'));
+const { PLATFORM_CHOICES, platformChoiceOf, platformGroupOf, platformImgOf } = require(path.join(appDir, 'util', 'platformGroups.js'));
 const { matchesFilters } = require(path.join(appDir, 'util', 'libraryFilter.js'));
 const { classify } = require(path.join(appDir, 'util', 'profileInventory.js'));
 
@@ -22,7 +22,8 @@ function freshStore() {
 }
 
 // The tile's group as app.js computes it: the badge kind and source, then the stored pick.
-const groupOf = (game, kind) => platformGroupOf(kind, game.source, { override: store.readAll()[String(game.appid)] });
+const groupOf = (game, kind) => platformGroupOf(kind, game.source, { override: platformChoiceOf(game, store.readAll()[String(game.appid)]) });
+const logoOf = (game, override) => platformImgOf(platformChoiceOf(game, override));
 
 // A Zelda recomp as RecompLauncher reports it, built anew as every scan does.
 const scannedRecomp = () => ({ appid: 'recomp-zelda64', name: 'Zelda 64', source: 'RecompLauncher', console: 'Nintendo 64', achievement: { total: 0, unlocked: 0, list: [] } });
@@ -46,7 +47,7 @@ test('a GOG copy no source names is a GOG game, until another platform is picked
   assert.equal(platformChoiceOf({ ...game, gogCopy: undefined }, null), '');
 });
 
-test('whatever RecompLauncher installed wears its logo, until another platform is picked', () => {
+test('whatever RecompLauncher installed wears its logo and sits in its group, until another platform is picked', () => {
   const games = [
     scannedRecomp(),
     { source: 'PS4 Recomp', recompLauncher: true },
@@ -54,14 +55,15 @@ test('whatever RecompLauncher installed wears its logo, until another platform i
     { source: 'Manual', manual: true, recompLauncher: true },
   ];
   for (const game of games) {
-    assert.equal(platformLogoOf(game, null), 'RecompLauncher', game.source);
-    assert.equal(platformLogoOf(game, 'playstation'), 'RPCS3 Emulator', game.source);
+    assert.equal(logoOf(game, null), 'RecompLauncher', game.source);
+    assert.equal(platformGroupOf('empty', game.source, { override: platformChoiceOf(game, null) }).key, 'recomplauncher', game.source);
+    assert.equal(logoOf(game, 'playstation'), 'RPCS3 Emulator', game.source);
   }
-  assert.equal(platformLogoOf({ source: 'Manual', manual: true, system: 'nintendo', recompLauncher: true }, null), 'pcport.svg', 'the console set by hand');
-  assert.equal(platformLogoOf({ source: 'Unconfigured', knownPort: 'dkb', platform: 'Nintendo Switch' }, null), 'pcport.svg');
-  assert.equal(platformLogoOf({ source: 'PS4 Recomp' }, null), '', 'its source keeps its own logo');
-  assert.equal(platformLogoOf({ source: 'PC Port' }, 'recomplauncher'), 'RecompLauncher', 'picked by hand');
-  assert.equal(platformGroupOf('playstation', 'PS4 Recomp', { override: platformChoiceOf(games[1], null) }).key, 'recomp', 'the filter keeps its group');
+  assert.equal(logoOf({ source: 'Manual', manual: true, system: 'nintendo', recompLauncher: true }, null), 'pcport.svg', 'the console set by hand');
+  assert.equal(logoOf({ source: 'Unconfigured', knownPort: 'dkb', platform: 'Nintendo Switch' }, null), 'pcport.svg');
+  assert.equal(logoOf({ source: 'PS4 Recomp' }, null), '', 'its source keeps its own logo');
+  assert.equal(logoOf({ source: 'PC Port' }, 'recomplauncher'), 'RecompLauncher', 'picked by hand');
+  assert.equal(groupOf({ source: 'PS4 Recomp' }, 'playstation').key, 'recomp', 'a port installed another way stays with the ports');
 });
 
 test('Nintendo and Other are translated like the manual add dialog', () => {
@@ -109,13 +111,13 @@ test('a Nintendo Switch pick saved by an earlier build reads as Nintendo', () =>
 test('a picked platform moves the game to that group and into its filter', () => {
   freshStore();
   const game = scannedRecomp();
-  assert.equal(groupOf(game, 'empty').key, 'recomp');
+  assert.equal(groupOf(game, 'empty').key, 'recomplauncher');
 
   store.set(game.appid, 'nintendo');
   const platformOf = (candidate) => groupOf(candidate, 'empty').key;
   assert.equal(groupOf(game, 'empty').img, 'pcport.svg');
   assert.equal(matchesFilters(game, { platform: 'nintendo', platformOf }), true);
-  assert.equal(matchesFilters(game, { platform: 'recomp', platformOf }), false);
+  assert.equal(matchesFilters(game, { platform: 'recomplauncher', platformOf }), false);
 });
 
 test('the pick survives a library reload and a rescan, keyed by appid', () => {
@@ -136,7 +138,7 @@ test('Automatic removes the pick and the detected platform comes back', () => {
   assert.equal(store.remove('recomp-zelda64'), true);
   assert.equal(store.remove('recomp-zelda64'), false);
   assert.equal(store.get('recomp-zelda64'), null);
-  assert.equal(groupOf(scannedRecomp(), 'empty').key, 'recomp');
+  assert.equal(groupOf(scannedRecomp(), 'empty').key, 'recomplauncher');
   assert.equal(store.get('480'), 'steam', 'other games keep their pick');
 });
 
