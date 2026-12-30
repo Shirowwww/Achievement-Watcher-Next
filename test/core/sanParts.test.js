@@ -16,18 +16,18 @@ const engine = require(path.join(appRoot, 'util', 'sanEngine', 'engine.js'));
 
 const LAYOUTS = path.join(appRoot, 'util', 'sanEngine', 'layouts');
 
-test('a look keeps the elements moved or hidden, capped, and nothing else', () => {
+test('a look keeps the elements moved or hidden, to a tenth of a pixel, capped, and nothing else', () => {
   const { customisation, report } = sanTheme.cleanCustomisation({
     awparts: {
-      title: { x: 12.4, y: -9000, hidden: 'yes' },
+      title: { x: 12.44, y: -9000, hidden: 'yes' },
       icon: { hidden: true },
-      desc: { x: 0, y: 0, hidden: false },
-      decoration: { x: 4, y: -7 },
+      desc: { x: 0, y: 0.04, hidden: false },
+      decoration: { x: 4, y: -7.5 },
       bg: { x: 5 },
       __proto__: { x: 1 },
     },
   });
-  assert.deepEqual(customisation.awparts, { title: { x: 12, y: -600 }, icon: { hidden: true }, decoration: { x: 4, y: -7 } });
+  assert.deepEqual(customisation.awparts, { title: { x: 12.4, y: -600 }, icon: { hidden: true }, decoration: { x: 4, y: -7.5 } });
   assert.deepEqual(report.unknown, [], 'an AW Next setting is no unknown SAN one');
   assert.equal(sanTheme.cleanCustomisation({ awparts: 'move it' }).customisation.awparts, undefined);
 });

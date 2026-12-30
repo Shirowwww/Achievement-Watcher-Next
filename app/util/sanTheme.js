@@ -186,6 +186,9 @@ const OWN_KEYS = [
 const SAN_MOVABLE = Object.keys(PART_ELEMENTS);
 const PART_SHIFT = { min: -600, max: 600 };
 
+// To a tenth of a pixel, as the free layout editor: a scaled screen has positions between whole ones.
+const partShift = (value) => Math.round((cleanNumber(value, PART_SHIFT) || 0) * 10) / 10;
+
 function cleanParts(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const out = {};
@@ -194,7 +197,7 @@ function cleanParts(value) {
     if (!raw || typeof raw !== 'object') continue;
     const place = {};
     for (const axis of ['x', 'y']) {
-      const shift = Math.round(cleanNumber(raw[axis], PART_SHIFT) || 0);
+      const shift = partShift(raw[axis]);
       if (shift) place[axis] = shift;
     }
     if (raw.hidden === true) place.hidden = true;
@@ -406,6 +409,7 @@ module.exports = {
   SAN_INTERNAL,
   SAN_MOVABLE,
   PART_SHIFT,
+  partShift,
   CUSTOM_CARD_RE,
   cleanCustomisation,
   baseName,

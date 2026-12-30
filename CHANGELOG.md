@@ -178,6 +178,8 @@ renamed in 3.9.0 and the history is kept under one file.
   still offered a Normal look that no unlock ever showed, so its changes seemed lost in Preview. It now starts
   on Bronze.
 - **A game's own test notifications have Bronze, Silver and Gold too**, like the ones in Settings.
+- **Finer placement in an imported SAN theme.** An icon or a text moves by tenths of a pixel, so it can sit
+  exactly in the middle on a theme or a screen that is scaled up.
 - **Several controllers connected at once.** With the input on Auto, AW Next stayed on the first controller it
   saw, so the shortcuts did nothing on the others. It now follows the one you press a button on.
 - **The controller, popups and clips no longer pause after a start or a saved setting.** With a big library or a

@@ -8,7 +8,7 @@
 */
 
 const { layoutOf } = require('../util/sanEngine/engine.js');
-const { SAN_MOVABLE: MOVABLE, PART_SHIFT } = require('../util/sanTheme.js');
+const { SAN_MOVABLE: MOVABLE, PART_SHIFT, partShift } = require('../util/sanTheme.js');
 const { el } = require('./domEl.js');
 const { interpolate } = require('../locale/t.js');
 
@@ -528,7 +528,6 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
   let dragBase = null;
   const placesOf = () => (look && look.values[type] && look.values[type].awparts) || {};
   const movable = (part) => MOVABLE.includes(part) && Boolean(look && view && !view.from && look.values[type]);
-  const shiftOf = (value) => Math.max(-SHIFT_MAX, Math.min(SHIFT_MAX, Math.round(Number(value) || 0)));
 
   // `patch` null puts the element back; a field at its default is left out of the look.
   function setPlace(part, patch, now, hold = false) {
@@ -551,9 +550,9 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
       const field = el('label', 'pd-field');
       field.appendChild(el('span', '', `${label('offset')} ${axis.toUpperCase()}`));
       const input = el('input');
-      Object.assign(input, { type: 'number', min: String(-SHIFT_MAX), max: String(SHIFT_MAX), step: '1', value: String(place[axis] || 0) });
+      Object.assign(input, { type: 'number', min: String(-SHIFT_MAX), max: String(SHIFT_MAX), step: '0.5', value: String(place[axis] || 0) });
       input.id = `pd-sl-place-${axis}`;
-      input.addEventListener('input', () => setPlace(part, { [axis]: shiftOf(input.value) }));
+      input.addEventListener('input', () => setPlace(part, { [axis]: partShift(input.value) }));
       field.appendChild(input);
       fields.appendChild(field);
     }
@@ -605,7 +604,7 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
     if (!movable(part)) return;
     if (placing !== part) showPlace(part);
     if (!dragBase || dragBase.part !== part) dragBase = { part, x: placesOf()[part]?.x || 0, y: placesOf()[part]?.y || 0 };
-    setPlace(part, { x: shiftOf(dragBase.x + dx), y: shiftOf(dragBase.y + dy) }, done, !done);
+    setPlace(part, { x: partShift(dragBase.x + dx), y: partShift(dragBase.y + dy) }, done, !done);
     if (done) dragBase = null;
   }
 

@@ -19,7 +19,7 @@ function page() {
   const domEl = load(${JSON.stringify(read('ui/domEl.js')).replace(/</g, '\\u003c')}, {});
   const { createSanLookPanel } = load(${JSON.stringify(read('ui/sanLookPanel.js')).replace(/</g, '\\u003c')}, {
     '../util/sanEngine/engine.js': { layoutOf: () => 'default' },
-    '../util/sanTheme.js': { SAN_MOVABLE: [], PART_SHIFT: { max: 600 } },
+    '../util/sanTheme.js': { SAN_MOVABLE: [], PART_SHIFT: { max: 600 }, partShift: Number },
     './domEl.js': domEl,
     '../locale/t.js': { interpolate: (text) => text },
   });
