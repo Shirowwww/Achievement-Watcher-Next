@@ -880,11 +880,13 @@ const consoleFtp = () => require(path.join(__dirname, '../parser/psnConsoleFtp.j
 const consolesFile = () => path.join(userData, 'cfg', 'psnConsoles.json');
 
 // The console last imported from, per kind ('ps3', 'ps4'): what a game's own update connects to.
-function savedConsoles() {
+// `strict` throws when the file is held by another program, so a save does not take it for empty.
+function savedConsoles({ strict = false } = {}) {
   try {
-    const saved = JSON.parse(require('fs').readFileSync(consolesFile(), 'utf8'));
+    const saved = JSON.parse(require(path.join(__dirname, '../util/replaceFile.js')).readFileRetrySync(consolesFile(), 'utf8'));
     return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
-  } catch {
+  } catch (err) {
+    if (strict && err.code && err.code !== 'ENOENT') throw err;
     return {};
   }
 }
@@ -892,7 +894,7 @@ function savedConsoles() {
 // The import itself succeeded: a console address that cannot be saved only costs the next update.
 function saveConsole(kind, entry) {
   try {
-    require(path.join(__dirname, '../util/replaceFile.js')).writeFileAtomicSync(consolesFile(), JSON.stringify({ ...savedConsoles(), [kind]: entry }, null, 2));
+    require(path.join(__dirname, '../util/replaceFile.js')).writeFileAtomicSync(consolesFile(), JSON.stringify({ ...savedConsoles({ strict: true }), [kind]: entry }, null, 2));
   } catch (err) {
     debug.log(`[psn-ftp] console address not saved: ${errorCode(err)}`);
   }

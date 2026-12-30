@@ -10,6 +10,7 @@ const appUtil = path.join(__dirname, '..', '..', 'app', 'util');
 const schedule = require(path.join(appUtil, 'backupSchedule.js'));
 const { createAutoProfileBackup, STATE_FILE } = require(path.join(appUtil, 'autoProfileBackup.js'));
 const inventory = require(path.join(appUtil, 'profileInventory.js'));
+const { whileDiskFull } = require('../helpers/failingFile');
 
 const local = (y, m, d, h = 0, min = 0) => new Date(y, m - 1, d, h, min).getTime();
 
@@ -219,4 +220,11 @@ test('a backup made while the PC clock was ahead does not stop the schedule unti
   assert.equal(await h.runner.tick(), null, 'once for the slot, not at every tick');
   h.clock.now = local(2026, 12, 12, 12);
   assert.equal((await h.runner.tick()).ok, true);
+});
+
+test('a schedule that cannot be saved says so instead of failing in silence', () => {
+  const h = harness({ at: local(2026, 12, 13, 10) });
+  h.runner.setConfig({ frequency: 'daily', folder: h.folder });
+  const { ok, error, status } = whileDiskFull(() => h.runner.setConfig({ frequency: 'weekly' }));
+  assert.deepEqual({ ok, error, frequency: status.config.frequency }, { ok: false, error: 'ENOSPC', frequency: 'daily' });
 });

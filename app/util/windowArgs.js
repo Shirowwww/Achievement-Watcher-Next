@@ -7,6 +7,7 @@ const minimist = require('minimist');
 // camel-cased, but accept a case-folded spelling from that hand-off too.
 const CANONICAL_WINDOW_ARGS = [
   'achievementHidden',
+  'achievementId',
   'appid',
   'description',
   'displayName',

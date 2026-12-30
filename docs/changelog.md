@@ -552,6 +552,31 @@ renamed in 3.9.0 and the history is kept under one file.
   or another trophy went back to editing every state. It now holds until you pick All.
 - **Preset editor: an animation set for one trophy stays on that trophy.** With "Bronze only" picked, the effect
   given to the icon, a text or the progress bar changed for silver, gold and the others too.
+- **A clock once set in the future no longer freezes things.** After the PC's date had been ahead for a while,
+  the background refreshes, scheduled backups, update offers, covers, titles, unlock rates and emulator
+  downloads waited for that date. They start again.
+- **Files that were damaged or in use.** A Steam game no longer stays at 0% after a power cut damaged AW Next's
+  copy of its unlocks. The rarity recorded when you earned an achievement is kept when another program holds
+  the file, and so are your game names, your GOG and Ubisoft account games and your console addresses.
+- **Files saved as Unicode (UTF-16)** by Notepad or PowerShell are read: options.ini keeps your settings, and an
+  emulator save shows its achievements.
+- **Rockstar Social Club** games whose save is an .ini file no longer show locked achievements as unlocked.
+- **No answer from the network.** AW Next no longer stops checking for updates and refreshing your library when
+  the update server stops answering, and a stalled download fails after a minute. Games keep their names
+  and artwork when the Steam store cannot be reached.
+- **Popups that were missed.** An achievement is announced when it comes right after you changed a setting, when
+  a backup or an antivirus holds the save for a few seconds, when it reads like another one unlocked at the
+  same moment, and when you earn it again after deleting a save to start over. A preset that refuses to
+  close no longer holds the popups after it.
+- **Popups you did not need.** Achievements earned while AW Next was closed no longer all pop up with your next
+  one, and a platinum you ticked by hand is not announced again.
+- **Linux: unlocks seen past the limit of watched folders.** When an editor or a sync client had used up what the
+  system allows, some games' achievements were never announced. AW Next now looks at those folders itself.
+- **A game's own platinum** shows as unlocked at once on its Steam and Playnite page.
+- **Achievement language.** Changing it now applies to a game that is already running.
+- **Playtime** counts for games whose title contains "demo", such as Demon's Souls or Democracy 4.
+- **"Skip this version"** closes the update window even when the settings file cannot be saved, and notification
+  presets with a percent sign in their name show.
 
 ### Performance
 

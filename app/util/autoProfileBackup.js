@@ -105,7 +105,12 @@ function createAutoProfileBackup(deps) {
       const problem = validFolder(next.folder);
       if (problem) return { ok: false, error: problem, status: status() };
     }
-    writeJson(scheduleFile, next);
+    try {
+      writeJson(scheduleFile, next);
+    } catch (err) {
+      log(`[auto-backup] the schedule could not be saved: ${err.message || err}`);
+      return { ok: false, error: err.code || String(err.message || err), status: status() };
+    }
     if (schedule.scheduleKey(next) !== schedule.scheduleKey(before) || next.folder !== before.folder) {
       saveState({ ...state(), doneSlot: schedule.latestSlot(next, now()) || 0, failedSlot: 0, attempts: 0, retryAt: 0 });
     }

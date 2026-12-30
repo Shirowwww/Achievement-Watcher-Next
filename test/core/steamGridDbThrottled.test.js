@@ -50,6 +50,7 @@ function load(userData) {
     return source.slice(start, end);
   };
   const body = [
+    "const { youngerThan } = require('../util/cacheFreshness.js');",
     cut("const BASE_URL = 'https://www.steamgriddb.com", 'const startupArgs = '),
     'const getSteamGridDbApiKey = () => DEFAULT_API_KEY; let artworkCacheGeneration = 0;',
     cut('const SGDB_EDITION_TAIL', "ipcMain.handle('get-images-for-game'"),

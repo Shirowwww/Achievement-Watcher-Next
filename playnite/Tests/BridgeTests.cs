@@ -94,6 +94,7 @@ namespace AwNext.Playnite.Tests
         public void UnlockAnnouncement_NamesTheGame_WhateverTheIdType()
         {
             Assert.Equal("610180", BridgeProtocol.Read("{\"appID\":610180,\"achievement\":\"A\",\"notificationType\":\"achievement\"}").UnlockedGameId);
+            Assert.Equal("7", BridgeProtocol.Read("{\"appID\":7,\"achievement\":\"ALL\",\"notificationType\":\"platinum\"}").UnlockedGameId);
             Assert.Equal("x360-4D5309C9", BridgeProtocol.Read("{\"appID\":\"x360-4D5309C9\",\"achievement\":\"A\",\"progress\":{\"current\":1,\"max\":5}}").UnlockedGameId);
         }
 

@@ -302,5 +302,5 @@ export function readFeedMessage(raw: string): FeedMessage | null {
   if (message.cmd === 'bridge-game') return { kind: 'reply', id: message.id, reply: message as unknown as BridgeReply };
   if (message.test === true || message.appID == null || typeof message.achievement !== 'string') return null;
   const type = message.notificationType || (message.progress ? 'progress' : 'achievement');
-  return type === 'achievement' || type === 'progress' ? { kind: 'unlock', gameId: String(message.appID) } : null;
+  return ['achievement', 'platinum', 'progress'].includes(String(type)) ? { kind: 'unlock', gameId: String(message.appID) } : null;
 }

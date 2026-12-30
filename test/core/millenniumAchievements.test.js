@@ -157,6 +157,7 @@ test('Steam Cartridges is handed the lists only from a version that keeps one pe
 test('the feed carries bridge answers and unlocks; rehearsals and anything else are ignored', () => {
   assert.deepEqual(readFeedMessage(JSON.stringify({ cmd: 'bridge-game', id: 4, found: false })), { kind: 'reply', id: 4, reply: { cmd: 'bridge-game', id: 4, found: false } });
   assert.deepEqual(readFeedMessage(JSON.stringify({ appID: 1478500, achievement: 'A', notificationType: 'achievement' })), { kind: 'unlock', gameId: '1478500' });
+  assert.deepEqual(readFeedMessage(JSON.stringify({ appID: 'x', achievement: 'ALL', notificationType: 'platinum' })), { kind: 'unlock', gameId: 'x' }, "a game's own platinum");
   assert.deepEqual(readFeedMessage(JSON.stringify({ appID: 'x', achievement: 'A', notificationType: 'progress', progress: { current: 1, max: 2 } })), { kind: 'unlock', gameId: 'x' });
   assert.equal(readFeedMessage(JSON.stringify({ appID: 'x', achievement: 'A', test: true })), null);
   assert.equal(readFeedMessage(JSON.stringify({ appID: 'x', notificationType: 'playtime' })), null);

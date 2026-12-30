@@ -138,7 +138,7 @@ namespace AwNext.Playnite
                 type = Get(message, "progress") != null ? "progress" : "achievement";
             }
 
-            return type == "achievement" || type == "progress" ? FeedMessage.Unlock(appId) : null;
+            return type == "achievement" || type == "platinum" || type == "progress" ? FeedMessage.Unlock(appId) : null;
         }
 
         private static BridgeReply ReadReply(IDictionary<string, object> message)

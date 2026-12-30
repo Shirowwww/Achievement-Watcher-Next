@@ -244,6 +244,7 @@ function overlayArgsFor(message) {
     `--description=${message.achievementDescription || ''}`,
     `--icon=${message.icon || ''}`,
   ];
+  if (message.achievementName) overlayArgs.push(`--achievementId=${message.achievementName}`);
   if (message.gameIcon) overlayArgs.push(`--gameIcon=${message.gameIcon}`);
   if (message.image) overlayArgs.push(`--image=${message.image}`);
   if (message.source) overlayArgs.push(`--source=${message.source}`);

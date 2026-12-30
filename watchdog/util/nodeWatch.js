@@ -33,6 +33,26 @@ if (process.platform === 'win32' || process.platform === 'linux') {
 
 const path = require('path');
 const nodeWatch = require('node-watch');
+const { catchUpFiles } = require('./rootCatchUp.js');
+
+const POLL_MS = 3000;
+// A folder slow to list is listed less often, to stay under a fiftieth of a core.
+const POLL_REST_RATIO = 50;
+
+// Reports the files written under `dir` since the last look. Returns what stops it.
+function pollFolder(dir, options, onFile) {
+  let timer = null;
+  let since = Date.now() - POLL_MS;
+  const look = () => {
+    const started = Date.now();
+    for (const file of catchUpFiles(dir, options, since)) onFile(file);
+    since = started - 1000; // A file's date can be a little behind the clock.
+    timer = setTimeout(look, Math.max(POLL_MS, (Date.now() - started) * POLL_REST_RATIO));
+    timer.unref();
+  };
+  look();
+  return () => clearTimeout(timer);
+}
 
 // With its birth: ext4 hands the inode of a deleted folder to the one made in its place.
 const folderId = (dir) => {
@@ -57,11 +77,13 @@ function watchFolder(dir, options, callback) {
   let watcher = null;
   let done = false;
   let checking = false;
+  let stopPolling = null;
   const checkFolder = (name) => {
     checking = false;
     if (done) return;
     if (folderId(dir) === id && (name !== ownName || fs.existsSync(ownName))) return;
     done = true;
+    stopPolling?.();
     closeWatch();
     process.nextTick(() => watcher.emit('lost'));
   };
@@ -77,10 +99,16 @@ function watchFolder(dir, options, callback) {
   const closeWatch = watcher.close;
   watcher.close = (...args) => {
     done = true;
+    stopPolling?.();
     return closeWatch(...args);
   };
   // First listener on both: an owner that closes a failing watch must not hide why it failed.
-  watcher.on('error', () => checkFolder(''));
+  watcher.on('error', (err) => {
+    checkFolder('');
+    // Linux allows so many watched folders per user, shared with every other program (an editor, a sync
+    // client). Past it nothing is reported here, so the folder is looked at every few seconds instead.
+    if (err?.code === 'ENOSPC' && !done && !stopPolling) stopPolling = pollFolder(dir, options, (file) => callback('update', file));
+  });
   watcher.on('close', () => checkFolder(''));
   return watcher;
 }

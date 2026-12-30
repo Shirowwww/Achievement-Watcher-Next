@@ -17,6 +17,7 @@ bootMark('electron');
 
 // First thing on Linux: a start without a display (systemd, Game Mode) borrows Steam's, and a Wayland
 // session hands this start over to a copy running through XWayland.
+const { youngerThan } = require('../util/cacheFreshness.js');
 const linuxSession = require('../util/linuxSession.js');
 const soloCounts = require('../util/soloCounts.js');
 const soloPlatinum = require('../parser/soloPlatinum.js');
@@ -814,7 +815,7 @@ function steamHuntersAppCachePath(appid) {
 function loadSteamHuntersApp(appid) {
   try {
     const raw = JSON.parse(fs.readFileSync(steamHuntersAppCachePath(appid), 'utf8'));
-    if (raw && raw.fetchedAt && Date.now() - raw.fetchedAt < STEAMHUNTERS_APP_CACHE_TTL_MS) return raw;
+    if (raw && raw.fetchedAt && youngerThan(Date.now() - raw.fetchedAt, STEAMHUNTERS_APP_CACHE_TTL_MS)) return raw;
   } catch {}
   return null;
 }
@@ -868,7 +869,7 @@ function loadSteamGroupsCache(appid) {
   try {
     const file = steamGroupsCachePath(appid);
     const raw = pendingSteamGroups.has(file) ? pendingSteamGroups.get(file) : JSON.parse(fs.readFileSync(file, 'utf8'));
-    if (raw && Array.isArray(raw.groups) && raw.fetchedAt && Date.now() - raw.fetchedAt < STEAM_GROUPS_CACHE_TTL_MS) {
+    if (raw && Array.isArray(raw.groups) && raw.fetchedAt && youngerThan(Date.now() - raw.fetchedAt, STEAM_GROUPS_CACHE_TTL_MS)) {
       return raw.groups;
     }
   } catch {}
@@ -3369,7 +3370,7 @@ async function fetchSteamGridDbGameIdBySteamAppid(steamAppid, options = {}) {
   const generation = artworkCacheGeneration;
   const cacheFile = path.join(steamgriddbIdDir, `${id}.json`);
   try {
-    if (fs.existsSync(cacheFile) && Date.now() - fs.statSync(cacheFile).mtimeMs < SGDB_ID_TTL) {
+    if (fs.existsSync(cacheFile) && youngerThan(Date.now() - fs.statSync(cacheFile).mtimeMs, SGDB_ID_TTL)) {
       const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
       const value = cached && cached.gameId ? cached : null;
       return withStatus ? { value, networkError: false } : value;
@@ -3622,7 +3623,7 @@ async function fetchSteamGridDbCovers(gameName, limit = SGDB_COVER_LIMIT, orient
   const key = require('crypto').createHash('sha1').update(keyText).digest('hex');
   const cacheFile = path.join(steamgriddbCoversDir, `${key}.json`);
   try {
-    if (fs.existsSync(cacheFile) && Date.now() - fs.statSync(cacheFile).mtimeMs < SGDB_COVERS_TTL) {
+    if (fs.existsSync(cacheFile) && youngerThan(Date.now() - fs.statSync(cacheFile).mtimeMs, SGDB_COVERS_TTL)) {
       const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
       if (Array.isArray(cached.grids)) {
         const covers = rankSteamGridDbGrids(cached.grids, orient, limit);
@@ -3729,7 +3730,7 @@ async function fetchSteamGridDbIcon(gameName, steamAppid = '', platform = '') {
   const key = require('crypto').createHash('sha1').update(keyText).digest('hex');
   const cacheFile = path.join(steamgriddbIconsDir, `${key}.json`);
   try {
-    if (fs.existsSync(cacheFile) && Date.now() - fs.statSync(cacheFile).mtimeMs < SGDB_ICONS_TTL) {
+    if (fs.existsSync(cacheFile) && youngerThan(Date.now() - fs.statSync(cacheFile).mtimeMs, SGDB_ICONS_TTL)) {
       const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
       return cached && cached.url ? cached : null;
     }
@@ -6004,6 +6005,8 @@ function watchPresetWindow(win) {
   // WebRTC never passes through webRequest: without a proxy this policy leaves it no route out.
   win.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
   win.on('closed', () => presetWebContentsIds.delete(id));
+  // A preset page may not refuse to close: every popup after it would wait for ever.
+  win.webContents.on('will-prevent-unload', (event) => event.preventDefault());
 }
 
 // What every preset page gets before its payload: the request filter, the Segoe fallback and, for a
@@ -6542,20 +6545,7 @@ let notifActiveWindow = null;
 // Guard against the same overlay notification rendering twice in quick succession: when the app is
 // open, this persistent process receives every Watchdog-forwarded notification, so a duplicate spawn
 // would stack two identical overlays. Keyed by content within a short window.
-const recentNotifKeys = new Map();
-function isDuplicateNotification(data) {
-  try {
-    const progress = data.progress ? `${data.progress.current || 0}/${data.progress.max || 0}` : '';
-    const key = [data.displayName || '', data.description || '', data.iconPath || data.icon || '', progress].join('\x01');
-    const now = Date.now();
-    for (const [k, t] of recentNotifKeys) if (now - t > 5000) recentNotifKeys.delete(k);
-    const last = recentNotifKeys.get(key);
-    recentNotifKeys.set(key, now);
-    return last != null && now - last < 5000;
-  } catch {
-    return false;
-  }
-}
+const isDuplicateNotification = require('./notificationDuplicates.js').createDuplicateGuard();
 
 /* Every notification (unlock, playtime, progress, Settings preview) enters here, which is why the
    square logo is resolved at this one point; a cached answer costs nothing, a first card waits briefly. */
@@ -7263,6 +7253,7 @@ async function enqueueNotificationFromArgs(args) {
     level,
     rank,
     appid: args.appid == null ? '' : String(args.appid),
+    achievementId: args.achievementId == null ? '' : String(args.achievementId),
     notifyId,
     paintReport: String(args.paintReport) === '1',
     preset,
