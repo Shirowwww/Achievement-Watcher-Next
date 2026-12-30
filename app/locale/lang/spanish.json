@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Tarjeta base",
               "scale": "Tamaño",
+              "awwidth": "Ancho",
               "roundness": "Redondez",
               "opacity": "Opacidad",
               "displaytime": "Tiempo en pantalla",

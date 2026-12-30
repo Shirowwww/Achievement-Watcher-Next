@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Temel kart",
               "scale": "Boyut",
+              "awwidth": "Genişlik",
               "roundness": "Yuvarlaklık",
               "opacity": "Opaklık",
               "displaytime": "Ekranda kalma süresi",

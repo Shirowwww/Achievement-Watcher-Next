@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Kartu dasar",
               "scale": "Ukuran",
+              "awwidth": "Lebar",
               "roundness": "Kebulatan",
               "opacity": "Opasitas",
               "displaytime": "Waktu tampil",

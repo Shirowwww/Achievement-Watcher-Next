@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Baskort",
               "scale": "Storlek",
+              "awwidth": "Bredd",
               "roundness": "Rundning",
               "opacity": "Opacitet",
               "displaytime": "Tid på skärmen",

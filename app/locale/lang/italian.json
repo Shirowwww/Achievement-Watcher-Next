@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Scheda di base",
               "scale": "Dimensione",
+              "awwidth": "Larghezza",
               "roundness": "Arrotondamento",
               "opacity": "Opacità",
               "displaytime": "Tempo sullo schermo",

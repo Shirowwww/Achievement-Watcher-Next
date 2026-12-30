@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Basiskaart",
               "scale": "Grootte",
+              "awwidth": "Breedte",
               "roundness": "Afronding",
               "opacity": "Dekking",
               "displaytime": "Tijd op het scherm",

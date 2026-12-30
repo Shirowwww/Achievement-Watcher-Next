@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Basiskort",
               "scale": "Størrelse",
+              "awwidth": "Bredde",
               "roundness": "Avrunding",
               "opacity": "Dekkevne",
               "displaytime": "Tid på skjermen",

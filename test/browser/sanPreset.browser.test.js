@@ -394,6 +394,37 @@ test('a scaled card sizes its text from the window SAN opens for it, as SAN does
     }
   }));
 
+test('every base card takes the width it is given, and its texts keep their size', { timeout: 120000 }, (t) =>
+  inContext(t, async (context) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-san-width-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const measure = async (card, awwidth) => {
+      const dir = path.join(root, `${card}-${awwidth}`);
+      fs.mkdirSync(dir);
+      const theme = themeFor(card);
+      theme.types.main.awwidth = awwidth;
+      sanEngine.writePresetFiles(dir, theme, { name: card });
+      const page = await context.newPage();
+      try {
+        await page.evaluateOnNewDocument(bridge);
+        await page.goto(pathToFileURL(path.join(dir, 'index.html')).href, { waitUntil: 'load' });
+        await page.evaluate((d) => window.__aw.show(d), payload({}));
+        await page.waitForFunction(() => window.__aw.ready > 0, { timeout: 10000 });
+        return await page.evaluate(() => ({
+          card: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--notifywidth')),
+          font: getComputedStyle(document.documentElement).fontSize,
+        }));
+      } finally {
+        await page.close();
+      }
+    };
+    await mapLimit(engine.LAYOUT_IDS, PAGES_AT_ONCE, async (card) => {
+      const [own, wide, narrow] = await Promise.all([measure(card, 100), measure(card, 150), measure(card, 70)]);
+      assert.deepEqual([wide.card, narrow.card], [Math.round(own.card * 1.5), Math.round(own.card * 0.7)], card);
+      assert.deepEqual([wide.font, narrow.font], [own.font, own.font], `${card}: the texts changed size`);
+    });
+  }));
+
 test('items added in the designer are drawn in the card at their own size, shown by tier, and left out when bare', { timeout: 60000 }, (t) =>
   inContext(t, async (context) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-san-items-'));

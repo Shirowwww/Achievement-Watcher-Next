@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Karta bazowa",
               "scale": "Rozmiar",
+              "awwidth": "Szerokość",
               "roundness": "Zaokrąglenie",
               "opacity": "Krycie",
               "displaytime": "Czas na ekranie",

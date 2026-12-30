@@ -19,7 +19,7 @@ const { normalizeOptions, normalizeCanvas, canvasFiles, canvasFonts } = require(
 
 // Raised whenever a change here, in engine.js, host.js, base.css or a layout must reach presets
 // that are already installed.
-const ENGINE_VERSION = 16;
+const ENGINE_VERSION = 17;
 
 const THEME_BLOCK_ID = 'aw-san-theme';
 const ENGINE_META = 'aw-san-engine';
@@ -85,7 +85,7 @@ function windowSize(theme) {
     const layout = (own && own.dimensions) || engine.layoutSpec(id, ownLayouts(theme));
     const scale = engine.scaleOf(customisation);
     const room = 2 * Math.max(customisation.glow ? GLOW_ROOM : 0, own ? Number(own.paintPadding) || 0 : 0);
-    width = Math.max(width, Math.ceil((layout.width + room) * scale));
+    width = Math.max(width, Math.ceil((Math.round(layout.width * engine.widthOf(customisation)) + room) * scale));
     height = Math.max(height, Math.ceil((layout.height + room) * scale));
   }
   return { width, height };
@@ -464,7 +464,7 @@ function awSettingsOf(dir) {
   files only ever come from its own package; a line's font is named and copied in beside them.
 */
 const LOOK_KEYS = [
-  'preset', 'scale', 'roundness', 'opacity', 'displaytime',
+  'preset', 'scale', 'awwidth', 'roundness', 'opacity', 'displaytime',
   'bgstyle', 'primarycolor', 'secondarycolor', 'tertiarycolor', 'gradientangle', 'brightness', 'blur',
   'usecustomfontsizes', 'fontsize', 'unlockmsgfontsize', 'titlefontsize', 'descfontsize',
   'unlockmsgawfont', 'titleawfont', 'descawfont', 'unlockmsgawweight', 'titleawweight', 'descawweight',
@@ -525,9 +525,9 @@ function lookOf(dir) {
   if (!theme) return null;
   const types = engine.TYPES.filter((type) => theme.types[type]);
   const values = {};
-  // '' leaves a line its theme's font: always there, so choosing one can be undone.
-  const lineFonts = Object.fromEntries(LOOK_KEYS.filter((key) => /aw(?:font|weight)$/.test(key)).map((key) => [key, '']));
-  for (const type of types) values[type] = { ...lineFonts, ...pickLookKeys(theme.types[type]) };
+  // AW Next's own settings at rest ('' leaves a line its theme's font): always there, so a change can be undone.
+  const atRest = { awwidth: 100, ...Object.fromEntries(LOOK_KEYS.filter((key) => /aw(?:font|weight)$/.test(key)).map((key) => [key, ''])) };
+  for (const type of types) values[type] = { ...atRest, ...pickLookKeys(theme.types[type]) };
   const fields = {};
   for (const key of LOOK_KEYS) fields[key] = sanTheme.SAN_FIELDS[key] || sanTheme.AW_FIELDS[key];
   const cards = Object.keys(ownLayouts(theme) || {}).filter((id) => !fields.preset.values.includes(id));

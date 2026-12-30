@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Pohjakortti",
               "scale": "Koko",
+              "awwidth": "Leveys",
               "roundness": "Pyöreys",
               "opacity": "Läpinäkyvyys",
               "displaytime": "Näkyvissä oloaika",

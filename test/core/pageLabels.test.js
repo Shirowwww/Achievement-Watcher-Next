@@ -116,3 +116,9 @@ test('the texts that change with the system are still one string each', () => {
     for (const node of document.querySelectorAll('[data-lang]')) assert.equal(typeof textAt(english, node.getAttribute('data-lang')), 'string', node.getAttribute('data-lang'));
   }
 });
+
+test('every setting of an imported SAN theme has its label in the page the panel reads it from', () => {
+  const fields = textAt(locales[0][1], 'settings.notification.option.designer.sanLook.field');
+  const absent = Object.keys(fields).filter((key) => !document.querySelector(`#pd-san-look-text [data-sl="field.${key}"]`));
+  assert.deepEqual(absent, []);
+});

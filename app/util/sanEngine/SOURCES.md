@@ -32,6 +32,8 @@ page, so it looks the same as in SAN. Its author allowed AW Next to reuse SAN's 
   state's own `scale` zooms its card, and the
   window fits the largest card at its scale. Checked side by side against SAN 1.9.47's own page, every
   card at 100% and 150%: the same within text antialiasing.
+- `awwidth`, AW Next's own setting, widens or narrows a card and its window; `--sanvw` stays on the
+  card's own width, so the texts keep their size.
 
 ## Custom runtimes
 

@@ -353,6 +353,13 @@ test('a state that glows gets the room SAN keeps around the card for it, at its 
   assert.deepEqual(mixed, { width: 600, height: 200 }, 'the largest state wins, glowing or not');
 });
 
+test('a card given a width of its own widens its window by that much, its glow room apart', () => {
+  const size = (look) => sanEngine.windowSize(sampleTheme({ main: { preset: 'default', glow: false, ...look } }));
+  assert.deepEqual(size({ awwidth: 150 }), { width: 450, height: 50 });
+  assert.deepEqual(size({ awwidth: 150, glow: true, scale: 200 }), { width: 1000, height: 200 }, '(450 + 2 x 25) x 2 by (50 + 2 x 25) x 2');
+  assert.deepEqual(size({ awwidth: 5 }), size({ awwidth: engine.CARD_WIDTH.min }), 'never narrower than a card can be');
+});
+
 test('the designer previews a preset with a page rebuilt from its theme, loading the engine from the app', (t) => {
   const dir = scratch(t);
   const theme = sampleTheme({ main: { preset: 'xqjan', glow: true }, rare: { preset: 'windows' } });
@@ -484,6 +491,7 @@ test('a SAN preset has its own settings edited, checked, and can go back to the 
   assert.deepEqual(look.types, ['main', 'rare']);
   assert.equal(look.values.main.glowcolor, '#ff0000');
   assert.equal(look.fields.glowcolor.kind, 'color');
+  assert.equal(look.values.main.awwidth, 100, "the theme's own width, so a change can be undone");
   assert.equal(look.edited, false);
 
   assert.deepEqual(sanEngine.updateLook(dir, { type: 'main', changes: { glowcolor: '#00ff00', roundness: 5000, bgimg: 'C:/elsewhere.png', preset: 'nope', usertheme: 'x' } }), { ok: true });

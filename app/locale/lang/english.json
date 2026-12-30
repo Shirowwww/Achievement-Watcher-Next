@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Base card",
               "scale": "Size",
+              "awwidth": "Width",
               "roundness": "Roundness",
               "opacity": "Opacity",
               "displaytime": "Time on screen",

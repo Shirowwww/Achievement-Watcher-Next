@@ -98,6 +98,8 @@ renamed in 3.9.0 and the history is kept under one file.
   screenshots and clips together go past the size you set, and the page shows what they take now.
 - **Move the small trophy of an imported SAN theme.** In the preset editor, drag the trophy beside the title
   where you want it, or hide it, like the icon, the logo and the texts.
+- **Width of an imported SAN theme.** In the preset editor, Card > Width makes the card wider or narrower on
+  its own, from 70% to 200%, while the texts and the icon keep their size.
 - **Fonts and weights on imported SAN themes.** Settings > Notification presets > Edit a preset > Text:
   the heading, the title and the description can each take a font file of yours and their own weight.
 - **Missable achievements marked.** Each achievement now says when it can be missed, or is

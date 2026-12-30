@@ -99,6 +99,14 @@
     return Math.min(1000, Math.max(10, num(customisation && customisation.scale, 100))) / 100;
   }
 
+  // AW Next's own setting: the card's width as a percentage of the theme's own.
+  const CARD_WIDTH = { min: 70, max: 200 };
+  // What SAN's window has beyond the card, both sides together, in pixels.
+  const SAN_ROOM = 50;
+  function widthOf(customisation) {
+    return Math.min(CARD_WIDTH.max, Math.max(CARD_WIDTH.min, num(customisation && customisation.awwidth, 100))) / 100;
+  }
+
   // SAN's own defaults for its two rarity cut-offs, in percent.
   const DEFAULT_RARITY = 10;
   const DEFAULT_SEMIRARITY = 25;
@@ -628,6 +636,12 @@
       height: attr('height', spec.height),
       offset: attr('offset', spec.offset != null ? spec.offset : 20),
     };
+    // The texts and pictures are sized from the card's own width: they keep their size as it changes.
+    const widened = widthOf(c);
+    if (widened !== 1) {
+      html.style.setProperty('--sanvw', (dims.width + SAN_ROOM) / 100 + 'px');
+      dims.width = Math.round(dims.width * widened);
+    }
     html.style.setProperty('--notifywidth', dims.width + 'px');
     html.style.setProperty('--notifyheight', dims.height + 'px');
 
@@ -773,6 +787,8 @@
     layoutOf: layoutOf,
     layoutSpec: layoutSpec,
     scaleOf: scaleOf,
+    widthOf: widthOf,
+    CARD_WIDTH: CARD_WIDTH,
     notifyType: notifyType,
     stateOf: stateOf,
     tierOf: tierOf,

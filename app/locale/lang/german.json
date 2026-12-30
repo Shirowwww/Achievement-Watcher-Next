@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Basiskarte",
               "scale": "Größe",
+              "awwidth": "Breite",
               "roundness": "Rundung",
               "opacity": "Deckkraft",
               "displaytime": "Anzeigedauer",

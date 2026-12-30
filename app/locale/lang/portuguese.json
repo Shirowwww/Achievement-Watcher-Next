@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Cartão base",
               "scale": "Tamanho",
+              "awwidth": "Largura",
               "roundness": "Arredondamento",
               "opacity": "Opacidade",
               "displaytime": "Tempo no ecrã",

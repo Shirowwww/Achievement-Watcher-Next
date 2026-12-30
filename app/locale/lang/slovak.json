@@ -1448,6 +1448,7 @@
             "field": {
               "preset": "Základná karta",
               "scale": "Veľkosť",
+              "awwidth": "Šírka",
               "roundness": "Zaoblenie",
               "opacity": "Priehľadnosť",
               "displaytime": "Čas zobrazenia",

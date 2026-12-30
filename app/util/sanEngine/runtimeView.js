@@ -63,7 +63,7 @@
   }
 
   // The plate grows with its text, between SAN's shortest and longest line, inside its own width.
-  function fitPlate(dims, platinum) {
+  function fitPlate(dims, platinum, widened) {
     var rows = ['unlockmsg', 'title', 'desc']
       .map(function (id) {
         return document.getElementById(id);
@@ -77,7 +77,7 @@
     var target = Math.max(minText, Math.min(maxText, current));
     var available = dims.width - dims.offset * 2;
     var width = Math.max(50, Math.min(available > 0 ? available : Infinity, Math.round(target + 87)));
-    document.documentElement.style.setProperty('--notifywidth', width + 'px');
+    document.documentElement.style.setProperty('--notifywidth', Math.round(width * widened) + 'px');
   }
 
   function showLaurel(src, opts, signal, later) {
@@ -118,7 +118,7 @@
 
   /*
     Applies a runtime to the card just drawn. `runtime` is the theme's cleaned block; `opts`:
-    { type, platinum, pos, url }. Resolves once the card may play: fonts are in, the plate fitted.
+    { type, platinum, pos, url, width }. Resolves once the card may play: fonts are in, the plate fitted.
   */
   function apply(runtime, opts) {
     reset();
@@ -127,8 +127,9 @@
     var html = document.documentElement;
     body.setAttribute('data-san-custom-runtime', runtime.adapter || 'css');
     var dims = runtime.dimensions;
+    var widened = Number(opts.width) || 1;
     if (dims) {
-      html.style.setProperty('--notifywidth', dims.width + 'px');
+      html.style.setProperty('--notifywidth', Math.round(dims.width * widened) + 'px');
       html.style.setProperty('--notifyheight', dims.height + 'px');
       html.style.setProperty('--sanvw', (dims.width + SAN_ROOM) / 100 + 'px');
       html.style.setProperty('--sanvh', (dims.height + SAN_ROOM) / 100 + 'px');
@@ -172,7 +173,7 @@
     });
     return Promise.race([fontsReady, timeout]).then(function () {
       if (signal.aborted) return;
-      fitPlate(dims || { width: 420, height: 50, offset: 20 }, opts.platinum);
+      fitPlate(dims || { width: 420, height: 50, offset: 20 }, opts.platinum, widened);
       var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.id = 'san-xbox-tint-svg';
       svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';

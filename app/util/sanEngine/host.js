@@ -230,7 +230,7 @@
       var holdMs = Math.max(0, Number(data.durationMs) || 0);
       if (!runtime || !window.AWSanRuntime) return drawn(result, customisation, closeThis, holdMs);
       var pos = CORNERS[data.position] || customisation.pos || '';
-      return window.AWSanRuntime.apply(runtime, { type: type, platinum: type === 'plat', pos: pos, url: assetUrl }).then(function () {
+      return window.AWSanRuntime.apply(runtime, { type: type, platinum: type === 'plat', pos: pos, url: assetUrl, width: engine.widthOf(customisation) }).then(function () {
         if (shown === shownCount) return drawn(result, customisation, closeThis, holdMs);
       });
     });

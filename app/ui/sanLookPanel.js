@@ -19,7 +19,7 @@ const SHIFT_MAX = PART_SHIFT.max;
 const HISTORY_MAX = 80;
 
 const GROUPS = [
-  { id: 'card', icon: 'fa-th-large', keys: ['preset', 'scale', 'roundness', 'opacity', 'displaytime'] },
+  { id: 'card', icon: 'fa-th-large', keys: ['preset', 'scale', 'awwidth', 'roundness', 'opacity', 'displaytime'] },
   { id: 'background', icon: 'fa-fill-drip', keys: ['bgstyle', 'primarycolor', 'secondarycolor', 'tertiarycolor', 'gradientangle', 'brightness', 'blur'] },
   {
     id: 'text',
@@ -60,6 +60,7 @@ const POINTED_MS = 1600;
 // What a slider offers; a theme set past it (SAN allows far more) still shows its own value.
 const RANGES = {
   scale: [50, 300, 5, '%'],
+  awwidth: [70, 200, 1, '%'],
   roundness: [0, 200, 1, ''],
   opacity: [0, 100, 1, '%'],
   displaytime: [1, 30, 1, 's'],
