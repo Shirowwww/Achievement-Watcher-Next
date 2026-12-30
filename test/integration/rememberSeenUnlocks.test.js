@@ -5,6 +5,7 @@
   with those unlocks and its own list. The reported case is Astro Bot run through RecompLauncher
   (AstroHybrid, a PS5 port), whose list and unlocks both lived in the deleted folder.
 */
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const Module = require('node:module');

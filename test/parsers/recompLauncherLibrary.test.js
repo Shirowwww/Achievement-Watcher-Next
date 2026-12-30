@@ -7,6 +7,7 @@
   the reader that knows it or as a RecompLauncher game without achievements, and adding the
   launcher's library folder by hand changes nothing: no "Unconfigured" twin appears.
 */
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const Module = require('node:module');

@@ -6,11 +6,16 @@
   an unlock file present at start is the baseline and says nothing, a new unlock is announced once,
   half a file changes nothing, and a file copied in full is a baseline, not a burst.
 */
+require('../../test/helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { shortDelays } = require('../../test/helpers/shortDelays.js');
+
+// The product's pauses (node-watch's flush, the two stable samples, the reset confirmation), shortened.
+test.after(shortDelays({ 200: 20, 120: 20, 1000: 100 }));
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-recompwatch-'));
 const ENV_KEYS = ['AW_USER_DATA', 'APPDATA', 'LOCALAPPDATA', 'XDG_DATA_HOME'];
@@ -150,7 +155,7 @@ test('started with a save on disk it stays silent, then announces the next unloc
   const ctx = context();
   await recompPortsWatch.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(ctx.sent.length, 0);
     write(duskFile, dusk(['hero_of_twilight', 'princess_of_bugs']));
     await waitFor(() => ctx.sent.length > 0);
@@ -226,7 +231,7 @@ test('the PC port source switched off starts nothing', async () => {
   const ctx = { ...context(), options: { ...context().options, achievement_source: { pcports: false } } };
   await recompPortsWatch.start(ctx);
   write(duskFile, dusk(['hero_of_twilight', 'princess_of_bugs']));
-  await new Promise((resolve) => setTimeout(resolve, 400));
+  await new Promise((resolve) => setTimeout(resolve, 150));
   recompPortsWatch.stop();
   assert.equal(ctx.sent.length, 0);
 });

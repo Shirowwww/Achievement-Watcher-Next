@@ -6,6 +6,7 @@
   always read into the same tile, so no unlock is ever dropped.
 */
 
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const Module = require('node:module');

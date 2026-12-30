@@ -8,7 +8,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { shortDelays } = require('../../test/helpers/shortDelays.js');
 const { makeTempDir } = require('../../test/helpers/tempDir');
+
+// The product's pauses (node-watch's flush, the two stable samples, the reset confirmation), shortened.
+test.after(shortDelays({ 200: 20, 120: 20, 1000: 100 }));
 
 const temp = makeTempDir('aw-porttrophy-');
 process.env.AW_USER_DATA = path.join(temp, 'userData');

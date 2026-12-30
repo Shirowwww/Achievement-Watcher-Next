@@ -11,6 +11,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { shortDelays } = require('../../test/helpers/shortDelays.js');
+
+// The product's pauses (node-watch's flush, the two stable samples, the reset confirmation), shortened.
+test.after(shortDelays({ 200: 20, 120: 20, 1000: 100 }));
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-ps3recompwatch-'));
 const realUserData = process.env.AW_USER_DATA;
@@ -114,9 +118,9 @@ test('a port with no trophies folder yet is followed until its first unlock file
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.mkdirSync(path.join(root, 'gamedata', 'trophies'), { recursive: true });
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fixture.writeUnlocks(progressOf(root), [{ id: 1, timestamp: 1793000900 }]);
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the first unlock written after start is announced');
     assert.equal(ctx.sent[0].achievementDisplayName, 'First Step');
@@ -136,7 +140,7 @@ test("a RACiT set's trophies.txt is watched where it is installed, a new line an
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fixture.writeInstalledUnlocks(dir, [[1, 1795094976], [2, 1795095428]]);
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
     assert.equal(ctx.sent.length, 1, 'the unlock present at start is not replayed');
@@ -155,9 +159,9 @@ test('a RecompLauncher port on a disc image is followed in <data>/user/trophies,
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.mkdirSync(port.trophies, { recursive: true });
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fixture.writeTicks(port.progressFile, [[2, 1795100000]]);
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the first unlock written after start is announced');
     assert.equal(ctx.sent[0].achievementDisplayName, 'Secret Ending');
@@ -184,7 +188,7 @@ test('a set beside its unlock json (God of War: Ascension, #263) is watched, a n
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fixture.writeUnlocks(json, [{ id: 2, timestamp: 1796543194 }, { id: 3, timestamp: 1796543810 }]);
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
     assert.equal(ctx.sent.length, 1, 'the unlock present at start is not replayed');
@@ -203,7 +207,7 @@ test("a port's game/gamedata JSON beside its RPCS3-style copy (inFAMOUS 2, #280)
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fixture.writeUnlocks(json, [{ id: 1, timestamp: 1797090920 }, { id: 2, timestamp: 1797091000 }]);
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
     assert.equal(ctx.sent.length, 1, 'the unlock present at start is not replayed');
@@ -229,13 +233,13 @@ test("a collection port's userdata/trophies/<set>.txt (God of War Collection PC,
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     // As the port saves: beside the file, then renamed over it.
     const file = path.join(trophies, 'NPWR00951_00.txt');
     fs.writeFileSync(`${file}.new`, Buffer.concat([read('NPWR00951_00'), Buffer.from('12 1797490000\n')]));
     fs.renameSync(`${file}.new`, file);
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(ctx.sent.length, 1, 'neither game replays what it held at start');
     assert.equal(ctx.sent[0].appid, 'ps3recomp-NPWR00951_00');
     assert.equal(ctx.sent[0].gameDisplayName, 'God of War II');
@@ -256,12 +260,12 @@ test("K2XPC's userdata/dev_hdd0/home/<user>/trophy/<set>.txt (Killzone 2, #307) 
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     const file = path.join(trophies, `${fixture.K2XPC_SET}.txt`);
     fs.writeFileSync(`${file}.new`, '1 1797858057\n2 1797858100\n');
     fs.renameSync(`${file}.new`, file);
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(ctx.sent.length, 1, 'what the file held at start is not replayed');
     assert.equal(ctx.sent[0].appid, `ps3recomp-${fixture.K2XPC_SET}`);
     assert.equal(ctx.sent[0].gameDisplayName, 'Killzone 2');

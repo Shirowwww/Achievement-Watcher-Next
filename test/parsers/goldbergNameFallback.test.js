@@ -1,5 +1,6 @@
 'use strict';
 
+require('../helpers/noDrives.js');
 const assert = require('assert');
 const fs = require('fs');
 const Module = require('module');

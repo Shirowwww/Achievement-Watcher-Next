@@ -69,7 +69,14 @@ test('a stale record is ignored rather than deciding anything years later', () =
 
 test('the store stays small: the least recently played games drop out first', () => {
   const now = Date.now();
-  for (let index = 0; index < writer.MAX_ENTRIES + 10; index += 1) {
+  // A full store written once: filling it through remember() rewrites the file 200 times.
+  const full = {};
+  for (let index = 0; index < writer.MAX_ENTRIES; index += 1) {
+    full[index] = { transport: 'overlay', reason: 'overlay', outcome: 'delivered', at: now + index };
+  }
+  fs.mkdirSync(path.dirname(writer.file()), { recursive: true });
+  fs.writeFileSync(writer.file(), JSON.stringify({ games: full }));
+  for (let index = writer.MAX_ENTRIES; index < writer.MAX_ENTRIES + 10; index += 1) {
     writer.remember(String(index), { transport: 'overlay', reason: 'overlay', now: now + index });
   }
   const games = JSON.parse(fs.readFileSync(writer.file(), 'utf8')).games;

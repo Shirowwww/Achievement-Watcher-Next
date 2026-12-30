@@ -11,6 +11,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { shortDelays } = require('../../test/helpers/shortDelays.js');
+
+// The product's pauses (node-watch's flush, the two stable samples, the reset confirmation), shortened.
+test.after(shortDelays({ 200: 20, 120: 20, 1000: 100 }));
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-kytyps5watch-'));
 // Baselines and icons go to the Watchdog's user data; keep them in the fixture.

@@ -11,6 +11,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { shortDelays } = require('../../test/helpers/shortDelays.js');
+
+// The product's pauses (node-watch's flush, the two stable samples, the reset confirmation), shortened.
+test.after(shortDelays({ 200: 20, 120: 20, 1000: 100 }));
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-recomplauncherwatch-'));
 const saved = { AW_USER_DATA: process.env.AW_USER_DATA, APPDATA: process.env.APPDATA, XDG_DATA_HOME: process.env.XDG_DATA_HOME };
@@ -138,16 +142,16 @@ test('the achievements folder is followed until the launcher creates it with its
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     // The launcher fetches the list as the game starts, then saves the unlock.
     launcher.list('supermarioworldrecomp', MARIO);
     assert.ok(await waitFor(() => watcher._internal.watcherCount() === 1 && fs.existsSync(path.join(launcher.dataDir, 'achievements'))));
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     launcher.store.unlocks.push(unlock('supermarioworldrecomp', 1, 1764000900));
     launcher.saveStore();
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the first unlock saved after start is announced');
     assert.equal(ctx.sent[0].achievementDisplayName, 'Feather Light');
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     launcher.store.unlocks.push(unlock('supermarioworldrecomp', 2, 1764001000));
     launcher.saveStore();
     assert.ok(await waitFor(() => ctx.sent.length > 1), 'a later save of the now watched store is announced too');

@@ -11,6 +11,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { shortDelays } = require('../../test/helpers/shortDelays.js');
+
+// The product's pauses (node-watch's flush, the two stable samples, the reset confirmation), shortened.
+test.after(shortDelays({ 200: 20, 120: 20, 1000: 100 }));
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-meritlinewatch-'));
 const saved = Object.fromEntries(['AW_USER_DATA', 'LOCALAPPDATA', 'HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME', 'WINEPREFIX'].map((name) => [name, process.env[name]]));
@@ -94,7 +98,7 @@ test('started with progress on disk it stays silent, then announces the next unl
   const ctx = context({ markerpatch: true });
   await meritlineWatch.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(ctx.sent.length, 0, 'ids 1 and 2 were unlocked before the start');
 
     save(`${FIXTURE.replace('14 74 0', '14 100 1765409999')}`);
@@ -141,7 +145,7 @@ test('a progress folder that appears after the start is watched: its first unloc
   await meritlineWatch.start(ctx);
   try {
     save('# id percent unlocked_unix\n');
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await new Promise((resolve) => setTimeout(resolve, 180));
     assert.equal(ctx.sent.length, 0, 'an empty progress file has nothing to announce');
     save('# id percent unlocked_unix\n1 100 1765400000\n');
     await waitFor(() => ctx.sent.length > 0);
@@ -167,7 +171,7 @@ test('a progress folder AmericasLauncher moves with VICTORY_ACH_DIR is watched a
   const ctx = context({ markerpatch: true });
   await meritlineWatch.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.writeFileSync(path.join(moved, 'progress.tmp'), `${FIXTURE}43 100 1765410000\n`);
     fs.renameSync(path.join(moved, 'progress.tmp'), movedFile);
     await waitFor(() => ctx.sent.length > 0);
@@ -185,9 +189,9 @@ test("Darner's own progress store, made after the start, is watched and announce
   const ctx = context({ markerpatch: true });
   await meritlineWatch.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.mkdirSync(store, { recursive: true });
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await new Promise((resolve) => setTimeout(resolve, 180));
     fs.writeFileSync(path.join(store, 'progress.tmp'), '# id percent unlocked_unix\n43 100 1765410000\n');
     fs.renameSync(path.join(store, 'progress.tmp'), path.join(store, 'progress.txt'));
     await waitFor(() => ctx.sent.length > 0);
@@ -210,11 +214,11 @@ test("what the runtime records itself is announced, once when a mod records it t
   const ctx = context({ markerpatch: true });
   await meritlineWatch.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.writeFileSync(own, '1\t100\n2\t100\n5\t100\n43\t100\n');
     save(`${FIXTURE}43 100 1765410000\n`);
     await waitFor(() => ctx.sent.length > 0);
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    await new Promise((resolve) => setTimeout(resolve, 250));
     assert.deepEqual(
       ctx.sent.map((sent) => sent.achievementName),
       ['43'],
@@ -236,7 +240,7 @@ test('a runtime and a mod installed after the start are watched once the game ru
   try {
     fs.mkdirSync(root, { recursive: true });
     await meritlineWatch.gameStarted(exe);
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.mkdirSync(mod, { recursive: true });
     fs.writeFileSync(path.join(mod, 'progress.txt'), '# id percent unlocked_unix\n43 100 1765410000\n');
     await waitFor(() => ctx.sent.length > 0);
@@ -244,7 +248,7 @@ test('a runtime and a mod installed after the start are watched once the game ru
     fs.mkdirSync(own, { recursive: true });
     fs.writeFileSync(path.join(own, 'achievements.txt'), '43\t100\n44\t100\n');
     await waitFor(() => ctx.sent.length > 1);
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 150));
     assert.deepEqual(ctx.sent.map((sent) => sent.achievementName), ['43', '44']);
   } finally {
     meritlineWatch.stop();
@@ -298,7 +302,7 @@ test('the game-fix switch off starts nothing', async () => {
   const ctx = context({ markerpatch: false });
   await meritlineWatch.start(ctx);
   save(`${FIXTURE}43 100 1765410000\n`);
-  await new Promise((resolve) => setTimeout(resolve, 400));
+  await new Promise((resolve) => setTimeout(resolve, 150));
   meritlineWatch.stop();
   assert.equal(ctx.sent.length, 0);
 });
@@ -333,7 +337,7 @@ test("PengVIn's own store: silent at start, then a new unlock is announced once,
   const ctx = context({ markerpatch: true });
   await meritlineWatch.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(ctx.sent.length, 0);
     const now = Math.floor(Date.now() / 1000);
     record({ 1: unlocked(1765400000), 14: { unlocked: false, unlocked_at: 0, progress: 50 }, 9: unlocked(now) });
@@ -354,7 +358,7 @@ test('PengVIn installed after the start is waited for, its first unlock announce
   const ctx = context({ markerpatch: true });
   await meritlineWatch.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.mkdirSync(path.dirname(store), { recursive: true });
     fs.writeFileSync(store, JSON.stringify({ profiles: { default: { entries: { 7: { unlocked: true, unlocked_at: Math.floor(Date.now() / 1000), progress: 100 } } } }, discovered: {} }));
     await waitFor(() => ctx.sent.length > 0);

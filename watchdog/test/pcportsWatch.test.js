@@ -26,8 +26,8 @@ const { watchedFolders, discoverGame, handleChange, seedBaseline, resolveWatchTa
 const userDirFile = path.join(process.env.AW_USER_DATA, 'cfg', 'userdir.db');
 const baselineFile = path.join(process.env.AW_USER_DATA, 'steam_cache', 'console', 'pcports-pcports-ladxhd.json');
 
-// The wait that tells a reset from a rewrite (1 s in the product), shortened.
-test.after(shortDelays({ 1000: 100 }));
+// The product's pauses (node-watch's flush, the two stable samples, the reset confirmation), shortened.
+test.after(shortDelays({ 200: 20, 120: 20, 1000: 100 }));
 
 test.after(() => {
   pcportsWatch.stop();
@@ -170,7 +170,7 @@ test('a file that already exists at start is silent, then the next true is annou
   const ctx = context();
   await pcportsWatch.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(ctx.sent.length, 0);
     writeUnlocks(file, [0, 2]);
     await waitFor(() => ctx.sent.length > 0);
@@ -189,7 +189,7 @@ test('a file created after the start announces what it holds as true', async () 
     writeUnlocks(file, [5]);
     await waitFor(() => ctx.sent.length > 0);
     assert.deepEqual(ctx.sent.map((payload) => payload.achievementName), ['achievement5']);
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await new Promise((resolve) => setTimeout(resolve, 150));
     assert.equal(ctx.sent.length, 1, 'and only once');
   } finally {
     pcportsWatch.stop();
@@ -202,7 +202,7 @@ test('a file with only false lines created after the start says nothing, then a 
   await pcportsWatch.start(ctx);
   try {
     writeUnlocks(file, []);
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 150));
     assert.equal(ctx.sent.length, 0);
     writeUnlocks(file, [8]);
     await waitFor(() => ctx.sent.length > 0);
@@ -218,7 +218,7 @@ test('the source switch and the master notify switch turn the watcher off', asyn
   off.options.achievement_source = { pcports: false };
   await pcportsWatch.start(off);
   writeUnlocks(file, [0, 1]);
-  await new Promise((resolve) => setTimeout(resolve, 400));
+  await new Promise((resolve) => setTimeout(resolve, 150));
   assert.equal(off.sent.length, 0);
   pcportsWatch.stop();
 });

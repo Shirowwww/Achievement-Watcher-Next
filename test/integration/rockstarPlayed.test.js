@@ -5,6 +5,7 @@
   account has an unlock in it. A real scan, with the main process's answer invented.
 */
 
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

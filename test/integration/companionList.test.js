@@ -6,6 +6,7 @@
   and never ask Steam about the number.
 */
 
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

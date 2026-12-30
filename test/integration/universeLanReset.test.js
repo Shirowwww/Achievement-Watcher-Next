@@ -5,6 +5,7 @@
   gives: its unlocks go, its list, counters, cloud saves and every other game stay.
 */
 
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

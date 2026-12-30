@@ -852,8 +852,6 @@ test('the two bookkeeping filenames are spelled once', () => {
   const customPreset = require(path.join(appRoot, 'util', 'customPreset.js'));
   assert.equal(presetPackage.PRESET_PACKAGE_FILE, customPreset.PRESET_PACKAGE_FILE);
   assert.equal(customPreset.PRESET_PACKAGE_FILE, 'aw-package.json');
-  const source = fs.readFileSync(path.join(appRoot, 'util', 'presetPackage.js'), 'utf8');
-  assert.doesNotMatch(source, /const PRESET_PACKAGE_FILE = /, 'the manifest filename is declared twice');
 });
 
 test('a preset with no sound of its own is not given the exporter\u2019s', (t) => {

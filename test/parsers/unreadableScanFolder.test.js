@@ -4,6 +4,7 @@
   A folder the disk refuses to list (a NAS that is off answers UNKNOWN, a protected folder EPERM)
   holds back only itself: every other save folder walked with it is still found.
 */
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

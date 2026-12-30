@@ -7,6 +7,7 @@
   same entry after Steam started listing the achievements.
 */
 
+require('../helpers/offline.js');
 const Module = require('node:module');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');

@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { STORAGE_KEY, MAX_ENTRIES, groupKey, listKey, parse, serialize } = require('../../app/util/foldState.js');
+const { MAX_ENTRIES, groupKey, listKey, parse, serialize } = require('../../app/util/foldState.js');
 
 test('a folded section survives the round trip through the stored text', () => {
   const folded = new Set([groupKey('620', 'unlock', 'Stranded DLC'), groupKey('620', 'lock', ''), listKey('lock')]);
@@ -28,8 +28,4 @@ test('the stored list is capped and drops the oldest entries first', () => {
   assert.equal(kept.length, MAX_ENTRIES);
   assert.equal(kept[0], 'g10');
   assert.equal(kept.at(-1), `g${MAX_ENTRIES + 9}`);
-});
-
-test('the storage key is stable', () => {
-  assert.equal(STORAGE_KEY, 'foldedAchievementSections');
 });

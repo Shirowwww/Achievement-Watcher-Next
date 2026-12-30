@@ -27,7 +27,6 @@ test('the default palette has one source in CSS and matches the theme engine', (
   for (const [layer, token] of Object.entries(tokenFor)) {
     const escaped = themeLayers.BUILTIN_COLORS.default[layer].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     assert.match(root[1], new RegExp(`--${token}:\\s*${escaped}\\s*;`), `${layer} must match BUILTIN_COLORS.default`);
-    assert.equal((css.match(new RegExp(`--${token}:`, 'g')) || []).length >= 1, true);
   }
 
   assert.equal(packageJson.config.window.backgroundColor, themeLayers.BUILTIN_COLORS.default.bg);

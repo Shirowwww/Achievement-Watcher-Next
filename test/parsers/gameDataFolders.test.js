@@ -6,6 +6,7 @@
   the RA cache is an account's, RecompLauncher's store is shared by all its games, and neither may
   become a reset or crack-replace target. The other recompiled ports already carry dataPaths.
 */
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const Module = require('node:module');

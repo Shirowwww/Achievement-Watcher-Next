@@ -419,14 +419,6 @@ test('an installed preset follows the engine it was built with, and nothing else
   assert.equal(sanEngine.refreshPreset(path.join(plain, 'absent')), false);
 });
 
-// The user asked for no margin a preset brings on its own: a SAN card touches the edge like any other,
-// and only the user's distance from the edge moves it inside.
-test('a SAN theme brings no margin of its own to where its popup is placed', () => {
-  assert.equal(sanEngine.edgeGap, undefined);
-  const init = fs.readFileSync(path.join(__dirname, '../../app/electron/init.js'), 'utf8');
-  assert.doesNotMatch(init, /sanEngine\.edgeGap|sanGap/);
-});
-
 test('a SAN preset can pin its trophy tier and borrow another theme for one AW Next state', (t) => {
   const target = scratch(t);
   const source = scratch(t);

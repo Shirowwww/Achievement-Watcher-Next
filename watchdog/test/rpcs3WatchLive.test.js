@@ -11,6 +11,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { shortDelays } = require('../../test/helpers/shortDelays.js');
+
+// The product's pauses (node-watch's flush, the two stable samples, the reset confirmation), shortened.
+test.after(shortDelays({ 200: 20, 120: 20, 1000: 100 }));
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-rpcs3live-'));
 // Baselines go to the Watchdog's user data and the Linux build's folder is read from XDG: keep both in the fixture.
@@ -107,9 +111,9 @@ async function waitFor(condition, ms = 8000) {
   while (Date.now() < end && !condition()) await new Promise((resolve) => setTimeout(resolve, 50));
 }
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 300));
-// Past node-watch's 200 ms and the two 120 ms samples that call a file stable.
-const QUIET_MS = 800;
+const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
+// Well past node-watch's flush and the two samples that call a file stable, both shortened above.
+const QUIET_MS = 250;
 
 test('both installs of the Desktop layout are found, every copy of a game included', () => {
   const layout = desktopLayout('discovery', { current: { appid: 'NPWR90001_00', unlocked: [] }, old: { appid: 'NPWR90001_00', unlocked: [1] } });

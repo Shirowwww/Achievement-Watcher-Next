@@ -11,6 +11,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { shortDelays } = require('../../test/helpers/shortDelays.js');
+
+// The product's pauses (node-watch's flush, the two stable samples, the reset confirmation), shortened.
+test.after(shortDelays({ 200: 20, 120: 20, 1000: 100 }));
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-ps4recompwatch-'));
 const realUserData = process.env.AW_USER_DATA;
@@ -122,9 +126,9 @@ test('a port with no user folder yet is followed until its first trophies.log li
   await watcher.start(ctx);
   try {
     // Give the parent watcher a moment to be armed before the folder appears.
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.mkdirSync(path.join(root, 'user'));
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.writeFileSync(path.join(root, 'user', 'trophies.log'), '1 1700000900\n');
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the first unlock written after start is announced');
     assert.equal(ctx.sent[0].achievementDisplayName, 'Hunter');
@@ -145,7 +149,7 @@ test('a port writing its own trophy list is announced from unlocked.txt', async 
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.appendFileSync(path.join(list, 'unlocked.txt'), '43 1792472177\r\n');
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'a new unlocked.txt line is announced');
     assert.equal(ctx.sent.length, 1, 'the unlock present at start is not replayed');
@@ -168,10 +172,10 @@ test('the Nathan Drake Collection port is followed until its first trophyNN.txt 
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     const trophyDir = path.join(root, 'analysis', 'uncharted-user', 'trophy');
     fs.mkdirSync(trophyDir);
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.writeFileSync(path.join(trophyDir, 'trophy02.txt'), '1 1792644204\r\n');
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the first unlock written after start is announced');
     assert.equal(ctx.sent[0].gameDisplayName, 'Uncharted 2', 'by the game whose list file grew');
@@ -180,7 +184,7 @@ test('the Nathan Drake Collection port is followed until its first trophyNN.txt 
 
     fs.appendFileSync(path.join(trophyDir, 'trophy02.txt'), '2 1792645166\r\n');
     assert.ok(await waitFor(() => ctx.sent.length > 1), 'a later line is announced too');
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     assert.deepEqual(ctx.sent.map((p) => [p.gameDisplayName, p.achievementName]), [['Uncharted 2', '1'], ['Uncharted 2', '2']], 'the other two games stay silent');
   } finally {
     watcher.stop();
@@ -197,10 +201,10 @@ test('a native port is followed until its first progress snapshot', async () => 
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     const snapshots = path.join(root, 'user', 'trophy', fixture.NPCOMMID);
     fs.mkdirSync(snapshots, { recursive: true });
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.writeFileSync(path.join(snapshots, 'progress_user1.txt'), `DCP-TROPHIES 1\nnpcommid ${fixture.NPCOMMID}\nunlocked 2 1792512300\n`);
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the snapshot written after start is announced');
     assert.equal(ctx.sent[0].achievementDisplayName, 'Yharnam Sunrise');
@@ -218,10 +222,10 @@ test('a port is followed until its first unlock in trophy/<NP id>.log', async ()
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     const trophyDir = path.join(root, 'user', 'trophy');
     fs.mkdirSync(trophyDir, { recursive: true });
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.writeFileSync(path.join(trophyDir, `${fixture.NPCOMMID}.log`), '2 1792512300\n');
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
     assert.equal(ctx.sent[0].achievementDisplayName, 'Yharnam Sunrise');
@@ -242,7 +246,7 @@ test('an Uncharted game in a folder of its own is announced from its NP id log',
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.appendFileSync(log, '1 1796344173\n');
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
     assert.equal(ctx.sent.length, 1, 'the unlock already there at start stays silent');
@@ -268,7 +272,7 @@ test('an Uncharted unlock is announced from the copy played when copies of the p
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.appendFileSync(log, '1 1796344173\n');
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
     assert.equal(ctx.sent.length, 1);
@@ -292,10 +296,10 @@ test('a new session log of a native port is announced, the old ones stay silent'
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.writeFileSync(path.join(root, 'out', 'logs', 'run-20261021-101010.log'), 'boot\nTrophies: trophy 2 unlocked\n');
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock of the new session is announced');
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     assert.deepEqual(ctx.sent.map((p) => p.achievementDisplayName), ['Yharnam Sunrise']);
   } finally {
     watcher.stop();
@@ -313,10 +317,10 @@ test('a GOW3rehooked game is followed until its trophies.txt names a new trophy'
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     const saves = path.join(root, '_rehooked_', 'saves');
     fs.mkdirSync(saves, { recursive: true });
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     fs.writeFileSync(path.join(saves, 'trophies.txt.1234.tmp'), '2\n');
     fs.renameSync(path.join(saves, 'trophies.txt.1234.tmp'), path.join(saves, 'trophies.txt'));
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the trophy written after start is announced');
@@ -334,7 +338,7 @@ test('the source switch turns the watcher off', async () => {
   ctx.options.achievement_source.ps4recomp = false;
   await watcher.start(ctx);
   fixture.write(path.join(root, 'user', 'trophies.log'), '1 1700000000\n');
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await new Promise((resolve) => setTimeout(resolve, 150));
   watcher.stop();
   assert.equal(ctx.sent.length, 0);
 });
@@ -383,7 +387,7 @@ test('an EVAC PS4 game is followed until its first unlocks.bin record, its Xbox 
   const ctx = context();
   await watcher.start(ctx);
   try {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     const file = fixture.evacUnlockFile(root, 'kz2', 'default');
     fixture.write(file, fixture.evacUnlocks([[1, 1792644204]]));
     assert.ok(await waitFor(() => ctx.sent.length > 0), 'the first record written after start is announced');

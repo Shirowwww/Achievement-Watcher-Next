@@ -4,7 +4,7 @@
 // the real ui/onboarding.js running against stand-ins for the app's globals. Covers the step flow
 // and its gates, what Finish and Skip save, the "found on this PC" report and the keyboard.
 
-const { test } = require('node:test');
+const { describe, test: serialTest } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -171,6 +171,10 @@ async function answerBasics(page, { language = 'english', mode = 'simple' } = {}
   await page.select('#onboard-language', language);
   await page.click(`.onboarding-mode-card[data-mode="${mode}"]`);
 }
+
+// The cases mostly wait on the page, each in a context of its own, so they run side by side.
+const cases = [];
+const test = (...args) => cases.push(args);
 
 test('a first run needs a language and an interface before it moves on, and Back is never gated', async (t) => {
   await withGuide(t, async (page) => {
@@ -512,4 +516,8 @@ test('a reopened guide searches the library again only when something in it chan
     },
     world
   );
+});
+
+describe('first-run guide', { concurrency: 4 }, () => {
+  for (const args of cases) serialTest(...args);
 });

@@ -5,6 +5,7 @@
   with the unlocks UniverseLAN writes. Played through the library's real scan.
 */
 
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

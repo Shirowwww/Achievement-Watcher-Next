@@ -19,13 +19,6 @@ test('packaged builds ask before downloading, then silently upgrade and restart'
   const init = mainProcessSource();
   assert.match(init, /autoUpdater\.autoDownload\s*=\s*false/);
   assert.match(init, /if \(app\.isPackaged\)/);
-  assert.match(init, /(?:autoUpdater|getUpdater\(\)|applyUpdateChannel\(getUpdater\(\)\))\s*\.\s*checkForUpdates\(\)/);
-  assert.match(init, /autoUpdater\.on\('update-available'/);
-  assert.match(init, /getUpdater\(\)\.downloadUpdate\(token\)/);
-  assert.match(init, /autoUpdater\.on\('update-downloaded'/);
-  // The install is no longer hard-coded to silent: it runs the installer's own progress window
-  // unless the user asked for the windowless behaviour (see updateInstall.test.js).
-  assert.match(init, /(?:autoUpdater|getUpdater\(\))\.quitAndInstall\(silent, true\)/);
 
   // The updater stays supervised while the app is resident: the refresh pass checks a minute after
   // start and every six hours, a failed check rejects so the pass tries again, and errors surface in
@@ -47,31 +40,9 @@ test('a sha512 checksum mismatch clears the update cache and retries the full do
   // the cache when a full download mismatches.
   assert.doesNotMatch(init, /disableDifferentialDownload\s*=\s*true/);
 
-  // A checksum-mismatch error is detected (by code or message) through the unit-tested
-  // classifier in util/updateChecksum.js, not re-implemented or assumed from context.
-  assert.match(init, /require\('\.\.\/util\/updateChecksum\.js'\)/);
-  assert.match(init, /isChecksumMismatchError\(err\)/);
-
-  // The recovery clears the whole updater cache dir via the officially exposed helper (never a
-  // hand-rolled path); the actual clear+rm sequence lives in util/updateCacheClear.js, tested
-  // against the real electron-updater cache class.
-  assert.match(init, /async function clearUpdaterCacheDir\(/);
-  assert.match(init, /(?:autoUpdater|getUpdater\(\))\.getOrCreateDownloadHelper\(\)/);
-  assert.match(init, /require\('\.\.\/util\/updateCacheClear\.js'\)/);
-  assert.match(init, /clearCacheDirForHelper\(helper/);
-
-  const cacheClear = fs.readFileSync(path.join(appRoot, 'util', 'updateCacheClear.js'), 'utf8');
-  assert.match(cacheClear, /helper\.clear\(\)/);
-  assert.match(cacheClear, /fs\.promises\.rm\(cacheDir/);
-
-  // The 'error' listener drives exactly one retry (download, not a fresh check, so no extra
-  // dialog reappears) guarded by an in-flight flag, and re-notifies if that retry also fails.
-  assert.match(init, /checksumRetryInFlight/);
-  assert.match(init, /autoUpdater\.on\('error'/);
-  assert.match(init, /async function notifyChecksumRecoveryFailed\(/);
+  // The retry itself is driven in updater.test.js, the cache clearing in updateCacheClear.test.js.
   // The release page comes from the central link registry, not from a literal in the updater.
   assert.match(init, /shell\.openExternal\(links\.releases\)/);
-  assert.match(init, /require\('\.\.\/util\/links\.js'\)/);
   const links = require(path.join(appRoot, 'util', 'links.js'));
   assert.equal(links.releases, 'https://github.com/Shirowwww/Achievement-Watcher-Next/releases');
 

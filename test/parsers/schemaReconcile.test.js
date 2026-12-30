@@ -6,6 +6,7 @@
   merge step: patches blanks, appends new achievements, never drops one (one Steam dropped is marked).
 */
 
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const fs = require('node:fs');

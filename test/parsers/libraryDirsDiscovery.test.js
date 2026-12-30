@@ -6,6 +6,7 @@
   both, deduplicate across them, and never let one route's failure take the other down.
 */
 
+require('../helpers/noDrives.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

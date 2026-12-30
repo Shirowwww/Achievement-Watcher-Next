@@ -9,7 +9,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { test } = require('node:test');
+const { describe, test: serialTest } = require('node:test');
 
 const { sharedBrowser, launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium');
 const { serveOnOpenPort } = require('../helpers/openPort');
@@ -31,6 +31,10 @@ function hostOf(url) {
     return '';
   }
 }
+
+// The cases mostly wait on the page, each in a context of its own, so they run side by side.
+const cases = [];
+const test = (...args) => cases.push(args);
 
 test('several states of one preset come out of one call, under the names the listing reads', async (t) => {
   // The render launches its own browser: the one the shared helper proved it can start.
@@ -470,3 +474,7 @@ test('without scripting the galleries say where the files are, not that they are
     assert.match(text, /With scripting off/, gallery);
   }
 }));
+
+describe('gallery states', { concurrency: 3 }, () => {
+  for (const args of cases) serialTest(...args);
+});

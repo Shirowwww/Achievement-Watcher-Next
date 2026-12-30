@@ -12,32 +12,70 @@ const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron
 // deliberately strict (a prefix rule would equally mismatch "LEGO Batman" to its sequel). The fix is
 // /games/steam/<appid> identity lookup, preferred where available; title matching stays just as strict elsewhere.
 
-test('a Steam appid is resolved by identity, before any title is matched', () => {
-  assert.match(source, /BASE_URL\}\/games\/steam\/\$\{encodeURIComponent\(id\)\}/, 'the by-appid endpoint must be used');
-  // One resolver serves every asset list (grids, icons); it is the only place the order matters.
-  const resolver = source.slice(source.indexOf('async function resolveSteamGridDbGameId'), source.indexOf('async function fetchSteamGridDbGrids'));
-  const identityAt = resolver.indexOf('fetchSteamGridDbGameIdBySteamAppid');
-  const searchAt = resolver.indexOf('search/autocomplete');
-  assert.ok(identityAt !== -1 && searchAt !== -1);
-  assert.ok(identityAt < searchAt, 'the appid lookup must come before the title search');
-  assert.match(resolver, /if \(!name\) return \{ gameId: 0/, 'the title search must be the fallback, not the default');
+// A shipped function of init.js run against stand-ins for everything it reaches outside itself.
+function lift(name, world) {
+  const start = source.indexOf(`async function ${name}(`);
+  const end = source.indexOf('\n}\n', start);
+  assert.ok(start !== -1 && end > start, `${name} moved`);
+  return new Function(...Object.keys(world), `${source.slice(start, end + 2)}\nreturn ${name};`)(...Object.values(world));
+}
+
+// Fake files and a fake SteamGridDB: `reply(url)` answers each request or throws.
+function sgdbWorld(reply) {
+  const written = new Map();
+  const asked = [];
+  const respond = async (url) => {
+    asked.push(url);
+    const body = reply(url);
+    return { ok: true, status: 200, json: async () => body };
+  };
+  const world = {
+    fs: { existsSync: () => false, mkdirSync() {}, writeFileSync: (file, text) => written.set(file, JSON.parse(text)) },
+    path,
+    debug: { log() {} },
+    AbortSignal,
+    BASE_URL: 'sgdb',
+    SGDB_FETCH_TIMEOUT_MS: 1000,
+    SGDB_ID_TTL: 1000,
+    steamgriddbIdDir: 'ids',
+    artworkCacheGeneration: 0,
+    getSteamGridDbApiKey: () => 'key',
+    steamGridDbUnavailable: () => false,
+    steamGridDbRefused: () => false,
+    recordSteamGridDbFailure: () => true,
+    readSteamGridDbReply: (res) => res.json(),
+    fetch: respond,
+    steamGridDbFetch: respond,
+  };
+  return { world, written, asked };
+}
+
+const offline = () => {
+  throw new Error('network: unreachable');
+};
+
+test('a Steam appid is resolved by identity, before any title is matched', async () => {
+  const { world, asked } = sgdbWorld(() => ({ success: true, data: { id: 42, name: 'Staffer Retro' } }));
+  const byAppid = lift('fetchSteamGridDbGameIdBySteamAppid', world);
+  const resolve = lift('resolveSteamGridDbGameId', { ...world, fetchSteamGridDbGameIdBySteamAppid: byAppid, pickSteamGridDbGame: () => assert.fail('no title is matched') });
+  assert.deepEqual(await resolve('Staffer Retro : A Supernatural Mystery Quest', '480', 'grids'), { gameId: 42, networkError: false });
+  assert.deepEqual(asked, ['sgdb/games/steam/480']);
+
   // Both asset lists must go through it rather than matching titles on their own.
   const grids = source.slice(source.indexOf('async function fetchSteamGridDbGrids'), source.indexOf('async function fetchSteamGridDbCovers'));
   const icons = source.slice(source.indexOf('async function fetchSteamGridDbIcon'), source.indexOf('const SGDB_ICON_PICKER_LIMIT'));
   assert.match(grids, /resolveSteamGridDbGameId\(/);
   assert.match(icons, /resolveSteamGridDbGameId\(/);
-  assert.doesNotMatch(grids + icons, /search\/autocomplete/, 'title matching belongs to the shared resolver only');
 });
 
-test('a network failure never poisons the appid cache', () => {
-  const lookup = source.slice(source.indexOf('async function fetchSteamGridDbGameIdBySteamAppid'), source.indexOf('// Prefer an exact title match'));
-  // The catch must bail out before the cache write below it, so an unreachable host leaves no
-  // record behind and the next scan asks again. A cached "no such game" would be permanent.
-  const catchStart = lookup.indexOf('} catch (err) {');
-  const writeStart = lookup.indexOf('fs.mkdirSync(path.dirname(cacheFile)');
-  assert.ok(catchStart !== -1 && writeStart !== -1 && catchStart < writeStart);
-  const catchBody = lookup.slice(catchStart, writeStart);
-  assert.match(catchBody, /return null;/, 'an unreachable host must leave the cache alone');
+test('a network failure never poisons the appid cache', async () => {
+  const down = sgdbWorld(offline);
+  assert.deepEqual(await lift('fetchSteamGridDbGameIdBySteamAppid', down.world)('480', { withStatus: true }), { value: null, networkError: true });
+  assert.equal(down.written.size, 0, 'an unreachable host must leave the cache alone');
+
+  const unknown = sgdbWorld(() => ({ success: false }));
+  assert.equal(await lift('fetchSteamGridDbGameIdBySteamAppid', unknown.world)('480'), null);
+  assert.deepEqual([...unknown.written.values()], [{ gameId: 0 }], 'a real answer is cached');
 });
 
 test('the covers cache is keyed on the appid as well as the title', () => {
@@ -128,12 +166,24 @@ test('a qualifier in brackets at the end of a name is also searched without it',
   assert.deepEqual(steamGridDbNameVariants('Rayman (Classic) Origins'), ['Rayman (Classic) Origins'], 'only a bracket that ends the name');
 });
 
-test('a lookup that found nothing is remembered, and a failed one is not', () => {
-  const resolver = source.slice(source.indexOf('async function resolveImagesForGame'), source.indexOf("ipcMain.handle('get-images-for-game'"));
-  assert.match(resolver, /if \(answered\) rememberMiss\(\);/);
-  assert.match(resolver, /rememberMiss\(\);\s*\n\s*return null;/, 'a "no entry" answer is cached');
-  const failure = resolver.slice(resolver.indexOf('recordSteamGridDbFailure(err'));
-  assert.doesNotMatch(failure, /rememberMiss\(/, 'a request that failed is not an answer');
+test('a lookup that found nothing is remembered, and a failed one is not', async () => {
+  const look = async (reply) => {
+    const { world, written } = sgdbWorld(reply);
+    const resolve = lift('resolveImagesForGame', {
+      ...world,
+      userData: 'user',
+      sgdbAssetCache: { cacheFile: () => 'art.json', readCached: () => undefined, consoleLaunchYear: () => 0 },
+      sgdbCircuit: { recordSuccess() {} },
+      withSteamGridDbSlot: (run) => run(),
+      steamGridDbNameVariants: (name) => [name],
+      pickSteamGridDbGame: () => null,
+    });
+    assert.equal(await resolve({ name: 'Nothing Here' }), null);
+    return [...written.values()];
+  };
+  assert.deepEqual(await look(() => ({ success: true, data: [] })), [{ notFound: true, name: 'Nothing Here' }]);
+  assert.deepEqual(await look(() => ({ success: false })), [], 'a throttled reply is not an answer');
+  assert.deepEqual(await look(offline), []);
 });
 
 test('the last resort takes a single wider match, and never picks between siblings', () => {

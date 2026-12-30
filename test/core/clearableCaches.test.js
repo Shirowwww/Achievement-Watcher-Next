@@ -200,12 +200,20 @@ test('clearing caches keeps the imported Xbox library, which nothing can fetch b
   }
 });
 
-test('the folder the Xbox library is read from is the one that is preserved', () => {
+test('the folder the Xbox library is read from is the one that is preserved', async () => {
   // A move of that folder in xboxPcCore.js would silently reopen the hole above.
-  const xbox = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'parser', 'xboxPcCore.js'), 'utf8');
-  assert.match(xbox, /function cacheRoot\(\) \{\s*return path\.join\(getUserDataPath\(\), 'steam_cache', 'xbox'\);/);
-  assert.match(xbox, /function listCachedTitles\(\) \{\s*const root = cacheRoot\(\);/);
-  assert.ok(PRESERVED_CACHE_CHILDREN.steam_cache.includes('xbox'));
+  const xbox = require('../../app/parser/xboxPcCore.js');
+  const root = makeUserDataDir();
+  const previous = xbox.getUserDataPath();
+  try {
+    xbox.setUserDataPath(root);
+    seedFile(root, path.relative(root, xbox.schemaCacheFile('1234567890')));
+    await clearSafeCaches(root);
+    assert.deepEqual(xbox.listCachedTitles(), ['1234567890']);
+  } finally {
+    xbox.setUserDataPath(previous);
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('clearing caches keeps the EA games the EA app has dropped from its log', async () => {

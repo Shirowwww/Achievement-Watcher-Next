@@ -4,6 +4,7 @@
   A first scan after a restart: each file opened waits for the antivirus, so opening a library's
   lists and saves one at a time was nearly all of its duration. They are read together, ahead.
 */
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -114,7 +114,8 @@ const SUITES = [
 // Windows holds handles on a freshly written tree; see helpers/tempRemovalRetry.js for why the
 // suite cannot rely on rm's zero-retry default once several test processes run at once.
 // helpers/wholeOutput.js keeps the end of each process's results.
-const PRELOAD = ['tempRemovalRetry.js', 'wholeOutput.js'].map((name) => `--require ${JSON.stringify(path.join(__dirname, 'helpers', name))}`).join(' ');
+// helpers/offline.js cuts every test off the network, so no result depends on a store answering.
+const PRELOAD = ['tempRemovalRetry.js', 'wholeOutput.js', 'offline.js'].map((name) => `--require ${JSON.stringify(path.join(__dirname, 'helpers', name))}`).join(' ');
 
 // helpers/runReport.js writes the failed files and the counts of each run next to the usual output.
 const REPORTER = pathToFileURL(path.join(__dirname, 'helpers', 'runReport.js')).href;

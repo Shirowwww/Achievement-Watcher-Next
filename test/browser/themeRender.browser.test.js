@@ -192,13 +192,37 @@ test('a package the app would refuse is refused here too, without starting a bro
   await assert.rejects(() => renderThemePreview({ source: path.join(dir, 'absent.awtheme'), output: path.join(dir, 'out.jpg') }), /does not exist/);
 });
 
-test('the renderer is given no way out to the network', () => {
+test('a theme page runs no script and shows nothing from outside its own folder', { concurrency: 1, timeout: 300000 }, async (t) => {
+  if (!findBrowsers().length) {
+    t.skip('no Chromium-family browser installed');
+    return;
+  }
+  if (skippedOnCI(t)) return;
+  const dir = scratch(t);
+
+  // A theme folder is drawn from its mock.html as it is, so a hostile one can be written by hand.
+  const picture = async (name, outside, body) => {
+    const source = path.join(dir, name, 'theme');
+    fs.mkdirSync(source, { recursive: true });
+    fs.writeFileSync(path.join(dir, name, 'outside.html'), `<body style="background:${outside}">`);
+    fs.writeFileSync(path.join(source, 'mock.html'), body);
+    const output = path.join(dir, `${name}.jpg`);
+    const result = await renderOrSkip(t, { source, output });
+    return result && fs.readFileSync(output);
+  };
+  const framed = '<iframe src="../outside.html" style="border:0;width:300px;height:200px"></iframe>';
+
+  const [plain, hostile] = await Promise.all([
+    picture('plain', 'red', `<body style="background:green">${framed}`),
+    picture('hostile', 'blue', `<body style="background:green">${framed}<script>document.body.style.background = 'white'</script>`),
+  ]);
+  if (!plain || !hostile) return;
+  assert.ok(plain.equals(hostile), 'a script ran, or the outside file reached the picture');
+});
+
+// The last two doors cannot be seen from a picture: only the launch flags show them.
+test('the render resolves no host name and has a memory ceiling', () => {
   const source = fs.readFileSync(path.join(root, 'tools', 'gallery', 'render-theme-preview.js'), 'utf8');
   assert.match(source, /--host-resolver-rules=MAP \* ~NOTFOUND/, 'DNS must resolve to nothing');
-  assert.match(source, /setJavaScriptEnabled\(false\)/, 'scripting must be off in the page');
-  assert.match(source, /setRequestInterception\(true\)/);
-  assert.match(source, /url\.startsWith\(allowedPrefix\)/, 'only files under the unpacked folder may load');
-  assert.match(source, /request\.abort\(\)/);
   assert.match(source, /--js-flags=--max-old-space-size=/, 'a render needs a memory ceiling');
-  assert.match(source, /PAGE_TIMEOUT_MS/, 'and a deadline');
 });

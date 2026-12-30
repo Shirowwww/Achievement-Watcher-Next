@@ -3,6 +3,7 @@
 // The card of the appid a crack uses must not come back from remembered unlocks once the game was
 // given its own appid by hand, and that crack's save stays read, watched and resettable (#295).
 
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

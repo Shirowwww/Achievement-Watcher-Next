@@ -5,6 +5,7 @@
   folders are searched, that a first sight is silent, that a new unlock toasts with its real name,
   and that the moment the runtime deletes its list before renaming the new one in costs nothing.
 */
+require('../../test/helpers/offline.js');
 const test = require('node:test');
 const { shortDelays } = require('../../test/helpers/shortDelays.js');
 const assert = require('node:assert/strict');
@@ -20,8 +21,8 @@ const watcher = require('../console/x360RecompWatch.js');
 const { discover, watchSpec, handleChange } = watcher._internal;
 
 const TITLE = '5752084B';
-// The wait that tells a reset from a rewrite (1.5 s in the product), shortened.
-test.after(shortDelays({ 1500: 200 }));
+// The product's pauses (node-watch's flush, the two stable samples, the reset confirmation), shortened.
+test.after(shortDelays({ 200: 20, 120: 20, 1500: 200, 3000: 150 }));
 
 const FILETIME = '134337554689438302';
 const toml = (ids) => ids.map((id) => `[unlocked.${id}]\nfiletime = ${FILETIME}\n`).join('\n');
@@ -421,7 +422,7 @@ test('a ReXGlue game with only its .info is watched, and the unlock file it then
   write(path.join(achievements, `${titleId}.toml`), `[unlocked.2]\nfiletime = ${(BigInt(now) + 11644473600n) * 10000000n}\n`);
   for (let waited = 0; sent.length === 0 && waited < 10000; waited += 100) await new Promise((resolve) => setTimeout(resolve, 100));
   assert.deepEqual(sent.map((event) => event.achievementDisplayName), ['Name 2']);
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await new Promise((resolve) => setTimeout(resolve, 150));
   assert.equal(sent.length, 1, 'no duplicate');
   assert.ok(watcher._internal.LIST_PATH_RE.test(path.join(achievements, `${titleId}.info`)), 'a new .info wakes discovery');
 });
@@ -460,7 +461,7 @@ test('a ReXGlue game with only its launcher catalog is watched, and its first un
   await watcher._internal.rediscover(ctxFor(sent), () => discover(write(path.join(temp, 'rex-catalog-none.db'), '[]'), [docs]));
   for (let waited = 0; sent.length === 0 && waited < 10000; waited += 100) await new Promise((resolve) => setTimeout(resolve, 100));
   assert.deepEqual(sent.map((event) => event.achievementDisplayName), ['Fancy Meeting You Here']);
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await new Promise((resolve) => setTimeout(resolve, 150));
   assert.equal(sent.length, 1, 'no duplicate');
   assert.ok(watcher._internal.LIST_PATH_RE.test(path.join(game, 'cache', 'achievements', 'catalog.tsv')), 'a new catalog wakes discovery');
 });

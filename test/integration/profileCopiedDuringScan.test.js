@@ -5,6 +5,7 @@
   The end of the copy changes no folder, so the library kept has to follow the file itself.
 */
 
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

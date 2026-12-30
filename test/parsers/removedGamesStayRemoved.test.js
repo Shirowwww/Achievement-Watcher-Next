@@ -3,6 +3,7 @@
 // A game removed from the library ("Remove from AW Next") must stay out whatever id it comes back
 // under: a later scan that names the same install differently, a merged tile's other sources, or a
 // library stored before the removal.
+require('../helpers/offline.js');
 const assert = require('assert');
 const fs = require('fs');
 const Module = require('module');

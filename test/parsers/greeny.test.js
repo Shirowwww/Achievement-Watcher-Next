@@ -3,6 +3,7 @@
 // Greeny's text files on a Switch SD card: found in every card layout, shown in the player's
 // language, never confused with TrophyNX's list, and a damaged file loses no known unlock.
 
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

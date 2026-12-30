@@ -135,7 +135,26 @@ test('the card script writes the texts as text, never as markup, inside its own 
 });
 
 test('the pause leaves the card its own animations', () => {
-  assert.match(expand.PAUSE_SCRIPT, /ours\(a\)/);
+  const host = {};
+  const animation = (target) => ({ effect: { target }, paused: 0, pause() { this.paused++; } });
+  const card = animation(host);
+  const insideCard = animation({ getRootNode: () => ({ host }) });
+  const popup = animation({ getRootNode: () => ({}) });
+  const animations = [card, insideCard, popup];
+  let again;
+  new Function('window', 'document', 'setInterval', 'clearInterval', expand.PAUSE_SCRIPT)(
+    { __awCard: host },
+    { getAnimations: () => animations },
+    (callback) => ((again = callback), 1),
+    () => {}
+  );
+  assert.deepEqual([card.paused, insideCard.paused, popup.paused], [0, 0, 1]);
+
+  // The popup's exit starts later: the next pass freezes it too.
+  const exit = animation({ getRootNode: () => ({}) });
+  animations.push(exit);
+  again();
+  assert.deepEqual([card.paused, insideCard.paused, exit.paused], [0, 0, 1]);
 });
 
 // A popup window as the expander sees it: bounds, zoom, scripts run, and its close.

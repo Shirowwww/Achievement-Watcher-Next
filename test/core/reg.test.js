@@ -63,35 +63,31 @@ function seedProbeKey() {
   add(['add', `HKCU\\${PROBE_KEY}\\Child`, '/f']);
 }
 
-function removeProbeKey() {
+function removeProbeKey(key = PROBE_KEY) {
   try {
-    execFileSync('reg.exe', ['delete', `HKCU\\${PROBE_KEY}`, '/f'], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+    execFileSync('reg.exe', ['delete', `HKCU\\${key}`, '/f'], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
   } catch {
     /* already gone */
   }
 }
 
+// Every reg.exe call is a process, so the probe key is seeded once for the whole file.
+test.before(() => {
+  if (process.platform === 'win32') seedProbeKey();
+});
+test.after(() => {
+  if (process.platform === 'win32') removeProbeKey();
+});
+
 test('the fallback reads values, subkeys and existence from a real key', (t) => {
   if (process.platform !== 'win32') return t.skip('Windows-only');
-  seedProbeKey();
-  t.after(removeProbeKey);
 
+  // reg.exe prints in the OEM codepage: without forcing UTF-8, "pipié" comes back as "pipi?".
   assert.equal(fallback.readRegistryString('HKCU', PROBE_KEY, 'Text'), PROBE_UNICODE);
   assert.equal(fallback.readRegistryInteger('HKCU', PROBE_KEY, 'Number'), 42);
   assert.deepEqual(fallback.listRegistryAllSubkeys('HKCU', PROBE_KEY), ['Child']);
   assert.equal(fallback.regKeyExists('HKCU', PROBE_KEY), true);
   assert.deepEqual(fallback.ListRegistryAllValues('HKCU', PROBE_KEY).sort(), ['Number', 'Text']);
-});
-
-test('non-ASCII values survive the fallback, because reg.exe prints in the OEM codepage', (t) => {
-  if (process.platform !== 'win32') return t.skip('Windows-only');
-  seedProbeKey();
-  t.after(removeProbeKey);
-
-  // Decoding reg.exe's output as UTF-8 without forcing the codepage turns "pipié" into "pipi?".
-  const read = fallback.readRegistryString('HKCU', PROBE_KEY, 'Text');
-  assert.equal(read, PROBE_UNICODE);
-  assert.ok(!read.includes('\uFFFD'), 'the value must not come back with replacement characters');
 });
 
 test('a missing key is reported as missing, not as an error', (t) => {
@@ -104,20 +100,20 @@ test('a missing key is reported as missing, not as an error', (t) => {
 
 test('the fallback writes values that read back', (t) => {
   if (process.platform !== 'win32') return t.skip('Windows-only');
-  t.after(removeProbeKey);
+  // A key of its own: the other cases list the probe key's values.
+  const key = `${PROBE_KEY}-written`;
+  t.after(() => removeProbeKey(key));
 
-  fallback.writeRegistryString('HKCU', PROBE_KEY, 'Written', 'hello world');
-  fallback.writeRegistryDword('HKCU', PROBE_KEY, 'WrittenNumber', 7);
+  fallback.writeRegistryString('HKCU', key, 'Written', 'hello world');
+  fallback.writeRegistryDword('HKCU', key, 'WrittenNumber', 7);
 
-  assert.equal(fallback.readRegistryString('HKCU', PROBE_KEY, 'Written'), 'hello world');
-  assert.equal(fallback.readRegistryInteger('HKCU', PROBE_KEY, 'WrittenNumber'), 7);
+  assert.equal(fallback.readRegistryString('HKCU', key, 'Written'), 'hello world');
+  assert.equal(fallback.readRegistryInteger('HKCU', key, 'WrittenNumber'), 7);
 });
 
 test('both backends give the same answer, so a missing binary only costs speed', (t) => {
   if (process.platform !== 'win32') return t.skip('Windows-only');
   if (!nativeAvailable) return t.skip('registry-js binary not built in this checkout');
-  seedProbeKey();
-  t.after(removeProbeKey);
 
   const native = loadReg({ breakNative: false });
   const cases = [

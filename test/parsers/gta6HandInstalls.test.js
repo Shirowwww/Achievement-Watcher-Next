@@ -6,6 +6,7 @@
   not exist. The layouts are synthetic; no game or runtime binary is involved.
 */
 
+require('../helpers/offline.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const Module = require('node:module');

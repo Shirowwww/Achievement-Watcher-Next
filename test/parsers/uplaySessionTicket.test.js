@@ -411,11 +411,12 @@ test('a quarantined loader package is reported as an antivirus, with a folder to
 });
 
 // The other half of the same event: the loaders shipped with the app are simply gone from disk.
-test('bundled loaders that vanished are blamed on the antivirus, not on the app', () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'parser', 'uplayR2Installer.js'), 'utf8');
-  assert.match(source, /const missing = Object\.keys\(bundle\.sha256\)\.filter\(\(name\) => !fs\.existsSync\(path\.join\(source, name\)\)\)/);
-  assert.match(source, /gone\.code = 'EMULATOR_PACKAGE_BLOCKED';/, 'so the same dialog covers it');
-  // Missing is not the same as corrupt: a file that is there but wrong is a bug, and must keep its
-  // own message rather than being explained away as somebody's antivirus.
-  assert.match(source, /missing\.length > 0\s*\?/);
+test('bundled loaders that vanished are blamed on the antivirus, not on the app', async (t) => {
+  const { existsSync } = fs;
+  // The loaders and the recovery archive read as removed; the folder that held them is still there.
+  t.mock.method(fs, 'existsSync', (file) => !/\.(dll|zip|7z)$/i.test(String(file)) && existsSync(file));
+  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-uplay-gone-'));
+  t.after(() => fs.rmSync(cacheDir, { recursive: true, force: true }));
+  const installer = require('../../app/parser/uplayR2Installer.js');
+  await assert.rejects(installer.ensureBundledEmulatorDlls({ cacheDir }), { code: 'EMULATOR_PACKAGE_BLOCKED', message: /no longer on disk/ });
 });

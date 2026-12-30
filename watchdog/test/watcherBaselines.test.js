@@ -1,12 +1,16 @@
 'use strict';
 
 const { test } = require('node:test');
+const { shortDelays } = require('../../test/helpers/shortDelays.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { makeTempDir } = require('../../test/helpers/tempDir');
 
 // Baselines and discovery go to the fixture, never to a real profile.
+// The product's pauses (node-watch's flush, the two stable samples, the reset confirmation), shortened.
+require('node:test').after(shortDelays({ 200: 20, 120: 20, 750: 20, 1000: 300 }));
+
 const temp = makeTempDir('aw-wbase-');
 process.env.AW_USER_DATA = path.join(temp, 'userData');
 process.env.APPDATA = path.join(temp, 'appdata');
@@ -209,8 +213,8 @@ test('one unreadable ShadPS4 trophy set does not leave the next one unwatched', 
   assert.ok(createBaselineCache().load('NPWR00002_00'));
 });
 
-// After the first read (240 ms at most), before the second one (1 s later).
-const RESTORED_AFTER_MS = 500;
+// After the first read, before the second one (the reset confirmation, shortened above to 300 ms).
+const RESTORED_AFTER_MS = 150;
 
 /*
   A save caught while its writer is halfway: `cut` leaves it short, `whole` finishes it a moment

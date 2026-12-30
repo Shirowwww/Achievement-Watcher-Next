@@ -7,6 +7,7 @@
   no heuristic would probe. Each of these used to end in an empty scan with nothing to explain it.
 */
 
+require('../helpers/noDrives.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

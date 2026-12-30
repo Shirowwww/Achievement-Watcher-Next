@@ -90,7 +90,7 @@ test.before(async () => {
 });
 
 // The save settle (1.5 s in the product) is shortened; the quiet waits below stay well past it.
-const restoreDelays = shortDelays({ 1500: 100 });
+const restoreDelays = shortDelays({ 200: 20, 120: 20, 1500: 100 });
 test.after(restoreDelays);
 
 const byId = (calls) => calls.map((c) => c.achievementName);
@@ -159,11 +159,11 @@ test('the running watcher announces a save the emulator writes, and only that', 
   const calls = [];
   try {
     await switchEmuWatch.start(ctx(calls));
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await new Promise((resolve) => setTimeout(resolve, 180));
     assert.deepEqual(calls, [], 'starting announces nothing already earned');
     write(saveFile, hollowSave({ hasCharm: true, falseKnightDefeated: true, charmsOwned: 20 }));
     await waitFor(() => calls.length > 0);
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
   } finally {
     switchEmuWatch.stop();
   }
@@ -174,7 +174,7 @@ test('the watcher stays off when its switch is off', async () => {
   const calls = [];
   await switchEmuWatch.start(ctx(calls, { switchEmu: false }));
   write(saveFile, hollowSave({ hasCharm: true, falseKnightDefeated: true, charmsOwned: 20, grub1: 1, grub2: 1, grub3: 1 }));
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  await new Promise((resolve) => setTimeout(resolve, 180));
   switchEmuWatch.stop();
   assert.deepEqual(calls, []);
 });
@@ -189,10 +189,10 @@ test('an emulator installed after the Watchdog started is watched, and its unloc
   assert.equal(fs.existsSync(path.join(process.env.APPDATA, 'citron')), false);
   try {
     await switchEmuWatch.start(withProgress);
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 150));
     write(citronSave(USER), JSON.stringify({ flags: { a: 1 } }));
     await waitFor(() => calls.length > 0);
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
   } finally {
     switchEmuWatch.stop();
   }
