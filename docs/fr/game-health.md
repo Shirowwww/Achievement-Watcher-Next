@@ -75,7 +75,7 @@ votre accord, et une réparation qui échoue en cours de route remet tous les fi
 | **Récupérer les compteurs de progression** | Demande à Steam quel compteur fait avancer chaque succès. N'écrit rien dans le dossier du jeu. |
 | **Réparer la prise en charge des succès Ubisoft** | Réécrit les réglages du loader d'un jeu Ubisoft, chaque fichier étant copié d'abord. Voir [Configuration Uplay](uplay-r2.md). |
 | **Activer les succès hors connexion** | Pour un jeu Ubisoft qui ne demande jamais ses succès parce qu'il se croit déconnecté. Appuyez de nouveau pour l'enlever. Voir [Configuration Uplay](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
-| **Appliquer le correctif de succès GOG** | Pour un jeu GOG configuré avec un émulateur Steam, qu'il n'utilise jamais : installe UniverseLAN, le même correctif que dans le menu clic droit, et garde la dll Galaxy d'origine. Copiez d'abord vos sauvegardes en lieu sûr. |
+| **Appliquer le correctif de succès GOG** | Pour un jeu GOG dont rien n'enregistre les succès, ou configuré avec un émulateur Steam, qu'il n'utilise jamais : installe UniverseLAN, le même correctif que dans le menu clic droit, et garde la dll Galaxy d'origine. Copiez d'abord vos sauvegardes en lieu sûr. |
 | **Ouvrir la page du mod** | Ouvre la page du mod qui enregistre les succès de ce jeu. AW Next ne télécharge rien. |
 | **Surveiller ce jeu** | Ajoute le jeu au suivi en arrière-plan, pour enregistrer le temps de jeu et les déblocages. |
 | **Réactiver les notifications de progression** | Rallume les notifications de progression d'un jeu que vous aviez coupé. |

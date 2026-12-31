@@ -540,8 +540,9 @@ function emulatorCheck(rawSignals) {
     const fixable = signals.gogCopy.fixable === true;
     return check('emulator', LEVEL.WARN, { params: { gogCopy: true, fixable }, actions: fixable ? [ACTION.APPLY_GOG_FIX] : [] });
   }
-  // Said as a fact, not a fault: the emulator fix in the right-click menu is how to change it.
-  if (noUnlockSource(signals)) return check('emulator', LEVEL.INFO, { params: { noSource: true } });
+  // Said as a fact, not a fault. The emulator fix is in the right-click menu, which Simple hides; a GOG
+  // copy gets its fix here too, since no Steam emulator can replace it.
+  if (noUnlockSource(signals)) return check('emulator', LEVEL.INFO, { params: { noSource: true }, actions: signals.gogCopy && signals.gogCopy.fixable ? [ACTION.APPLY_GOG_FIX] : [] });
   /*
     The crack runs the game but keeps no record of an unlock: nothing on disk will ever say one
     happened, so the row names it. Once the install row has located the game, GBE Fork goes in over

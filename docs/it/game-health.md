@@ -74,7 +74,7 @@ riparazione che fallisce a metà rimette ogni file al suo posto.
 | **Recupera i contatori di progresso** | Chiede a Steam quale contatore fa avanzare ogni obiettivo. Non scrive nulla nella cartella del gioco. |
 | **Ripara il supporto agli obiettivi Ubisoft** | Riscrive le impostazioni del loader di un gioco Ubisoft, copiando prima ogni file. Vedi [Configurazione Uplay](uplay-r2.md). |
 | **Attiva gli obiettivi offline** | Per un gioco Ubisoft che non chiede mai gli obiettivi perché crede di essere disconnesso. Premilo di nuovo per toglierlo. Vedi [Configurazione Uplay](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
-| **Applica la correzione per gli obiettivi GOG** | Per un gioco GOG configurato con un emulatore Steam, che non usa mai: installa UniverseLAN, la stessa correzione del menu del tasto destro, e conserva la dll Galaxy originale. Prima copia i salvataggi in un posto sicuro. |
+| **Applica la correzione per gli obiettivi GOG** | Per un gioco GOG i cui obiettivi non vengono registrati da nulla, o configurato con un emulatore Steam, che non usa mai: installa UniverseLAN, la stessa correzione del menu del tasto destro, e conserva la dll Galaxy originale. Prima copia i salvataggi in un posto sicuro. |
 | **Apri la pagina della mod** | Apre la pagina della mod che registra gli obiettivi di questo gioco. AW Next non scarica nulla. |
 | **Monitora questo gioco** | Aggiunge il gioco al monitoraggio in background, per registrare tempo di gioco e sblocchi. |
 | **Riattiva le notifiche di progresso** | Riaccende le notifiche di progresso di un gioco che avevi silenziato. |

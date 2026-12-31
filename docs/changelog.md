@@ -32,6 +32,8 @@ renamed in 3.9.0 and the history is kept under one file.
   ownership mark left an empty band under the cover. The bar now sits right below it.
 - **No more empty platforms in the filter.** Collections > Platform also listed the platforms of hidden games,
   so picking one could show nothing. It now offers only the platforms of the games on screen.
+- **The GOG achievement fix is easier to find.** For a GOG game added by hand it was only in the right-click
+  menu, which the Simple interface hides. Game Health now offers it as well, on Windows and Linux (#327).
 
 ## 3.13.3 - 2026-12-31
 

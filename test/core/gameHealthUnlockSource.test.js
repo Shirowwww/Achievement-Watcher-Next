@@ -53,6 +53,14 @@ test('a manual game with no unlock source is playtime only, not ready (#197)', (
   assert.ok(!report.actions.includes(ACTION.INSTALL_RUNTIME) && !report.actions.includes(ACTION.REPAIR_DATA), 'no repair is pushed on it');
 });
 
+test('a GOG game added by hand with nothing recording its unlocks is offered the GOG fix (#327)', () => {
+  const report = deriveHealth(manualGame({ gogCopy: { fixable: true } }));
+  assert.equal(report.state, STATE.PLAYTIME_ONLY, 'still a fact, not a fault');
+  assert.deepEqual(checkFor(report, 'emulator').actions, [ACTION.APPLY_GOG_FIX]);
+  assert.equal(report.actions[0], ACTION.APPLY_GOG_FIX);
+  assert.deepEqual(checkFor(deriveHealth(manualGame({ gogCopy: null })), 'emulator').actions, []);
+});
+
 test('a card whose reader found nothing recording is playtime only too', () => {
   const card = manualGame({ source: 'Meritline', manual: false });
   assert.equal(deriveHealth({ ...card, noUnlockSource: true }).state, STATE.PLAYTIME_ONLY);

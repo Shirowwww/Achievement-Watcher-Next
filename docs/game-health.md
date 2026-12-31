@@ -69,7 +69,7 @@ halfway puts every file back.
 | **Fetch progress counters** | Asks Steam which counter drives each achievement. Writes nothing in the game folder. |
 | **Repair Ubisoft achievement support** | Rewrites a Ubisoft game's loader settings, with every file backed up. See [Uplay setup](uplay-r2.md). |
 | **Enable achievements offline** | For a Ubisoft game that never asks for achievements because it thinks it is signed out. Press it again to remove it. See [Uplay setup](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
-| **Apply the GOG achievement fix** | For a GOG game set up with a Steam emulator, which it never uses: installs UniverseLAN, the same fix as in the right-click menu, and keeps the original Galaxy dll. Copy your game saves somewhere safe first. |
+| **Apply the GOG achievement fix** | For a GOG game with nothing recording its achievements, or set up with a Steam emulator, which it never uses: installs UniverseLAN, the same fix as in the right-click menu, and keeps the original Galaxy dll. Copy your game saves somewhere safe first. |
 | **Open the mod's page** | Opens the page of the mod that records this game's achievements. AW Next downloads nothing. |
 | **Watch this game** | Adds the game to the background tracker, so playtime and unlocks are recorded. |
 | **Unmute progress notifications** | Turns progress notifications back on for a game you muted. |

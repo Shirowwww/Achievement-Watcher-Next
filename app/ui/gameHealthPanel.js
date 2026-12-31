@@ -501,7 +501,8 @@ async function collectGameHealthSignals(appid, { readOnly = false, askSteam = !r
     // A recompiled Xbox 360 game is a native PC program, and its play time comes from the process.
     officialPlatform: isOfficialPlatformSource(source),
     steamClientServed: steamClientRecords(source, appid),
-    gogCopy: emulated && gameDirExists ? gogCopySignal(gameDir, exeExists ? exe : '', saveSources, game.steamappid || writableAppid) : null,
+    // A hand-added copy with no emulator is offered the fix too; its dot does not change, so the tiles skip the walk.
+    gogCopy: (emulated || (game.manual && !readOnly)) && gameDirExists ? gogCopySignal(gameDir, exeExists ? exe : '', saveSources, game.steamappid || writableAppid) : null,
     spacewar: gameDirExists && !ownRuntime && crackLoaderDetect.runsAsSpacewar([gameDir, exe ? path.dirname(exe) : '']),
     processTracking: (!isConsole || source === 'Xbox 360 Recomp') && !isOfficialPlatformSource(source),
     tracking: { indexed: !!indexEntry, binary: (indexEntry && indexEntry.binary) || '' },
