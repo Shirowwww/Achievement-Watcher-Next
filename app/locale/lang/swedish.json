@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Spelet spåras korrekt och dess upplåsningar syns, men den senaste aviseringen kunde inte skickas. Skicka en testavisering för att kontrollera visningsvägen.",
     "gh-why-notification-suppressed": "Spelet spåras korrekt och dess upplåsningar syns, men Windows behöll den senaste aviseringen i Aviseringscenter eftersom spelet kördes i helskärm eller Stör ej var aktivt. Aktivera Prioriterade aviseringar under Inställningar > Aviseringar, eller välj Automatiskt eller Overlay i spelet där.",
     "ctx-group-progress": "Prestationer och speltid",
+    "achievement-list-menu": "Prestationslista",
     "schema-language-menu": "Språk för prestationer",
     "schema-language-global": "Samma som appen ({language})",
     "game-notifications-toggle": "Visa aviseringar",

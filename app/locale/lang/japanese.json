@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "このゲームは正しく追跡されており解除も検出されていますが、直前の通知を送信できませんでした。テスト通知を送って表示経路を確認してください。",
     "gh-why-notification-suppressed": "このゲームは正しく追跡されており解除も検出されていますが、ゲームが全画面だった、または「応答不可」がオンだったため、Windows が直前の通知を通知センターに保持しました。「設定」>「通知」で「優先度の高い通知」をオンにするか、同じ場所で「自動」または「ゲーム内オーバーレイ」を選んでください。",
     "ctx-group-progress": "実績とプレイ時間",
+    "achievement-list-menu": "実績リスト",
     "schema-language-menu": "実績の言語",
     "schema-language-global": "アプリと同じ ({language})",
     "game-notifications-toggle": "通知を表示",

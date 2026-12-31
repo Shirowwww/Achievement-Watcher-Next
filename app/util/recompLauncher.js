@@ -107,18 +107,23 @@ function slimLibrary(parsed) {
   return { libraryDirs, installed };
 }
 
-// id -> the game a port recreates, from the store's list: its own `game`, else the title listing it.
+// id -> { game, origin } from the store's list: the game a port recreates and its console's code, its own or its title's.
 function slimCatalog(parsed) {
   const games = new Map();
   const list = (value) => (Array.isArray(value) ? value : []);
   // apps_min holds more listings, in groups: [{ min, apps: [...] }].
   const apps = [...list(parsed.apps), ...list(parsed.apps_min).flatMap((group) => (isObject(group) ? list(group.apps) : []))];
   for (const app of apps) {
-    if (isObject(app) && asText(app.id) && asText(app.game)) games.set(asText(app.id), asText(app.game));
+    if (!isObject(app) || !asText(app.id)) continue;
+    const known = games.get(asText(app.id)) || { game: '', origin: '' };
+    games.set(asText(app.id), { game: asText(app.game) || known.game, origin: asText(app.origin) || known.origin });
   }
   for (const title of Array.isArray(parsed.titles) ? parsed.titles : []) {
     if (!isObject(title) || !asText(title.name) || !Array.isArray(title.pc)) continue;
-    for (const id of title.pc.map(asText)) if (id && !games.has(id)) games.set(id, asText(title.name));
+    for (const id of title.pc.map(asText).filter(Boolean)) {
+      const own = games.get(id) || { game: '', origin: '' };
+      games.set(id, { game: own.game || asText(title.name), origin: own.origin || asText(title.origin) });
+    }
   }
   return games;
 }
@@ -181,6 +186,14 @@ function installedIn(folder) {
   return library ? library.installed : {};
 }
 
+const catalogEntry = (folder, id) => {
+  const catalog = readSlim(path.join(folder, CATALOG_FILE), MAX_CATALOG_BYTES, slimCatalog);
+  return (catalog && catalog.get(id)) || { game: '', origin: '' };
+};
+
+// The code the store gives the ported console ('switch', 'n64'...), '' when it does not list the port.
+const portedOrigin = (folder, id) => (folder && asText(id) ? catalogEntry(folder, asText(id)).origin : '');
+
 /*
   The game a port of one data folder recreates ("Grand Theft Auto VI" for the VODKA runtime): its
   library.json record's own, else the store's list the launcher keeps; '' when neither names one.
@@ -191,8 +204,7 @@ function portedGame(folder, id) {
   const installed = installedIn(folder);
   const own = Object.hasOwn(installed, key) ? installed[key].game : '';
   if (own) return own;
-  const catalog = readSlim(path.join(folder, CATALOG_FILE), MAX_CATALOG_BYTES, slimCatalog);
-  return (catalog && catalog.get(key)) || '';
+  return catalogEntry(folder, key).game;
 }
 
 // The install that is `dir` or holds it, with the data folder that records it; null when there is none.
@@ -359,6 +371,7 @@ module.exports = {
   installedIn,
   portedGame,
   portedGameAt,
+  portedOrigin,
   installAt,
   recordAt,
   manifestOf,
@@ -367,4 +380,5 @@ module.exports = {
   launcherProgram,
   playCommand,
   MANIFEST,
+  DATA_DIR,
 };

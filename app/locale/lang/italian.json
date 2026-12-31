@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Questo gioco è tracciato correttamente e i suoi sblocchi vengono rilevati, ma l’ultima notifica non è stata inviata. Invia una notifica di prova per verificare la visualizzazione.",
     "gh-why-notification-suppressed": "Questo gioco è tracciato correttamente e i suoi sblocchi vengono rilevati, ma Windows ha tenuto l’ultima notifica nel Centro notifiche perché il gioco era a schermo intero oppure Non disturbare era attivo. Attiva le Notifiche prioritarie in Impostazioni > Notifiche, oppure scegli lì Automatico o Overlay di gioco.",
     "ctx-group-progress": "Obiettivi e tempo di gioco",
+    "achievement-list-menu": "Elenco degli obiettivi",
     "schema-language-menu": "Lingua degli obiettivi",
     "schema-language-global": "Come l’app ({language})",
     "game-notifications-toggle": "Mostra le notifiche",

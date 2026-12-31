@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Tätä peliä seurataan oikein ja sen avaukset havaitaan, mutta viimeisintä ilmoitusta ei voitu lähettää. Lähetä testi-ilmoitus, niin näet toimiiko näyttäminen.",
     "gh-why-notification-suppressed": "Tätä peliä seurataan oikein ja sen avaukset havaitaan, mutta Windows säilytti viimeisimmän ilmoituksen ilmoituskeskuksessa, koska peli oli koko näytön tilassa tai Älä häiritse oli käytössä. Ota Ensisijaiset ilmoitukset käyttöön kohdassa Asetukset > Ilmoitukset tai valitse siellä Automaattinen tai Pelinsisäinen peittokuva.",
     "ctx-group-progress": "Saavutukset ja peliaika",
+    "achievement-list-menu": "Saavutusluettelo",
     "schema-language-menu": "Saavutusten kieli",
     "schema-language-global": "Sama kuin sovelluksessa ({language})",
     "game-notifications-toggle": "Näytä ilmoitukset",

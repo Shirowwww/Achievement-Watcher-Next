@@ -25,6 +25,7 @@ const ps3 = require(sharedAppModulePath('parser/ps3Recomp.js'));
 const ps4 = require(sharedAppModulePath('parser/ps4Recomp.js'));
 const ps5 = require(sharedAppModulePath('parser/ps5Recomp.js'));
 const recompPorts = require(sharedAppModulePath('parser/recompPorts.js'));
+const switchPorts = require(sharedAppModulePath('parser/switchPorts.js'));
 const { trophyGradeOf } = require(sharedAppModulePath('parser/trophyGrade.js'));
 
 // The pictures the app cached; the Watchdog only reads them, it never fetches.
@@ -45,6 +46,9 @@ const changes = createChangeCoalescer();
 // The library's defaults: the PS4 reader runs only once switched on, the others until switched off.
 const switchOn = (sources, key, fallback) => (sources[key] === undefined ? fallback : sources[key] !== false && String(sources[key]) !== '0');
 
+// A port without achievements of its own leaves RecompLauncher's card in place.
+const portsWithList = { scan: (root) => recompPorts.scan(root).filter((entry) => recompPorts.hasOwnList(entry.data)) };
+
 // The records the console readers would make of one install, under the switches the user has on.
 function nativeRecordsAt(root, sources) {
   const on = (key, fallback) => switchOn(sources, key, fallback);
@@ -53,7 +57,7 @@ function nativeRecordsAt(root, sources) {
     [on('ps3recomp', true), ps3],
     [on('ps4recomp', false), ps4],
     [on('ps5recomp', true), ps5],
-    [on('pcports', true), recompPorts],
+    [on('pcports', true), portsWithList],
   ];
   const records = [];
   for (const [enabled, reader] of readers) {
@@ -81,7 +85,7 @@ function keptRecords(records, sources) {
 
 function discover(dataDir, sources) {
   try {
-    return keptRecords(recomp.gamesIn(dataDir), sources);
+    return switchPorts.attach(keptRecords(recomp.gamesIn(dataDir), sources), { enabled: switchOn(sources, 'switchEmu', true) });
   } catch (err) {
     debug.warn(`[recomplauncher] '${dataDir}' could not be read: ${err}`);
     return [];
@@ -139,7 +143,9 @@ async function handleRecord(record, dataDir, ctx) {
   // A game discovered after the start whose store was not written since holds old unlocks only.
   const unseededOld = !baselines.has(record.appid) && !kit.writtenThisSession([recomp.storeFile(dataDir)]);
   const copiedIn = (previous.size === 0 && fresh.length > kit.COPIED_IN_UNLOCKS) || unseededOld;
-  if (fresh.length > 0 && !copiedIn && !(await announce(record, fresh, ctx))) return;
+  // A Switch port showing TrophyNX's list is announced by switchPortsWatch.js.
+  const silent = copiedIn || switchPorts.isActive(record);
+  if (fresh.length > 0 && !silent && !(await announce(record, fresh, ctx))) return;
   baselines.set(record.appid, new Set(unlocked.keys()));
 }
 

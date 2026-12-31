@@ -601,6 +601,7 @@ module.exports = {
   unlockToastOptions,
   existingIcon,
   gameArt,
+  sourceSwitchOn,
   announceUnlocks,
   createProgressFollower,
   watchedFolders,

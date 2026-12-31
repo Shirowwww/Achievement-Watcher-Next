@@ -21,6 +21,7 @@ const { iconPathOf } = require('../util/iconPath.js');
 const kit = require('./watcherKit.js');
 
 const ports = require(sharedAppModulePath('parser/recompPorts.js'));
+const switchPorts = require(sharedAppModulePath('parser/switchPorts.js'));
 
 ports.setDataRoot(userDataDir());
 
@@ -48,8 +49,11 @@ function discoverGames() {
     }
   }
   for (const entry of ports.knownEntries()) if (!games.has(entry.data.port)) games.set(entry.data.port, entry);
-  return [...games.values()].filter((entry) => entry.data.saveFile);
+  return switchPorts.attach([...games.values()]).filter((entry) => entry.data.saveFile);
 }
+
+// A Switch port showing TrophyNX's list is announced by switchPortsWatch.js: its own file only moves the baseline.
+const showsTrophynx = (game, ctx) => kit.canStart(ctx, 'switchEmu') && switchPorts.isActive(game);
 
 // False when the list could not be read: the baseline then stays, and the unlocks are retried.
 async function announce(game, fresh, ctx, earned = fresh) {
@@ -115,7 +119,8 @@ async function handleChange(game, ctx, file, removed = false) {
     const previous = new Set(hasBaseline ? cache.unlocked.map(String) : []);
     // A file never baselined and not written since the start is an old one, not new play.
     const copiedIn = (previous.size === 0 && unlocked.length > kit.COPIED_IN_UNLOCKS) || (!hasBaseline && !kit.writtenThisSession(filesOf(game)));
-    const fresh = copiedIn ? [] : unlocked.filter((id) => !previous.has(id));
+    const silent = copiedIn || showsTrophynx(game, ctx);
+    const fresh = silent ? [] : unlocked.filter((id) => !previous.has(id));
     if (fresh.length > 0 && !(await announce(game, fresh, ctx, unlocked))) return;
     baseline.save(game.appid, unlocked);
     await progress.follow(ctx, {
@@ -123,7 +128,7 @@ async function handleChange(game, ctx, file, removed = false) {
       counters: ports.countersOf(game.data),
       event: { source: ports.SOURCE, appid: game.appid },
       readSchema: () => ports.getGameData(game.data),
-      quiet: copiedIn,
+      quiet: silent,
     });
   } catch (err) {
     debug.warn(`[recompports] handleChange failed: ${err}`);
@@ -186,7 +191,8 @@ module.exports.start = async (ctx) => {
     seedBaseline(game);
     attach(game, ctx);
   }
-  newPorts.start(games, (game) => {
+  newPorts.start(games, (found) => {
+    const [game = found] = switchPorts.attach([found]);
     // Not written since the start: a drive that answers late, whose unlocks were earned before.
     if (!kit.writtenThisSession(filesOf(game))) seedBaseline(game);
     attach(game, ctx);

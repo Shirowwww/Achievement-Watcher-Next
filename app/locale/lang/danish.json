@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Dette spil spores korrekt, og dets oplåsninger bliver set, men den seneste notifikation kunne ikke sendes. Send en testnotifikation for at tjekke visningen.",
     "gh-why-notification-suppressed": "Dette spil spores korrekt, og dets oplåsninger bliver set, men Windows beholdt den seneste notifikation i Notifikationscenter, fordi spillet kørte i fuldskærm, eller fordi Forstyr ikke var slået til. Slå Prioriterede notifikationer til under Indstillinger > Notifikation, eller vælg Automatisk eller Overlay i spillet dér.",
     "ctx-group-progress": "Præstationer og spilletid",
+    "achievement-list-menu": "Præstationsliste",
     "schema-language-menu": "Sprog for præstationer",
     "schema-language-global": "Samme som appen ({language})",
     "game-notifications-toggle": "Vis notifikationer",

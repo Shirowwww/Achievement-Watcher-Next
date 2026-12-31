@@ -167,6 +167,7 @@ appidOverride.setUserDataPath(getUserDataPath());
 const gameTitle = require(path.join(appPath, 'util/gameTitle.js'));
 gameTitle.setUserDataPath(getUserDataPath());
 const schemaLanguage = require(path.join(appPath, 'parser/schemaLanguage.js'));
+const achievementListChoice = require(path.join(appPath, 'parser/achievementListChoice.js'));
 const steamLanguageList = require(path.join(appPath, 'locale/steam.json'));
 schemaLanguage.setUserDataPath(getUserDataPath());
 const l10n = require(path.join(appPath, 'locale/loader.js'));
@@ -4523,6 +4524,13 @@ function sourcePresentationFor(game) {
   return choice ? { ...detected, img: getSourceImg(platformGroups.platformImgOf(choice)) } : detected;
 }
 
+// Whose list a PC port shows when it is not TrophyNX's: RecompLauncher's, or the port's own.
+function portListLabel(source) {
+  return String(source || '').toLowerCase() === sourceIdentity.SOURCE_LABEL.RECOMP_LAUNCHER
+    ? t('recomplauncher-achievements', 'RecompLauncher achievements', 'Succès RecompLauncher')
+    : t('pc-port-achievements', 'PC port achievements', 'Succès du portage PC');
+}
+
 function detectedSourcePresentationFor(game) {
   const source = game && game.source;
   const system = String((game && game.system) || '').toLowerCase();
@@ -4598,10 +4606,7 @@ function detectedSourcePresentationFor(game) {
     case 'pcport': {
       // A port wears its console's logo (RecompLauncher's own: platformChoiceOf); the tooltip names the console.
       const consoleName = String((game && game.console) || '').trim();
-      const fromLauncher = String(source || '').toLowerCase() === sourceIdentity.SOURCE_LABEL.RECOMP_LAUNCHER;
-      const label = fromLauncher
-        ? t('recomplauncher-achievements', 'RecompLauncher achievements', 'Succès RecompLauncher')
-        : t('pc-port-achievements', 'PC port achievements', 'Succès du portage PC');
+      const label = (game && game.listName) || portListLabel(source);
       const img = getSourceImg(sourceIdentity.portIconFile(consoleName));
       return { img, label: consoleName ? `${label} - ${consoleName}` : label, kind };
     }
@@ -5163,7 +5168,7 @@ function rememberGameHealthState(appid, state) {
   if (game) repaintStatusBadge(game);
 }
 
-// The main process saved this game's notification choices: its tile and the Notifications off view follow.
+// The main process saved this game's notification choices: its tile and the Muted view follow.
 function refreshMutedMark(appid) {
   gameNotificationPreset.invalidate();
   const game = gameList.find((entry) => String(entry.appid) === String(appid));
@@ -8413,6 +8418,21 @@ var app = {
                 submenu: languageMenu,
               })
             );
+          }
+          // A recompiled Switch port with two lists: its own achievements, or TrophyNX's (parser/switchPorts.js).
+          if (ctxGame?.listChoice) {
+            const listTitle = t('achievement-list-menu', 'Achievement list', 'Liste de succès');
+            const listItem = (label, value) =>
+              new MenuItem({
+                type: 'radio',
+                label,
+                checked: ctxGame.listChoice === value,
+                click() {
+                  if (saveGameChoice(listTitle, () => achievementListChoice.set(appid, value))) resetUI();
+                },
+              });
+            const ownList = listItem(portListLabel(ctxGame.source), achievementListChoice.OWN);
+            gameSettingsMenu.append(new MenuItem({ label: listTitle, submenu: Menu.buildFromTemplate([ownList, listItem('TrophyNX', achievementListChoice.TROPHYNX)]) }));
           }
           // How AW Next identifies this game: advanced, and rarely touched, so after the everyday entries.
           if (identityItems.length) {

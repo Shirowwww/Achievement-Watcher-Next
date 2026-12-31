@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Dieses Spiel wird korrekt verfolgt und seine Freischaltungen werden erkannt, aber die letzte Benachrichtigung konnte nicht gesendet werden. Sende eine Testbenachrichtigung, um die Anzeige zu prüfen.",
     "gh-why-notification-suppressed": "Dieses Spiel wird korrekt verfolgt und seine Freischaltungen werden erkannt, aber Windows hat die letzte Benachrichtigung im Benachrichtigungscenter behalten, weil das Spiel im Vollbild lief oder „Nicht stören“ aktiv war. Aktiviere Prioritätsbenachrichtigungen unter Einstellungen > Benachrichtigung oder wähle dort Automatisch oder In-Game-Overlay.",
     "ctx-group-progress": "Erfolge und Spielzeit",
+    "achievement-list-menu": "Erfolgsliste",
     "schema-language-menu": "Sprache der Erfolge",
     "schema-language-global": "Wie die App ({language})",
     "game-notifications-toggle": "Benachrichtigungen anzeigen",

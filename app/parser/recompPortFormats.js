@@ -288,7 +288,8 @@ function savedTimeLines(text, schema) {
 
 /*
   SuperNova 1 and 2: a "#" line, then "<id> <unix seconds>" appended at each unlock; the first line of
-  an id wins. A last line without its newline is still being written.
+  an id wins. A last line without its newline is still being written. TotK Recomp writes the same
+  lines, with 1 for an unlock it could not date.
 */
 function namedTimeLines(text, schema) {
   const lines = String(text).split(/\r?\n/);
@@ -300,7 +301,8 @@ function namedTimeLines(text, schema) {
     if (!line.trim() || line.startsWith('#')) continue;
     const match = /^\s*([\w.-]{1,95})\s+(\d{1,12})\s*$/.exec(line);
     if (!match) throw new Error('not an "<id> <time>" line');
-    if (known.has(match[1]) && !unlocks.has(match[1])) unlocks.set(match[1], { achieved: true, time: Number(match[2]), progress: 0 });
+    const time = Number(match[2]);
+    if (known.has(match[1]) && !unlocks.has(match[1])) unlocks.set(match[1], { achieved: true, time: time > 1 ? time : 0, progress: 0 });
   }
   return unlocks;
 }

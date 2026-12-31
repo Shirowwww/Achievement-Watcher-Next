@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Bu oyun doğru şekilde izleniyor ve açılışları görülüyor, ancak son bildirim gönderilemedi. Görüntülemeyi denetlemek için bir test bildirimi gönderin.",
     "gh-why-notification-suppressed": "Bu oyun doğru şekilde izleniyor ve açılışları görülüyor, ancak oyun tam ekrandaydı veya Rahatsız Etmeyin açıktı; bu yüzden Windows son bildirimi Bildirim Merkezi’nde tuttu. Ayarlar > Bildirim bölümünde Öncelikli bildirimleri açın ya da orada Otomatik veya Oyun içi yer paylaşımı seçeneğini seçin.",
     "ctx-group-progress": "Başarımlar ve oynama süresi",
+    "achievement-list-menu": "Başarım listesi",
     "schema-language-menu": "Başarım dili",
     "schema-language-global": "Uygulamayla aynı ({language})",
     "game-notifications-toggle": "Bildirimleri göster",

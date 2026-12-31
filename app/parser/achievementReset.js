@@ -208,6 +208,15 @@ function resetScope(game, library = []) {
   return { saveRoots: knownSaveRoots(), otherPaths };
 }
 
+/*
+  Where a game's unlocks can be cleared. TrophyNX's list on a recompiled port (switchPorts.js) is
+  scored on the game's save: no file holds its unlocks alone, and the port's own is not what shows.
+*/
+function clearableSources(game, scope) {
+  if (game && game.listName) return { resettable: [], blocked: [{ source: String(game.listName), path: '', reason: targets.REASON.READ_ONLY }] };
+  return targets.classifySources(extras.dataPathsOf(game || {}), scope);
+}
+
 function hasUnlocks(game) {
   const list = game && game.achievement && game.achievement.list;
   return Array.isArray(list) && list.some((entry) => entry && entry.Achieved);
@@ -221,7 +230,7 @@ function plan(record, options = {}) {
   const game = withLateSaves(record);
   const appid = game && game.appid != null ? String(game.appid) : '';
   const scope = resetScope(game, options.library);
-  const { resettable, blocked } = targets.classifySources(extras.dataPathsOf(game || {}), scope);
+  const { resettable, blocked } = clearableSources(game, scope);
   // An account library (Xbox, RetroAchievements) has no save folder at all, so nothing above
   // could say its unlocks belong to the platform; "nothing to reset yet" was the wrong answer.
   if (resettable.length === 0 && blocked.length === 0 && targets.isOfficialPlatformSource(game && game.source)) {
@@ -232,7 +241,7 @@ function plan(record, options = {}) {
   if (game && Array.isArray(game.launcherHeld) && game.launcherHeld.length > 0) blocked.push({ source: LAUNCHER_SOURCE, path: '', reason: targets.REASON.READ_ONLY });
 
   const readerFiles = [];
-  for (const extra of extras.extraSaveFiles(game || {})) {
+  for (const extra of game && game.listName ? [] : extras.extraSaveFiles(game || {})) {
     const refused = targets.foreignScope(extra.path, scope);
     if (refused) blocked.push({ source: String(extra.source || ''), path: extra.path, reason: refused });
     else readerFiles.push(extra);
@@ -258,7 +267,7 @@ function plan(record, options = {}) {
   */
   const clearsUnlocks = files.length > 0 || manualEntries > 0 || registry.keys.length > 0 || unlockJournals.length > 0;
   const unreachableSave = files.length === 0 && (hasOwnRuntime(game && game.source) || resettable.some((entry) => statSafe(entry.path)?.isFile()));
-  if (unreachableSave && hasUnlocks(game)) blocked.push({ source: String((game && game.source) || ''), path: '', reason: targets.REASON.READ_ONLY });
+  if (unreachableSave && hasUnlocks(game) && !blocked.some((entry) => entry.reason === targets.REASON.READ_ONLY)) blocked.push({ source: String((game && game.source) || ''), path: '', reason: targets.REASON.READ_ONLY });
   const onlyRecord = (!!baseline || linkedBaselines.length > 0 || consoleBaselines.length > 0) && blocked.length === 0;
 
   return {
@@ -569,6 +578,7 @@ module.exports = {
   listBackupsOutside,
   restore,
   resetScope,
+  clearableSources,
   backupRoot,
   gameBackupRoot,
   baselineFile,

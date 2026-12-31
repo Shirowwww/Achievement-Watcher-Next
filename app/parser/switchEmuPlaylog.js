@@ -115,7 +115,8 @@ function gameOf(store, titleId, now) {
  * days to the log. The app and the Watchdog both call it; the file is read again right before it
  * is replaced, and a reading already taken adds nothing.
  * @param {string} titleId
- * @param {{ family: string, dir: string }[]} emulators
+ * @param {{ family: string, dir?: string, key?: string, table?: { seconds: Map<string, number>, at: number } }[]} emulators
+ *   `key` and `table` stand for the folder of a play time AW counts itself (switchPorts.js)
  * @param {number} [now] ms
  * @returns {boolean} whether the game gained a launch or a day
  */
@@ -127,8 +128,8 @@ function observe(titleId, emulators, now = Date.now()) {
   let game = gameOf(store, id, now);
   const counted = { launches: game.launches, days: game.days.length };
   for (const emulator of emulators) {
-    const key = `${emulator.family}\n${saves.realKey(emulator.dir)}`;
-    const table = emulator.family === 'ryujinx' ? null : saves.yuzuPlaytimeTable(emulator.dir);
+    const key = emulator.key || `${emulator.family}\n${saves.realKey(emulator.dir)}`;
+    const table = emulator.table || (emulator.family === 'ryujinx' ? null : saves.yuzuPlaytimeTable(emulator.dir));
     const root = isPlainObject(roots[key]) ? roots[key] : null;
     if (!root) {
       roots[key] = { seenAt: now, titles: firstReadings(emulator, table) };
@@ -145,6 +146,16 @@ function observe(titleId, emulators, now = Date.now()) {
   const next = { ...store, roots, games: { ...(isPlainObject(store.games) ? store.games : {}), [id]: game } };
   if (JSON.stringify(next) !== JSON.stringify(store)) rules.writeJsonStore(storeFile(), next);
   return game.launches !== counted.launches || game.days.length !== counted.days;
+}
+
+// Gives the launches and days counted under one id to another that has none yet.
+function copyGame(fromId, toId, now = Date.now()) {
+  const [from, to] = [fromId, toId].map((id) => String(id).toUpperCase());
+  const store = rules.readJsonStore(storeFile());
+  if (!store || !isPlainObject(store.games) || !isPlainObject(store.games[from])) return;
+  const own = gameOf(store, to, now);
+  if (own.launches > 0 || own.days.length > 0) return;
+  rules.writeJsonStore(storeFile(), { ...store, games: { ...store.games, [to]: store.games[from] } });
 }
 
 // TrophyNX's dayStats: distinct days, longest run, longest break, weekend days, weekdays, span.
@@ -177,4 +188,4 @@ function statsOf(titleId) {
   return { launches: game.launches, ...dayStats(game.days), since: game.since };
 }
 
-module.exports = { observe, statsOf, dayStats, ryujinxStep, yuzuStep, sessionDays, localDay, storeFile };
+module.exports = { observe, statsOf, copyGame, dayStats, ryujinxStep, yuzuStep, sessionDays, localDay, storeFile };

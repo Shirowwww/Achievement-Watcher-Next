@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Táto hra je sledovaná správne a jej odomknutia sa zaznamenávajú, ale posledné oznámenie sa nepodarilo odoslať. Odošlite testovacie oznámenie a overte zobrazenie.",
     "gh-why-notification-suppressed": "Táto hra je sledovaná správne a jej odomknutia sa zaznamenávajú, ale Windows ponechal posledné oznámenie v Centre upozornení, pretože hra bežala na celú obrazovku alebo bol zapnutý režim Nerušiť. Zapnite Prioritné oznámenia v Nastaveniach > Upozornenia, alebo tam zvoľte Automaticky či Overlay v hre.",
     "ctx-group-progress": "Úspechy a čas hrania",
+    "achievement-list-menu": "Zoznam úspechov",
     "schema-language-menu": "Jazyk úspechov",
     "schema-language-global": "Rovnaký ako aplikácia ({language})",
     "game-notifications-toggle": "Zobrazovať oznámenia",

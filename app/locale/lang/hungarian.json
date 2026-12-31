@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Ez a játék helyesen követett, és a feloldásai látszanak, de a legutóbbi értesítést nem sikerült elküldeni. Küldj tesztértesítést a megjelenítés ellenőrzéséhez.",
     "gh-why-notification-suppressed": "Ez a játék helyesen követett, és a feloldásai látszanak, de a Windows az Értesítési központban tartotta a legutóbbi értesítést, mert a játék teljes képernyős volt, vagy a Ne zavarjanak mód be volt kapcsolva. Kapcsold be a Kiemelt értesítéseket a Beállítások > Értesítés alatt, vagy válaszd ott az Automatikus vagy a Játékon belüli overlay lehetőséget.",
     "ctx-group-progress": "Teljesítmények és játékidő",
+    "achievement-list-menu": "Teljesítménylista",
     "schema-language-menu": "Teljesítmények nyelve",
     "schema-language-global": "Ugyanaz, mint az alkalmazásé ({language})",
     "game-notifications-toggle": "Értesítések megjelenítése",

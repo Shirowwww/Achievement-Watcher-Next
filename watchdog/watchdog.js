@@ -110,6 +110,7 @@ const x360ProfileWatch = require('./console/x360ProfileWatch.js');
 const trophynxWatch = require('./console/trophynxWatch.js');
 const greenyWatch = require('./console/greenyWatch.js');
 const switchEmuWatch = require('./console/switchEmuWatch.js');
+const switchPortsWatch = require('./console/switchPortsWatch.js');
 const xllnWatch = require('./console/xllnWatch.js');
 const markerpatchWatch = require('./console/markerpatchWatch.js');
 const madnesspatchWatch = require('./console/madnesspatchWatch.js');
@@ -297,6 +298,7 @@ const NEW_FOLDER_NOTIFY_MAX = 10;
     trophynx  TrophyNX's unlock stores on a Switch SD card or a copy of it, read again when written
     greeny   Greeny's unlock files on a Switch SD card or a copy of it, read again when written
     switchemu  Switch saves of Ryujinx and the yuzu family, scored with TrophyNX's lists when written
+    switchports  the saves of Switch games recompiled for PC, scored with the same lists
     xlln     Games for Windows LIVE profile state, through XLiveLessNess
     markerpatch   Dead Space 2's settings.txt bitflag, through MarkerPatch
     madnesspatch  Alice: Madness Returns' per-profile Achievements.txt bitflag, through MadnessPatch
@@ -324,6 +326,7 @@ const CONSOLE_WATCHERS = [
   { name: 'trophynx', watcher: trophynxWatch },
   { name: 'greeny', watcher: greenyWatch },
   { name: 'switchemu', watcher: switchEmuWatch },
+  { name: 'switchports', watcher: switchPortsWatch },
   { name: 'xlln', watcher: xllnWatch },
   { name: 'markerpatch', watcher: markerpatchWatch },
   { name: 'madnesspatch', watcher: madnesspatchWatch },
@@ -1112,6 +1115,7 @@ process.on('message', (msg) => {
     // Sent at the end of every library scan, which is also what rewrites the redirected save folders.
     // A UniverseLAN fix just applied is followed by one: its server is up before the game starts.
     prepareUniverseLan('library scan');
+    switchPortsWatch.rescan();
     const redirectsStamp = fileStamp(cfg_file.saveRedirects);
     if ((redirectsStamp || app.redirectsStamp) && !sameStamp(app.redirectsStamp, redirectsStamp)) {
       debug.log('redirected save folders changed -> reloading watchers');

@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "這款遊戲追蹤正常，解鎖也有被看到，但最後一則通知沒有送出。請傳送一則測試通知，檢查顯示的路徑。",
     "gh-why-notification-suppressed": "這款遊戲追蹤正常，解鎖也有被看到，但因為遊戲處於全螢幕或請勿打擾已開啟，Windows 把最後一則通知保留在通知中心。請在「設定」>「通知」中開啟「優先通知」，或在那裡選擇「自動」或「遊戲內嵌介面」。",
     "ctx-group-progress": "成就與遊玩時數",
+    "achievement-list-menu": "成就清單",
     "schema-language-menu": "成就語言",
     "schema-language-global": "與應用程式相同（{language}）",
     "game-notifications-toggle": "顯示通知",

@@ -61,14 +61,14 @@ const wanted = (def, rel) => (def.save_files || []).some((pattern) => engine.pat
 
 /**
  * The files of one save the list reads, with their bytes, and when the newest was written.
- * @param {string} dir
+ * @param {string | { path: string, full: string }[]} save its folder, or the files already found in it
  * @param {object} def
  */
-function readSave(dir, def) {
+function readSave(save, def) {
   const files = [];
   let total = 0;
   let newest = 0;
-  for (const file of listSaveFiles(dir, (rel) => wanted(def, rel))) {
+  for (const file of Array.isArray(save) ? save : listSaveFiles(save, (rel) => wanted(def, rel))) {
     try {
       const stat = fs.statSync(file.full);
       if (stat.size > MAX_FILE_BYTES || total + stat.size > MAX_TOTAL_BYTES) continue;
@@ -136,15 +136,15 @@ function keepBest(scores, id, result) {
  * One game's state from its saves, play time and play log: id -> { met, value, target }, and when
  * the newest save file read was written (ms, 0 when none was).
  * @param {object} def a checked list
- * @param {string[]} saveDirs
+ * @param {(string | { path: string, full: string }[])[]} saves what readSave takes, one per save
  * @param {number} playtime seconds
  * @param {object | null} [playlog] switchEmuPlaylog.statsOf(); launch and day rules stay locked without it
  */
-function scoreTitle(def, saveDirs, playtime, playlog = null) {
+function scoreTitle(def, saves, playtime, playlog = null) {
   const scores = new Map();
   let newest = 0;
-  for (const dir of saveDirs) {
-    const save = readSave(dir, def);
+  for (const entry of saves) {
+    const save = readSave(entry, def);
     newest = Math.max(newest, save.newest);
     for (const [id, result] of evaluateSave(def, save.files)) keepBest(scores, id, result);
   }
@@ -256,11 +256,23 @@ function keepUnlocks(titleId, metIds, when, keys = []) {
   return unlocksOf(own, keys);
 }
 
+/**
+ * Gives the unlocks kept under one id to another that has none yet.
+ * @returns {boolean} whether they were copied
+ */
+function copyUnlocks(fromId, toId) {
+  const [from, to] = [fromId, toId].map((id) => String(id).toUpperCase());
+  const store = readStore();
+  if (!store || !isPlainObject(store[from]) || isPlainObject(store[to])) return false;
+  return writeJsonStore(storeFile(), { ...store, [to]: store[from] });
+}
+
 // The games with a kept unlock, so a game whose save is gone stays in the library.
 const keptTitles = () => Object.keys(readStore() || {}).filter((titleId) => /^[0-9A-F]{16}$/.test(titleId));
 
 module.exports = {
   listSaveFiles,
+  wanted,
   newestWrite,
   readSave,
   evaluateSave,
@@ -268,6 +280,7 @@ module.exports = {
   tierOf: medalOf,
   keptUnlocks,
   keepUnlocks,
+  copyUnlocks,
   keptTitles,
   storeFile,
   readJsonStore,

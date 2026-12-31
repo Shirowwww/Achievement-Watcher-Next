@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Este jogo é monitorado corretamente e seus desbloqueios são detectados, mas não foi possível enviar a última notificação. Envie uma notificação de teste para verificar a exibição.",
     "gh-why-notification-suppressed": "Este jogo é monitorado corretamente e seus desbloqueios são detectados, mas o Windows manteve a última notificação na Central de Notificações porque o jogo estava em tela cheia ou o Não perturbe estava ativo. Ative as Notificações prioritárias em Configurações > Notificação, ou escolha Automático ou Overlay no jogo ali.",
     "ctx-group-progress": "Conquistas e tempo de jogo",
+    "achievement-list-menu": "Lista de conquistas",
     "schema-language-menu": "Idioma das conquistas",
     "schema-language-global": "Igual ao aplicativo ({language})",
     "game-notifications-toggle": "Mostrar notificações",

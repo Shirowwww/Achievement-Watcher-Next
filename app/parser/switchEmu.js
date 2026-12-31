@@ -124,6 +124,22 @@ function followedOf(data) {
 }
 
 /**
+ * A list scored now on the saves given, what is met kept for good under `id` and `keys`.
+ * @param {object} def a checked list
+ * @param {{ id: string, saves: any[], playtime: number, emulators: object[], keys: string[], keep: boolean }} from
+ *   saves as switchEmuRules.scoreTitle takes them, playtime in seconds, emulators as switchEmuPlaylog.observe does
+ */
+function scoreState(def, { id, saves: found, playtime, emulators, keys, keep }) {
+  playlog.observe(id, emulators);
+  const { scores, newest } = rules.scoreTitle(def, found, playtime, playlog.statsOf(id));
+  const met = [...scores].filter(([, result]) => result.met).map(([name]) => name);
+  // A save keeps no unlock time: dated by the newest save file read when first seen.
+  const when = Math.min(nowSeconds(), Math.floor(newest / 1000) || nowSeconds());
+  const kept = keep ? rules.keepUnlocks(id, met, when, keys) : rules.keptUnlocks(id, keys);
+  return { def, scores, kept, keys };
+}
+
+/**
  * The game's state now for the profiles followed, every unlock kept for good with the time it was
  * first seen. Reading it also adds the launches and days the emulators recorded since the last look.
  * @param {object} data a record's data
@@ -136,14 +152,7 @@ function currentState(data, followed = followedOf(data), { keep = true } = {}) {
   if (!def) return null;
   const titleId = def.title_id.toUpperCase();
   const emulators = emulatorsOf(data);
-  const playtime = saves.playtimeSeconds(titleId, emulators);
-  playlog.observe(titleId, emulators);
-  const { scores, newest } = rules.scoreTitle(def, followed.dirs, playtime, playlog.statsOf(titleId));
-  const met = [...scores].filter(([, result]) => result.met).map(([id]) => id);
-  // The emulator keeps no unlock time: dated by the newest save file read when first seen.
-  const when = Math.min(nowSeconds(), Math.floor(newest / 1000) || nowSeconds());
-  const kept = keep ? rules.keepUnlocks(titleId, met, when, followed.keys) : rules.keptUnlocks(titleId, followed.keys);
-  return { def, scores, kept, keys: followed.keys };
+  return scoreState(def, { id: titleId, saves: followed.dirs, playtime: saves.playtimeSeconds(titleId, emulators), emulators, keys: followed.keys, keep });
 }
 
 // A counter's progress; a flag's value says nothing of how far it is (a 6-mask rule starts at 5).
@@ -162,9 +171,8 @@ function countersOf(state) {
   });
 }
 
-async function getAchievements(data) {
-  const state = currentState(data);
-  if (!state) return [];
+// A state as the library reads unlocks: what is kept, then the counters of what is locked.
+function unlocksOf(state) {
   const out = [];
   for (const achievement of state.def.achievements) {
     const time = state.kept.get(achievement.id);
@@ -177,6 +185,11 @@ async function getAchievements(data) {
   return out;
 }
 
+async function getAchievements(data) {
+  const state = currentState(data);
+  return state ? unlocksOf(state) : [];
+}
+
 // What the reuse check watches: every save file, the play time files and the lists copy.
 function stateFiles(data) {
   if (!data || !data.titleId) return [];
@@ -184,4 +197,4 @@ function stateFiles(data) {
   return [...files, ...saves.playtimeSources(String(data.titleId).toUpperCase(), emulatorsOf(data)), lists.cacheFile(), rules.storeFile()].map((file) => path.resolve(file));
 }
 
-module.exports = { TYPE, SOURCE, appidOf, listOf, scan, getGameData, getAchievements, currentState, countersOf, followedOf, emulatorNamesOf, stateFiles };
+module.exports = { TYPE, SOURCE, appidOf, listOf, scan, getGameData, getAchievements, currentState, scoreState, countersOf, unlocksOf, listEntry, followedOf, emulatorNamesOf, stateFiles };

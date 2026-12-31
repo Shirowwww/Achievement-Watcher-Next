@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Ta gra jest poprawnie śledzona, a jej odblokowania są widoczne, ale nie udało się wysłać ostatniego powiadomienia. Wyślij powiadomienie testowe, aby sprawdzić wyświetlanie.",
     "gh-why-notification-suppressed": "Ta gra jest poprawnie śledzona, a jej odblokowania są widoczne, ale system Windows zatrzymał ostatnie powiadomienie w Centrum powiadomień, ponieważ gra działała na pełnym ekranie albo był włączony tryb Nie przeszkadzać. Włącz Powiadomienia priorytetowe w Ustawienia > Powiadomienia lub wybierz tam Automatycznie albo Nakładka w grze.",
     "ctx-group-progress": "Osiągnięcia i czas gry",
+    "achievement-list-menu": "Lista osiągnięć",
     "schema-language-menu": "Język osiągnięć",
     "schema-language-global": "Taki jak w aplikacji ({language})",
     "game-notifications-toggle": "Pokazuj powiadomienia",

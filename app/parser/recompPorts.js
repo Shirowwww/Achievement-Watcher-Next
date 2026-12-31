@@ -132,7 +132,7 @@ function saveFilesFor(port, root = '') {
   const hosts = root ? hostsFor(root) : listHosts();
   const candidates = [];
   for (const host of hosts) {
-    for (const file of port.saves({ root, host, hostPath })) if (file && !candidates.includes(file)) candidates.push(file);
+    for (const file of port.saves ? port.saves({ root, host, hostPath }) : []) if (file && !candidates.includes(file)) candidates.push(file);
   }
   return candidates;
 }
@@ -140,6 +140,12 @@ function saveFilesFor(port, root = '') {
 function saveFileFor(port, root = '') {
   const candidates = saveFilesFor(port, root);
   return candidates.find(isPlainFile) || candidates[0] || '';
+}
+
+// Whether this copy of the port has achievements of its own: some have none, others only from a version on.
+function hasOwnList(data) {
+  const port = portById(data && data.port);
+  return Boolean(port && port.format && (!port.keepsList || port.keepsList({ root: data.root || '' })));
 }
 
 // A port with save slots (`slots`) keeps every slot's file: the library merges them.
@@ -197,6 +203,14 @@ function schemaOf(portId) {
   return schema;
 }
 
+const cardOf = (port, title = '') => ({
+  name: title || port.title,
+  appid: appidOf(port),
+  console: port.console || '',
+  ...(port.detailsTitle ? { detailsTitle: port.detailsTitle } : {}),
+  img: { header: '', icon: '' },
+});
+
 /*
   The bundled list, in English: the ports either ship no other language or keep it in their pack.
   Its pictures are brought into the cache first; a failed download leaves the rows without one.
@@ -204,6 +218,7 @@ function schemaOf(portId) {
 async function getGameData(data) {
   const port = portById(data && data.port);
   if (!port) throw new Error(`PC Port: unknown port '${data && data.port}'`);
+  if (!hasOwnList(data)) return { ...cardOf(port), emptyCheckedAt: Date.now(), achievement: { total: 0, list: [] } };
   const schema = schemaOf(port.id);
   let picturesOwed = 0;
   try {
@@ -225,11 +240,7 @@ async function getGameData(data) {
     };
   });
   return {
-    name: schema.title || port.title,
-    appid: appidOf(port),
-    console: port.console || '',
-    ...(port.detailsTitle ? { detailsTitle: port.detailsTitle } : {}),
-    img: { header: '', icon: '' },
+    ...cardOf(port, schema.title),
     // A reused library loads the game again for the pictures it still owes.
     ...(picturesOwed > 0 ? { artPending: true } : {}),
     achievement: { total: list.length, list },
@@ -350,6 +361,8 @@ module.exports = {
   setDataRoot,
   initDebug,
   detect,
+  detectAll,
+  hasOwnList,
   discover,
   saveFileFor,
   scan,

@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Deze game wordt correct gevolgd en zijn ontgrendelingen worden gezien, maar de laatste melding kon niet worden verstuurd. Stuur een testmelding om de weergave te controleren.",
     "gh-why-notification-suppressed": "Deze game wordt correct gevolgd en zijn ontgrendelingen worden gezien, maar Windows hield de laatste melding vast in het Actiecentrum omdat de game op volledig scherm stond of Niet storen aan was. Zet Meldingen met prioriteit aan bij Instellingen > Meldingen, of kies daar Automatisch of In-game overlay.",
     "ctx-group-progress": "Prestaties en speeltijd",
+    "achievement-list-menu": "Prestatielijst",
     "schema-language-menu": "Taal van prestaties",
     "schema-language-global": "Zelfde als de app ({language})",
     "game-notifications-toggle": "Meldingen tonen",

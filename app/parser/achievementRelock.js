@@ -380,7 +380,7 @@ function plan(game, achievement, { gameRunning = null, platform = process.platfo
   const ctx = contextFor(record, achievement);
   const base = { appid: String(record.appid ?? ''), name: record.name || '', source: record.source || '', achievement: ctx.name, refusal: null, edits: [], registry: [], stat: null, statUnknown: false, manual: null };
   const refuse = (reason, detail = {}) => ({ ...base, refusal: { reason, ...detail } });
-  const { resettable, blocked } = targets.classifySources(extras.dataPathsOf(record), reset.resetScope(record, library));
+  const { resettable, blocked } = reset.clearableSources(record, reset.resetScope(record, library));
   if (!ctx.name) return refuse('nothing');
   // A folder other games read too is never edited for this one (achievementResetTargets.foreignScope).
   const foreign = blocked.find((entry) => !Object.values(targets.REASON).includes(entry.reason));

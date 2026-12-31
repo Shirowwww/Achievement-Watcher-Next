@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Game ini terlacak dengan benar dan pencapaian yang terbuka terbaca, tetapi notifikasi terakhir tidak dapat dikirim. Kirim notifikasi uji untuk memeriksa jalur tampilannya.",
     "gh-why-notification-suppressed": "Game ini terlacak dengan benar dan pencapaian yang terbuka terbaca, tetapi Windows menahan notifikasi terakhir di Pusat Notifikasi karena game berada dalam layar penuh atau Jangan Ganggu aktif. Aktifkan Notifikasi prioritas di Pengaturan > Notifikasi, atau pilih Otomatis atau Overlay dalam game di sana.",
     "ctx-group-progress": "Pencapaian dan waktu bermain",
+    "achievement-list-menu": "Daftar pencapaian",
     "schema-language-menu": "Bahasa pencapaian",
     "schema-language-global": "Sama dengan aplikasi ({language})",
     "game-notifications-toggle": "Tampilkan notifikasi",

@@ -68,10 +68,11 @@ const CONSOLES = {
   psp: 'PSP',
 };
 
-// The ported console: the one the install's manifest asks a dump of, else the list's code. A list
-// can carry a copied code (xcx-recomp's native list says x360), the dump the player owns cannot.
+// The ported console: the one the install's manifest asks a dump of, else the list's code, else the
+// store's. A list can carry a copied code (xcx-recomp's native list says x360), the dump the player owns cannot.
 const consoleNamed = (code) => (Object.hasOwn(CONSOLES, code) ? CONSOLES[code] : '');
-const consoleOf = (list, root) => (root ? recompLauncher.manifestConsole(root) : '') || consoleNamed(text(list && list.console).toLowerCase());
+const consoleOf = (list, root, { dataDir, game }) =>
+  (root ? recompLauncher.manifestConsole(root) : '') || consoleNamed(text(list && list.console).toLowerCase()) || consoleNamed(recompLauncher.portedOrigin(dataDir, game));
 
 let debug = { log() {}, warn() {}, error() {} };
 
@@ -266,7 +267,7 @@ function gamesIn(dataDir) {
     if (effectiveEntries(list, store.native[game]).length === 0) continue;
     const install = installOf(game, installed, store.alias);
     if (!install.root && localUnlocks(store, game).size === 0) continue;
-    records.push(gameRecord(dataDir, game, install, consoleOf(list, install.root)));
+    records.push(gameRecord(dataDir, game, install, consoleOf(list, install.root, { dataDir, game })));
   }
   // An install a listed game already stands for (one game of several, a copy the player added) is not another.
   const listedRoots = new Set(records.filter((record) => record.data.installRoot).map((record) => pathKey(record.data.installRoot)));
@@ -274,7 +275,7 @@ function gamesIn(dataDir) {
     if (safeId(game) !== game || records.some((record) => record.data.game === game)) continue;
     const install = installOf(game, installed, store.alias);
     if (!install.root || listedRoots.has(pathKey(install.root))) continue;
-    records.push(gameRecord(dataDir, game, install, consoleOf(null, install.root)));
+    records.push(gameRecord(dataDir, game, install, consoleOf(null, install.root, { dataDir, game })));
     listedRoots.add(pathKey(install.root));
   }
   return records;
@@ -334,7 +335,7 @@ function withLauncherCopies(known, records) {
     const copies = records.filter((_, i) => roots[i] && sitsIn(folders[index], roots[i]));
     if (copies.length !== 1 || folders.filter((dirs) => sitsIn(dirs, rootKeyOf(copies[0]))).length !== 1) return record;
     const { dataDir, game } = copies[0].data;
-    if (game.includes(GAME_SEP)) return record;
+    if (isPartOfInstall({ game })) return record;
     return { ...record, data: { ...record.data, launcherCopy: { dataDir, game } } };
   });
 }
@@ -402,6 +403,9 @@ function entriesOf(info) {
 // Whether a record has achievements of the launcher's own, a list or names its runtime sent.
 const listsAchievements = (data) => entriesOf(isObject(data) ? data : {}).entries.length > 0;
 
+// One game of an install that holds several: its save and list are not the whole install's.
+const isPartOfInstall = (data) => String((data && data.game) || '').includes(GAME_SEP);
+
 // The list's console code ('ps3'), else the code of the console name the record carries.
 function consoleCodeOf(list, info) {
   const own = text(list && list.console).toLowerCase();
@@ -466,6 +470,7 @@ module.exports = {
   gamesIn,
   readUnlocks,
   listsAchievements,
+  isPartOfInstall,
   getAchievements,
   getGameData,
   withoutNativeDuplicates,

@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Este jogo é seguido corretamente e os seus desbloqueios são detetados, mas não foi possível enviar a última notificação. Envia uma notificação de teste para verificar a exibição.",
     "gh-why-notification-suppressed": "Este jogo é seguido corretamente e os seus desbloqueios são detetados, mas o Windows manteve a última notificação no Centro de Notificações porque o jogo estava em ecrã completo ou o Não incomodar estava ativo. Ativa as Notificações prioritárias em Definições > Notificação, ou escolhe aí Automático ou Overlay no jogo.",
     "ctx-group-progress": "Proezas e tempo de jogo",
+    "achievement-list-menu": "Lista de proezas",
     "schema-language-menu": "Idioma das proezas",
     "schema-language-global": "Igual à aplicação ({language})",
     "game-notifications-toggle": "Mostrar notificações",

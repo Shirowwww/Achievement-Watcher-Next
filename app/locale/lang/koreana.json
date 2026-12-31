@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "이 게임은 제대로 추적되고 달성도 감지되고 있지만, 마지막 알림을 보내지 못했습니다. 테스트 알림을 보내 표시 경로를 확인하세요.",
     "gh-why-notification-suppressed": "이 게임은 제대로 추적되고 달성도 감지되고 있지만, 게임이 전체 화면이었거나 방해 금지가 켜져 있어서 Windows가 마지막 알림을 알림 센터에 보관했습니다. 설정 > 알림에서 우선 알림을 켜거나, 같은 곳에서 자동 또는 게임 내 오버레이를 선택하세요.",
     "ctx-group-progress": "도전 과제 및 플레이 시간",
+    "achievement-list-menu": "도전 과제 목록",
     "schema-language-menu": "도전 과제 언어",
     "schema-language-global": "앱과 동일 ({language})",
     "game-notifications-toggle": "알림 표시",

@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Trò chơi này được theo dõi đúng và các lần mở khóa vẫn được ghi nhận, nhưng thông báo gần nhất không gửi được. Hãy gửi một thông báo thử để kiểm tra đường hiển thị.",
     "gh-why-notification-suppressed": "Trò chơi này được theo dõi đúng và các lần mở khóa vẫn được ghi nhận, nhưng Windows đã giữ thông báo gần nhất trong Trung tâm thông báo vì trò chơi đang ở toàn màn hình hoặc chế độ Không làm phiền đang bật. Hãy bật Thông báo ưu tiên trong Cài đặt > Thông báo, hoặc chọn Tự động hoặc Lớp phủ trong trò chơi tại đó.",
     "ctx-group-progress": "Thành tựu và thời gian chơi",
+    "achievement-list-menu": "Danh sách thành tựu",
     "schema-language-menu": "Ngôn ngữ thành tựu",
     "schema-language-global": "Giống ứng dụng ({language})",
     "game-notifications-toggle": "Hiện thông báo",

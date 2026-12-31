@@ -18,6 +18,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Achievements for Switch games recompiled for PC.** Ports of Tears of the Kingdom, Breath of the Wild, Super
+  Mario Odyssey, Skyward Sword HD and others now show TrophyNX's list, scored from the port's own save, with a
+  notification for each unlock, whether RecompLauncher installed them or not. When the port also has
+  achievements of its own, right-click > Game settings > Achievement list picks which ones to show.
 - **Emulator saves in the profile backup.** Settings > Advanced > Profile backup has a new switch, Include
   emulator saves: the backup then also carries the achievements kept by GBE Fork, Goldberg, CODEX, RUNE and
   the like, with the game saves some games store beside them. A restore puts them back in place, and never

@@ -39,6 +39,7 @@ const greeny = require(path.join(appPath, 'greeny.js'));
 const companionList = require(path.join(appPath, 'companionList.js'));
 const switchEmu = require(path.join(appPath, 'switchEmu.js'));
 const switchEmuLists = require(path.join(appPath, 'switchEmuLists.js'));
+const switchPorts = require(path.join(appPath, 'switchPorts.js'));
 const greenluma = require(path.join(appPath, 'greenluma.js'));
 const userDir = require(path.join(appPath, 'userDir.js'));
 const socialclub = require(path.join(appPath, 'socialclub.js'));
@@ -2172,6 +2173,7 @@ async function carryPortPlaytime(replaced, data) {
     if (!port) continue;
     try {
       if (await require('./playtime.js').carryOver(record.appid, port.appid)) debug.log(`[recomplauncher] playtime of ${record.appid} carried over to ${port.appid}`);
+      switchPorts.carryOver(record.appid, port.appid);
       gameIndex.remove(record.appid);
     } catch (err) {
       debug.log(`[recomplauncher] playtime of ${record.appid} not carried over: ${err.message || err}`);
@@ -2189,7 +2191,7 @@ function addLauncherUnlocks(game, records) {
   const held = new Set();
   let added = 0;
   for (const { appid, data } of records) {
-    if (!data || !data.launcherCopy) continue;
+    if (!data || !data.launcherCopy || game.listName) continue;
     try {
       for (const { name, at, sure } of recompAchievements.copiedUnlocks(data.launcherCopy, game.achievement.list, { consoleIds: data.type !== recompPorts.TYPE })) {
         const achievement = byName.get(name);
@@ -3442,6 +3444,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   if (source.pcports) {
     try {
       const launched = recompAchievements.scan();
+      data = switchPorts.withoutLaunchedPorts(data, launched);
       const kept = recompAchievements.withoutNativeDuplicates(launched, data);
       if (!scope) await carryPortPlaytime(launched.filter((record) => !kept.includes(record)), data);
       data = recompAchievements.withLauncherCopies(data, launched);
@@ -3496,6 +3499,9 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
       debug.log(err);
     }
   }
+
+  // Switch games recompiled for PC: the same lists, on the cards found above.
+  data = switchPorts.attach(data, { enabled: Boolean(source.switchEmu), log: (line) => debug.log(line) });
 
   mark('switchEmu');
   if (source.steamEmu) {
@@ -4586,6 +4592,13 @@ const sameModule = (parser) => ({
   unlocks: (appid) => parser.getAchievements(appid.data),
 });
 
+// A port's reader, giving way to TrophyNX's list for a Switch game that shows it (switchPorts.js).
+const withSwitchList = ({ schema, unlocks, stateFiles = () => [] }) => ({
+  schema: async (record, context) => switchPorts.withList(await schema(record, context), record),
+  unlocks: (record, context) => (switchPorts.isActive(record) ? switchPorts.getAchievements(record) : unlocks(record, context)),
+  stateFiles: (record) => [...stateFiles(record), ...switchPorts.stateFiles(record)],
+});
+
 /*
   How each discovery record type is read, one entry per type: `schema` builds the game (its list,
   names and art), `unlocks` reads one record's unlock state. Both take (record, ctx), ctx holding
@@ -4715,8 +4728,10 @@ const SOURCE_READERS = {
   },
   // A recompiled port names its entry in recompPorts.js; Link's Awakening DX HD has none.
   pcports: {
-    schema: (appid, { lang }) => (appid.data.port ? recompPorts.getGameData(appid.data) : pcports.getGameData(appid.data, lang)),
-    unlocks: (appid) => (appid.data.port ? recompPorts.getAchievements(appid.data) : pcports.getAchievements(appid.data)),
+    ...withSwitchList({
+      schema: (appid, { lang }) => (appid.data.port ? recompPorts.getGameData(appid.data) : pcports.getGameData(appid.data, lang)),
+      unlocks: (appid) => (appid.data.port ? recompPorts.getAchievements(appid.data) : pcports.getAchievements(appid.data)),
+    }),
     switchKey: 'pcports',
     claimFolder: (dir) => {
       const found = pcports.scan(dir);
@@ -4770,13 +4785,15 @@ const SOURCE_READERS = {
   },
   // The pictures are fetched after the game is read, never awaited: they show from the next read on.
   [recompAchievements.TYPE]: {
-    ...sameModule(recompAchievements),
-    schema: async (appid) => {
-      const game = await recompAchievements.getGameData(appid.data);
-      recompAchievements.refreshArt(appid.data);
-      return game;
-    },
-    stateFiles: ({ data }) => [recompAchievements.artFile(data), data && data.dataDir ? recompAchievements.storeFile(data.dataDir) : ''].filter(Boolean),
+    ...withSwitchList({
+      schema: async (appid) => {
+        const game = await recompAchievements.getGameData(appid.data);
+        recompAchievements.refreshArt(appid.data);
+        return game;
+      },
+      unlocks: (appid) => recompAchievements.getAchievements(appid.data),
+      stateFiles: ({ data }) => [recompAchievements.artFile(data), data && data.dataDir ? recompAchievements.storeFile(data.dataDir) : ''].filter(Boolean),
+    }),
     portRoot: ({ data }) => data.installRoot,
     claimedDirs: ({ data }) => [data.installRoot],
     menuFolders: ({ data }) => (data.dataDir ? [{ source: recompAchievements.SOURCE, path: path.dirname(recompAchievements.storeFile(data.dataDir)) }] : []),

@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Ce jeu est correctement suivi et ses déblocages sont bien vus, mais la dernière notification n’a pas pu être envoyée. Envoie une notification de test pour vérifier l’affichage.",
     "gh-why-notification-suppressed": "Ce jeu est correctement suivi et ses déblocages sont bien vus, mais Windows a gardé la dernière notification dans le centre de notifications parce que le jeu était en plein écran ou que Ne pas déranger était actif. Active les notifications prioritaires dans Paramètres > Notification, ou choisis-y Automatique ou Overlay en jeu.",
     "ctx-group-progress": "Succès et temps de jeu",
+    "achievement-list-menu": "Liste de succès",
     "schema-language-menu": "Langue des succès",
     "schema-language-global": "Comme l’application ({language})",
     "game-notifications-toggle": "Afficher les notifications",

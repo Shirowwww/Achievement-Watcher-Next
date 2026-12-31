@@ -289,7 +289,10 @@ run by TrophyNX's own engine copied in `parser/trophynxEngine/`; both Switch sou
 so a game played on both is one card, and an emulator unlock is kept in `steam_cache/switchemu/unlocks.json` for
 good, per emulator profile: AW follows, per emulator, the profile that saved the game last; launch and day rules
 read `switchEmuPlaylog.js`, the launches and play days AW counts from Ryujinx's `metadata.json` and the yuzu
-family's play time, kept beside it in `playlog.json` from the first time AW reads an emulator). Some platforms have both a legacy mapped-save parser and a newer official or local one.
+family's play time, kept beside it in `playlog.json` from the first time AW reads an emulator). Switch games recompiled for PC are scored with the
+same lists on the card their port already has (`switchPorts.js`, applied to RecompLauncher's and `recompPorts.js` records: the list is matched
+by the manifest's title id or the ported game's name, the save found by `switchPortSaves.js`); a port with achievements of its own shows one list or the
+other (`achievementListChoice.js`), and the watcher of the list not shown stays silent. Some platforms have both a legacy mapped-save parser and a newer official or local one.
 
 ## Important components
 

@@ -10,6 +10,9 @@
   the game whose page a mod or fan game borrows. `nested` names folders of an install holding
   another port (Pikmin 2 in Open Nectar). `binary` hands the reader the file's bytes, not its text.
   `beside` is a file or folder that must sit next to a program whose name others use too.
+  A Switch game also names its title id (`switchTitle`) and where its saves sit (`gameSaves`, with
+  recomplauncher.json's own tokens), for TrophyNX's list (switchPorts.js). One without `format` has no
+  achievements of its own; `keepsList({ root })` tells the builds that have them from those that do not.
 */
 
 const path = require('path');
@@ -150,6 +153,27 @@ const superNovaSaves = (name, file) => ({ root, host, hostPath }) => [
   ...(root ? [path.join(root, file), path.join(root, 'user', file)] : []),
   ...(host.kind === 'linux' ? [hostPath(host, 'USERPROFILE', '.local', 'share', name, file)].filter(Boolean) : []),
 ];
+
+// TotK Recomp and the ports built on it: profile/ sits beside totk.exe, achievements/ in it from 0.6.0 on.
+const totkFile = (name) => ({ root }) => (root ? [path.join(root, 'profile', 'achievements', name)] : []);
+const totkKeepsList = (where) => [...totkFile('goals.ini')(where), ...totkFile('unlocked.txt')(where)].some(exists);
+
+const TOTK = { switchTitle: '0100F2C0115B6000', game: 'The Legend of Zelda: Tears of the Kingdom' };
+const ODYSSEY = { switchTitle: '0100000000010000', game: 'Super Mario Odyssey' };
+const ORIGAMI_KING = { switchTitle: '0100A3900C3E2000', game: 'Paper Mario: The Origami King' };
+const SKYWARD_SWORD = { switchTitle: '01002DA013484000', game: 'The Legend of Zelda: Skyward Sword HD' };
+
+// A Switch game recompiled without achievements of its own.
+const switchPort = (id, { switchTitle, game }, name, exe, repos, gameSaves) => ({
+  id,
+  console: 'Nintendo Switch',
+  title: `${game} (${name})`,
+  detailsTitle: game,
+  exe,
+  repos,
+  switchTitle,
+  gameSaves,
+});
 
 // Nebula: <copy>/data for a portable copy, whose programs may sit in versions/<version>, else %LOCALAPPDATA%\Nebula or $XDG_DATA_HOME/Nebula.
 function nebulaSaves({ root, host, hostPath }) {
@@ -363,7 +387,49 @@ module.exports = [
     repos: ['revivedx/savagewindrecomp'],
     format: 'savedTimeLines',
     saves: savageWindSaves,
+    switchTitle: '01007EF00011E000',
+    gameSaves: ['{install}/save', '{install}/save-profiles', '{local}/savagewind/save', '{local}/savagewind/save-profiles'],
   },
+  {
+    // valentderah/totk-pc-recomp 0.6.0 and Dittobyte/Zonith 0.11.0: runtime/achievements.c (file and list, the same
+    // in both). TOTK-Unbound and kingdom-recomp build the same totk.exe without them.
+    // shortcut: goals edited in goals.ini are not followed; read it if asked.
+    id: 'totk',
+    console: 'Nintendo Switch',
+    title: `${TOTK.game} (Recompiled)`,
+    detailsTitle: TOTK.game,
+    exe: /^totk(?:\.exe)?$/i,
+    beside: /^(?:profile|totk\.ini|totk_xlate(?:\.exe)?)$/i,
+    repos: ['valentderah/totk-pc-recomp', 'dittobyte/zonith', 'emperorrk/totk-unbound', 'aismor/kingdom-recomp'],
+    format: 'namedTimeLines',
+    saves: totkFile('unlocked.txt'),
+    keepsList: totkKeepsList,
+    switchTitle: TOTK.switchTitle,
+    gameSaves: ['{install}/profile/save'],
+  },
+  switchPort('uitears', TOTK, 'Ultra Instinct Tears', /^UltraInstinctTears(?:Launcher)?(?:\.exe)?$/i, ['supersenad/ultra-instinct-tears'], ['{install}/userdata']),
+  switchPort('ultratears', TOTK, 'UltraTears', /^UltraTears(?: Launcher)?(?:\.exe|\.AppImage)?$/i, ['kuraeow/ultratears'], ['{install}/userdata/save']),
+  switchPort('totkns2e', TOTK, 'TotK NS2E', /^TotK-NS2E(?:\.exe)?$/i, [], ['{config}/TotK NS2E/saves/save', '{config}/TotK NS2E/save', '{local}/totk-ns2e/save']),
+  switchPort('odysseyrecomp', ODYSSEY, 'Odyssey Recomp', /^OdysseyRecomp(?:\.exe|-.+\.AppImage)?$/i, ['rwwo8/odysseyrecomp'], ['{install}/save', '{local}/odyssey-recomp/save']),
+  switchPort('powermoon', ODYSSEY, 'Power Moon Recomp', /^PowerMoonRecomp(?:\.exe|-.+\.AppImage)?$/i, ['dos-ise/power-moon-recomp-k10'], ['{install}/save', '{local}/power-moon-recomp/save']),
+  switchPort('superodyssey', ODYSSEY, 'Super Odyssey PC Recomp', /^(?:SuperOdysseyRecomp(?:\.exe)?|Super\.Odyssey\.PC\.Recomp-.+\.AppImage)$/i, ['simon3sarkis/super-odyssey-pc-recomp'], ['{install}/save', '{local}/super-odyssey-pc-recomp/save']),
+  switchPort('origamikingrecomp', ORIGAMI_KING, 'Origami King Recomp', /^OrigamiKingRecomp(?:\.exe|-.+\.AppImage)?$/i, ['wenvil/origamikingrecomp'], ['{install}/save']),
+  switchPort('origamirecomp', ORIGAMI_KING, 'OrigamiRecomp', /^OrigamiRecomp(?:\.exe|\.AppImage)?$/i, ['gminustwo/origamirecomp'], ['{install}/user/save', '{local}/origamirecomp/user/save']),
+  switchPort('pmtok', ORIGAMI_KING, 'PMTOK Recomp', /^pmtok-recomp(?:\.exe|-.+\.AppImage)?$/i, ['elkiro1311/pmtok-recompiled'], ['{install}/save', '{local}/pmtok-recomp/save']),
+  switchPort('skywardrecomp', SKYWARD_SWORD, 'Skyward Recomp', /^SkywardRecomp(?:\.exe|\.AppImage)?$/i, ['ramasanjaya22/skywardrecomp'], ['{install}/save', '{local}/skywardrecomp/save']),
+  switchPort('sshdrecomp', SKYWARD_SWORD, 'SSHD Recomp', /^SSHDRecomp(?:\.exe)?$/i, ['shadowrebuild/sshd-recompiled'], ['{data}/saves']),
+  switchPort(
+    'overcooked',
+    { switchTitle: '0100F28011892000', game: 'Overcooked! All You Can Eat' },
+    'Overcooked Recomp',
+    /^(?:OvercookedPort(?:\.exe)?|overcooked-port)$/i,
+    ['pedrocavalcanti-coder/overcooked_recomp'],
+    ['{data}/saves', '{local}/overcooked-port/saves']
+  ),
+  switchPort('ssbuarena', { switchTitle: '01006A800016E000', game: 'Super Smash Bros. Ultimate' }, 'SSBU Arena', /^(?:ssbu_native|SSBU Arena)(?:\.exe)?$/i, ['ssbuarena/ssbu-arena'], [
+    '{install}/userdata/save',
+    '{install}/../userdata/save',
+  ]),
   {
     // gminustwo/SuperNova1 @ 2749a69 and SuperNova2 @ d09a796: runtime/hle/ach.c (file), ach_list.c (both lists).
     id: 'supernova1',

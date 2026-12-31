@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Dette spillet spores riktig og opplåsingene registreres, men det siste varselet kunne ikke sendes. Send et testvarsel for å sjekke visningsveien.",
     "gh-why-notification-suppressed": "Dette spillet spores riktig og opplåsingene registreres, men Windows holdt det siste varselet tilbake i Varslingssenter fordi spillet var i fullskjerm eller Ikke forstyrr var på. Slå på Prioriterte varsler under Innstillinger > Varsler, eller velg Automatisk eller Overlay i spill der.",
     "ctx-group-progress": "Prestasjoner og spilletid",
+    "achievement-list-menu": "Prestasjonsliste",
     "schema-language-menu": "Språk for prestasjoner",
     "schema-language-global": "Samme som appen ({language})",
     "game-notifications-toggle": "Vis varsler",

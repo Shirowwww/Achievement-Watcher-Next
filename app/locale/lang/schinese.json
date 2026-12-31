@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "该游戏跟踪正常，解锁也能被识别，但上一条通知发送失败。请发送测试通知以检查显示路径。",
     "gh-why-notification-suppressed": "该游戏跟踪正常，解锁也能被识别，但由于游戏处于全屏状态或开启了“请勿打扰”，Windows 将上一条通知保留在了通知中心。请在 设置 > 通知 中开启“高优先级通知”，或在那里选择“自动”或“游戏内叠加层”。",
     "ctx-group-progress": "成就与游戏时长",
+    "achievement-list-menu": "成就列表",
     "schema-language-menu": "成就语言",
     "schema-language-global": "与应用相同（{language}）",
     "game-notifications-toggle": "显示通知",

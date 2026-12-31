@@ -7393,5 +7393,491 @@
     "description": "Collect 999 coins over your adventures."
    }
   ]
+ },
+ "totk": {
+  "repository": "valentderah/totk-pc-recomp",
+  "license": "MIT",
+  "achievements": [
+   {
+    "name": "story_purah_pad",
+    "displayName": "Purah Pad",
+    "description": "Get the Purah Pad."
+   },
+   {
+    "name": "story_camera",
+    "displayName": "Camera",
+    "description": "Unlock the Camera."
+   },
+   {
+    "name": "story_compendium",
+    "displayName": "Hyrule Compendium",
+    "description": "Unlock the Hyrule Compendium."
+   },
+   {
+    "name": "story_autobuild",
+    "displayName": "Autobuild",
+    "description": "Unlock Autobuild."
+   },
+   {
+    "name": "story_first_korok",
+    "displayName": "First Korok Seed",
+    "description": "Get a Korok Seed."
+   },
+   {
+    "name": "story_sage_will",
+    "displayName": "Sage's Will",
+    "description": "Get a Sage's Will."
+   },
+   {
+    "name": "story_master_sword",
+    "displayName": "Master Sword",
+    "description": "Get the Master Sword."
+   },
+   {
+    "name": "story_hylian_shield",
+    "displayName": "Hylian Shield",
+    "description": "Get the Hylian Shield."
+   },
+   {
+    "name": "story_hestu_gift",
+    "displayName": "Hestu's Gift",
+    "description": "Get Hestu's Gift."
+   },
+   {
+    "name": "story_boss_rito",
+    "displayName": "Colgera defeated",
+    "description": "Defeat Colgera."
+   },
+   {
+    "name": "story_boss_goron",
+    "displayName": "Marbled Gohma defeated",
+    "description": "Defeat Marbled Gohma."
+   },
+   {
+    "name": "story_boss_zora",
+    "displayName": "Mucktorok defeated",
+    "description": "Defeat Mucktorok."
+   },
+   {
+    "name": "story_boss_gerudo",
+    "displayName": "Queen Gibdo defeated",
+    "description": "Defeat Queen Gibdo."
+   },
+   {
+    "name": "story_boss_zonau",
+    "displayName": "Seized Construct defeated",
+    "description": "Defeat Seized Construct."
+   },
+   {
+    "name": "story_boss_phantom",
+    "displayName": "Phantom Ganon defeated",
+    "description": "Defeat Phantom Ganon."
+   },
+   {
+    "name": "story_sage_wind",
+    "displayName": "Sage of Wind",
+    "description": "Win over the Sage of Wind."
+   },
+   {
+    "name": "story_sage_fire",
+    "displayName": "Sage of Fire",
+    "description": "Win over the Sage of Fire."
+   },
+   {
+    "name": "story_sage_water",
+    "displayName": "Sage of Water",
+    "description": "Win over the Sage of Water."
+   },
+   {
+    "name": "story_sage_lightning",
+    "displayName": "Sage of Lightning",
+    "description": "Win over the Sage of Lightning."
+   },
+   {
+    "name": "story_sage_spirit",
+    "displayName": "Sage of Spirit",
+    "description": "Win over the Sage of Spirit."
+   },
+   {
+    "name": "story_all_sages",
+    "displayName": "All Five Sages",
+    "description": "Win over all five sages."
+   },
+   {
+    "name": "story_game_clear",
+    "displayName": "Demon King defeated",
+    "description": "Defeat the Demon King."
+   },
+   {
+    "name": "kills_1",
+    "displayName": "Defeat 1 monster",
+    "description": "Monsters defeated in one save."
+   },
+   {
+    "name": "kills_100",
+    "displayName": "Defeat 100 monsters",
+    "description": "Monsters defeated in one save."
+   },
+   {
+    "name": "kills_1000",
+    "displayName": "Defeat 1000 monsters",
+    "description": "Monsters defeated in one save."
+   },
+   {
+    "name": "kills_5000",
+    "displayName": "Defeat 5000 monsters",
+    "description": "Monsters defeated in one save."
+   },
+   {
+    "name": "kinds_25",
+    "displayName": "Defeat 25 monster kinds",
+    "description": "Different monsters defeated in one save."
+   },
+   {
+    "name": "kinds_50",
+    "displayName": "Defeat 50 monster kinds",
+    "description": "Different monsters defeated in one save."
+   },
+   {
+    "name": "kinds_75",
+    "displayName": "Defeat 75 monster kinds",
+    "description": "Different monsters defeated in one save."
+   },
+   {
+    "name": "family_Bokoblin_100",
+    "displayName": "Bokoblin: defeat 100",
+    "description": "Bokoblin defeated in one save."
+   },
+   {
+    "name": "family_Bokoblin_500",
+    "displayName": "Bokoblin: defeat 500",
+    "description": "Bokoblin defeated in one save."
+   },
+   {
+    "name": "family_Bokoblin_1000",
+    "displayName": "Bokoblin: defeat 1000",
+    "description": "Bokoblin defeated in one save."
+   },
+   {
+    "name": "family_Moriblin_50",
+    "displayName": "Moblin: defeat 50",
+    "description": "Moblin defeated in one save."
+   },
+   {
+    "name": "family_Moriblin_250",
+    "displayName": "Moblin: defeat 250",
+    "description": "Moblin defeated in one save."
+   },
+   {
+    "name": "family_Moriblin_500",
+    "displayName": "Moblin: defeat 500",
+    "description": "Moblin defeated in one save."
+   },
+   {
+    "name": "family_Lizalfos_50",
+    "displayName": "Lizalfos: defeat 50",
+    "description": "Lizalfos defeated in one save."
+   },
+   {
+    "name": "family_Lizalfos_250",
+    "displayName": "Lizalfos: defeat 250",
+    "description": "Lizalfos defeated in one save."
+   },
+   {
+    "name": "family_Lizalfos_500",
+    "displayName": "Lizalfos: defeat 500",
+    "description": "Lizalfos defeated in one save."
+   },
+   {
+    "name": "family_Horablin_30",
+    "displayName": "Horriblin: defeat 30",
+    "description": "Horriblin defeated in one save."
+   },
+   {
+    "name": "family_Horablin_150",
+    "displayName": "Horriblin: defeat 150",
+    "description": "Horriblin defeated in one save."
+   },
+   {
+    "name": "family_Lynel_10",
+    "displayName": "Lynel: defeat 10",
+    "description": "Lynel defeated in one save."
+   },
+   {
+    "name": "family_Giant_10",
+    "displayName": "Hinox: defeat 10",
+    "description": "Hinox defeated in one save."
+   },
+   {
+    "name": "family_Golem_10",
+    "displayName": "Talus: defeat 10",
+    "description": "Talus defeated in one save."
+   },
+   {
+    "name": "family_CaveMaster_5",
+    "displayName": "Bubbulfrog: defeat 5",
+    "description": "Bubbulfrog defeated in one save."
+   },
+   {
+    "name": "family_CaveMaster_50",
+    "displayName": "Bubbulfrog: defeat 50",
+    "description": "Bubbulfrog defeated in one save."
+   },
+   {
+    "name": "family_Drake_3",
+    "displayName": "Gleeok: defeat 3",
+    "description": "Gleeok defeated in one save."
+   },
+   {
+    "name": "family_Mogurudo_3",
+    "displayName": "Frox: defeat 3",
+    "description": "Frox defeated in one save."
+   },
+   {
+    "name": "family_LikeLike_25",
+    "displayName": "Like Like: defeat 25",
+    "description": "Like Like defeated in one save."
+   },
+   {
+    "name": "family_LikeLike_100",
+    "displayName": "Like Like: defeat 100",
+    "description": "Like Like defeated in one save."
+   },
+   {
+    "name": "family_Wizzrobe_10",
+    "displayName": "Wizzrobe: defeat 10",
+    "description": "Wizzrobe defeated in one save."
+   },
+   {
+    "name": "family_Zonau_100",
+    "displayName": "Construct: defeat 100",
+    "description": "Construct defeated in one save."
+   },
+   {
+    "name": "family_Zonau_500",
+    "displayName": "Construct: defeat 500",
+    "description": "Construct defeated in one save."
+   },
+   {
+    "name": "family_Zonau_1000",
+    "displayName": "Construct: defeat 1000",
+    "description": "Construct defeated in one save."
+   },
+   {
+    "name": "family_Keese50",
+    "displayName": "Keese: defeat 50",
+    "description": "Keese defeated in one save."
+   },
+   {
+    "name": "family_Keese250",
+    "displayName": "Keese: defeat 250",
+    "description": "Keese defeated in one save."
+   },
+   {
+    "name": "family_Chuchu50",
+    "displayName": "Chuchu: defeat 50",
+    "description": "Chuchu defeated in one save."
+   },
+   {
+    "name": "family_Chuchu250",
+    "displayName": "Chuchu: defeat 250",
+    "description": "Chuchu defeated in one save."
+   },
+   {
+    "name": "family_Octarock25",
+    "displayName": "Octorok: defeat 25",
+    "description": "Octorok defeated in one save."
+   },
+   {
+    "name": "family_Octarock100",
+    "displayName": "Octorok: defeat 100",
+    "description": "Octorok defeated in one save."
+   },
+   {
+    "name": "family_Zombie_25",
+    "displayName": "Gibdo: defeat 25",
+    "description": "Gibdo defeated in one save."
+   },
+   {
+    "name": "family_Zombie_100",
+    "displayName": "Gibdo: defeat 100",
+    "description": "Gibdo defeated in one save."
+   },
+   {
+    "name": "family_Assassin_20",
+    "displayName": "Yiga: defeat 20",
+    "description": "Yiga defeated in one save."
+   },
+   {
+    "name": "family_Assassin_100",
+    "displayName": "Yiga: defeat 100",
+    "description": "Yiga defeated in one save."
+   },
+   {
+    "name": "weapons_25",
+    "displayName": "Collect 25 weapons",
+    "description": "Different weapons collected in one save."
+   },
+   {
+    "name": "weapons_75",
+    "displayName": "Collect 75 weapons",
+    "description": "Different weapons collected in one save."
+   },
+   {
+    "name": "armor_25",
+    "displayName": "Collect 25 armor pieces",
+    "description": "Different armor pieces collected in one save."
+   },
+   {
+    "name": "armor_100",
+    "displayName": "Collect 100 armor pieces",
+    "description": "Different armor pieces collected in one save."
+   },
+   {
+    "name": "sets_1",
+    "displayName": "Complete 1 armor set",
+    "description": "Head, body and legs of the same set."
+   },
+   {
+    "name": "sets_10",
+    "displayName": "Complete 10 armor sets",
+    "description": "Head, body and legs of the same set."
+   },
+   {
+    "name": "sets_25",
+    "displayName": "Complete 25 armor sets",
+    "description": "Head, body and legs of the same set."
+   },
+   {
+    "name": "items_50",
+    "displayName": "Collect 50 materials",
+    "description": "Different materials collected in one save."
+   },
+   {
+    "name": "items_150",
+    "displayName": "Collect 150 materials",
+    "description": "Different materials collected in one save."
+   },
+   {
+    "name": "compendium_100",
+    "displayName": "Register 100 compendium entries",
+    "description": "Hyrule Compendium entries in one save."
+   },
+   {
+    "name": "compendium_250",
+    "displayName": "Register 250 compendium entries",
+    "description": "Hyrule Compendium entries in one save."
+   },
+   {
+    "name": "meals_10",
+    "displayName": "Cook 10 meals",
+    "description": "Meals cooked in one save."
+   },
+   {
+    "name": "meals_50",
+    "displayName": "Cook 50 meals",
+    "description": "Meals cooked in one save."
+   },
+   {
+    "name": "meals_100",
+    "displayName": "Cook 100 meals",
+    "description": "Meals cooked in one save."
+   },
+   {
+    "name": "elixirs_5",
+    "displayName": "Brew 5 elixirs",
+    "description": "Elixirs brewed in one save."
+   },
+   {
+    "name": "elixirs_13",
+    "displayName": "Brew 13 elixirs",
+    "description": "Elixirs brewed in one save."
+   },
+   {
+    "name": "simple_20",
+    "displayName": "Cook 20 roasted or frozen foods",
+    "description": "Foods roasted or frozen in one save."
+   },
+   {
+    "name": "simple_50",
+    "displayName": "Cook 50 roasted or frozen foods",
+    "description": "Foods roasted or frozen in one save."
+   },
+   {
+    "name": "dubious_1",
+    "displayName": "Cook Dubious Food",
+    "description": "Get a failed dish out of the pot."
+   },
+   {
+    "name": "km_10",
+    "displayName": "Travel 10 km",
+    "description": "Distance traveled in one save."
+   },
+   {
+    "name": "km_50",
+    "displayName": "Travel 50 km",
+    "description": "Distance traveled in one save."
+   },
+   {
+    "name": "km_100",
+    "displayName": "Travel 100 km",
+    "description": "Distance traveled in one save."
+   },
+   {
+    "name": "km_250",
+    "displayName": "Travel 250 km",
+    "description": "Distance traveled in one save."
+   },
+   {
+    "name": "km_500",
+    "displayName": "Travel 500 km",
+    "description": "Distance traveled in one save."
+   },
+   {
+    "name": "km_sky_10",
+    "displayName": "Travel 10 km in the Sky",
+    "description": "Distance traveled in the Sky in one save."
+   },
+   {
+    "name": "km_sky_50",
+    "displayName": "Travel 50 km in the Sky",
+    "description": "Distance traveled in the Sky in one save."
+   },
+   {
+    "name": "km_depths_10",
+    "displayName": "Travel 10 km in the Depths",
+    "description": "Distance traveled in the Depths in one save."
+   },
+   {
+    "name": "km_depths_50",
+    "displayName": "Travel 50 km in the Depths",
+    "description": "Distance traveled in the Depths in one save."
+   },
+   {
+    "name": "hearts_10",
+    "displayName": "Reach 10 hearts",
+    "description": "Heart containers in one save."
+   },
+   {
+    "name": "hearts_20",
+    "displayName": "Reach 20 hearts",
+    "description": "Heart containers in one save."
+   },
+   {
+    "name": "hearts_30",
+    "displayName": "Reach 30 hearts",
+    "description": "Heart containers in one save."
+   },
+   {
+    "name": "stamina_2",
+    "displayName": "Reach 2 stamina wheels",
+    "description": "Stamina wheels in one save."
+   },
+   {
+    "name": "stamina_3",
+    "displayName": "Reach 3 stamina wheels",
+    "description": "Stamina wheels in one save."
+   }
+  ]
  }
 }

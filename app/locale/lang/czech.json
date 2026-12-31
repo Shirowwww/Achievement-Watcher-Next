@@ -3422,6 +3422,7 @@
     "gh-why-notification-failed": "Tato hra je sledována správně a její odemčení se zaznamenávají, ale poslední oznámení se nepodařilo odeslat. Odešlete testovací oznámení a ověřte zobrazení.",
     "gh-why-notification-suppressed": "Tato hra je sledována správně a její odemčení se zaznamenávají, ale Windows ponechal poslední oznámení v Centru oznámení, protože hra běžela na celou obrazovku nebo byl zapnutý režim Nerušit. Zapněte Prioritní oznámení v Nastavení > Oznámení, nebo tam zvolte Automaticky či Overlay ve hře.",
     "ctx-group-progress": "Úspěchy a doba hraní",
+    "achievement-list-menu": "Seznam úspěchů",
     "schema-language-menu": "Jazyk úspěchů",
     "schema-language-global": "Stejný jako aplikace ({language})",
     "game-notifications-toggle": "Zobrazovat oznámení",
