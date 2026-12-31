@@ -5,72 +5,43 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 
-// init.js is the Electron main process and cannot be required here, so the supervisor's state
-// machine is reproduced from its source and driven directly. The point of the test is the
-// interaction between the two functions, which is where the bug lived.
+// init.js is the Electron main process and cannot be required here, so the supervisor's two functions
+// are lifted out and run together: the bug lived in what they share.
+const { lift } = require('../helpers/liftSource.js');
 const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
 
-test('launchWatchdog clears the respawn handle instead of only cancelling the timer', () => {
-  // scheduleMonitorRespawn() early-returns while monitorRespawnTimer is truthy. Cancelling the timer
-  // without nulling the handle left the scheduler permanently "busy": a manual restart landing on a
-  // pending respawn disabled supervised respawn for the rest of the session, so the next monitor
-  // crash silently ended notifications and playtime tracking.
-  const body = /function launchWatchdog\(\) \{([\s\S]*?)\n  const wdDir/.exec(source);
-  assert.ok(body, 'launchWatchdog() preamble not found');
-  assert.match(body[1], /clearTimeout\(monitorRespawnTimer\)/);
-  assert.match(body[1], /monitorRespawnTimer\s*=\s*null/, 'the handle must be reset, not just cleared');
-});
-
 test('a manual restart during a pending respawn leaves the scheduler armed', () => {
-  // Faithful reproduction of the two functions' shared state.
-  let monitorRespawnTimer = null;
-  let monitorRespawnDelay = 3000;
+  // Cancelling the timer without nulling its handle left the scheduler "busy" for the rest of the
+  // session: the next monitor crash silently ended notifications and playtime tracking.
   let launches = 0;
-  const isQuiting = false;
-  const timers = new Map();
   let nextId = 1;
+  const timers = new Map();
+  const supervisor = lift(source, ['scheduleMonitorRespawn', 'launchWatchdog'], {
+    app: { isQuiting: false },
+    monitorProc: null,
+    registerToastIdentity() {},
+    // Counted, then stopped at the first missing folder: nothing is spawned.
+    watchdogDir: () => ((launches += 1), path.join(__dirname, 'no-such-watchdog')),
+    path,
+    fs,
+    debug: { log() {} },
+    setTimeout: (fn, ms) => (timers.set(nextId, { fn, ms }), nextId++),
+    clearTimeout: (id) => timers.delete(id),
+  }, ['monitorRespawnTimer', 'monitorRespawnDelay']);
 
-  const setT = (fn, ms) => {
-    const id = nextId++;
-    timers.set(id, { fn, ms });
-    return id;
-  };
-  const clearT = (id) => timers.delete(id);
-
-  function scheduleMonitorRespawn() {
-    if (isQuiting || monitorRespawnTimer) return;
-    const delay = monitorRespawnDelay;
-    monitorRespawnDelay = Math.min(monitorRespawnDelay * 2, 60000);
-    monitorRespawnTimer = setT(() => {
-      monitorRespawnTimer = null;
-      launchWatchdog();
-    }, delay);
-  }
-
-  function launchWatchdog() {
-    clearT(monitorRespawnTimer);
-    monitorRespawnTimer = null; // the fix
-    launches += 1;
-  }
-
-  // The monitor crashes: a respawn is queued.
-  scheduleMonitorRespawn();
-  assert.notEqual(monitorRespawnTimer, null, 'a respawn should be pending');
+  supervisor.scheduleMonitorRespawn();
+  assert.equal(timers.size, 1, 'a respawn should be pending');
 
   // The user hits "Restart monitor" before it fires.
-  launchWatchdog();
+  supervisor.launchWatchdog();
   assert.equal(launches, 1);
   assert.equal(timers.size, 0, 'the pending respawn timer must have been cancelled');
 
   // The monitor crashes again - supervision must still work.
-  scheduleMonitorRespawn();
-  assert.notEqual(monitorRespawnTimer, null, 'the supervisor must still be able to queue a respawn');
-
-  const pending = timers.get(monitorRespawnTimer);
-  assert.ok(pending, 'the queued respawn must be a live timer');
-  pending.fn();
+  supervisor.scheduleMonitorRespawn();
+  assert.equal(timers.size, 1, 'the supervisor must still be able to queue a respawn');
+  [...timers.values()][0].fn();
   assert.equal(launches, 2, 'the queued respawn must actually relaunch the monitor');
-  assert.equal(monitorRespawnTimer, null);
 });
 
 test('the main window renderer PID reaches the watchdog even when it does not exist yet at spawn time', () => {

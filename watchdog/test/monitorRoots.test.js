@@ -106,6 +106,25 @@ test('a disabled configured folder is excluded from Watchdog roots', async () =>
   }
 });
 
+test('disabling a folder also stops the roots inside it, and only those', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-monitor-parent-'));
+  try {
+    const config = path.join(tmp, 'userdir.db');
+    const [inside, beside] = [path.join(tmp, 'saves', 'emulator'), path.join(tmp, 'saves-kept')];
+    for (const dir of [inside, beside]) fs.mkdirSync(dir, { recursive: true });
+    const entries = [
+      { path: path.join(tmp, 'saves'), notify: true, enabled: false },
+      { path: inside, notify: true, enabled: true },
+      { path: beside, notify: true, enabled: true },
+    ];
+    fs.writeFileSync(config, JSON.stringify(entries), 'utf8');
+    const dirs = (await monitor.getFolders(config)).map((entry) => String(entry.dir || ''));
+    assert.deepEqual([dirs.includes(inside), dirs.includes(beside)], [false, true]);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 /*
   ALI213 and the emulators built on it write their unlock state as either "Achievements.Bin" or
   "Achievements.ini", depending on the build. app/parser/steam.js reads both, but the watcher listed

@@ -154,6 +154,18 @@ test('parsers behaves as documented', async () => {
     assert.strictEqual(zero.achieved, false);
   });
 
+  await test('shadps4.getAchievements counts a trophy unlocked in one language file only', async () => {
+    const { trophyDir } = makeShadPs4Game();
+    const english = path.join(trophyDir, 'Xml', 'TROP.XML');
+    const locked = fs.readFileSync(english, 'utf8').replace(' unlockstate="true" timestamp="1700000000"', '');
+    for (const [first, second] of [['TROP.XML', 'TROP_01.XML'], ['TROP_01.XML', 'TROP.XML']]) {
+      fs.writeFileSync(path.join(trophyDir, 'Xml', first), locked);
+      fs.writeFileSync(path.join(trophyDir, 'Xml', second), locked.replace('ttype="G"', 'ttype="G" unlockstate="true" timestamp="1700000000"'));
+      const one = (await shadps4.getAchievements(trophyDir)).find((a) => a.id === 1);
+      assert.deepStrictEqual([one.achieved, one.earned_time], [true, 1700000000], `unlocked in ${second}`);
+    }
+  });
+
   // Xenia tests.
   await test('xenia parseGpdBuffer decodes title + achievement from XDBF', async () => {
     const buf = makeGpdBuffer();

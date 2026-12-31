@@ -299,6 +299,15 @@ test('between two official stores, Steam is the record kept', () => {
   }
 });
 
+test('a game installed from Steam and from another store keeps its Steam tile', () => {
+  const steam = { appid: '2483190', name: 'Forza Horizon 6', source: 'Steam', data: { type: 'steamAPI', gameDir: 'C:/Steam/Forza Horizon 6' } };
+  const xbox = { appid: '2079757188', name: 'Forza Horizon 6', source: 'Xbox PC', data: { type: 'xboxPc', title: 'Forza Horizon 6', gameDir: 'C:/XboxGames/Forza Horizon 6' } };
+  for (const list of [[xbox, steam], [steam, xbox]]) {
+    const merged = achievements._internal.mergeCrossSourceDuplicates(list);
+    assert.deepEqual(merged.map((record) => record.appid), ['2483190']);
+  }
+});
+
 test('an installed copy beats the store listing of the same game', () => {
   const cracked = {
     appid: '2483190',

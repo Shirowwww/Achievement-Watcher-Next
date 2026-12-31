@@ -114,6 +114,15 @@ test('the sync entries sharing the achievement namespace are not read as achieve
   );
 });
 
+test('an achievement written twice is read from its complete entry, whichever comes first', () => {
+  const bare = asAchievement(7, { name: 'A', unlockedDescription: '', lockedDescription: '', imageId: 0, flags: 0 });
+  const complete = asAchievement(7, { name: 'First blood', unlockedDescription: 'You did it' });
+  for (const entries of [[bare, complete], [complete, bare]]) {
+    const read = validAchievements(parseGpdBuffer(buildGpd(entries), 'x.gpd'));
+    assert.deepEqual(read.map((a) => a.name), ['First blood']);
+  }
+});
+
 test('a struct whose header or entry id does not line up is rejected rather than half-read', () => {
   const wrongStructSize = parseGpdBuffer(buildGpd([asAchievement(7, { structSize: 0x30 })]), 'x.gpd');
   assert.equal(validAchievements(wrongStructSize).length, 0);

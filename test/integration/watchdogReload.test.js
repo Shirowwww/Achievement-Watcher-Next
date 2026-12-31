@@ -5,17 +5,25 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 
-// watchdog.js opens pipes, spawns watchers and reads real settings on require, so the reload guard is
-// asserted on its source and then exercised through a faithful model. A live run only reaches the
-// non-overlapping path (start() finishes inside node-watch's batching window), so the coalescing
-// branch is covered here.
+// watchdog.js opens pipes and spawns watchers on require, so its reload methods are lifted out and run
+// here; a live run only reaches the non-overlapping path.
 const source = fs.readFileSync(path.join(__dirname, '..', '..', 'watchdog', 'watchdog.js'), 'utf8');
 
-test('start() guards against re-entry and rebuilds its watcher list', () => {
-  assert.match(source, /starting:\s*false/, 'a re-entrancy flag must exist');
-  assert.match(source, /if \(this\.starting\)\s*\{[\s\S]*?this\.restartPending = true/, 'a second start() must be deferred');
-  assert.match(source, /finally \{\s*this\.starting = false;/, 'the flag must be released even on failure');
-});
+function methodSource(name) {
+  const found = new RegExp(`^  ${name}: ((?:async )?function \\(\\) \\{[\\s\\S]*?\\n  \\}),`, 'm').exec(source);
+  assert.ok(found, `method ${name} not found`);
+  return found[1];
+}
+
+const build = (code, globals) => new Function(...Object.keys(globals), `return ${code};`)(...Object.values(globals));
+
+// The real start() with everything it opens replaced by `pass`.
+function startAround(pass) {
+  const real = methodSource('start');
+  const code = real.replace(/(this\.starting = true;\s*try \{)[\s\S]*(\n    \} finally \{)/, '$1 await pass();$2');
+  assert.notEqual(code, real, 'the body of start() not found');
+  return { starting: false, restartPending: false, start: build(code, { pass, debug: { log() {} } }) };
+}
 
 test('the options watcher debounces instead of restarting per write', () => {
   // Settings autosave rewrites options.ini many times per gesture; each write must not cost a full
@@ -40,28 +48,18 @@ test('only a write restarts the watchdog, not its own read coming back as an acc
 });
 
 test('a burst of option writes collapses into one reload', (t) => {
-  // Mocked timers: the coalescing is asserted on the timer algebra alone, so a loaded machine can
-  // never make a real sleep overshoot the window and turn one burst into two reloads.
   t.mock.timers.enable({ apis: ['setTimeout'] });
-
-  const DEBOUNCE_MS = 1500;
+  const DEBOUNCE_MS = Number(/const OPTIONS_RELOAD_DEBOUNCE_MS = (\d+)/.exec(source)[1]);
   const logged = [];
   let reloads = 0;
-
-  // Faithful model of scheduleOptionsReload: trailing-edge timer, reset by every further write.
   const app = {
     optionsReloadTimer: null,
-    start() {
-      reloads += 1;
-    },
-    scheduleOptionsReload() {
-      if (this.optionsReloadTimer) clearTimeout(this.optionsReloadTimer);
-      else logged.push('option file change detected -> reloading');
-      this.optionsReloadTimer = setTimeout(() => {
-        this.optionsReloadTimer = null;
-        this.start();
-      }, DEBOUNCE_MS);
-    },
+    start: () => (reloads += 1),
+    scheduleOptionsReload: build(methodSource('scheduleOptionsReload'), {
+      OPTIONS_RELOAD_DEBOUNCE_MS: DEBOUNCE_MS,
+      debug: { log: (line) => logged.push(line), warn() {} },
+      playtimeMonitorEmitter: { reloadGameIndex: async () => {} },
+    }),
   };
 
   // Twelve writes, each landing well inside the window - the shape of one settings gesture.
@@ -75,99 +73,34 @@ test('a burst of option writes collapses into one reload', (t) => {
   assert.equal(reloads, 1, 'a burst of writes must restart the watchdog exactly once');
   assert.equal(logged.length, 1, 'the burst is announced once, not per write');
 
-  // A write arriving after the window settled starts a fresh cycle.
   app.scheduleOptionsReload();
   t.mock.timers.tick(DEBOUNCE_MS);
   assert.equal(reloads, 2, 'a later, separate save still reloads');
   assert.equal(logged.length, 2, 'and is announced on its own');
 });
 
-test('overlapping reloads run one pass at a time and leak no watchers', async () => {
-  // Model of the real object: start() awaits, assigns watchers by index, and is re-entered by the
-  // options-file watcher. Before the guard, two concurrent passes both wrote into `watcher`, so the
-  // first pass's handles were overwritten while still open.
-  let openWatchers = 0;
-  const opened = [];
+test('overlapping reloads run one pass at a time, and end with one more', async () => {
+  let running = 0;
+  let passes = 0;
+  const app = startAround(async () => {
+    passes += 1;
+    running += 1;
+    assert.equal(running, 1, 'two passes would each open their own watchers');
+    await new Promise((resolve) => setImmediate(resolve));
+    running -= 1;
+  });
 
-  const app = {
-    watcher: [],
-    starting: false,
-    restartPending: false,
-    passes: 0,
-    retireWatchers() {
-      for (const w of this.watcher) {
-        if (w && !w.closed) {
-          w.closed = true;
-          openWatchers -= 1;
-        }
-      }
-    },
-    async start() {
-      if (this.starting) {
-        this.restartPending = true;
-        return;
-      }
-      this.starting = true;
-      try {
-        this.passes += 1;
-        this.retireWatchers();
-        this.watcher = [];
-        for (let i = 0; i < 3; i += 1) {
-          await new Promise((r) => setImmediate(r)); // the awaits inside the real start()
-          const w = { id: `${this.passes}:${i}`, closed: false };
-          opened.push(w);
-          openWatchers += 1;
-          this.watcher[i] = w;
-        }
-      } finally {
-        this.starting = false;
-      }
-      if (this.restartPending) {
-        this.restartPending = false;
-        await this.start();
-      }
-    },
-  };
-
-  // Initial start, then three settings saves landing while it is still awaiting.
-  const first = app.start();
-  app.start();
-  app.start();
-  app.start();
-  await first;
-  // Let the coalesced trailing pass finish.
-  await new Promise((r) => setTimeout(r, 20));
-
-  assert.equal(app.passes, 2, 'three overlapping reloads collapse into exactly one extra pass');
-  assert.equal(app.watcher.length, 3, 'the live pass owns exactly its own watchers');
-  assert.equal(openWatchers, 3, 'no watcher from an earlier pass stays open');
-  assert.equal(opened.length, 6, 'two passes opened three watchers each');
-  for (const w of opened.slice(0, 3)) assert.equal(w.closed, true, 'first pass watchers must be closed');
+  await Promise.all([app.start(), app.start(), app.start(), app.start()]);
+  assert.equal(passes, 2, 'three saves during a pass collapse into exactly one extra pass');
 });
 
 test('a failing pass still releases the guard', async () => {
-  const app = {
-    starting: false,
-    restartPending: false,
-    watcher: [],
-    async start() {
-      if (this.starting) {
-        this.restartPending = true;
-        return;
-      }
-      this.starting = true;
-      try {
-        throw new Error('settings load failed');
-      } catch {
-        /* the real start() logs and exits; here just swallow */
-      } finally {
-        this.starting = false;
-      }
-    },
-  };
-
+  let passes = 0;
+  const app = startAround(async () => {
+    passes += 1;
+    if (passes === 1) throw new Error('settings load failed');
+  });
+  await assert.rejects(app.start(), /settings load failed/);
   await app.start();
-  assert.equal(app.starting, false, 'a crashed pass must not wedge the guard shut forever');
-  await app.start();
-  assert.equal(app.starting, false);
+  assert.equal(passes, 2, 'a crashed pass must not wedge the guard shut forever');
 });

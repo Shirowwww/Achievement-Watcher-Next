@@ -396,6 +396,14 @@ test('unlocks kept before profiles were told apart still show, on every profile'
   assert.equal(JSON.parse(fs.readFileSync(rules.storeFile(), 'utf8'))[HOLLOW].charm_first, T0, 'never rewritten under a profile');
 });
 
+test('an unlock kept twice is dated when it was first seen', () => {
+  for (const [shared, own] of [[T0, T0 + 500], [T0 + 500, T0]]) {
+    freshPc();
+    write(rules.storeFile(), JSON.stringify({ [HOLLOW]: { charm_first: shared, someone: { charm_first: own } } }));
+    assert.equal(rules.keptUnlocks(HOLLOW, ['someone']).get('charm_first'), T0);
+  }
+});
+
 test('a crafted memory address in a downloaded list cannot stall the check', () => {
   const { parseMemAddress } = require('../../app/parser/trophynxEngine/engine.js');
   assert.equal(parseMemAddress('[ [ main + 0x10 ] - 8 ] ').region, 'main');
