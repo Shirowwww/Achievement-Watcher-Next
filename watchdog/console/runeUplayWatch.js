@@ -53,14 +53,14 @@ async function notifyUnlocks(identity, fresh, snapshot, ctx) {
   let delay = 0;
   for (const id of fresh) {
     const text = schema.texts.get(id) || {};
-    debug.log(`[rune-uplay] Unlocked: ${gameName} - ${text.displayName || id}`);
+    debug.log(`[rune-uplay] Unlocked: ${gameName} - ${text.displayName || `Achievement ${id}`}`);
     await ctx.notify(
       {
         source: runeUplay.SOURCE,
         appid: `uplay-${identity.uplayId}`,
         gameDisplayName: gameName,
         achievementName: id,
-        achievementDisplayName: text.displayName || id,
+        achievementDisplayName: text.displayName || `Achievement ${id}`,
         achievementDescription: text.description || '',
         icon: schema.iconFor(id),
         time: snapshot[id].earned_time || moment().unix(),

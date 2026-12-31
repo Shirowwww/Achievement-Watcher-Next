@@ -31,6 +31,8 @@ renamed in 3.9.0 and the history is kept under one file.
   so picking one could show nothing. It now offers only the platforms of the games on screen.
 - **The GOG achievement fix is easier to find.** For a GOG game added by hand it was only in the right-click
   menu, which the Simple interface hides. Game Health now offers it as well, on Windows and Linux (#327).
+- **Ubisoft unlocks with no known name.** When Ubisoft has no text for a game, the notification only said "2".
+  It now says "Achievement 2", as the library does.
 
 ## 3.13.3 - 2026-12-31
 

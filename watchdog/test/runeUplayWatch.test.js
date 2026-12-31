@@ -79,6 +79,7 @@ test('runeUplayWatch behaves as documented', async () => {
     assert.deepStrictEqual(sent.map((p) => p.achievementName), ['1']);
     assert.strictEqual(sent[0].appid, 'uplay-4242');
     assert.strictEqual(sent[0].source, 'RUNE Uplay');
+    assert.strictEqual(sent[0].achievementDisplayName, 'Achievement 1', 'named as the library names it when Ubisoft has no text');
     assert.strictEqual(sent[0].time, 1700000000);
     assert.deepStrictEqual(sent[0].completion, { unlocked: 0, total: 0, achievements: [] }, 'no archive here: the total is unknown, so no 100%');
 
