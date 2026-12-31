@@ -427,6 +427,20 @@ test('every Enhanced Edition is known, and only with its launcher beside it', (t
   assert.deepEqual(x360.scan(store), [], "Ninja Blade's own PC release is not the recompiled one");
 });
 
+test('Splatterhouse: Terror Unleashed is read, and the two other ports of the game are not taken for it', (t) => {
+  const folders = setup(t);
+  const dir = install(folders, 'Splatterhouse', ['splatterhouse.exe', 'SplatterhouseLauncher.exe']);
+  write(path.join(dir, 'storage', 'achievements.txt'), '3 2026-12-31 18:02\r\n');
+  const [game] = only(x360.scan(folders.library), 'x360-4E4D07F0');
+  assert.deepEqual(x360.getAchievements(game.data), [{ id: '3', achieved: true, earned_time: localTime(2026, 11, 31, 18, 2) }]);
+
+  const others = path.join(path.dirname(folders.library), 'Others');
+  write(path.join(others, 'Splatterhouse decomp', 'splatterhouse.exe'), 'MZ');
+  write(path.join(others, 'Splatterhouse Recompiled', 'SplatterhouseRecomp.exe'), 'MZ');
+  write(path.join(others, 'Splatterhouse Recompiled', 'SplatterhouseLauncher.exe'), 'MZ');
+  assert.deepEqual(x360.scan(others), []);
+});
+
 test('a dated list with a torn line or a repeated id is refused whole', () => {
   assert.throws(() => x360.parseDatedText('6 2026-12-31 11:38\r\n7 2026-12'), /entry/);
   assert.throws(() => x360.parseDatedText('6 2026-12-31 11:38\n6 2026-12-31 11:40\n'), /repeated/);

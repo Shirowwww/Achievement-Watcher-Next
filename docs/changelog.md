@@ -29,6 +29,8 @@ renamed in 3.9.0 and the history is kept under one file.
   notifications, or Game Health > Notification) shows a crossed-out bell on its tile, and the Collections menu
   lists these games under Muted. The bell can be hidden in Settings > Appearance > Library tiles, with the
   Advanced interface.
+- **Splatterhouse: Terror Unleashed.** This PC port of the Xbox 360 game is read like the Enhanced Editions of
+  NeverDead and Ninja Blade: its unlocks, with their dates, and a notification for each new one (#325).
 
 ### Fixed
 

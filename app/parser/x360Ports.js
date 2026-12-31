@@ -147,6 +147,7 @@ const PORTS = Object.freeze([
   { name: 'Majin and the Forsaken Kingdom', titleIds: ['4E4D0816'], exes: ['majin.exe'], companions: ['majinlauncher.exe'], layout: 'storage-txt' },
   { name: 'Eat Lead: The Return of Matt Hazard', titleIds: ['445007EB'], exes: ['eatlead.exe'], companions: ['eatleadlauncher.exe'], layout: 'storage-txt' },
   { name: 'Ninja Blade', titleIds: ['465307D9'], exes: ['ninjablade.exe'], native: ['ninjablade'], companions: ['ninjabladelauncher.exe', 'play.sh'], layout: 'storage-txt' },
+  { name: 'Splatterhouse', titleIds: ['4E4D07F0'], exes: ['splatterhouse.exe'], companions: ['splatterhouselauncher.exe'], layout: 'storage-txt' },
   // TekRantGaming's collections: one folder per game (<launcher>/games/<id>), saves in Documents\<id>.
   { name: 'Sneak King', titleIds: ['4D538802'], exes: ['sneak_king.exe'], layout: 'documents' },
   { name: "Big Bumpin'", titleIds: ['4D538801'], exes: ['big_bumpin.exe'], layout: 'documents' },
