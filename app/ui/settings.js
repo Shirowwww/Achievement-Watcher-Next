@@ -1488,6 +1488,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       };
       for (const key of LIBRARY_TOGGLES) chrome[key] = $(`#option_${key}`).val() !== 'false';
       for (const key of LIBRARY_EFFECTS) chrome[key] = settingsLibraryChrome.effectFromSelect($(`#option_${key}`).val());
+      chrome.libraryCoverIcons = settingsLibraryChrome.normalizeCoverIcons($('#option_libraryCoverIcons').val());
       chrome.libraryPlaytimeUnits = settingsLibraryChrome.normalizePlaytimeUnits($('#option_libraryPlaytimeUnits').val());
       return chrome;
     }
@@ -1511,12 +1512,13 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#option_libraryDensity').val(Math.round(settingsLibraryChrome.normalizeDensity(settings.libraryDensity) * 100));
       for (const key of LIBRARY_TOGGLES) $(`#option_${key}`).val(String(settings[key] !== false)).change();
       for (const key of LIBRARY_EFFECTS) $(`#option_${key}`).val(settingsLibraryChrome.effectToSelect(settings[key])).change();
+      $('#option_libraryCoverIcons').val(settingsLibraryChrome.normalizeCoverIcons(settings.libraryCoverIcons)).change();
       $('#option_libraryPlaytimeUnits').val(settingsLibraryChrome.normalizePlaytimeUnits(settings.libraryPlaytimeUnits)).change();
       previewLibraryChrome();
     }
 
     $('#option_libraryTileScale, #option_libraryTileWidth, #option_libraryTileHeight, #option_libraryDensity').on('input change', previewLibraryChrome);
-    $([...LIBRARY_TOGGLES, ...LIBRARY_EFFECTS, 'libraryPlaytimeUnits'].map((key) => `#option_${key}`).join(', ')).on('change', previewLibraryChrome);
+    $([...LIBRARY_TOGGLES, ...LIBRARY_EFFECTS, 'libraryCoverIcons', 'libraryPlaytimeUnits'].map((key) => `#option_${key}`).join(', ')).on('change', previewLibraryChrome);
 
     // Escape closes the topmost panel like Cancel does. Anything with its own Escape (a prompt, the
     // cover picker, a search field, a hotkey being recorded) gets the key first and is left alone.

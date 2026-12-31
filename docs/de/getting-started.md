@@ -103,6 +103,7 @@ Der Wähler zwischen der Suche und der Schaltfläche `+` bietet sechs Ansichten:
 
 - Größe und Abstand der Kacheln;
 - was jede Kachel zeigt (Name, Fortschrittsbalken, Plattformsymbol, Statuspunkt, Schaltflächen);
+- **Symbole auf der Grafik**: setzt Plattformsymbol, Statuspunkt und Besitz-Markierung auf das Cover, immer oder nur bei der Kachel unter der Maus;
 - **Hinweis „Keine Erfolge“**: Für ein Spiel ohne Erfolge schreibt er diese Worte auf die Kachel oder lässt sie leer;
 - **Abgeschlossene Spiele**: ein Platin-Schein um Spiele mit 100 %.
 

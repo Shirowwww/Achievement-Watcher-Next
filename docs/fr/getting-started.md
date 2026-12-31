@@ -103,6 +103,7 @@ Le sélecteur entre la recherche et le bouton `+` propose six vues : grandes car
 
 - la taille et l'espacement des tuiles ;
 - ce que chacune affiche (nom, barre de progression, icône de plateforme, pastille de santé, boutons) ;
+- **Icônes sur l’illustration** : place l'icône de plateforme, la pastille de santé et la marque de possession sur la jaquette, en permanence ou seulement sur la tuile survolée ;
 - **Mention « Pas de succès »** : pour un jeu sans succès, écrit ces mots sur la tuile ou la laisse vide ;
 - **Jeux terminés** : un halo platine autour des jeux à 100 %.
 

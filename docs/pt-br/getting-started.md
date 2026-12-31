@@ -103,6 +103,7 @@ O seletor entre a busca e o botão `+` oferece seis visualizações: cartões gr
 
 - o tamanho e o espaçamento dos cartões;
 - o que cada um mostra (nome, barra de progresso, ícone da plataforma, ponto de saúde, botões);
+- **Ícones sobre a arte**: leva o ícone da plataforma, o ponto de saúde e a marca de propriedade para a capa, sempre ou só no cartão sob o mouse;
 - **Rótulo “Sem conquistas”**: para um jogo sem conquistas, escreve essas palavras no cartão ou o deixa vazio;
 - **Jogos concluídos**: um brilho platina em volta dos jogos com 100%.
 

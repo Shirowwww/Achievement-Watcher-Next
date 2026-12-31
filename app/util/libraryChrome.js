@@ -36,6 +36,16 @@ const TOGGLES = Object.freeze([
   Object.freeze({ key: 'showPlayButton', hiddenClass: 'hide-play-button' }),
 ]);
 
+// Where the platform icon, the health dot and the ownership mark sit: under the artwork, or in its
+// corner all the time or while the tile is hovered. Same place in every view that is a grid.
+const COVER_ICONS = Object.freeze({
+  off: Object.freeze([]),
+  always: Object.freeze(['tile-icons-on-cover']),
+  hover: Object.freeze(['tile-icons-on-cover', 'tile-icons-on-hover']),
+});
+
+const normalizeCoverIcons = (value) => (Object.hasOwn(COVER_ICONS, value) ? value : 'off');
+
 // The hover depth of ui/libraryDepth.js: the tile's lean and the cover behind the library. On
 // unless switched off, like the toggles, but kept apart from them because they hide nothing.
 const EFFECTS = Object.freeze([
@@ -124,6 +134,8 @@ function resolve(achievement) {
     // Every class this module owns, so the renderer can clear them before applying the current set
     // without knowing which ones it added last time.
     allClasses: TOGGLES.map((toggle) => toggle.hiddenClass),
+    iconClasses: [...COVER_ICONS[normalizeCoverIcons(settings.libraryCoverIcons)]],
+    allIconClasses: [...COVER_ICONS.hover],
     offEffects: EFFECTS.filter((effect) => settings[effect.key] === false).map((effect) => effect.offClass),
     allEffects: EFFECTS.map((effect) => effect.offClass),
     tiltDeg: TILT_DEG[effectLevel(settings.libraryTilt)],
@@ -150,6 +162,7 @@ module.exports = {
   TILE_SCALE,
   DENSITY,
   TOGGLES,
+  COVER_ICONS,
   EFFECTS,
   EFFECT_LEVELS,
   TILT_DEG,
@@ -161,6 +174,7 @@ module.exports = {
   normalizeTileScale,
   normalizeTileStretch,
   normalizeDensity,
+  normalizeCoverIcons,
   normalizePlaytimeUnits,
   playtimeUnits,
   resolve,

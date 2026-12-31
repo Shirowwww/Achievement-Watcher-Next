@@ -103,6 +103,7 @@ Il selettore tra la ricerca e il pulsante `+` offre sei viste: schede grandi, co
 
 - la dimensione e la spaziatura dei riquadri;
 - cosa mostra ciascuno (nome, barra di avanzamento, icona della piattaforma, pallino di stato, pulsanti);
+- **Icone sulla grafica**: sposta l'icona della piattaforma, il pallino di stato e l'indicatore di possesso sulla copertina, sempre o solo sul riquadro sotto il mouse;
 - **Etichetta «Nessun obiettivo»**: per un gioco senza obiettivi, scrive queste parole sul riquadro o lo lascia vuoto;
 - **Giochi completati**: un alone platino intorno ai giochi al 100%.
 

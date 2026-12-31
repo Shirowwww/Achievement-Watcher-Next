@@ -441,6 +441,12 @@
           "name": "Eiermerke",
           "description": "Viser det lille infoikonet på spill som eies via en butikk eller en konto."
         },
+        "coverIcons": {
+          "name": "Ikoner på grafikken",
+          "description": "Flytter plattformikonet, spilltilstandsprikken og eiermerket opp på grafikken, i nederste høyre hjørne. Visningene Liste og Detaljer beholder dem i raden.",
+          "always": "Alltid",
+          "hover": "Kun ved pekeren over"
+        },
         "playtime": {
           "name": "Spilletid",
           "description": "Hvordan biblioteket skriver en lang spilletid: i dager og timer, bare i timer eller helt ned til sekundet.",

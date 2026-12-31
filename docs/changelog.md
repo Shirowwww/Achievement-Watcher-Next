@@ -22,6 +22,9 @@ renamed in 3.9.0 and the history is kept under one file.
   emulator saves: the backup then also carries the achievements kept by GBE Fork, Goldberg, CODEX, RUNE and
   the like, with the game saves some games store beside them. A restore puts them back in place, and never
   over a game whose save is newer on the PC. Off by default, because some games keep a lot there (#326).
+- **Icons on the artwork.** Settings > Appearance > Library tiles, with the Advanced interface: the platform
+  icon, the health dot and the ownership mark can sit in the corner of the cover, always or only on the tile
+  under the mouse, which leaves the whole line to the game name. Off by default.
 
 ### Fixed
 

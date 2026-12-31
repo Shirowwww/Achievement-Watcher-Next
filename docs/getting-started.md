@@ -116,6 +116,8 @@ covers, a compact version of each, a list, and a details table with playtime and
 
 - the tile size and spacing;
 - what each tile shows (name, progress bar, platform icon, health dot, buttons);
+- **Icons on the artwork**: moves the platform icon, the health dot and the ownership mark onto the
+  cover, always or only on the tile under the mouse;
 - **"No achievements" label**: for a game with no achievements, writes those words on its tile or
   leaves it blank;
 - **Perfect games**: a platinum halo around games at 100%.

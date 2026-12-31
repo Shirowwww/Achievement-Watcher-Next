@@ -441,6 +441,12 @@
           "name": "Marca de propiedad",
           "description": "Muestra el pequeño icono de información en los juegos que posees a través de una tienda o una cuenta."
         },
+        "coverIcons": {
+          "name": "Iconos sobre la ilustración",
+          "description": "Mueve el icono de la plataforma, el punto de estado del juego y la marca de propiedad sobre la ilustración, en su esquina inferior derecha. Las vistas Lista y Detalles los dejan en la fila.",
+          "always": "Siempre",
+          "hover": "Solo al pasar el ratón"
+        },
         "playtime": {
           "name": "Tiempo de juego",
           "description": "Cómo escribe la biblioteca un tiempo de juego largo: en días y horas, solo en horas o hasta el segundo.",

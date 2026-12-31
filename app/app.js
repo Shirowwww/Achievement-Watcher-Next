@@ -2332,10 +2332,10 @@ function applyLibraryChrome(achievement) {
     .css('--library-height-scale', String(chrome.tileHeight))
     .css('--library-gap-scale', String(chrome.density))
     .attr('data-tilt-deg', String(chrome.tiltDeg))
-    .removeClass([...chrome.allClasses, ...chrome.allEffects].join(' '));
+    .removeClass([...chrome.allClasses, ...chrome.allIconClasses, ...chrome.allEffects].join(' '));
   // The ambient layer is a sibling of the list, so its strength sits on the home view.
   $('#home').css('--ambient-veil', String(chrome.ambientMix.veil)).css('--ambient-panel', `${chrome.ambientMix.panel}%`);
-  const classes = [...chrome.hiddenClasses, ...chrome.offEffects];
+  const classes = [...chrome.hiddenClasses, ...chrome.iconClasses, ...chrome.offEffects];
   if (classes.length) list.addClass(classes.join(' '));
   setLibraryPlaytimeMode(achievement && achievement.libraryPlaytimeUnits);
   return chrome;

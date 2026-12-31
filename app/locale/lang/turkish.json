@@ -441,6 +441,12 @@
           "name": "Sahiplik işareti",
           "description": "Bir mağaza veya hesap üzerinden sahip olunan oyunlarda küçük bilgi simgesini gösterir."
         },
+        "coverIcons": {
+          "name": "Görsel üzerinde simgeler",
+          "description": "Platform simgesini, oyun durumu noktasını ve sahiplik işaretini görselin sağ alt köşesine taşır. Liste ve Ayrıntılar görünümleri bunları satırda tutar.",
+          "always": "Her zaman",
+          "hover": "Yalnızca üzerindeyken"
+        },
         "playtime": {
           "name": "Oynama süresi",
           "description": "Kütüphanenin uzun bir oynama süresini nasıl yazacağı: gün ve saat olarak, yalnızca saat olarak ya da saniyesine kadar.",

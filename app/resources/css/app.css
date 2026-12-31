@@ -2961,7 +2961,7 @@ body.is-resizing #game-list {
   background: var(--text-muted);
 }
 
-/* Ownership indicator in .game-meta, never an absolute layer over the cover. A bare colour dot
+/* Ownership indicator in .game-meta, never a layer of its own over the cover. A bare colour dot
    read as decoration; an info glyph reads as "hover me", same as the other fa-info-circle hints
    in this app. Same three states and colours as before (warning for stale, accent for
    family/purchased) - only the shape changed. The title carries the explanation. */
@@ -10177,6 +10177,61 @@ body {
 #game-list:not(.view-list) .game-box .achievement-button:active,
 #game-list:not(.view-list) .game-box .config-button:active {
   transform: scale(0.9);
+}
+
+/*
+  Settings > Library tiles > Icons on the artwork: the same marks, in the one corner no button uses.
+  On a cover too short for both, they slide down onto its edge instead of under the button above.
+*/
+#game-list.tile-icons-on-cover:not(.view-list, .view-details) {
+  --cover-icons-edge: 8px;
+  --cover-icons-padding: 4px 6px;
+  --cover-icons-room: 72px;
+}
+
+#game-list.tile-icons-on-cover:is(.view-compact, .view-portrait-compact) {
+  --cover-icons-edge: 6px;
+  --cover-icons-padding: 2px 5px;
+  --cover-icons-room: 60px;
+}
+
+#game-list.tile-icons-on-cover:not(.view-list, .view-details) .game-box .info {
+  position: relative;
+}
+
+#game-list.tile-icons-on-cover:not(.view-list, .view-details) .game-box .info .game-meta {
+  position: absolute;
+  right: var(--cover-icons-edge);
+  bottom: calc(100% + clamp(-6px, var(--library-cover-height) - var(--cover-icons-room), var(--cover-icons-edge)));
+  /* Over the "No artwork found" veil. */
+  z-index: 5;
+  display: none;
+  height: auto;
+  margin: 0;
+  padding: var(--cover-icons-padding);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface-sunken) 88%, transparent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, calc(0.3 * var(--shadow-scale)));
+  transition: opacity 0.32s ease, transform 0.4s var(--ease-out);
+}
+
+/* Drawn only around a mark that shows: a tile with none has no empty pill. */
+#game-list.tile-icons-on-cover:not(.view-list, .view-details, .hide-tile-source) .game-box .info .game-meta:has(.source-icon),
+#game-list.tile-icons-on-cover:not(.view-list, .view-details, .hide-tile-health) .game-box .info .game-meta:has(.health-badge),
+#game-list.tile-icons-on-cover:not(.view-list, .view-details, .hide-tile-ownership) .game-box .info .game-meta:has(.ownership-badge) {
+  display: flex;
+}
+
+#game-list.tile-icons-on-cover.hide-tile-title:not(.view-list, .view-details) .game-box .info .info-head {
+  min-height: 0;
+  margin-bottom: 0;
+}
+
+#game-list.tile-icons-on-hover:not(.view-list, .view-details) .game-box:not(:hover, :focus-within) .info .game-meta {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.7);
 }
 
 /* The play button answers its own hover the same way: it grows a little more and takes the accent. */

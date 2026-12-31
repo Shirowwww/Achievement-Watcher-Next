@@ -441,6 +441,12 @@
           "name": "Ägarmärke",
           "description": "Visar den lilla infoikonen på spel som ägs via en butik eller ett konto."
         },
+        "coverIcons": {
+          "name": "Ikoner på grafiken",
+          "description": "Flyttar plattformsikonen, hälsopricken för spel och ägarmärket upp på grafiken, i dess nedre högra hörn. Vyerna Lista och Detaljer behåller dem på raden.",
+          "always": "Alltid",
+          "hover": "Endast vid hovring"
+        },
         "playtime": {
           "name": "Speltid",
           "description": "Hur biblioteket skriver en lång speltid: i dagar och timmar, bara i timmar eller ända ner till sekunden.",

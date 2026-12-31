@@ -441,6 +441,12 @@
           "name": "Besitz-Markierung",
           "description": "Zeigt das kleine Info-Symbol bei Spielen, die über einen Shop oder ein Konto besessen werden."
         },
+        "coverIcons": {
+          "name": "Symbole auf der Grafik",
+          "description": "Verschiebt das Plattformsymbol, den Spielzustandspunkt und die Besitz-Markierung auf die Grafik, in deren rechte untere Ecke. Die Ansichten Liste und Details behalten sie in der Zeile.",
+          "always": "Immer",
+          "hover": "Nur beim Überfahren"
+        },
         "playtime": {
           "name": "Spielzeit",
           "description": "Wie die Bibliothek eine lange Spielzeit schreibt: in Tagen und Stunden, nur in Stunden oder bis auf die Sekunde.",

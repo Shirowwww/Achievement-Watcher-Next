@@ -441,6 +441,12 @@
           "name": "Ownership mark",
           "description": "Show the small info icon on games owned through a store or an account."
         },
+        "coverIcons": {
+          "name": "Icons on the artwork",
+          "description": "Move the platform icon, the game health dot and the ownership mark onto the artwork, in its bottom right corner. The List and Details views keep them in the row.",
+          "always": "Always",
+          "hover": "On hover only"
+        },
         "playtime": {
           "name": "Playtime",
           "description": "How the library writes a long playtime: in days and hours, in hours only, or down to the second.",

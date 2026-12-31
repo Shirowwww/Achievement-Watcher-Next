@@ -171,3 +171,15 @@ test('width and height stretch a tile on their own, within the slider range', ()
   const wide = libraryChrome.resolve({ libraryTileWidth: 1.25, libraryTileHeight: 9 });
   assert.deepEqual([wide.tileScale, wide.tileWidth, wide.tileHeight], [1, 1.25, libraryChrome.TILE_SCALE.max]);
 });
+
+test('the icons stay under the artwork until asked for, and an unknown value means the same', () => {
+  const { normalize, defaults } = require('../../app/settings.js');
+  assert.deepEqual(libraryChrome.resolve({}).iconClasses, []);
+  assert.deepEqual(libraryChrome.resolve({ libraryCoverIcons: 'toString' }).iconClasses, []);
+  assert.deepEqual(libraryChrome.resolve({ libraryCoverIcons: 'always' }).iconClasses, ['tile-icons-on-cover']);
+  assert.deepEqual(libraryChrome.resolve({ libraryCoverIcons: 'hover' }).iconClasses, ['tile-icons-on-cover', 'tile-icons-on-hover']);
+  assert.equal(defaults().achievement.libraryCoverIcons, 'off');
+  for (const choice of Object.keys(libraryChrome.COVER_ICONS)) {
+    assert.equal(normalize({ achievement: { libraryCoverIcons: choice } }).achievement.libraryCoverIcons, choice);
+  }
+});

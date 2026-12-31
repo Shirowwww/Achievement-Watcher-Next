@@ -441,6 +441,12 @@
           "name": "Indicatore di possesso",
           "description": "Mostra la piccola icona informativa sui giochi posseduti tramite uno store o un account."
         },
+        "coverIcons": {
+          "name": "Icone sulla grafica",
+          "description": "Sposta l’icona della piattaforma, il puntino di stato del gioco e l’indicatore di possesso sulla grafica, nel suo angolo in basso a destra. Le viste Elenco e Dettagli li mantengono nella riga.",
+          "always": "Sempre",
+          "hover": "Solo al passaggio"
+        },
         "playtime": {
           "name": "Tempo di gioco",
           "description": "Come la libreria scrive un tempo di gioco lungo: in giorni e ore, solo in ore, oppure fino al secondo.",

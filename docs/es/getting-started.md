@@ -103,6 +103,7 @@ El selector entre la búsqueda y el botón `+` ofrece seis vistas: tarjetas gran
 
 - el tamaño y la separación de los recuadros;
 - qué muestra cada uno (nombre, barra de progreso, icono de plataforma, punto de estado, botones);
+- **Iconos sobre la ilustración**: lleva el icono de plataforma, el punto de estado y la marca de propiedad a la carátula, siempre o solo en el recuadro bajo el ratón;
 - **Etiqueta «Sin logros»**: para un juego sin logros, escribe esas palabras en el recuadro o lo deja vacío;
 - **Juegos completados**: un halo platino alrededor de los juegos al 100 %.
 

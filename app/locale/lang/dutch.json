@@ -441,6 +441,12 @@
           "name": "Eigendomsmarkering",
           "description": "Toont het kleine infopictogram bij games die je bezit via een winkel of account."
         },
+        "coverIcons": {
+          "name": "Pictogrammen op de artwork",
+          "description": "Verplaatst het platformpictogram, de gamestatuspunt en de eigendomsmarkering naar de artwork, in de rechterbenedenhoek. De weergaven Lijst en Details houden ze in de rij.",
+          "always": "Altijd",
+          "hover": "Alleen bij aanwijzen"
+        },
         "playtime": {
           "name": "Speeltijd",
           "description": "Hoe de bibliotheek een lange speeltijd weergeeft: in dagen en uren, alleen in uren of tot op de seconde.",

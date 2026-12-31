@@ -375,3 +375,65 @@ test('a list row drops the progress column with the bar, instead of leaving a ho
     await page.close();
   }
 });
+
+// What the pill of marks does on the first tile, for one view, tile size and choice.
+async function coverIcons(page, mode, choice, { scale = 1, off = {} } = {}) {
+  const chrome = libraryChrome.resolve({ ...off, libraryCoverIcons: choice, libraryTileScale: scale });
+  return page.evaluate(
+    (className, tileScale) => {
+      const list = document.getElementById('game-list');
+      list.className = className;
+      list.style.setProperty('--library-scale', tileScale);
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const [marks, cover, button, title] = ['.game-meta', '.header', '.config-button', '.info .title'].map(box);
+      const style = getComputedStyle(document.querySelector('.game-meta'));
+      return {
+        shown: style.display !== 'none' && style.opacity !== '0',
+        onCover: marks.top >= cover.top && marks.top < cover.bottom && marks.right <= cover.right,
+        clearOfButton: marks.top >= button.bottom || marks.left >= button.right || marks.right <= button.left,
+        clearOfTitle: title.height === 0 || marks.bottom <= title.top || marks.left >= title.right,
+      };
+    },
+    `view-${mode} ${[...chrome.hiddenClasses, ...chrome.iconClasses].join(' ')}`,
+    String(chrome.tileScale)
+  );
+}
+
+test('icons on the artwork keep clear of its buttons and the name, at every tile size', async (t) => {
+  const context = await open(t);
+  if (!context) return;
+  const { page } = context;
+  await page.addStyleTag({ content: '* { transition: none !important; } .game-box .config-button { transform: none !important; }' });
+
+  for (const mode of libraryLayout.MODES) {
+    const row = mode === 'list' || mode === 'details';
+    for (const scale of [libraryChrome.TILE_SCALE.min, 1, libraryChrome.TILE_SCALE.max]) {
+      const where = `${mode} @ ${scale}x`;
+      assert.equal((await coverIcons(page, mode, 'off', { scale })).onCover, false, `${where}: off leaves them under the artwork`);
+      const always = await coverIcons(page, mode, 'always', { scale });
+      assert.equal(always.shown, true, `${where}: the marks are gone`);
+      assert.equal(always.onCover, !row, `${where}: on the artwork in a grid, in the row otherwise`);
+      if (row) continue;
+      assert.equal(always.clearOfButton, true, `${where}: the marks sit under the Game settings button`);
+      assert.equal(always.clearOfTitle, true, `${where}: the marks cover the game name`);
+    }
+  }
+  await page.close();
+});
+
+test('the hover choice shows the icons on the hovered tile only, and a tile with no mark has no pill', async (t) => {
+  const context = await open(t);
+  if (!context) return;
+  const { page } = context;
+  await page.addStyleTag({ content: '* { transition: none !important; }' });
+
+  assert.equal((await coverIcons(page, 'portrait', 'hover')).shown, false, 'at rest');
+  await page.hover('.game-box .header');
+  assert.equal((await coverIcons(page, 'portrait', 'hover')).shown, true, 'under the mouse');
+  assert.equal((await coverIcons(page, 'list', 'hover')).shown, true, 'a list row always keeps them');
+
+  const off = { libraryShowSource: false, libraryShowHealth: false, libraryShowOwnership: false };
+  assert.equal((await coverIcons(page, 'portrait', 'always', { off })).shown, false, 'every mark hidden leaves no empty pill');
+  assert.equal((await coverIcons(page, 'portrait', 'always', { off: { ...off, libraryShowSource: true } })).shown, true);
+  await page.close();
+});

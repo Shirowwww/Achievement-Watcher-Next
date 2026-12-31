@@ -103,6 +103,7 @@ Przełącznik między wyszukiwaniem a przyciskiem `+` oferuje sześć widoków: 
 
 - rozmiar i odstępy kafelków;
 - co pokazuje każdy kafelek (nazwę, pasek postępu, ikonę platformy, kropkę stanu, przyciski);
+- **Ikony na grafice**: przenosi ikonę platformy, kropkę stanu i znacznik własności na okładkę, na stałe albo tylko na kafelku pod myszą;
 - **Etykieta „Brak osiągnięć”**: dla gry bez osiągnięć wpisuje te słowa na kafelek albo zostawia go pustym;
 - **Ukończone gry**: platynowa poświata wokół gier ze 100%.
 

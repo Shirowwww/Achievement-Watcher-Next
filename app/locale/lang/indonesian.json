@@ -441,6 +441,12 @@
           "name": "Tanda kepemilikan",
           "description": "Menampilkan ikon info kecil pada game yang dimiliki melalui toko atau akun."
         },
+        "coverIcons": {
+          "name": "Ikon di atas gambar",
+          "description": "Memindahkan ikon platform, titik kesehatan game, dan tanda kepemilikan ke atas gambar, di sudut kanan bawahnya. Tampilan Daftar dan Detail tetap menaruhnya di baris.",
+          "always": "Selalu",
+          "hover": "Hanya saat disorot"
+        },
         "playtime": {
           "name": "Waktu Bermain",
           "description": "Cara perpustakaan menulis waktu bermain yang panjang: dalam hari dan jam, hanya dalam jam, atau hingga detik.",

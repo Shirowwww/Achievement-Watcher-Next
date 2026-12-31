@@ -206,6 +206,7 @@ const FIELDS = {
     ...Object.fromEntries(
       libraryChrome.EFFECTS.map((effect) => [effect.key, cleaned((value) => libraryChrome.effectFromSelect(libraryChrome.effectToSelect(value)))])
     ),
+    libraryCoverIcons: cleaned(libraryChrome.normalizeCoverIcons),
     libraryPlaytimeUnits: cleaned(libraryChrome.normalizePlaytimeUnits),
     // Off, a game opens straight on its achievements list, as before the game page existed (#183).
     libraryGamePage: flag(true),

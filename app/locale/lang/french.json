@@ -417,6 +417,12 @@
           "name": "Marque de possession",
           "description": "Affiche la petite icône d’information sur les jeux possédés via une boutique ou un compte."
         },
+        "coverIcons": {
+          "name": "Icônes sur l’illustration",
+          "description": "Place l’icône de plateforme, le point d’état du jeu et la marque de possession sur l’illustration, dans son coin inférieur droit. Les vues Liste et Détails les gardent sur la ligne.",
+          "always": "Toujours",
+          "hover": "Au survol seulement"
+        },
         "playtime": {
           "name": "Temps de jeu",
           "description": "Façon dont la bibliothèque écrit un long temps de jeu : en jours et heures, en heures seulement, ou à la seconde près.",

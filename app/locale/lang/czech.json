@@ -441,6 +441,12 @@
           "name": "Značka vlastnictví",
           "description": "Zobrazí malou informační ikonu u her vlastněných přes obchod nebo účet."
         },
+        "coverIcons": {
+          "name": "Ikony na grafice",
+          "description": "Přesune ikonu platformy, tečku stavu hry a značku vlastnictví na grafiku, do jejího pravého dolního rohu. Zobrazení Seznam a Podrobnosti je ponechávají v řádku.",
+          "always": "Vždy",
+          "hover": "Jen po najetí myší"
+        },
         "playtime": {
           "name": "Doba hraní",
           "description": "Jak knihovna zapisuje dlouhou dobu hraní: ve dnech a hodinách, jen v hodinách, nebo až na sekundy.",
