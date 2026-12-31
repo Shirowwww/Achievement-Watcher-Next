@@ -164,8 +164,9 @@ and switch back to **Stable** at any time. See [Nightly builds](getting-started.
 ### How do I move to a new PC, or back up my setup?
 **Settings > Advanced > Profile backup > Export profile…** saves your settings, library choices,
 presets, themes, covers and playtime in one `.awbackup` file. On the new PC, choose **Restore
-profile…**; it applies at the next start. Sign-ins are not saved, so connect your accounts again. See
-[Profile backup](advanced.md#profile-backup).
+profile…**; it applies at the next start. Sign-ins are not saved, so connect your accounts again. Turn
+on **Include emulator saves** before exporting to bring the achievements and saves of your emulated games
+too. See [Profile backup](advanced.md#profile-backup).
 
 ### Is there a portable version?
 Yes. The portable ZIP keeps the app and its data in one folder. When a new version is out, it opens

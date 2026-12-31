@@ -108,7 +108,7 @@ Alles liegt in `%APPDATA%\Achievement Watcher Next` (`~/.config/Achievement Watc
 Ja, mit einem Nightly-Build, veröffentlicht auf der GitHub-Releaseseite und im Kanal #nightly auf Discord. Nightlies sind neuer, aber weniger getestet. Wähle **Einstellungen > Allgemein > Update-Kanal > Nightly** und wechsle jederzeit zurück auf **Stabil**. Siehe [Nightly-Builds](getting-started.md#nightly-builds).
 
 ### Wie ziehe ich auf einen neuen PC um oder sichere meine Einrichtung? {#how-do-i-move-to-a-new-pc-or-back-up-my-setup}
-**Einstellungen > Erweitert > Profilsicherung > Profil exportieren…** speichert Einstellungen, Bibliotheksauswahl, Presets, Designs, Cover und Spielzeit in einer `.awbackup`-Datei. Wähle auf dem neuen PC **Profil wiederherstellen…**; es wird beim nächsten Start angewendet. Anmeldungen werden nicht gespeichert, verbinde deine Konten also erneut. Siehe [Profilsicherung](advanced.md#profile-backup).
+**Einstellungen > Erweitert > Profilsicherung > Profil exportieren…** speichert Einstellungen, Bibliotheksauswahl, Presets, Designs, Cover und Spielzeit in einer `.awbackup`-Datei. Wähle auf dem neuen PC **Profil wiederherstellen…**; es wird beim nächsten Start angewendet. Anmeldungen werden nicht gespeichert, verbinde deine Konten also erneut. Schalte vor dem Export **Emulator-Spielstände** ein, um auch die Erfolge und Spielstände deiner emulierten Spiele mitzunehmen. Siehe [Profilsicherung](advanced.md#profile-backup).
 
 ### Gibt es eine portable Version? {#is-there-a-portable-version}
 Ja. Das portable ZIP hält App und Daten in einem Ordner. Erscheint eine neue Version, öffnet es die Releaseseite, statt sie zu installieren; entpacke das neue Archiv über den alten Ordner, und deine Daten bleiben.

@@ -50,6 +50,13 @@ then applies it at the next start. If the restore fails, everything is put back.
 **Include undo copies** (on by default) keeps the copies that undo an emulator fix or an achievement
 reset. Turn it off for a smaller file; a restore then leaves the copies already on the PC alone.
 
+**Include emulator saves** (off by default) adds what the PC emulators keep: your achievements, and the
+game saves some games store with them (GSE Saves, Goldberg, CODEX, RUNE, OnlineFix, EMPRESS...). A
+restore puts them back in the same folders, except for a game whose save is newer on this PC, which
+stays as it is. The file can become large, since some games keep hundreds of megabytes there. Saves
+kept anywhere else, in Documents or in the game's own folder for example, are not included: a tool
+like [Ludusavi](https://github.com/mtkennerly/ludusavi) covers those.
+
 **Automatic backups** writes the same file on a schedule: every day, every week or every few hours,
 at the time you pick, into a folder you choose. **Backups kept** (7 by default) deletes the oldest
 automatic files, never one you exported yourself. **Wait while a game runs** holds a backup until the

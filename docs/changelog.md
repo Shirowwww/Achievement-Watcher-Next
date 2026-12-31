@@ -14,6 +14,15 @@ Entries are grouped as **Added**, **Improved**, **Fixed**, **Compatibility**, **
 **Website & Docs**. Releases before 3.9.0 shipped as *Achievement Watcher 3.x*; the product was
 renamed in 3.9.0 and the history is kept under one file.
 
+## Unreleased
+
+### Added
+
+- **Emulator saves in the profile backup.** Settings > Advanced > Profile backup has a new switch, Include
+  emulator saves: the backup then also carries the achievements kept by GBE Fork, Goldberg, CODEX, RUNE and
+  the like, with the game saves some games store beside them. A restore puts them back in place, and never
+  over a game whose save is newer on the PC. Off by default, because some games keep a lot there (#326).
+
 ## 3.13.3 - 2026-12-31
 
 ### Added

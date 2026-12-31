@@ -1395,6 +1395,18 @@
                     </div>
                     <div class="help" id="profile-restore-points-help">Copies that undo an emulator fix or an achievement reset. Leaving them out makes the file smaller.</div>
                   </li>
+                  <li class="auto-backup-row hasHelper">
+                    <div class="left"><i class="fas fa-trophy"></i> <span id="profile-emulator-saves-label">Include emulator saves</span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" id="profile-emulator-saves">
+                        <option value="true">Enabled</option>
+                        <option value="false" selected>Disabled</option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help" id="profile-emulator-saves-help">Achievements and game saves kept by Goldberg / GBE Fork, CODEX, RUNE and similar emulators. Some games save a lot, which makes a large file.</div>
+                  </li>
                   <!-- Automatic backups: saved through IPC as they change (ui/profileBackup.js), not by the footer Save. -->
                   <li class="auto-backup-row hasHelper">
                     <div class="left"><i class="fas fa-calendar-alt"></i> <span id="auto-backup-frequency-label">Automatic backups</span></div>

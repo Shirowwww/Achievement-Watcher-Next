@@ -11,6 +11,7 @@ const path = require('path');
 const { ipcMain, dialog, app } = require('electron');
 const { BackupError, readManifest } = require('../util/profileArchive.js');
 const { exportProfile } = require('../util/profileBackup.js');
+const { appHosts } = require('../util/appHosts.js');
 const { stageRestore, discardStaged, takeRestoreResult } = require('../util/profileRestore.js');
 const { createAutoProfileBackup } = require('../util/autoProfileBackup.js');
 const { carriedSwitches } = require('../util/appImageRelaunch.js');
@@ -43,15 +44,17 @@ function register({ getWindow, t, debug, setQuitting, isGameRunning = () => fals
         filters: fileFilter(),
       });
       if (picked.canceled || !picked.filePath) return { ok: false, canceled: true };
+      const { config } = runner.status();
       const summary = await exportProfile({
         userDataDir,
         destination: picked.filePath,
         appVersion: app.getVersion(),
         home: app.getPath('home'),
         onProgress: progressTo(event.sender),
-        includeRestorePoints: runner.status().config.includeRestorePoints,
+        includeRestorePoints: config.includeRestorePoints,
+        saveHosts: config.includeEmulatorSaves ? appHosts() : null,
       });
-      return { ok: true, path: summary.destination, count: summary.files.length, bytes: summary.totalBytes };
+      return { ok: true, path: summary.destination, count: summary.files.length, bytes: summary.totalBytes, savesSkipped: summary.savesSkipped };
     } catch (err) {
       debug.log(`[profile-backup] export failed => ${err && err.message ? err.message : err}`);
       return failure(err);
@@ -72,7 +75,7 @@ function register({ getWindow, t, debug, setQuitting, isGameRunning = () => fals
       if (picked.canceled || !picked.filePaths.length) return { ok: false, canceled: true };
       const { manifest } = await readManifest(picked.filePaths[0]);
       inspectedFile = picked.filePaths[0];
-      return { ok: true, count: manifest.files.length, bytes: manifest.totalBytes, createdAt: manifest.createdAt, appVersion: manifest.appVersion };
+      return { ok: true, count: manifest.files.length, saves: manifest.saves.length, bytes: manifest.totalBytes, createdAt: manifest.createdAt, appVersion: manifest.appVersion };
     } catch (err) {
       debug.log(`[profile-backup] inspect failed => ${err && err.message ? err.message : err}`);
       return failure(err);
@@ -103,7 +106,11 @@ function register({ getWindow, t, debug, setQuitting, isGameRunning = () => fals
     }
   });
 
-  ipcMain.handle('profile-backup:take-result', () => takeRestoreResult(userDataDir));
+  ipcMain.handle('profile-backup:take-result', () => {
+    const result = takeRestoreResult(userDataDir);
+    for (const warning of (result && result.warnings) || []) debug.log(`[profile-backup] restored without ${warning}`);
+    return result;
+  });
 
   const lock = {
     acquire: () => (busy ? false : (busy = true)),
@@ -128,6 +135,7 @@ function registerSchedule({ getWindow, t, debug, isGameRunning, userDataDir, loc
     appVersion: app.getVersion(),
     home: app.getPath('home'),
     log: (line) => debug.log(line),
+    saveHosts: appHosts,
     onProgress: (payload) => toWindow('profile-backup:schedule-progress', { percent: payload.percent }),
     onChange: () => toWindow('profile-backup:schedule-status', runner.status()),
   });

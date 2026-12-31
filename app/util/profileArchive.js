@@ -22,9 +22,13 @@ const { finished } = require('stream/promises');
 const { replaceFileSync, unlinkForce } = require('./replaceFile.js');
 const inventory = require('./profileInventory.js');
 const { STORE_ACCOUNTS } = require('./storeAccounts.js');
+const { isSaveEntry, PREFIX_KEY } = require('./profileSaves.js');
 
 const FORMAT = 'aw-profile-backup';
-const FORMAT_VERSION = 1;
+// 2 adds the emulator saves, and is only written when a backup holds some: 1 still opens in older versions.
+const FORMAT_VERSION = 2;
+const PROFILE_ONLY_VERSION = 1;
+const MAX_TIME_MS = 8.64e15;
 const MAGIC = Buffer.from('AWBACKUP', 'ascii');
 const END_MAGIC = Buffer.from('AWBKEND1', 'ascii');
 const HEADER_BYTES = 16;
@@ -65,6 +69,17 @@ function validatePlaytime(list) {
   });
 }
 
+// The Wine and Proton prefixes the emulator saves came from.
+function validatePrefixes(list) {
+  if (list === undefined) return [];
+  if (!Array.isArray(list) || list.length > 100000) throw new BackupError('corrupt', 'bad prefix list');
+  return list.map((row) => {
+    const text = (value) => typeof value === 'string' && value.length < 4096 && !value.includes('\0');
+    if (!row || !PREFIX_KEY.test(row.key) || !text(row.root) || !text(row.user)) throw new BackupError('corrupt', 'bad prefix entry');
+    return { key: row.key, root: row.root, user: row.user };
+  });
+}
+
 // Throws BackupError for anything the restore would not do with confidence; returns a clean copy.
 function validateManifest(raw) {
   if (!raw || typeof raw !== 'object' || raw.format !== FORMAT) throw new BackupError('not-a-backup');
@@ -80,15 +95,17 @@ function validateManifest(raw) {
     if (!entry || typeof entry.path !== 'string' || !inventory.isSafeRelativePath(entry.path)) {
       throw new BackupError('unsafe-entry', 'unsafe path', String(entry && entry.path).slice(0, 120));
     }
-    if (!inventory.classify(entry.path).include) throw new BackupError('unsafe-entry', 'path outside the backup roots', entry.path);
+    const isSave = isSaveEntry(entry.path);
+    if (!isSave && !inventory.classify(entry.path).include) throw new BackupError('unsafe-entry', 'path outside the backup roots', entry.path);
     if (!isCount(entry.size, inventory.MAX_FILE_BYTES)) throw new BackupError('too-large', 'file too large', entry.path);
     if (typeof entry.sha256 !== 'string' || !SHA256.test(entry.sha256)) throw new BackupError('corrupt', 'bad hash', entry.path);
+    if (isSave && !isCount(entry.mtime, MAX_TIME_MS)) throw new BackupError('corrupt', 'bad save time', entry.path);
     const lower = entry.path.toLowerCase();
     if (seen.has(lower)) throw new BackupError('unsafe-entry', 'duplicate path', entry.path);
     seen.add(lower);
     total += entry.size;
     if (total > inventory.MAX_TOTAL_BYTES) throw new BackupError('too-large', 'backup too large');
-    return { path: entry.path, size: entry.size, sha256: entry.sha256 };
+    return { path: entry.path, size: entry.size, sha256: entry.sha256, ...(isSave ? { mtime: entry.mtime } : {}) };
   });
 
   const source = raw.source && typeof raw.source === 'object' ? raw.source : {};
@@ -102,7 +119,9 @@ function validateManifest(raw) {
     source: { userData: text(source.userData), home: text(source.home) },
     signedOut: (Array.isArray(raw.signedOut) ? raw.signedOut : []).filter((k) => ACCOUNT_KEYS.has(k)),
     registry: { playtime },
+    savePrefixes: validatePrefixes(raw.savePrefixes),
     files,
+    saves: files.filter((file) => file.mtime !== undefined).map((file) => ({ path: file.path, mtime: file.mtime })),
     totalBytes: total,
   };
 }
@@ -122,14 +141,37 @@ function limitedProgress(callback) {
   };
 }
 
+// An `optional` file that cannot be read is null: a save its game holds open is left out, not the whole backup.
+async function readerFor(entry) {
+  if (entry.buffer) return [entry.buffer];
+  const stream = fs.createReadStream(entry.abs);
+  if (!entry.optional) return stream;
+  const chunks = stream[Symbol.asyncIterator]();
+  let first;
+  try {
+    first = await chunks.next();
+  } catch {
+    return null;
+  }
+  return (async function* rest() {
+    try {
+      for (let step = first; !step.done; step = await chunks.next()) yield step.value;
+    } finally {
+      stream.destroy();
+    }
+  })();
+}
+
 /*
-  entries: [{ rel, abs } | { rel, buffer }]. Writes to a sibling .partial file and swaps it in only
-  once the trailer is down, so a failed export leaves nothing behind at the destination.
-  Returns { files, totalBytes, archiveBytes }; `describe(files)` supplies the rest of the manifest.
+  entries: [{ rel, abs } | { rel, buffer }], with mtime and optional on an emulator save. Writes to a
+  sibling .partial file and swaps it in only once the trailer is down, so a failed export leaves
+  nothing behind at the destination.
+  Returns { files, totalBytes, archiveBytes, skipped }; `describe(files)` supplies the rest of the manifest.
 */
 async function writeArchive({ destination, entries, describe, onProgress, expectedBytes = 0 }) {
   const temporary = `${destination}.${process.pid}.partial`;
   const report = limitedProgress(onProgress);
+  const formatVersion = entries.some((entry) => isSaveEntry(entry.rel)) ? FORMAT_VERSION : PROFILE_ONLY_VERSION;
   const out = fs.createWriteStream(temporary, { flags: 'w' });
   const compressor = zlib.createZstdCompress({ params: zstdParams() });
   let failure = null;
@@ -146,16 +188,21 @@ async function writeArchive({ destination, entries, describe, onProgress, expect
   try {
     const header = Buffer.alloc(HEADER_BYTES);
     MAGIC.copy(header, 0);
-    header.writeUInt32LE(FORMAT_VERSION, 8);
+    header.writeUInt32LE(formatVersion, 8);
     out.write(header);
     compressor.pipe(out, { end: false });
 
     const files = [];
     let total = 0;
+    let skipped = 0;
     for (const entry of entries) {
       const hash = crypto.createHash('sha256');
       let size = 0;
-      const source = entry.buffer ? [entry.buffer] : fs.createReadStream(entry.abs);
+      const source = await readerFor(entry);
+      if (!source) {
+        skipped += 1;
+        continue;
+      }
       for await (const chunk of source) {
         size += chunk.length;
         total += chunk.length;
@@ -166,12 +213,12 @@ async function writeArchive({ destination, entries, describe, onProgress, expect
         if (!compressor.write(chunk)) await Promise.race([once(compressor, 'drain'), failed]);
         report({ phase: 'writing', percent: expectedBytes ? (total / expectedBytes) * 100 : 0, itemName: entry.rel });
       }
-      files.push({ path: entry.rel, size, sha256: hash.digest('hex') });
+      files.push({ path: entry.rel, size, sha256: hash.digest('hex'), ...(entry.mtime === undefined ? {} : { mtime: entry.mtime }) });
     }
 
     compressor.end();
     await Promise.race([once(compressor, 'end'), failed]);
-    const manifest = Buffer.from(JSON.stringify({ format: FORMAT, formatVersion: FORMAT_VERSION, ...describe(files), files }), 'utf8');
+    const manifest = Buffer.from(JSON.stringify({ format: FORMAT, formatVersion, ...describe(files), files }), 'utf8');
     if (manifest.length > MAX_MANIFEST_BYTES) throw new BackupError('too-large', 'manifest too large');
     const trailer = Buffer.alloc(TRAILER_BYTES);
     trailer.writeUInt32LE(manifest.length, 0);
@@ -183,7 +230,7 @@ async function writeArchive({ destination, entries, describe, onProgress, expect
 
     replaceFileSync(temporary, destination);
     report({ phase: 'writing', percent: 100 }, true);
-    return { files, totalBytes: total, archiveBytes: fs.statSync(destination).size };
+    return { files, totalBytes: total, archiveBytes: fs.statSync(destination).size, skipped };
   } catch (err) {
     out.destroy();
     compressor.destroy();

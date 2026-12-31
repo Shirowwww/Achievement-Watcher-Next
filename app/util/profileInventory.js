@@ -82,6 +82,7 @@ const RULES = [
 // Outside the user data folder: nothing else is exported. Listed so the classification is complete.
 const OUTSIDE_USER_DATA = [
   { where: 'HKCU\\Software\\Achievement Watcher Next\\Playtime\\Steam', include: true, why: 'playtime counters, carried in the manifest and merged with max()' },
+  { where: 'The folders of parser/emuSaveRoots.js', include: true, why: 'achievements and game saves of the emulators, only when the user asks for them (profileSaves.js)' },
   { where: 'Pictures\\Achievement Watcher Next, Videos\\Achievement Watcher Next', include: false, why: 'the user\'s own screenshots and clips' },
   { where: 'Startup entry (Run key)', include: false, why: 'derived from a setting and re-applied at start' },
   { where: 'Install folder (watchdog/playtime/filter.json)', include: false, why: 'optional, not user data' },

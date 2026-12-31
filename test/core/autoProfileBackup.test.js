@@ -18,7 +18,7 @@ function temp() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'aw-auto-backup-'));
 }
 
-function harness({ at, gameRunning = false, exportProfile } = {}) {
+function harness({ at, gameRunning = false, exportProfile, saveHosts } = {}) {
   const userData = temp();
   const folder = temp();
   const clock = { now: at };
@@ -31,6 +31,7 @@ function harness({ at, gameRunning = false, exportProfile } = {}) {
     now: () => clock.now,
     isGameRunning: () => game.running,
     log: (line) => logs.push(line),
+    saveHosts,
     lock: { acquire: () => (held ? false : (held = true)), release: () => (held = false) },
     exportProfile:
       exportProfile ||
@@ -210,6 +211,24 @@ test('an automatic backup follows the undo copies setting', async () => {
   h.runner.setConfig({ includeRestorePoints: false });
   await h.runner.runNow();
   assert.deepEqual(seen, [true, false]);
+});
+
+test('an automatic backup reads the emulator saves only once that is turned on', async () => {
+  const seen = [];
+  const h = harness({
+    at: local(2026, 12, 10, 12),
+    saveHosts: () => ['this machine'],
+    exportProfile: async ({ destination, saveHosts }) => {
+      seen.push(saveHosts);
+      fs.writeFileSync(destination, 'archive');
+      return { files: [{}], archiveBytes: 7 };
+    },
+  });
+  h.runner.setConfig({ folder: h.folder });
+  await h.runner.runNow();
+  h.runner.setConfig({ includeEmulatorSaves: true });
+  await h.runner.runNow();
+  assert.deepEqual(seen, [null, ['this machine']]);
 });
 
 test('a backup made while the PC clock was ahead does not stop the schedule until that date', async () => {

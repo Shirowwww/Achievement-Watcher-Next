@@ -7,7 +7,7 @@
 */
 
 const FREQUENCIES = Object.freeze(['off', 'daily', 'weekly', 'interval']);
-const DEFAULTS = Object.freeze({ frequency: 'off', time: '03:00', weekday: 1, intervalHours: 24, folder: '', keep: 7, postponeWhilePlaying: true, includeRestorePoints: true });
+const DEFAULTS = Object.freeze({ frequency: 'off', time: '03:00', weekday: 1, intervalHours: 24, folder: '', keep: 7, postponeWhilePlaying: true, includeRestorePoints: true, includeEmulatorSaves: false });
 const MAX_INTERVAL_HOURS = 168;
 const MAX_KEEP = 365;
 const HOUR_MS = 3600000;
@@ -35,6 +35,8 @@ function normalize(raw) {
     keep: wholeNumber(value.keep, DEFAULTS.keep, MAX_KEEP),
     postponeWhilePlaying: value.postponeWhilePlaying !== false,
     includeRestorePoints: value.includeRestorePoints !== false,
+    // Off until asked for: a game's own saves can weigh gigabytes, times the backups kept.
+    includeEmulatorSaves: value.includeEmulatorSaves === true,
   };
 }
 

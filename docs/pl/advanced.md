@@ -56,6 +56,13 @@ poprzedniego stanu.
 **Dołącz kopie do cofania** (domyślnie włączone) zachowuje kopie, które cofają poprawkę emulatora lub reset osiągnięć.
 Wyłącz, aby plik był mniejszy: przywracanie nie ruszy wtedy kopii, które są już na PC.
 
+**Dołącz zapisy z emulatorów** (domyślnie wyłączone) dodaje to, co przechowują emulatory na PC: twoje osiągnięcia i zapisy gier,
+które niektóre gry trzymają razem z nimi (GSE Saves, Goldberg, CODEX, RUNE, OnlineFix, EMPRESS...).
+Przywracanie odkłada je do tych samych folderów, z wyjątkiem gry, której zapis na tym komputerze jest
+nowszy: ta zostaje bez zmian. Plik może być duży, bo niektóre gry trzymają tam setki megabajtów. Zapisy
+przechowywane gdzie indziej, na przykład w Dokumentach albo w folderze gry, nie są dołączane: do nich
+służy narzędzie takie jak [Ludusavi](https://github.com/mtkennerly/ludusavi).
+
 **Automatyczne kopie zapasowe** zapisuje ten sam plik według harmonogramu: codziennie, co tydzień lub co kilka godzin, o wybranej godzinie, do wybranego folderu. **Zachowywane kopie** (domyślnie 7) usuwa najstarsze pliki automatyczne, nigdy taki, który wyeksportujesz sam. **Czekaj, gdy działa gra** wstrzymuje kopię do zamknięcia gry, a **Utwórz kopię teraz** robi ją od razu. Wiersz poniżej mówi, kiedy była ostatnia i kiedy wypada następna.
 
 ## Resetowanie osiągnięć gry {#reset-a-games-achievements}

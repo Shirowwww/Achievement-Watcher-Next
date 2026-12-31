@@ -49,6 +49,17 @@
       .join(', ');
   }
 
+  // A sentence that is only said when there is something to count.
+  const counted = (key, fallback, count) => (count > 0 ? t(key, fallback, undefined, { count }) : '');
+  const sentences = (...parts) => parts.filter(Boolean).join(' ');
+
+  function exportedText(res) {
+    return sentences(
+      t('profile-backup-export-done', 'Profile saved to {path} ({count} files, {size}).', undefined, { path: res.path, count: res.count, size: formatBytes(res.bytes) }),
+      counted('profile-backup-saves-unread', 'Emulator save files that could not be read: {count}.', res.savesSkipped)
+    );
+  }
+
   const AUTO_ERROR_KEYS = { ...ERROR_KEYS, 'folder-missing': 'auto-backup-error-folder' };
   const autoError = (code) => (AUTO_ERROR_KEYS[code] ? t(AUTO_ERROR_KEYS[code], AUTO_ERROR_KEYS[code]) : String(code || 'unknown'));
   const lang = () => String((window.app && window.app.config && window.app.config.achievement && window.app.config.achievement.lang) || 'english');
@@ -99,7 +110,9 @@
       $('#auto-backup-postpone-label').text(t('auto-backup-postpone', 'Wait while a game runs'));
       $('#profile-restore-points-label').text(t('profile-backup-restore-points', 'Include undo copies'));
       $('#profile-restore-points-help').text(t('profile-backup-restore-points-help', 'Copies that undo an emulator fix or an achievement reset. Leaving them out makes the file smaller.'));
-      const switches = $('#auto-backup-postpone, #profile-restore-points');
+      $('#profile-emulator-saves-label').text(t('profile-backup-emulator-saves', 'Include emulator saves'));
+      $('#profile-emulator-saves-help').text(t('profile-backup-emulator-saves-help', 'Achievements and game saves kept by Goldberg / GBE Fork, CODEX, RUNE and similar emulators.'));
+      const switches = $('#auto-backup-postpone, #profile-restore-points, #profile-emulator-saves');
       switches.find('option[value="true"]').text(localeText('settings.common.enable') || 'Enabled');
       switches.find('option[value="false"]').text(localeText('settings.common.disable') || 'Disabled');
       $('#auto-backup-now span').text(t('auto-backup-now', 'Back up now'));
@@ -119,6 +132,7 @@
       $('#auto-backup-keep').val(cfg.keep);
       $('#auto-backup-postpone').val(String(cfg.postponeWhilePlaying));
       $('#profile-restore-points').val(String(cfg.includeRestorePoints));
+      $('#profile-emulator-saves').val(String(cfg.includeEmulatorSaves));
       $('#auto-backup-folder-path')
         .text(cfg.folder || t('auto-backup-folder-none', 'No folder chosen'))
         .attr('title', cfg.folder || '')
@@ -152,6 +166,9 @@
     $('#profile-restore-points').on('change', function () {
       save({ includeRestorePoints: this.value === 'true' });
     });
+    $('#profile-emulator-saves').on('change', function () {
+      save({ includeEmulatorSaves: this.value === 'true' });
+    });
     // Typed numbers and times are saved once the field is left, then shown back as stored.
     // One left empty keeps what it had: an empty "Backups kept" was read as 1, which deletes the others.
     const onTyped = (selector, toPatch) =>
@@ -177,7 +194,7 @@
       if ($('#auto-backup-now').hasClass('is-disabled')) return;
       say(t('profile-backup-exporting', 'Exporting profile… {percent}%').replace('{percent}', '0'));
       const res = await ipcRenderer.invoke('profile-backup:schedule-run-now');
-      if (res && res.ok) say(t('profile-backup-export-done', 'Profile saved to {path} ({count} files, {size}).', undefined, { path: res.path, count: res.count, size: formatBytes(res.bytes) }));
+      if (res && res.ok) say(exportedText(res));
       else if (res) say(t('profile-backup-export-failed', 'Could not export the profile: {error}', undefined, { error: autoError(res.error) }));
     });
 
@@ -227,7 +244,7 @@
         if (!res.ok) {
           return say(t('profile-backup-export-failed', 'Could not export the profile: {error}', undefined, { error: describeError(res) }));
         }
-        say(t('profile-backup-export-done', 'Profile saved to {path} ({count} files, {size}).', undefined, { path: res.path, count: res.count, size: formatBytes(res.bytes) }));
+        say(exportedText(res));
       })
     );
 
@@ -248,11 +265,10 @@
           noLink: true,
           title: t('profile-backup-restore-title', 'Restore profile'),
           message: t('profile-backup-restore-confirm', 'Restore this profile?'),
-          detail: t('profile-backup-restore-confirm-detail', 'The backup holds {count} files ({size}), saved {date}.', undefined, {
-            count: found.count,
-            size: formatBytes(found.bytes),
-            date,
-          }),
+          detail: sentences(
+            t('profile-backup-restore-confirm-detail', 'The backup holds {count} files ({size}), saved {date}.', undefined, { count: found.count, size: formatBytes(found.bytes), date }),
+            counted('profile-backup-restore-confirm-saves', 'Emulator save files in it: {count}. A game whose save is newer on this PC keeps it.', found.saves)
+          ),
         });
         if (confirm.response !== 0) return;
         progressLabel = t('profile-backup-checking', 'Checking the backup… {percent}%');
@@ -273,8 +289,10 @@
     // Shown once, by the first window that opens after the restart that applied (or undid) a restore.
     ipcRenderer
       .invoke('profile-backup:take-result')
-      .then((outcome) => {
+      .then(async (outcome) => {
         if (!outcome) return;
+        // The window opens before its language is loaded, and this message would come out in English.
+        if (!window.appLocale) await new Promise((resolve) => document.addEventListener('locale-labels-changed', resolve, { once: true }));
         if (!outcome.ok) {
           const detail = t('profile-backup-apply-failed', 'The profile could not be restored. Your previous files were put back. Details: {error}', undefined, { error: outcome.error || '' });
           return remote.dialog.showMessageBox(remote.getCurrentWindow(), { type: 'warning', title: t('profile-backup-restore-title', 'Restore profile'), message: detail });
@@ -287,7 +305,11 @@
           type: 'info',
           title: t('profile-backup-restore-title', 'Restore profile'),
           message: t('profile-backup-applied', 'Profile restored ({count} files).', undefined, { count: outcome.fileCount }),
-          detail: signIn,
+          detail: sentences(
+            signIn,
+            counted('profile-backup-applied-saves-kept', 'Games that kept the emulator save of this PC because it is newer: {count}.', outcome.savesKept),
+            counted('profile-backup-applied-saves-left', 'Emulator save files that could not be put back: {count}. Their folder is not on this PC, or a game had them open.', outcome.savesLeft)
+          ),
         });
       })
       .catch(() => {});

@@ -58,6 +58,13 @@ l'applique au démarrage suivant. Si la restauration échoue, tout est remis com
 réinitialisation des succès. Désactivez-le pour un fichier plus léger : une restauration laisse alors
 intactes les copies déjà présentes sur le PC.
 
+**Inclure les sauvegardes d’émulateur** (désactivé par défaut) ajoute ce que gardent les émulateurs PC : vos succès, et les parties
+que certains jeux rangent avec eux (GSE Saves, Goldberg, CODEX, RUNE, OnlineFix, EMPRESS...). Une
+restauration les remet dans les mêmes dossiers, sauf pour un jeu dont la partie est plus récente sur ce
+PC, qui reste comme il est. Le fichier peut devenir gros, car certains jeux y gardent des centaines de
+mégaoctets. Les parties rangées ailleurs, par exemple dans Documents ou dans le dossier du jeu, ne sont
+pas incluses : un outil comme [Ludusavi](https://github.com/mtkennerly/ludusavi) s'en charge.
+
 **Sauvegardes automatiques** écrit le même fichier selon un calendrier : chaque jour, chaque semaine ou toutes les quelques heures, à l'heure choisie, dans un dossier que vous choisissez. **Sauvegardes conservées** (7 par défaut) supprime les plus anciens fichiers automatiques, jamais un fichier que vous avez exporté vous-même. **Attendre la fin du jeu en cours** retient une sauvegarde jusqu'à la fermeture du jeu, et **Sauvegarder maintenant** en fait une tout de suite. La ligne en dessous indique quand la dernière a eu lieu et quand la suivante est prévue.
 
 ## Réinitialiser les succès d'un jeu {#reset-a-games-achievements}

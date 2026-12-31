@@ -58,7 +58,7 @@ const isInside = (parent, child) => {
 
 /*
   deps: { userDataDir, exportProfile, isGameRunning, lock: { acquire(): boolean, release() },
-  now, log, appVersion, home, onProgress, onChange }.
+  now, log, appVersion, home, onProgress, onChange, saveHosts(): the hosts whose emulator saves are read }.
 */
 function createAutoProfileBackup(deps) {
   const { userDataDir, exportProfile, isGameRunning = () => false, lock, now = Date.now, log = () => {} } = deps;
@@ -171,6 +171,7 @@ function createAutoProfileBackup(deps) {
         home: deps.home || '',
         onProgress: deps.onProgress || null,
         includeRestorePoints: cfg.includeRestorePoints,
+        saveHosts: cfg.includeEmulatorSaves && deps.saveHosts ? deps.saveHosts() : null,
       });
       const st = state();
       const finishedAt = now();
@@ -185,9 +186,9 @@ function createAutoProfileBackup(deps) {
         lastSuccess: lastRun,
         created: [...st.created, { folder: cfg.folder, name, at: finishedAt }].slice(-MAX_CREATED),
       });
-      log(`[auto-backup] run finished: ${result.files.length} file(s), ${result.archiveBytes} bytes`);
+      log(`[auto-backup] run finished: ${result.files.length} file(s), ${result.archiveBytes} bytes${result.savesSkipped ? `, ${result.savesSkipped} emulator save(s) left out` : ''}`);
       await retain(cfg.folder, cfg.keep);
-      return { ok: true, path: destination, count: result.files.length, bytes: result.archiveBytes };
+      return { ok: true, path: destination, count: result.files.length, bytes: result.archiveBytes, savesSkipped: result.savesSkipped || 0 };
     } catch (err) {
       const failure = { ok: false, error: (err && err.code) || 'failed', message: err && err.message ? err.message : String(err) };
       recordFailure(slot, manual, failure);

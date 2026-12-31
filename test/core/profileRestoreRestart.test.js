@@ -30,7 +30,7 @@ const stubs = {
     ipcMain: { handle: (channel, fn) => handlers.set(channel, fn) },
     dialog: { showOpenDialog: async () => ({ canceled: false, filePaths: [path.join(userData, 'saved.awbackup')] }) },
   },
-  '../util/profileArchive.js': { BackupError: class extends Error {}, readManifest: async () => ({ manifest: { files: [], totalBytes: 0 } }) },
+  '../util/profileArchive.js': { BackupError: class extends Error {}, readManifest: async () => ({ manifest: { files: [], saves: [], totalBytes: 0 } }) },
   '../util/profileRestore.js': { stageRestore: async () => ({ fileCount: 3 }), discardStaged() {}, takeRestoreResult: () => null },
   '../util/autoProfileBackup.js': { createAutoProfileBackup: () => ({ start() {}, status: () => ({ config: {} }) }) },
 };

@@ -3,13 +3,15 @@
 /*
   Export half of the profile backup (restore is profileRestore.js). It writes only what
   profileInventory.js includes, blanks the one secret that lives inside an included file (the
-  emulator Steam password in options.ini), and records which accounts will need a new sign-in.
+  emulator Steam password in options.ini), and records which accounts will need a new sign-in. The
+  emulators' own saves (profileSaves.js) come along when the caller names the hosts to read them from.
 */
 
 const fs = require('fs');
 const path = require('path');
 const inventory = require('./profileInventory.js');
 const archive = require('./profileArchive.js');
+const { listSaves } = require('./profileSaves.js');
 const playtimeFile = require('./playtimeFile.js');
 const { PLAYTIME_REGISTRY_ROOT } = require('./dataLayout.js');
 const { STORE_ACCOUNTS } = require('./storeAccounts.js');
@@ -75,21 +77,24 @@ function signedOutAccounts(userDataDir, hadEmulatorPassword) {
   return hadEmulatorPassword ? [...accounts, 'emulator'] : accounts;
 }
 
-async function exportProfile({ userDataDir, destination, appVersion = '', home = '', registry = null, onProgress = null, includeRestorePoints = true }) {
+async function exportProfile({ userDataDir, destination, appVersion = '', home = '', registry = null, onProgress = null, includeRestorePoints = true, saveHosts = null }) {
   if (!userDataDir || !destination) throw new archive.BackupError('invalid-arguments');
   if (path.resolve(destination).toLowerCase().startsWith(path.resolve(userDataDir).toLowerCase() + path.sep)) {
     throw new archive.BackupError('destination-inside-profile');
   }
   const listed = inventory.listProfileFiles(userDataDir, { includeRestorePoints });
-  if (listed.length > inventory.MAX_ENTRIES) throw new archive.BackupError('too-large', 'too many files');
+  const saves = saveHosts ? listSaves(saveHosts) : { files: [], prefixes: [], skipped: 0 };
+  if (listed.length + saves.files.length > inventory.MAX_ENTRIES) throw new archive.BackupError('too-large', 'too many files');
 
   let hadEmulatorPassword = false;
-  const entries = listed.map((file) => {
+  const profileEntries = listed.map((file) => {
     if (file.rel !== OPTIONS_REL) return { rel: file.rel, abs: file.abs };
     const scrubbed = scrubOptionsIni(fs.readFileSync(file.abs, 'utf8'));
     hadEmulatorPassword = scrubbed.hadPassword;
     return { rel: file.rel, buffer: Buffer.from(scrubbed.text, 'utf8') };
   });
+
+  const entries = [...profileEntries, ...saves.files.map(({ rel, abs, mtime }) => ({ rel, abs, mtime, optional: true }))];
 
   const reg = registry || defaultRegistry(userDataDir);
   let playtime = [];
@@ -104,7 +109,7 @@ async function exportProfile({ userDataDir, destination, appVersion = '', home =
   const result = await archive.writeArchive({
     destination,
     entries,
-    expectedBytes: listed.reduce((sum, f) => sum + f.size, 0),
+    expectedBytes: [...listed, ...saves.files].reduce((sum, f) => sum + f.size, 0),
     onProgress,
     describe: () => ({
       appVersion,
@@ -112,9 +117,10 @@ async function exportProfile({ userDataDir, destination, appVersion = '', home =
       source: { userData: userDataDir, home },
       signedOut,
       registry: { playtime },
+      ...(saves.prefixes.length ? { savePrefixes: saves.prefixes } : {}),
     }),
   });
-  return { ...result, destination, signedOut, playtimeCount: playtime.length };
+  return { ...result, destination, signedOut, playtimeCount: playtime.length, savesSkipped: saves.skipped + result.skipped };
 }
 
 module.exports = { exportProfile, scrubOptionsIni, defaultRegistry, PLAYTIME_KEY };

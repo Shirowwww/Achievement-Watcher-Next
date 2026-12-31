@@ -57,6 +57,13 @@ volta como estava.
 **Incluir cópias para desfazer** (ligado por padrão) guarda as cópias que desfazem uma correção de emulador ou uma redefinição
 de conquistas. Desligue para um arquivo menor: a restauração não mexe nas cópias que já estão no PC.
 
+**Incluir saves do emulador** (desligado por padrão) adiciona o que os emuladores de PC guardam: suas conquistas e os saves que
+alguns jogos deixam junto com elas (GSE Saves, Goldberg, CODEX, RUNE, OnlineFix, EMPRESS...). A
+restauração devolve tudo às mesmas pastas, menos no caso de um jogo cujo save é mais recente neste PC,
+que fica como está. O arquivo pode ficar grande, porque alguns jogos guardam ali centenas de megabytes.
+Saves guardados em outro lugar, por exemplo em Documentos ou na pasta do jogo, não entram: para eles há
+ferramentas como o [Ludusavi](https://github.com/mtkennerly/ludusavi).
+
 **Backups automáticos** grava o mesmo arquivo seguindo uma agenda: todo dia, toda semana ou a cada poucas horas, no horário que você escolher, numa pasta escolhida por você. **Backups mantidos** (7 por padrão) apaga os arquivos automáticos mais antigos, nunca um que você mesmo exportou. **Esperar enquanto um jogo está aberto** segura o backup até o jogo fechar, e **Fazer backup agora** faz um na hora. A linha abaixo diz quando foi o último e quando será o próximo.
 
 ## Redefinir as conquistas de um jogo {#reset-a-games-achievements}

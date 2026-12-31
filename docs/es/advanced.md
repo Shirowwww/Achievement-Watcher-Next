@@ -58,6 +58,13 @@ falla, todo vuelve a como estaba.
 restablecimiento de logros. Desactívalo para un archivo más pequeño: al restaurar, las copias que ya
 están en el PC no se tocan.
 
+**Incluir partidas de emulador** (desactivado por defecto) añade lo que guardan los emuladores de PC: tus logros y las partidas
+que algunos juegos guardan junto a ellos (GSE Saves, Goldberg, CODEX, RUNE, OnlineFix, EMPRESS...). Al
+restaurar vuelven a las mismas carpetas, salvo en un juego cuya partida sea más reciente en este PC, que
+se queda como está. El archivo puede crecer mucho, porque algunos juegos guardan ahí cientos de
+megabytes. Las partidas guardadas en otro sitio, por ejemplo en Documentos o en la carpeta del juego, no
+se incluyen: para eso hay herramientas como [Ludusavi](https://github.com/mtkennerly/ludusavi).
+
 **Copias automáticas** escribe el mismo archivo según un horario: cada día, cada semana o cada pocas horas, a la hora que elijas, en una carpeta que tú escoges. **Copias conservadas** (7 por defecto) borra los archivos automáticos más antiguos, nunca uno que exportaste tú. **Esperar mientras haya un juego abierto** retrasa la copia hasta que el juego se cierra, y **Hacer copia ahora** crea una al momento. La línea de debajo dice cuándo se hizo la última y cuándo toca la siguiente.
 
 ## Restablecer los logros de un juego {#reset-a-games-achievements}

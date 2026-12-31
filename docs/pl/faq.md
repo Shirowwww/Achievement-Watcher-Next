@@ -108,7 +108,7 @@ Wszystko jest w `%APPDATA%\Achievement Watcher Next` (`~/.config/Achievement Wat
 Tak, w wersji nightly, publikowanej na stronie wydań w GitHubie i na kanale #nightly na Discordzie. Wersje nightly są nowsze, ale mniej przetestowane. Wybierz **Ustawienia > Ogólne > Kanał aktualizacji > Nightly** i wróć do **Stabilny**, kiedy chcesz. Zobacz [Wersje nightly](getting-started.md#nightly-builds).
 
 ### Jak przenieść się na nowy komputer albo zrobić kopię konfiguracji? {#how-do-i-move-to-a-new-pc-or-back-up-my-setup}
-**Ustawienia > Zaawansowane > Kopia zapasowa profilu > Eksportuj profil…** zapisuje ustawienia, wybory biblioteki, presety, motywy, okładki i czas gry w jednym pliku `.awbackup`. Na nowym komputerze wybierz **Przywróć profil…**; zostanie zastosowany przy następnym uruchomieniu. Logowania nie są zapisywane, więc połącz konta ponownie. Zobacz [Kopia zapasowa profilu](advanced.md#profile-backup).
+**Ustawienia > Zaawansowane > Kopia zapasowa profilu > Eksportuj profil…** zapisuje ustawienia, wybory biblioteki, presety, motywy, okładki i czas gry w jednym pliku `.awbackup`. Na nowym komputerze wybierz **Przywróć profil…**; zostanie zastosowany przy następnym uruchomieniu. Logowania nie są zapisywane, więc połącz konta ponownie. Włącz **Dołącz zapisy z emulatorów** przed eksportem, aby zabrać też osiągnięcia i zapisy emulowanych gier. Zobacz [Kopia zapasowa profilu](advanced.md#profile-backup).
 
 ### Czy jest wersja przenośna? {#is-there-a-portable-version}
 Tak. Przenośny ZIP trzyma aplikację i jej dane w jednym folderze. Gdy wyjdzie nowa wersja, otwiera stronę wydania zamiast ją instalować; rozpakuj nowe archiwum na stary folder, a dane zostaną.

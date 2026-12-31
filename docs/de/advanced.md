@@ -58,6 +58,13 @@ beim nächsten Start an. Schlägt die Wiederherstellung fehl, wird alles zurück
 Erfolgen rückgängig machen. Ohne sie wird die Datei kleiner, und eine Wiederherstellung lässt die
 Kopien auf dem PC unberührt.
 
+**Emulator-Spielstände** (standardmäßig aus) nimmt mit, was die PC-Emulatoren speichern: deine Erfolge und die Spielstände,
+die manche Spiele dort ablegen (GSE Saves, Goldberg, CODEX, RUNE, OnlineFix, EMPRESS...). Eine
+Wiederherstellung legt sie in dieselben Ordner zurück, außer bei einem Spiel, dessen Spielstand auf
+diesem PC neuer ist: Es bleibt, wie es ist. Die Datei kann groß werden, weil manche Spiele dort Hunderte
+Megabyte ablegen. Spielstände an anderen Orten, etwa in Dokumente oder im Spielordner, sind nicht dabei:
+Dafür gibt es Werkzeuge wie [Ludusavi](https://github.com/mtkennerly/ludusavi).
+
 **Automatische Sicherungen** schreibt dieselbe Datei nach Zeitplan: jeden Tag, jede Woche oder alle paar Stunden, zur gewählten Uhrzeit, in einen Ordner deiner Wahl. **Behaltene Sicherungen** (standardmäßig 7) löscht die ältesten automatischen Dateien, nie eine, die du selbst exportiert hast. **Warten, solange ein Spiel läuft** hält eine Sicherung zurück, bis das Spiel geschlossen ist, und **Jetzt sichern** erstellt sofort eine. Die Zeile darunter sagt, wann die letzte lief und wann die nächste fällig ist.
 
 ## Die Erfolge eines Spiels zurücksetzen {#reset-a-games-achievements}

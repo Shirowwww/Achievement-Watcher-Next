@@ -9,6 +9,9 @@
   The swap works on units: a whole folder for the 'replace' rules, a single file for cfg. Each unit
   is moved to previous/<id> first and the staged copy renamed into place after, so the journal is
   just "which units": undoing it is a rename back, and it can be run again after a crash.
+
+  The emulators' own saves (profileSaves.js) follow once the profile is in place. They are never undone:
+  a newer one is not touched, so a run that stopped half way is simply finished at the next start.
 */
 
 const crypto = require('crypto');
@@ -17,12 +20,15 @@ const path = require('path');
 const archive = require('./profileArchive.js');
 const inventory = require('./profileInventory.js');
 const rebase = require('./profileRebase.js');
+const { placeSaves, isSaveEntry, SAVES_DIR } = require('./profileSaves.js');
 const { replaceFileSync, renameRetry } = require('./replaceFile.js');
 
 const RESTORE_DIR = '.profile-restore';
 const MARKER = 'pending.json';
 const RESULT = 'result.json';
 const LOCK = 'apply.lock';
+// The marker's state between the profile swap and its removal: past it nothing is undone.
+const PROFILE_PLACED = 'placed';
 const MAX_REBASED_BYTES = 64 * 1024 * 1024;
 
 const dirOf = (userDataDir) => path.join(userDataDir, RESTORE_DIR);
@@ -58,11 +64,7 @@ function unitsFor(files) {
   return [...seen.values()];
 }
 
-function rebaseStaged(stagingRoot, manifest, userDataDir, home) {
-  const mappings = rebase.buildMappings([
-    { from: manifest.source.userData, to: userDataDir },
-    { from: manifest.source.home, to: home },
-  ]);
+function rebaseStaged(stagingRoot, manifest, mappings) {
   let changed = 0;
   if (!mappings.length) return changed;
   for (const file of manifest.files) {
@@ -93,7 +95,11 @@ async function stageRestore(file, { userDataDir, home = '', onProgress = null })
   try {
     fs.mkdirSync(staging, { recursive: true });
     await archive.extractPayload(file, opened, staging, onProgress);
-    const rebased = rebaseStaged(staging, manifest, userDataDir, home);
+    const mappings = rebase.buildMappings([
+      { from: manifest.source.userData, to: userDataDir },
+      { from: manifest.source.home, to: home },
+    ]);
+    const rebased = rebaseStaged(staging, manifest, mappings);
     const pending = {
       version: 1,
       id: crypto.randomUUID(),
@@ -104,6 +110,8 @@ async function stageRestore(file, { userDataDir, home = '', onProgress = null })
       totalBytes: manifest.totalBytes,
       signedOut: manifest.signedOut,
       playtime: manifest.registry.playtime,
+      saves: manifest.saves,
+      savePrefixes: manifest.savePrefixes.map((prefix) => ({ ...prefix, root: rebase.rebasePath(prefix.root, mappings) })),
       appVersion: manifest.appVersion,
       createdAt: manifest.createdAt,
       rebased,
@@ -153,7 +161,9 @@ function validPending(pending) {
     pending.version === 1 &&
     /^[a-f0-9-]{36}$/i.test(String(pending.id)) &&
     Array.isArray(pending.units) &&
-    pending.units.every((u) => u && (u.kind === 'dir' || u.kind === 'file') && inventory.isSafeRelativePath(u.rel) && inventory.RULES.some((r) => r.include && (u.rel === r.path || u.rel.startsWith(`${r.path}/`))))
+    pending.units.every((u) => u && (u.kind === 'dir' || u.kind === 'file') && inventory.isSafeRelativePath(u.rel) && inventory.RULES.some((r) => r.include && (u.rel === r.path || u.rel.startsWith(`${r.path}/`)))) &&
+    // A restore staged by a version without them has no saves.
+    (pending.saves === undefined || (Array.isArray(pending.saves) && Array.isArray(pending.savePrefixes) && pending.saves.every((s) => s && isSaveEntry(s.path) && Number.isSafeInteger(s.mtime))))
   );
 }
 
@@ -183,11 +193,49 @@ function acquireLock(root) {
   return null;
 }
 
+function swapUnits(userDataDir, pending, hooks) {
+  const staging = stagingOf(userDataDir);
+  const previous = previousOf(userDataDir, pending.id);
+  for (const unit of pending.units) {
+    const target = toPath(userDataDir, unit.rel);
+    if (fs.existsSync(target) || isDangling(target)) {
+      fs.mkdirSync(path.dirname(toPath(previous, unit.rel)), { recursive: true });
+      renameRetry(target, toPath(previous, unit.rel));
+    }
+  }
+  pending.units.forEach((unit, index) => {
+    if (hooks.beforePlace) hooks.beforePlace(unit, index);
+    const target = toPath(userDataDir, unit.rel);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    if (unit.kind === 'dir') renameRetry(toPath(staging, unit.rel), target);
+    else replaceFileSync(toPath(staging, unit.rel), target);
+  });
+}
+
+// The profile is in place: a save that cannot be put back is counted, and undoes nothing.
+function restoreSaves(userDataDir, pending, hosts, warnings) {
+  const saves = pending.saves || [];
+  if (!saves.length) return { kept: 0, left: 0, notPlaced: 0 };
+  try {
+    return placeSaves({
+      stagingRoot: stagingOf(userDataDir),
+      asideRoot: previousOf(userDataDir, pending.id),
+      saves,
+      prefixes: pending.savePrefixes,
+      hosts: hosts || require('./appHosts.js').appHosts(),
+      log: (line) => warnings.push(line),
+    });
+  } catch (err) {
+    warnings.push(`${SAVES_DIR}: ${err && err.message ? err.message : err}`);
+    return { kept: 0, left: saves.length, notPlaced: saves.length };
+  }
+}
+
 /*
   Runs at the very start of the main process. Returns the result it wrote (also left in
   result.json for the UI) or null when nothing was pending. Never throws.
 */
-function applyPendingRestore(userDataDir, { registry = null, hooks = {} } = {}) {
+function applyPendingRestore(userDataDir, { registry = null, hosts = null, hooks = {} } = {}) {
   const root = dirOf(userDataDir);
   const markerFile = path.join(root, MARKER);
   if (!fs.existsSync(markerFile)) return null;
@@ -216,32 +264,22 @@ function applyPendingRestore(userDataDir, { registry = null, hooks = {} } = {}) 
       return finish({ ok: false, error: 'interrupted', rolledBack: true });
     }
 
-    writeJsonAtomic(markerFile, { ...pending, state: 'applying' });
-    const staging = stagingOf(userDataDir);
-    const previous = previousOf(userDataDir, pending.id);
-    try {
-      for (const unit of pending.units) {
-        const target = toPath(userDataDir, unit.rel);
-        if (fs.existsSync(target) || isDangling(target)) {
-          fs.mkdirSync(path.dirname(toPath(previous, unit.rel)), { recursive: true });
-          renameRetry(target, toPath(previous, unit.rel));
-        }
+    if (pending.state !== PROFILE_PLACED) {
+      writeJsonAtomic(markerFile, { ...pending, state: 'applying' });
+      try {
+        swapUnits(userDataDir, pending, hooks);
+        writeJsonAtomic(markerFile, { ...pending, state: PROFILE_PLACED });
+      } catch (err) {
+        undoUnits(userDataDir, pending);
+        discardStaged(userDataDir);
+        removeTree(previousOf(userDataDir, pending.id));
+        return finish({ ok: false, error: err && err.message ? err.message : String(err), rolledBack: true });
       }
-      pending.units.forEach((unit, index) => {
-        if (hooks.beforePlace) hooks.beforePlace(unit, index);
-        const target = toPath(userDataDir, unit.rel);
-        fs.mkdirSync(path.dirname(target), { recursive: true });
-        if (unit.kind === 'dir') renameRetry(toPath(staging, unit.rel), target);
-        else replaceFileSync(toPath(staging, unit.rel), target);
-      });
-    } catch (err) {
-      undoUnits(userDataDir, pending);
-      discardStaged(userDataDir);
-      removeTree(previous);
-      return finish({ ok: false, error: err && err.message ? err.message : String(err), rolledBack: true });
     }
 
     const warnings = [];
+    if (hooks.beforeSaves) hooks.beforeSaves();
+    const saves = restoreSaves(userDataDir, pending, hosts, warnings);
     if (pending.playtime && pending.playtime.length) {
       try {
         (registry || require('./profileBackup.js').defaultRegistry(userDataDir)).mergePlaytime(pending.playtime);
@@ -251,7 +289,7 @@ function applyPendingRestore(userDataDir, { registry = null, hooks = {} } = {}) 
     }
     discardStaged(userDataDir);
     prunePrevious(root, pending.id);
-    return finish({ ok: true, fileCount: pending.fileCount, signedOut: pending.signedOut, rebased: pending.rebased, warnings });
+    return finish({ ok: true, fileCount: pending.fileCount - saves.notPlaced, savesKept: saves.kept, savesLeft: saves.left, signedOut: pending.signedOut, rebased: pending.rebased, warnings });
   } catch (err) {
     return finish({ ok: false, error: err && err.message ? err.message : String(err), rolledBack: false });
   } finally {

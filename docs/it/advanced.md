@@ -58,6 +58,13 @@ torna com'era.
 ripristino degli obiettivi. Disattivalo per un file più piccolo: il ripristino del profilo lascia
 intatte le copie già sul PC.
 
+**Includi i salvataggi emulatore** (disattivo di default) aggiunge ciò che conservano gli emulatori per PC: i tuoi obiettivi e i
+salvataggi che alcuni giochi tengono insieme a loro (GSE Saves, Goldberg, CODEX, RUNE, OnlineFix,
+EMPRESS...). Il ripristino li rimette nelle stesse cartelle, tranne per un gioco il cui salvataggio è più
+recente su questo PC, che resta com'è. Il file può diventare grande, perché alcuni giochi tengono lì
+centinaia di megabyte. I salvataggi tenuti altrove, per esempio in Documenti o nella cartella del gioco,
+non sono inclusi: per quelli c'è uno strumento come [Ludusavi](https://github.com/mtkennerly/ludusavi).
+
 **Backup automatici** scrive lo stesso file secondo un programma: ogni giorno, ogni settimana o ogni poche ore, all'ora che scegli, in una cartella a tua scelta. **Backup conservati** (7 di base) elimina i file automatici più vecchi, mai uno che hai esportato tu. **Attendi mentre un gioco è in esecuzione** rimanda un backup finché il gioco non si chiude, e **Esegui backup ora** ne fa uno subito. La riga sotto dice quando è stato fatto l'ultimo e quando è previsto il prossimo.
 
 ## Reimpostare gli obiettivi di un gioco {#reset-a-games-achievements}

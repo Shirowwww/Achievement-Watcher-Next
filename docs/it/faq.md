@@ -108,7 +108,7 @@ Tutto è in `%APPDATA%\Achievement Watcher Next` (`~/.config/Achievement Watcher
 Sì, con una build nightly, pubblicata nella pagina delle release di GitHub e nel canale #nightly su Discord. Le nightly sono più recenti ma meno testate. Scegli **Impostazioni > Generale > Canale di aggiornamento > Nightly**, e torna a **Stabile** quando vuoi. Vedi [Build nightly](getting-started.md#nightly-builds).
 
 ### Come passo a un nuovo PC, o faccio il backup della mia configurazione? {#how-do-i-move-to-a-new-pc-or-back-up-my-setup}
-**Impostazioni > Avanzate > Backup del profilo > Esporta profilo…** salva impostazioni, scelte della libreria, preset, temi, copertine e tempo di gioco in un unico file `.awbackup`. Sul nuovo PC, scegli **Ripristina profilo…**; si applica al prossimo avvio. Gli accessi non vengono salvati, quindi ricollega i tuoi account. Vedi [Backup del profilo](advanced.md#profile-backup).
+**Impostazioni > Avanzate > Backup del profilo > Esporta profilo…** salva impostazioni, scelte della libreria, preset, temi, copertine e tempo di gioco in un unico file `.awbackup`. Sul nuovo PC, scegli **Ripristina profilo…**; si applica al prossimo avvio. Gli accessi non vengono salvati, quindi ricollega i tuoi account. Attiva **Includi i salvataggi emulatore** prima di esportare per portare con te anche gli obiettivi e i salvataggi dei tuoi giochi emulati. Vedi [Backup del profilo](advanced.md#profile-backup).
 
 ### Esiste una versione portable? {#is-there-a-portable-version}
 Sì. Lo ZIP portable tiene l'app e i suoi dati in un'unica cartella. Quando esce una nuova versione, apre la pagina della release invece di installarla; estrai il nuovo archivio sopra la vecchia cartella e i tuoi dati restano.
