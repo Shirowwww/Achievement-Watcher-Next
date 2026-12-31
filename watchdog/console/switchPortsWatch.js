@@ -14,6 +14,7 @@ const debug = require('../util/log.js');
 const playedOf = require('../playtime/played.js');
 const { createBaselineCache } = require('../util/baselineCache.js');
 const { createChangeCoalescer } = require('../util/changeCoalescer.js');
+const { longPath } = require('../util/longPath.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 const kit = require('./watcherKit.js');
 
@@ -151,8 +152,10 @@ function isSave(record, dir, changed) {
 }
 
 function watchFolder(record, dir, ctx, late) {
+  // Changes are reported under the folder's real path, which a link or a short name spells otherwise.
+  const real = longPath(dir);
   const watcher = watchers.open(dir, { recursive: true }, (evt, changed) => {
-    if (changed && isSave(record, dir, String(changed))) queue(record, ctx);
+    if (changed && isSave(record, real, String(changed))) queue(record, ctx);
   });
   if (!watcher) return;
   debug.log(`[${TAG}] watching '${dir}'${late ? ' (appeared)' : ''} for ${record.appid}`);

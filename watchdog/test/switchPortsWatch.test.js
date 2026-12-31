@@ -187,6 +187,21 @@ test('a card another one replaces on the same save stops announcing', async () =
   }
 });
 
+test('a save folder that is a link is followed wherever it leads', async () => {
+  const root = launcher.install('linked', 'Linked PC', { files: { 'OdysseyRecomp.exe': '' } });
+  const real = path.join(temp, 'Backup', 'linked save');
+  fs.mkdirSync(real, { recursive: true });
+  fs.symlinkSync(real, path.join(root, 'save'), 'junction');
+  const ctx = context();
+  await watcher.start(ctx);
+  try {
+    write(path.join(root, 'save', 'File0.bin'), saveOf('moon'));
+    assert.ok(await waitFor(() => ctx.sent.some((payload) => payload.appid === 'recomplauncher-linked')));
+  } finally {
+    watcher.stop();
+  }
+});
+
 test('nothing is watched with the lists or the ports turned off', async () => {
   for (const off of [{ switchEmu: false }, { pcports: false }]) {
     const ctx = context(off);
