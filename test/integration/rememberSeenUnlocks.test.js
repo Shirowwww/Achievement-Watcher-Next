@@ -38,6 +38,8 @@ const libraryDirs = require('../../app/parser/libraryDirs.js');
 const kyty = require('../../app/parser/kytyps5.js');
 const watchdog = require('../../app/parser/watchdog.js');
 const rememberedGames = require('../../app/parser/rememberedGames.js');
+const achievementReset = require('../../app/parser/achievementReset.js');
+const achievementRelock = require('../../app/parser/achievementRelock.js');
 
 achievements.initDebug({ isDev: false, userDataPath: userData });
 kyty.setIconRoot(path.join(userData, 'icon_cache', 'kytyps5'));
@@ -174,6 +176,52 @@ test('a Steam emulator game whose save is gone stays with the unlocks the Watchd
   assert.equal((await scanLibrary(optionWith(false))).some((g) => g.appid === '1245620'), false, 'and only while the setting is on');
 });
 
+test('a Steam emulator game only the library ever read keeps its unlocks once its save is gone', async (t) => {
+  removeRemembered();
+  const appid = '1245622';
+  const save = path.join(process.env.APPDATA, 'GSE Saves', appid);
+  t.after(() => fs.rmSync(save, { recursive: true, force: true }));
+  fs.mkdirSync(save, { recursive: true });
+  const saveFile = path.join(save, 'achievements.json');
+  const write = (unlocks) => fs.writeFileSync(saveFile, JSON.stringify(Object.fromEntries(Object.entries(unlocks).map(([name, time]) => [name, { earned: true, earned_time: time }]))));
+  write({ ACH_ONE: 1700000000, ACH_TWO: 1700000100 });
+  const schemaDir = path.join(userData, 'steam_cache', 'schema', 'english');
+  fs.mkdirSync(schemaDir, { recursive: true });
+  const list = ['ACH_ONE', 'ACH_TWO', 'ACH_THREE'].map((name) => ({ name, displayName: name, description: '', hidden: 0, icon: '', icongray: '' }));
+  fs.writeFileSync(path.join(schemaDir, `${appid}.db`), JSON.stringify({ name: 'Save Only', appid, img: {}, achievement: { total: 3, list } }));
+  const option = optionWith(true);
+  option.achievement_source.steamEmu = true;
+  const card = async (opts = option) => (await scanLibrary(opts)).find((game) => game.appid === appid);
+
+  assert.deepEqual(unlockedNames(await card()), ['ACH_ONE', 'ACH_TWO']);
+  assert.equal(fs.existsSync(watchdog.baselineFile(userData, appid)), false, "the Watchdog's baseline is its own: an unlock written there would never be announced");
+  // An unlock the Watchdog then followed, at the time it saw it.
+  fs.writeFileSync(watchdog.baselineFile(userData, appid), JSON.stringify([{ name: 'ACH_TWO', Achieved: true, UnlockTime: 1700000200 }, { name: 'ACH_THREE', Achieved: true, UnlockTime: 1700000300 }]));
+
+  fs.rmSync(save, { recursive: true, force: true });
+  const kept = await card();
+  assert.ok(kept, 'the game is still listed');
+  const times = Object.fromEntries(kept.achievement.list.filter((entry) => entry.Achieved).map((entry) => [entry.name, Number(entry.UnlockTime)]));
+  assert.deepEqual(times, { ACH_ONE: 1700000000, ACH_TWO: 1700000100, ACH_THREE: 1700000300 }, 'both records count, at the earliest time');
+  assert.equal(await card({ ...option, achievement_source: { ...option.achievement_source, importCache: false } }), undefined, 'and only while the setting is on');
+
+  // Started over: what is remembered follows the new save, and a relock or a reset reaches it.
+  fs.rmSync(watchdog.baselineFile(userData, appid));
+  fs.mkdirSync(save, { recursive: true });
+  write({ ACH_THREE: 1800000000, ACH_ONE: 1800000100 });
+  const again = await card();
+  achievementReset.setUserDataPath(userData);
+  assert.equal(achievementRelock.run(achievementRelock.plan(again, 'ACH_ONE', { gameRunning: false }), { gameRunning: false }).ok, true);
+  assert.deepEqual((await watchdog.getAchievements(appid)).filter((entry) => entry.Achieved).map((entry) => entry.name), ['ACH_THREE']);
+  const reset = achievementReset.run(achievementReset.plan(await card()));
+  assert.equal(reset.ok, true);
+  assert.equal(fs.existsSync(watchdog.seenFile(userData, appid)), false);
+  fs.rmSync(save, { recursive: true, force: true });
+  assert.equal(await card(), undefined, 'nothing comes back after a reset');
+  assert.deepEqual(achievementReset.restore(appid, reset.backupId).errors, []);
+  assert.deepEqual(unlockedNames(await card()), ['ACH_THREE'], 'and its backup brings it back');
+});
+
 test('a remembered game found by its install still reads its own save and counters (#298)', async () => {
   removeRemembered();
   const appid = '1245621';
@@ -213,7 +261,7 @@ test('a remembered game found by its install still reads its own save and counte
 
   fs.rmSync(path.join(library, 'Portable Game', 'saves'), { recursive: true, force: true });
   const lost = (await scanLibrary(option)).find((g) => g.appid === appid);
-  assert.deepEqual(unlockedNames(lost), ['ACH_ONE'], 'the save gone, the remembered copy is read');
+  assert.deepEqual(unlockedNames(lost), ['ACH_ONE', 'ACH_TWO'], 'the save gone, everything AW showed is still there');
   assert.deepEqual(unlockedNames((await scanLibrary({ ...option, achievement_source: { ...option.achievement_source, importCache: false } })).find((g) => g.appid === appid)), [], 'only while the setting is on');
 });
 

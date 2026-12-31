@@ -334,8 +334,9 @@ function stateEdits(game, ctx, readerFiles) {
   const collector = createCollector();
   const ids = new Set([game.appid, game.steamappid].filter((id) => id != null && id !== '').map(String));
   for (const id of ids) {
-    const file = reset.baselineFile(id);
-    if (fs.existsSync(file)) collector.add(file, 'aw-baseline', viaUtf8((source) => text.relockJson(source, (key) => text.sameName(key, ctx.name))), 'state');
+    for (const file of [reset.baselineFile(id), reset.seenFile(id)]) {
+      if (fs.existsSync(file)) collector.add(file, 'aw-baseline', viaUtf8((source) => text.relockJson(source, (key) => text.sameName(key, ctx.name))), 'state');
+    }
   }
   for (const file of extras.consoleBaselines(game, reset.userDataDir(), readerFiles)) collector.add(file, 'console-baseline', viaUtf8((source) => dropBaselineId(source, ctx.name)), 'state');
   return collector.list().filter(probe);

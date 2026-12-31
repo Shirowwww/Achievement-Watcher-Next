@@ -1,11 +1,11 @@
 'use strict';
 
 /*
-  "Remember seen unlocks" for games whose list lives only in their own files (recomps, console
-  emulators, namespaced ids): the list goes to the schema cache and the unlocks to the Watchdog
-  cache, under the game's id, so the Watchdog cache source still draws it once those files are gone.
-  Numeric ids are left out: those are Steam's list and the Watchdog's own baselines. The index
-  lists every game AW showed with unlocks: only those come back, never an older cache entry.
+  "Remember seen unlocks": the unlocks of a game go to the Watchdog cache under its id, so the
+  Watchdog cache source still draws it once its files are gone. A list that lives only in those files
+  (recomps, console emulators, namespaced ids) goes to the schema cache; a numeric id is Steam's,
+  whose list is downloaded again. The index lists every game AW showed with unlocks: only those come
+  back, never an older cache entry.
 */
 
 const fs = require('fs');
@@ -59,16 +59,19 @@ function baselineOf(list) {
 
 /*
   Keeps a game read from its own files, when it has at least one unlock. The baseline mirrors what
-  the source holds now, so a relock or a reset done in AW is remembered as well.
+  the source holds now, so a relock or a reset done in AW is remembered as well. `tracked`: the
+  Watchdog keeps that game's baseline itself, so the unlocks go to a file beside it (watchdog.js).
 */
-function remember({ userDataPath, lang, appid, game }) {
+function remember({ userDataPath, lang, appid, game, tracked = false }) {
   const id = String(appid);
   const list = game && game.achievement && Array.isArray(game.achievement.list) ? game.achievement.list : [];
-  if (!userDataPath || !LANGUAGE.test(String(lang)) || !isRememberable(id)) return false;
+  const ownList = isRememberable(id);
+  if (!userDataPath || !LANGUAGE.test(String(lang)) || !(ownList || (tracked && SAFE_ID.test(id)))) return false;
   const baseline = baselineOf(list);
   if (baseline.length === 0) return false;
-  const wroteSchema = writeIfChanged(schemaFile(userDataPath, lang, id), JSON.stringify(schemaOf(game, id)));
-  const wroteBaseline = writeIfChanged(watchdog.baselineFile(userDataPath, id), JSON.stringify(baseline));
+  const wroteSchema = ownList && writeIfChanged(schemaFile(userDataPath, lang, id), JSON.stringify(schemaOf(game, id)));
+  const file = tracked ? watchdog.seenFile(userDataPath, id) : watchdog.baselineFile(userDataPath, id);
+  const wroteBaseline = writeIfChanged(file, JSON.stringify(baseline));
   return wroteSchema || wroteBaseline;
 }
 

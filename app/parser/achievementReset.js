@@ -50,6 +50,11 @@ function baselineFile(appid) {
   return watchdogBaseline.baselineFile(userDataPath, appid);
 }
 
+// What the library itself saw unlocked, kept beside the baseline (watchdog.js seenFile).
+function seenFile(appid) {
+  return watchdogBaseline.seenFile(userDataPath, appid);
+}
+
 // The ids AW Next may keep this game's baseline under: the Watchdog files a GOG or hand-added game's
 // unlocks under its Steam release.
 function baselineAppids(game) {
@@ -239,7 +244,7 @@ function plan(record, options = {}) {
   const unlockJournals = extras.unlockJournals(game || {}, userDataPath);
 
   const baseline = statSafe(baselineFile(appid)) ? baselineFile(appid) : null;
-  const linkedBaselines = baselineAppids(game).filter((id) => id !== appid).map(baselineFile).filter(statSafe);
+  const linkedBaselines = [...baselineAppids(game).filter((id) => id !== appid).map(baselineFile), ...baselineAppids(game).map(seenFile)].filter(statSafe);
   const manualEntries = (() => {
     const file = manualUnlock.sidecarFile();
     if (!file) return 0;
@@ -567,6 +572,7 @@ module.exports = {
   backupRoot,
   gameBackupRoot,
   baselineFile,
+  seenFile,
   baselineAppids,
   userDataDir,
   freshBackupDir,

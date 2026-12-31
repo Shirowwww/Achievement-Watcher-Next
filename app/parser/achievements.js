@@ -4176,15 +4176,20 @@ function lostRememberedSave(record) {
   return ![data.path, ...(Array.isArray(data.aliasSavePaths) ? data.aliasSavePaths : [])].some((dir) => steam.holdsSaveFile(dir));
 }
 
-// "Remember seen unlocks": a game shown with unlocks is noted, and one read from its own files keeps its list and unlocks.
+/*
+  "Remember seen unlocks": a game shown with unlocks is noted, with those unlocks. A Steam emulator's
+  save is the Watchdog's to follow, yet one it never saw change holds unlocks only the library read.
+*/
 function rememberSeenGame(option, appid, dataType, game) {
   if (!(option.achievement_source && option.achievement_source.importCache === true)) return;
   if (!dataType || !isRemembered(dataType) || !(game.achievement.unlocked > 0)) return;
   const userDataPath = _userDataPath || userDataDir();
   try {
     rememberedGames.record(userDataPath, appid.appid);
-    if (!(Object.hasOwn(SOURCE_READERS, dataType) && SOURCE_READERS[dataType].schema)) return;
-    if (rememberedGames.remember({ userDataPath, lang: option.achievement.lang, appid: appid.appid, game })) debug.log(`[${appid.appid}] remembered for when its files are gone`);
+    const tracked = /^\d+$/.test(String(appid.appid)) || !(Object.hasOwn(SOURCE_READERS, dataType) && SOURCE_READERS[dataType].schema);
+    // A console's numeric title id would come back as the Steam game of that number.
+    if (tracked && recordIs(dataType, 'nativeNumericId')) return;
+    if (rememberedGames.remember({ userDataPath, lang: option.achievement.lang, appid: appid.appid, game, tracked })) debug.log(`[${appid.appid}] remembered for when its files are gone`);
   } catch (err) {
     debug.log(`[${appid.appid}] could not remember its list and unlocks => ${err}`);
   }

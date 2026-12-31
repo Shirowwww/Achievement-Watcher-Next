@@ -348,6 +348,8 @@ renamed in 3.9.0 and the history is kept under one file.
   froze. A failed browser is now closed completely, and AW Next waits a few hours before trying again.
 - **Remember seen unlocks.** A game still installed whose save was deleted keeps the unlocks AW Next
   saw, as it did before 3.13.2.
+  This now holds for the unlocks only the library saw, in games made with a Steam emulator: before, the ones
+  earned while AW Next was closed could be lost with the save.
 - **GTA VI achievements.** A progress folder that was out of reach for a while, on an external drive
   for example, no longer announces its old unlocks again when it comes back. An achievement mod placed
   in the game's own `mods` folder is found too, not only one beside the runtime.
