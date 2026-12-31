@@ -334,6 +334,7 @@ function withLauncherCopies(known, records) {
     const copies = records.filter((_, i) => roots[i] && sitsIn(folders[index], roots[i]));
     if (copies.length !== 1 || folders.filter((dirs) => sitsIn(dirs, rootKeyOf(copies[0]))).length !== 1) return record;
     const { dataDir, game } = copies[0].data;
+    if (game.includes(GAME_SEP)) return record;
     return { ...record, data: { ...record.data, launcherCopy: { dataDir, game } } };
   });
 }

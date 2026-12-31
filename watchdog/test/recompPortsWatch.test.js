@@ -140,6 +140,27 @@ test('half a file changes nothing, and the next whole write announces only what 
   );
 });
 
+test('a save folder deleted then put back announces only what is earned next, a deleted save starts over', async () => {
+  scene();
+  write(smbFile, '11');
+  const game = gameOf('smb1r');
+  const ctx = context();
+  seedBaseline(game);
+  const named = (index) => schemas.smb1r.achievements.find((entry) => entry.index === index).name;
+
+  fs.rmSync(path.dirname(smbFile), { recursive: true });
+  await handleChange(game, ctx, smbFile, true);
+  write(smbFile, '111');
+  await handleChange(game, ctx, smbFile);
+  assert.deepEqual(ctx.sent.map((sent) => sent.achievementName), [named(2)]);
+
+  fs.rmSync(smbFile);
+  await handleChange(game, ctx, smbFile, true);
+  write(smbFile, '1');
+  await handleChange(game, ctx, smbFile);
+  assert.deepEqual(ctx.sent.map((sent) => sent.achievementName), [named(2), named(0)]);
+});
+
 test('a file first seen full was copied in: a baseline, not a burst of notifications', async () => {
   scene();
   write(smbFile, '111111111111');

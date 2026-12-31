@@ -121,8 +121,12 @@ test('each record type is read through one entry of the dispatch map', () => {
   assert.deepEqual(fullArt.sort(), ['greeny', 'kytyps5', 'manual', 'ps3recomp', 'ps4recomp', 'ps5recomp', 'psnLibrary', 'recomplauncher', 'rpcs3', 'shadps4', 'switchEmu', 'trophynx', 'x360profile', 'x360recomp', 'xenia', 'xlln']);
 });
 
-test('the Xbox console logo goes to the Xbox emulators, not to the Xbox PC library', () => {
-  for (const label of ['Xenia Emulator', 'XLiveLessNess', 'Xbox 360 Recomp']) assert.equal(identity.consoleBrandOf(label), 'xbox', label);
+test('an Xbox 360 source wears that console logo, the Xbox PC library none on the header icon', () => {
+  for (const label of ['Xenia Emulator', 'Xbox 360 Recomp', 'Xbox 360 Profile', 'Xbox 360']) {
+    assert.equal(identity.consoleBrandOf(label), 'xbox360', label);
+    assert.equal(identity.sourceIconFile(label), 'xbox360.svg', label);
+  }
+  assert.equal(identity.consoleBrandOf('XLiveLessNess'), 'xbox');
   assert.equal(identity.consoleBrandOf('Xbox PC'), '');
 });
 
@@ -152,7 +156,7 @@ test('every RecompLauncher console code gets the logo of its console maker', () 
     'PlayStation 3': 'playstation.svg',
     Dreamcast: 'sega.svg',
     Xbox: 'xbox.svg',
-    'Xbox 360': 'xbox.svg',
+    'Xbox 360': 'xbox360.svg',
     '': 'ports.svg',
     'Some Unknown Console': 'ports.svg',
   };

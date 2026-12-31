@@ -9,6 +9,7 @@ const request = lazyRequire('request-zero');
 const epicIdentity = require('../util/epicIdentity.js');
 const { ipcCall, ipcSend } = require('../util/ipcInvoke.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const cacheFreshness = require('../util/cacheFreshness.js');
 
 const UNKNOWN_TITLE = 'Unknown game';
 
@@ -149,14 +150,21 @@ module.exports.getGameData = async (cfg) => {
   let result;
   let list = [];
   let title;
+  let kept = null;
   try {
     if (fs.existsSync(filePath)) {
       result = JSON.parse(fs.readFileSync(filePath));
-      if (result.name !== UNKNOWN_TITLE) return result;
-      // Saved while no title was known: only the title is asked again, the list is kept.
-      title = await ipcCall('get-title-from-epic-id', { appid: cfg.appID }).catch(() => '');
-      if (!title) return result;
-      list = result.achievement.list;
+      // Kept through "Clear caches": asked for again, with this copy standing in until Epic answers.
+      const askAgain = result.askAgain === true && !cacheFreshness.keepsExpired();
+      if (result.name !== UNKNOWN_TITLE && !askAgain) return result;
+      if (askAgain) kept = result;
+      if (result.name !== UNKNOWN_TITLE) title = result.name;
+      else {
+        // Saved while no title was known: only the title is asked again, the list is kept.
+        title = await ipcCall('get-title-from-epic-id', { appid: cfg.appID }).catch(() => '');
+        if (!title) return result;
+        list = result.achievement.list;
+      }
     }
   } catch (err) {
     debug.log(`Failed to load cache file for ${cfg.appID}. Fetching updated info`);
@@ -233,12 +241,15 @@ module.exports.getGameData = async (cfg) => {
     } catch (err) {
       // Hidden or unavailable Epic data: try the Steam schema when possible.
       if (err.code !== 404) debug.log(err);
+      // The kept list is Epic's: Steam's names would not match the unlocks saved with it.
+      if (kept) return kept;
       if (!cfg.steamappid) return result;
       const achs = await ipcCall('get-steam-data', { appid: cfg.steamappid, type: 'steamhunters' });
       list = Array.isArray(achs?.achievements) ? achs.achievements : []; //guard: empty scrape must not throw and drop the game
     }
   }
 
+  if (kept && list.length === 0) return kept;
   result = {
     name: title,
     appid: cfg.appID,

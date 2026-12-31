@@ -155,6 +155,26 @@ for (const source of SOURCES) {
   });
 }
 
+test('a trophy folder deleted then put back announces only what is earned next', async () => {
+  for (const source of SOURCES) {
+    const { handleChange, seedBaseline, discover } = source.watcher._internal;
+    const root = path.join(temp, 'moved', source.tag);
+    const { folder, file } = source.port(root);
+    source.save(file, [1]);
+    watchFolder(root);
+    const [record] = discover();
+    const ctx = context(source.tag);
+    seedBaseline(record);
+
+    fs.rmSync(folder, { recursive: true });
+    await handleChange(record, ctx, file);
+    source.save(file, [1, 2]);
+    await handleChange(record, ctx, file);
+    source.watcher.stop();
+    assert.deepEqual(ctx.sent.map(({ payload }) => payload.achievementName), ['2'], source.tag);
+  }
+});
+
 test('a file caught mid-rewrite is read again shortly, without waiting for another change', async () => {
   const [ps3] = SOURCES;
   const { handleChange, seedBaseline, discover } = ps3.watcher._internal;

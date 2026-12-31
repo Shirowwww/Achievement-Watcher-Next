@@ -4546,7 +4546,7 @@ function detectedSourcePresentationFor(game) {
     if (game && game.manual && (system === 'playstation' || system === 'xbox')) {
       const isPlayStation = system === 'playstation';
       return {
-        img: getSourceImg(isPlayStation ? 'RPCS3 Emulator' : 'Xenia Emulator'),
+        img: getSourceImg(isPlayStation ? 'RPCS3 Emulator' : 'xbox.svg'),
         label: t('achievements-not-available', 'No achievements', 'Pas de succès'),
         kind: `${system}-empty`,
       };
@@ -4579,7 +4579,8 @@ function detectedSourcePresentationFor(game) {
           kind,
         };
       }
-      return { img: getSourceImg('Xenia Emulator'), label: t('xbox-achievements', 'Xbox achievements', 'Succès Xbox'), kind };
+      // The Xbox 360 sources have that console's logo; a game added by hand names no console.
+      return { img: getSourceImg(sourceIdentity.libraryBadgeOf(source) === 'xbox' ? source : 'xbox.svg'), label: t('xbox-achievements', 'Xbox achievements', 'Succès Xbox'), kind };
     case 'epic':
       return { img: getSourceImg('epic'), label: t('epic-games-achievements', 'Epic Games achievements', 'Succès Epic Games'), kind };
     case 'gog':
@@ -5004,7 +5005,8 @@ function recompPortLabel(game) {
   if (!game || !sourceIdentity.isRecompSource(game.source)) return '';
   const label = t('manual-game-check-recomp', 'Recompiled game', 'Jeu recompilé');
   // A source with no console on the record (GTA VI's Xbox build) names its console maker.
-  let consoleName = String(game.console || '').trim() || (sourceIdentity.consoleBrandOf(game.source) === 'xbox' ? 'Xbox' : '');
+  const consoleOfBrand = { xbox: 'Xbox', xbox360: 'Xbox 360' };
+  let consoleName = String(game.console || '').trim() || consoleOfBrand[sourceIdentity.consoleBrandOf(game.source)] || '';
   // A platform the player picked wins over a console of another maker, as it does for the logo.
   const choice = platformChoiceFor(game);
   if (choice && platformGroups.MANUAL_CONSOLES.has(choice) && sourceIdentity.portConsoleFamily(consoleName) !== choice) {
@@ -5617,6 +5619,8 @@ async function confirmFixAll(ordinary, cracks) {
     { count: ordinary }
   );
   const playedText = played > 0 ? t('fix-all-cracks-started', 'Cracked games left alone because you already played them: {count}', 'Jeux avec un crack laissés tels quels car tu y as déjà joué : {count}', { count: played }) : '';
+  // Every game runs on a crack the pass leaves alone: nothing to ask, the result line says it.
+  if (open.length === 0 && ordinary === 0) return [];
   if (open.length === 0) {
     const answer = await remote.dialog.showMessageBox(remote.getCurrentWindow(), {
       type: 'question',
@@ -11304,6 +11308,8 @@ var app = {
     let answered = !steamAppid;
     if (steamAppid) {
       setGameBoxBusy($box, t('force-recheck-started', 'Checking for new achievements…', 'Recherche de nouveaux succès…'));
+      // An id once unknown to Steam is remembered for days: asked by hand, it is looked up again.
+      steamParser.forgetUnresolved(steamAppid);
       try {
         await steamParser.getGameData({
           appID: steamAppid,
@@ -11312,6 +11318,10 @@ var app = {
           forceRecheck: true,
           onRecheck: (succeeded) => (answered = succeeded),
         });
+      } catch (err) {
+        // "No such game" is an answer too: the library is read again all the same.
+        answered = steamParser.unresolvedSince(steamAppid) !== null;
+        debug.log(`[refresh] ${appid}: ${formatErr(err)}`);
       } finally {
         clearGameBoxBusy($box);
       }
@@ -12941,7 +12951,8 @@ var app = {
             endRepairRecord(bulkRecord);
           }
         }
-        const skipped = targets.length + kept.length - fixed - failed;
+        // Every other game: runs on a crack the fix leaves alone, was not ticked, or has no use for it.
+        const skipped = detected.length - fixed - failed;
         result.text(
           t('done-x-game-s-fixed-x-skipped-x-failed', 'Done - {fixed} game(s) fixed, {skipped} skipped, {failed} failed.', 'Terminé - {fixed} jeu(x) réparé(s), {skipped} ignoré(s), {failed} en échec.', { fixed, skipped, failed })
         );

@@ -26,7 +26,7 @@ test('boot-seed is gated on the appid folder having pre-existed the watch', () =
   // The root is never in its own snapshot, so a file written straight into it would pass for new.
   assert.ok(source.includes("const inRootItself = path.relative(dir, filePath.dir) === '';"));
   assert.ok(
-    source.includes('const seedOnly = (!Array.isArray(cache) || cache.length === 0) && preUnlocked.length > 1 && !liveFirstRun;'),
+    source.includes('const seedOnly = !hasBaseline && preUnlocked.length > 1 && !liveFirstRun;'),
     'a freshly-appeared appid folder must never be silently seeded'
   );
   assert.ok(source.includes('const liveFirstRun = isNewAppidFolder && preUnlocked.length <= NEW_FOLDER_NOTIFY_MAX;'), 'a copied save with many unlocks still seeds');

@@ -3,7 +3,8 @@
 /*
   The two online translators of util/machineTranslation.js, each with the user's own key. Both take
   ({ key, game, lang, from, items, fetchImpl }) and answer the translations in the order of `items`;
-  a failure carries a `code`: 'quota' (nothing more today), 'key' (refused), 'busy' (try later).
+  a failure carries a `code`: 'quota' (nothing more today), 'key' (refused), 'busy' (try later), and
+  `answered` when the service works but gave no translation of this list.
 */
 
 const { LANGUAGES } = require('./machineTranslation.js');
@@ -99,7 +100,7 @@ async function askGemini(model, { key, fetchImpl, count, prompt }) {
   } catch {
     /* Cut short or not JSON: the same as a wrong count. */
   }
-  throw failure('busy', `${model} answered something else than the list`);
+  throw Object.assign(failure('busy', `${model} answered something else than the list`), { answered: true });
 }
 
 async function gemini({ key, game, lang, from, items, fetchImpl = fetch }) {

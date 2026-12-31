@@ -349,7 +349,10 @@ function manualKey(game, name) {
   return Object.keys(entries).find((key) => text.sameName(key, name)) || null;
 }
 
-const onlyWatchdogCache = (game) => extras.dataPathsOf(game).length === 0 && [...extras.sourcesOf(game)].every((source) => source === 'achievement watcher : watchdog');
+// Its save is gone, or it never had one here: only AW Next's own record says what is unlocked.
+const onlyWatchdogCache = (game) =>
+  extras.dataPathsOf(game).every((entry) => !fs.existsSync(String(entry.path || ''))) &&
+  (extras.dataPathsOf(game).length > 0 || [...extras.sourcesOf(game)].every((source) => source === 'achievement watcher : watchdog'));
 
 function finishPlan(base, game, ctx, resettable, registry) {
   const collector = createCollector();

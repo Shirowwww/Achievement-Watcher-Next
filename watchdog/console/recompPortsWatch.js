@@ -98,6 +98,7 @@ const filesOf = (game) => (Array.isArray(game.data.saveFiles) && game.data.saveF
 async function handleChange(game, ctx, file, removed = false) {
   try {
     if (removed) {
+      if (await kit.wentWithFolder(game.appid, file)) return;
       if (await kit.stillGone(filesOf(game))) {
         baseline.save(game.appid, []);
         return;
@@ -108,6 +109,7 @@ async function handleChange(game, ctx, file, removed = false) {
     // Locked or half written: keeping that as the baseline would replay everything on the next write.
     const unlocked = ports.earnedIdsFor(game.data);
     if (unlocked === null) return;
+    if (kit.startedOver(game.appid, file, baseline.load(game.appid)?.unlocked, unlocked)) baseline.save(game.appid, []);
     const cache = baseline.load(game.appid);
     const hasBaseline = Boolean(cache) && Array.isArray(cache.unlocked);
     const previous = new Set(hasBaseline ? cache.unlocked.map(String) : []);
@@ -184,7 +186,11 @@ module.exports.start = async (ctx) => {
     seedBaseline(game);
     attach(game, ctx);
   }
-  newPorts.start(games, (game) => attach(game, ctx));
+  newPorts.start(games, (game) => {
+    // Not written since the start: a drive that answers late, whose unlocks were earned before.
+    if (!kit.writtenThisSession(filesOf(game))) seedBaseline(game);
+    attach(game, ctx);
+  });
 };
 
 module.exports.stop = () => {

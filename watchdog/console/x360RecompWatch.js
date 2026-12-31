@@ -215,10 +215,15 @@ async function announceUnlocks(record, fresh, unlocked, ctx) {
 
 async function handleChange(record, changedFile, ctx) {
   try {
+    if (await kit.wentWithFolder(record.appid, changedFile)) return;
     if (changedFile) await waitForFileStable(changedFile);
     if (await settledGoneList(record, changedFile)) return;
     let cache = cacheLoad(record.appid);
     const unlocked = await kit.settledRead(() => x360.getAchievements(record.data), cache?.unlocked, (entries) => entries.map((entry) => entry.id));
+    if (cache && kit.startedOver(record.appid, changedFile, cache.unlocked, unlocked.map((entry) => entry.id))) {
+      cacheSave(record.appid, []);
+      cache = cacheLoad(record.appid);
+    }
     // A list created after startup (a first unlock) has no baseline: its recent unlocks are news.
     if (!cache) {
       seedBaseline(record, { keepRecent: true });

@@ -142,6 +142,30 @@ for (const [name, createGame] of Object.entries(SOURCES)) {
   });
 }
 
+// Known from an earlier session, on a drive that answers only once the Watchdog runs.
+test('what was earned while AW Next was closed is not announced when its drive answers late', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const [first, second] = require('../../app/assets/recomp-ports.json').dusklight.achievements;
+  const file = path.join(temp, 'Roaming', 'TwilitRealm', 'Dusklight', 'achievements.json');
+  fs.rmSync(path.dirname(file), { recursive: true, force: true });
+  delete require.cache[require.resolve('../console/recompPortsWatch.js')];
+  const watcher = require('../console/recompPortsWatch.js');
+  t.after(() => watcher.stop());
+  const announced = [];
+  await watcher.start(contextOf(announced));
+
+  write(file, JSON.stringify(Object.fromEntries([first, second].map(({ name }) => [name, { progress: 1, unlocked: true }]))));
+  fs.utimesSync(file, LAST_YEAR, LAST_YEAR);
+  t.mock.timers.tick(60 * 1000);
+  await settles(() => announced.length > 0, 700);
+  assert.deepEqual(announced, []);
+
+  const { knownUnlocks } = require('../console/watcherKit.js');
+  const earned = [{ id: 'a', time: 100 }, { id: 'b', time: 200 }, { id: 'c', time: 400 }];
+  assert.deepEqual(knownUnlocks({ firstSeenAfter: 300 }, { unlocked: ['a'] }, earned).sort(), ['a', 'a', 'b']);
+  assert.deepEqual(knownUnlocks({}, { unlocked: ['a'] }, earned), ['a']);
+});
+
 test('a save copied in with many undated unlocks is not announced, a first few are', () => {
   const { knownUnlocks, COPIED_IN_UNLOCKS } = require('../console/watcherKit.js');
   const game = { firstSeenAfter: 1700000000 };

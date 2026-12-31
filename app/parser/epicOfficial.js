@@ -773,7 +773,11 @@ async function listOwnedGames() {
   }
   const fresh = cached && cacheFreshness.isFresh(Date.now() - Number(cached.fetchedAt || 0), OWNED_CACHE_TTL_MS);
   const known = Array.isArray(cached?.games) ? cached.games : [];
-  if (fresh && Array.isArray(cached.games)) return Array.isArray(cached.unanswered) && cached.unanswered.length > 0 ? completeOwnedLibrary(cached) : known;
+  if (fresh && Array.isArray(cached.games)) {
+    const waiting = Array.isArray(cached.unanswered) && cached.unanswered.length > 0;
+    // The opening scan never waits on Epic for them: the refresh pass after it asks.
+    return waiting && !cacheFreshness.keepsExpired() ? completeOwnedLibrary(cached) : known;
+  }
   try {
     return await refreshOwnedLibrary(known);
   } catch (err) {

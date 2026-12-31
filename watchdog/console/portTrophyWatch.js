@@ -81,12 +81,14 @@ function createTrophyReader(source) {
   // Announces what the files hold now and was not seen; one being rewritten is read again shortly.
   async function handleChange(record, ctx, file = '', attempt = 0) {
     try {
+      if (await kit.wentWithFolder(record.appid, file)) return;
       await settle(file);
       const { unlocked, unstable, silent } = read(record.data);
       if (unstable) {
         retries.later(attempt, (next) => changes.run(record.appid, () => handleChange(record, ctx, file, next)));
         return;
       }
+      if (kit.startedOver(record.appid, file, baselines.get(record.appid), unlocked.keys())) baselines.set(record.appid, new Set());
       const previous = baselines.get(record.appid) || new Set();
       const fresh = [...unlocked].filter(([id]) => !previous.has(id) && !(silent instanceof Set && silent.has(id)));
       const copiedIn = previous.size === 0 && fresh.length > kit.COPIED_IN_UNLOCKS;

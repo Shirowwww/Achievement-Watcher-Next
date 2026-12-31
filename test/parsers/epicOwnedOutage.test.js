@@ -9,6 +9,7 @@ const path = require('node:path');
 const { makeTempDir } = require('../helpers/tempDir');
 
 const epicOfficial = require('../../app/parser/epicOfficial.js');
+const cacheFreshness = require('../../app/util/cacheFreshness.js');
 
 const reply = (status, body) => ({ status, ok: status < 400, json: async () => body });
 const ASSETS = ['a', 'b'].map((id) => ({ namespace: `ns-${id}`, catalogItemId: `item-${id}`, appName: id }));
@@ -37,6 +38,15 @@ test('a game the catalog did not answer for is asked again on the next scan', as
   down.clear();
 
   assert.deepEqual(await titles(), ['Game a', 'Game b']);
+});
+
+test('the opening scan shows what is known without waiting on Epic for the rest', async (t) => {
+  epicOfficial.initDebug({ isDev: false, userDataPath: makeTempDir('aw-epic-owned-') });
+  epic(t, new Set(['b']));
+  await titles();
+  const asked = t.mock.method(globalThis, 'fetch', async () => reply(429, {}));
+  assert.deepEqual(await cacheFreshness.run(true, titles), ['Game a']);
+  assert.equal(asked.mock.callCount(), 0);
 });
 
 // Both games known, and a cache old enough for the next scan to ask again.

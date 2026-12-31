@@ -50,6 +50,7 @@ function queueFor(t, { translation, lang = 'french', english = ENGLISH, answers 
       calls.online.push(body);
       if (answers.failAfter && calls.online.length >= answers.failAfter) return { ok: false, status: 503 };
       if (answers.status) return { ok: false, status: answers.status };
+      if (answers.gemini) return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(answers.gemini(body.contents[0].parts[0].text)) }] } }] }) };
       return { ok: true, json: async () => ({ translations: body.text.map((text) => ({ text: `FR ${text}` })) }) };
     },
     local: {
@@ -225,4 +226,48 @@ test('an official text found meanwhile is not sent to the translator, and stays 
   const texts = mt.shownTexts(root, { achievement: { lang: 'french' }, translation: { provider: 'local' } }, '480');
   assert.equal(texts['Kill 50 sharks.'].text, 'Tuez 50 requins.');
   assert.equal(texts['Finish the DLC.'].text, 'PC Finish the DLC.');
+});
+
+test('a text that only quotes a name in another script stays as it is', () => {
+  const kept = {
+    schinese: ['于单一任务内打倒牛头鬼・马头鬼。', '完成「隼の剑」任务'],
+    tchinese: ['打敗戰士荷萊・露'],
+    koreana: ['존・스미스를 쓰러뜨리세요', '모든 漢字 두루마리를 모으세요'],
+    french: ['Terminez la mission « 東京 » sans mourir.', 'Obtenez toutes les médailles Ω du jeu.'],
+    english: ['Reach level β in the arena', 'Achieve 神 Rank.'],
+    russian: ['Победите Кадзуму (桐生) в бою'],
+    greek: ['Νίκησε τον Дмитрий'],
+  };
+  for (const [lang, texts] of Object.entries(kept))
+    for (const description of texts) assert.deepEqual(mt.textsToTranslate([{ name: 'A', displayName: '', description }], { lang }), [], `${lang}: ${description}`);
+});
+
+test('a text mostly in another script is translated from its own language', () => {
+  const from = (description, lang) => mt.textsToTranslate([{ name: 'A', displayName: '', description }], { lang, english: [{ name: 'A', displayName: '', description }] }).map((item) => item.from)[0];
+  assert.equal(from('「Dark Souls III: The Fire Fades」をクリア', 'english'), 'japanese');
+  assert.equal(from('すべての敵を倒す', 'schinese'), 'japanese');
+  assert.equal(from('击败所有敌人', 'french'), 'schinese');
+  assert.equal(from('Νίκησε όλους τους εχθρούς', 'french'), 'greek');
+  assert.equal(from('Achieve 神 Rank.', 'french'), 'english');
+});
+
+test('a translation once made of a text already in the player language is taken back', async (t) => {
+  const own = 'Terminez la mission « 東京 » sans mourir.';
+  const list = [...FRENCH, { name: 'D', displayName: 'Tokyo', description: own }];
+  const { root, queue, calls } = queueFor(t, { translation: { provider: 'local' }, english: [...ENGLISH, { name: 'D', displayName: 'Tokyo', description: 'Finish the mission.' }] });
+  mt.writeRecord(root, 'french', '480', { checked: 'before', texts: { [own]: { text: 'Finissez Tokyo.', by: 'local' }, 'Older text.': { text: 'Texte.', by: 'local' } } });
+  await queue.add([game(list)]);
+  assert.deepEqual(Object.keys(mt.readRecord(root, 'french', '480').texts), ['Older text.']);
+  assert.deepEqual(calls.changed, ['480'], 'the open library shows it again');
+  assert.equal(calls.local.length, 0);
+});
+
+test('lists Gemini answers without translating neither stop the others nor are asked again', async (t) => {
+  const { queue, calls } = queueFor(t, { translation: { provider: 'gemini', geminiKey: 'k' }, answers: { gemini: (prompt) => (prompt.includes('Refused') ? ['only one'] : ['1', '2', '3']) } });
+  const games = [...['1', '2', '3', '4'].map((appid) => ({ ...game(ENGLISH), appid, name: 'Refused' })), { ...game(ENGLISH), appid: '5' }];
+  await queue.add(games);
+  assert.deepEqual(calls.changed, ['5']);
+  const asked = calls.online.length;
+  await queue.add(games);
+  assert.equal(calls.online.length, asked);
 });

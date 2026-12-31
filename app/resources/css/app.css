@@ -3104,6 +3104,10 @@ body.is-resizing #game-list {
   background: url(../img/xbox.svg) no-repeat center, var(--surface) !important;
   background-size: 62% !important;
 }
+#achievement .wrapper > .header[data-brand='xbox360'] .title .icon:not(.has-game-icon) {
+  background: url(../img/xbox360.svg) no-repeat center, var(--surface) !important;
+  background-size: 62% !important;
+}
 
 #achievement .wrapper > .header .trophy,
 #achievement .wrapper > .header .playtime,

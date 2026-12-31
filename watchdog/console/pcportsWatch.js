@@ -89,6 +89,7 @@ async function announce(game, fresh, ctx, earned = fresh) {
 */
 async function handleChange(game, file, ctx, removed = false) {
   try {
+    if (removed && (await kit.wentWithFolder(pcports.APPID, file))) return;
     if (removed && (await kit.stillGone([file]))) {
       cacheSave([]);
       return;
@@ -97,6 +98,7 @@ async function handleChange(game, file, ctx, removed = false) {
     // Locked or half written: keeping that as the baseline would replay everything on the next write.
     const unlocked = pcports.earnedIds(file);
     if (unlocked === null) return;
+    if (kit.startedOver(pcports.APPID, file, cacheLoad()?.unlocked, unlocked)) cacheSave([]);
     const cache = cacheLoad();
     const hasBaseline = !!(cache && Array.isArray(cache.unlocked));
     const previous = new Set(hasBaseline ? cache.unlocked.map(String) : []);

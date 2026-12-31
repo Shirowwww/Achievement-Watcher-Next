@@ -1581,7 +1581,8 @@ var app = {
         if (options.disableCheckIfProcessIsRunning === true) {
           isRunning = true;
         } else if (self.options.notification_advanced.checkIfProcessIsRunning) {
-          if (runningGames.some((g) => String(g.appid) === appID)) {
+          // A card added by hand runs under an id of its own and carries the Steam appid beside it.
+          if (runningGames.some((g) => String(g.appid) === appID || String(g.steamappid || '') === appID)) {
             // The playtime monitor already matched this appid tolerating a process name differing
             // from the index binary (e.g. tlou-ii.exe vs tlou-ii-l.exe); trust it over tasklist.
             isRunning = true;
@@ -1650,7 +1651,8 @@ var app = {
 
           if (achievements.length > 0) {
             let cache = await track.load(appID);
-            if (removedSaves.take(name)) {
+            const cameBack = removedSaves.take(name);
+            if (cameBack) {
               debug.log(`"${name}" was deleted and is back: what it holds is earned again`);
               cache = withoutRemoved(cache, achievements);
             }
@@ -1677,7 +1679,9 @@ var app = {
             achievements = foldOntoSchema(achievements, schemaIndex);
             const preUnlocked = achievements.filter((a) => a.Achieved);
             const liveFirstRun = isNewAppidFolder && preUnlocked.length <= NEW_FOLDER_NOTIFY_MAX;
-            const seedOnly = (!Array.isArray(cache) || cache.length === 0) && preUnlocked.length > 1 && !liveFirstRun;
+            // A baseline naming none of the game's achievements (dotted names once read as one entry) is no baseline.
+            const hasBaseline = Array.isArray(cache) && cache.some((entry) => findSchemaAchievement(schemaIndex, entry));
+            const seedOnly = !hasBaseline && preUnlocked.length > 1 && !liveFirstRun;
             const seedNotifyLimit = 3;
             // What this file held last time this Watchdog read it, for unlocks written late (#273).
             const readKey = winHosts.pathKey(name);
@@ -1778,7 +1782,8 @@ var app = {
                     if (lateButSeen) debug.log(`late unlock accepted (written ${elapsedTime}s after): ${ach.displayName}`);
                     const popsNow =
                       seedPreview ||
-                      options.disableCheckTimestamp ||
+                      // A save put back from a copy brings its old unlocks with it, on these roots too.
+                      (options.disableCheckTimestamp && !cameBack) ||
                       inTime ||
                       lateButSeen ||
                       (catchUp && unlockedSince(achievements[i].UnlockTime, catchUpSince));

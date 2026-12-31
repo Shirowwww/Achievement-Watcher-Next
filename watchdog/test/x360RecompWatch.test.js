@@ -22,7 +22,7 @@ const { discover, watchSpec, handleChange } = watcher._internal;
 
 const TITLE = '5752084B';
 // The product's pauses (node-watch's flush, the two stable samples, the reset confirmation), shortened.
-test.after(shortDelays({ 200: 20, 120: 20, 1500: 200, 3000: 150 }));
+test.after(shortDelays({ 200: 20, 120: 20, 1000: 100, 1500: 200, 3000: 150 }));
 
 const FILETIME = '134337554689438302';
 const toml = (ids) => ids.map((id) => `[unlocked.${id}]\nfiletime = ${FILETIME}\n`).join('\n');
@@ -111,6 +111,13 @@ test('a first sight is silent, a new unlock toasts, the runtime rewrite is ignor
   await handleChange(record, file, ctx);
   assert.equal(sent.length, 2);
   assert.equal(sent[1].achievementDisplayName, 'Name 1', 'an achievement earned before the reset toasts again');
+
+  // The port's folder replaced by hand, its unlocks copied back: they were all announced already.
+  fs.rmSync(path.dirname(file), { recursive: true });
+  await handleChange(record, file, ctx);
+  write(file, toml([1]));
+  await handleChange(record, file, ctx);
+  assert.equal(sent.length, 2, 'a folder put back replays nothing');
 });
 
 test('a list that appears after startup toasts its recent unlocks only', async () => {

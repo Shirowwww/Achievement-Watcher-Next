@@ -468,6 +468,37 @@ async function stillGone(files, ms = RESET_CONFIRM_MS) {
   return !files.some((file) => fs.existsSync(file));
 }
 
+// When each game's save folder went, by game and folder, until a save is back in it.
+const goneFolders = new Map();
+const goneKey = (game, file) => `${game}|${path.resolve(path.dirname(file)).toLowerCase()}`;
+
+// True when a removed file went with its whole folder: a port moved or updated by hand, or a restart.
+// The baseline stays as it is; startedOver tells which one it was once the folder is back.
+async function wentWithFolder(game, file) {
+  if (!file || fs.existsSync(file)) return false;
+  const goneAt = Date.now();
+  if (!(await stillGone([file])) || isDirectory(path.dirname(file))) return false;
+  goneFolders.set(goneKey(game, file), goneAt);
+  return true;
+}
+
+/*
+  True once when `file` is back in a folder that had gone, written since: the game made a new save,
+  so what the baseline knows is earned again. A save put back keeps its older date, or holds
+  all that was known at once (a lone unlock could be either: it is announced).
+*/
+function startedOver(game, file, known, held) {
+  if (!file) return false;
+  const key = goneKey(game, file);
+  const goneAt = goneFolders.get(key);
+  const writtenAt = fs.statSync(file, { throwIfNoEntry: false })?.mtimeMs;
+  if (goneAt === undefined || writtenAt === undefined) return false;
+  goneFolders.delete(key);
+  const holds = new Set([...held].map(String));
+  const ids = [...(known || [])].map(String);
+  return writtenAt >= goneAt && !(holds.size > 1 && ids.every((id) => holds.has(id)));
+}
+
 /*
   What `read` gives, read again a moment later when an unlock of `known` is missing from it: a save
   caught half-written gives fewer, and that baseline would announce them all again. Still missing
@@ -524,16 +555,17 @@ function createNewGamePoll({ tag, debug, discover, keyOf }) {
 }
 
 /*
-  The ids already announced for a target: its stored baseline; without one, what a game that appeared
-  since the watcher started says it earned before, and what it does not date when there is too much
-  of it to be play; null for any other game, whose unlocks are a back-catalogue never to be
-  replayed. `earned` is [{ id, time }], in seconds.
+  The ids already announced for a target: its stored baseline, and what a game that appeared since the
+  watcher started says it earned before, or does not date when there is too much of it to be play.
+  Null for a game with neither, whose unlocks are a back-catalogue never to be replayed.
+  `earned` is [{ id, time }], in seconds.
 */
 function knownUnlocks(target, cache, earned) {
-  if (cache && Array.isArray(cache.unlocked)) return cache.unlocked;
-  if (!target.firstSeenAfter) return null;
-  const copiedIn = earned.filter((entry) => !entry.time).length > COPIED_IN_UNLOCKS;
-  return earned.filter((entry) => (entry.time ? entry.time < target.firstSeenAfter : copiedIn)).map((entry) => entry.id);
+  const stored = cache && Array.isArray(cache.unlocked) ? cache.unlocked : null;
+  if (!target.firstSeenAfter) return stored;
+  const copiedIn = !stored && earned.filter((entry) => !entry.time).length > COPIED_IN_UNLOCKS;
+  const older = earned.filter((entry) => (entry.time ? entry.time < target.firstSeenAfter : copiedIn)).map((entry) => entry.id);
+  return [...(stored || []), ...older];
 }
 
 // Re-reads of a file caught mid-rewrite, a few at most, all dropped by cancel() on stop.
@@ -584,6 +616,8 @@ module.exports = {
   nearestExistingParent,
   awaitSegment,
   stillGone,
+  wentWithFolder,
+  startedOver,
   settledRead,
   wholeJson,
   writtenThisSession,

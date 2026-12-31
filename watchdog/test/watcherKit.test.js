@@ -129,6 +129,35 @@ test('a removed file counts as a reset only while it stays gone', async (t) => {
   assert.equal(await kit.stillGone([file], 10), false);
 });
 
+test('a file gone with its whole folder was moved, not reset', async (t) => {
+  const dir = path.join(tempDir(t), 'saves');
+  const file = path.join(dir, 'save.bin');
+  fs.mkdirSync(dir);
+  assert.equal(await kit.wentWithFolder('a', file), false, 'the folder is still there');
+  fs.rmSync(dir, { recursive: true });
+  assert.equal(await kit.wentWithFolder('a', file), true);
+  assert.equal(await kit.wentWithFolder('a', ''), false);
+});
+
+test('a folder that comes back with a new save is a restart, with an old or complete one a save put back', async (t) => {
+  const dir = path.join(tempDir(t), 'saves');
+  const file = path.join(dir, 'save.bin');
+  const back = async (known, held, at) => {
+    fs.rmSync(dir, { recursive: true, force: true });
+    assert.equal(await kit.wentWithFolder('a', file), true);
+    fs.mkdirSync(dir);
+    fs.writeFileSync(file, 'x');
+    if (at) fs.utimesSync(file, at, at);
+    return kit.startedOver('a', file, known, held);
+  };
+  assert.equal(await back(['A', 'B'], ['A']), true, 'earned again');
+  assert.equal(kit.startedOver('a', file, ['A', 'B'], ['A']), false, 'answered once');
+  assert.equal(await back(['A'], ['A']), true, 'the only one, earned again');
+  assert.equal(await back(['A', 'B'], ['A', 'B', 'C']), false, 'everything is back at once');
+  assert.equal(await back(['A'], ['A', 'B']), false, 'and one more');
+  assert.equal(await back(['A', 'B'], ['A'], new Date(Date.now() - 86400000)), false, 'an older save put back');
+});
+
 test('a retry runs a little later, never after cancel, and never past its attempts', async () => {
   const runs = [];
   const retrier = kit.createRetrier({ delayMs: 10, attempts: 2 });

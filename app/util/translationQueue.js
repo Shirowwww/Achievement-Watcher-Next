@@ -15,6 +15,10 @@ const { mapOfficialAchievements } = require('./steamSchemaFetch.js');
 
 const QUOTA_PAUSE_MS = 60 * 60 * 1000;
 const ENGLISH_TIMEOUT_MS = 15000;
+// A list the service answers without translating it is not worth another request the same day.
+const UNANSWERED_PAUSE_MS = 24 * 60 * 60 * 1000;
+// Raised when the choice of the texts to translate changes: each game is then looked at once more.
+const CHOICE_VERSION = 2;
 // Three failures in a row (no network, a service down): the rest waits for the next library scan.
 const MAX_FAILURES = 3;
 const PART = 80;
@@ -22,6 +26,7 @@ const PART = 80;
 function createTranslationQueue({ userDataPath, getConfig, onTranslated = () => {}, log = () => {}, officialReady = async () => {}, fetchImpl = fetch, local = createLocalTranslator({ userDataPath, fetchImpl, log }), now = Date.now }) {
   const waiting = new Map();
   const pausedUntil = { deepl: 0, gemini: 0 };
+  const leftAlone = new Map();
   let refusedKey = '';
   let running = null;
 
@@ -77,14 +82,24 @@ function createTranslationQueue({ userDataPath, getConfig, onTranslated = () => 
     }
   }
 
+  // Translations made of texts that were in the player's language all along: the game's own come back.
+  function dropUnneeded(texts, list, { lang, english }) {
+    const foreign = new Set(mt.textsToTranslate(list, { lang, english, names: true }).map((item) => item.text));
+    const own = list.filter(Boolean).map(mt.sourceTextsOf).flatMap((entry) => [entry.displayName, entry.description]);
+    const unneeded = new Set(own.map((text) => String(text || '').trim()).filter((text) => Object.hasOwn(texts, text) && !foreign.has(text)));
+    for (const text of unneeded) delete texts[text];
+    return unneeded.size;
+  }
+
   async function translateGame(game, settings, lang) {
     const translator = translatorFor(settings, lang);
     if (translator === 'off') return;
     const record = mt.readRecord(userDataPath, lang, game.appid);
-    const checked = crypto.createHash('sha1').update(JSON.stringify([game.list, settings.names, translator])).digest('hex');
-    if (record.checked === checked) return;
+    const checked = crypto.createHash('sha1').update(JSON.stringify([CHOICE_VERSION, game.list, settings.names, translator])).digest('hex');
+    if (record.checked === checked || now() < (leftAlone.get(`${game.appid}:${checked}`) || 0)) return;
     const english = game.steamId && mt.mayBeEnglish(game.list, lang) ? await englishListOf(game.steamId) : null;
     const foreign = mt.textsToTranslate(game.list, { lang, english, names: settings.names });
+    const dropped = dropUnneeded(record.texts, game.list, { lang, english });
     // What this computer translated while a quota was spent is made again by the chosen translator.
     const missing = foreign.filter(({ text }) => !mt.translationOf(record.texts, text) || (translator !== 'local' && record.texts[text].by === 'local'));
     // The PlayStation release may have the official texts: they come first, and cost no quota.
@@ -93,7 +108,7 @@ function createTranslationQueue({ userDataPath, getConfig, onTranslated = () => 
     const items = missing.filter(({ text }) => !Object.hasOwn(official, text));
     const file = mt.cacheFile(userDataPath, lang, game.appid);
     // A list with nothing to translate leaves no file unless one saves asking Steam again.
-    if (!file || (!english && foreign.length === 0)) return;
+    if (!file || (!english && foreign.length === 0 && dropped === 0)) return;
     const save = (done) => {
       mt.writeRecord(userDataPath, lang, game.appid, { checked: done ? checked : '', texts: record.texts });
     };
@@ -119,9 +134,12 @@ function createTranslationQueue({ userDataPath, getConfig, onTranslated = () => 
         save(false);
       }
       save(settled);
+    } catch (err) {
+      if (err.answered) leftAlone.set(`${game.appid}:${checked}`, now() + UNANSWERED_PAUSE_MS);
+      throw err;
     } finally {
-      if (added > 0) {
-        shareWithSteamId();
+      if (added > 0) shareWithSteamId();
+      if (added + dropped > 0) {
         log(`${game.appid}: ${added} text(s) translated into ${lang}`);
         onTranslated(game.appid);
       }
@@ -142,7 +160,7 @@ function createTranslationQueue({ userDataPath, getConfig, onTranslated = () => 
         failures = 0;
       } catch (err) {
         if (err.code === 'unsupported') continue;
-        failures += 1;
+        if (!err.answered) failures += 1;
         log(`${appid}: not translated (${err.message || err})`);
       }
     }

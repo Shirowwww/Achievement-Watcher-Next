@@ -6,6 +6,7 @@ const fs = require('fs');
 const coverStore = require('./coverStore.js');
 const gameIconStore = require('./gameIconStore.js');
 const rememberedGames = require('../parser/rememberedGames.js');
+const { writeFileAtomicSync } = require('./replaceFile.js');
 
 // Re-fetchable content only; mirrors the disposable-cache list in migrateUserData.js
 // (MIGRATION_PLAN), check there before adding an entry. Never add user-owned content
@@ -39,6 +40,15 @@ const SAFE_CACHE_DIRS = [
 const SCHEMA_DIR = 'schema';
 const removeTree = (target) => fs.promises.rm(target, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 
+// A kept list is asked for again by the source that can (parser/epic.js), and serves until it answers.
+async function askAgain(file) {
+  try {
+    writeFileAtomicSync(file, JSON.stringify({ ...JSON.parse(await fs.promises.readFile(file, 'utf8')), askAgain: true }));
+  } catch {
+    /* Unreadable or locked: it stays as it is. */
+  }
+}
+
 // steam_cache/schema/<lang>/<appid>.db goes, except the lists of remembered games: their unlocks
 // (steam_cache/data) cannot be drawn without them, and their own files may be gone.
 async function clearSchemas(dir, userDataDir) {
@@ -53,7 +63,7 @@ async function clearSchemas(dir, userDataDir) {
       await removeTree(full);
       continue;
     }
-    for (const file of files) if (!kept.has(file)) await removeTree(path.join(full, file));
+    for (const file of files) await (kept.has(file) ? askAgain(path.join(full, file)) : removeTree(path.join(full, file)));
   }
   if ((await fs.promises.readdir(dir)).length === 0) await removeTree(dir);
 }

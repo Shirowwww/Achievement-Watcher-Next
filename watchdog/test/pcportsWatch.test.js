@@ -123,6 +123,34 @@ test('half a file is not a reset, and a deleted file lets the same achievement a
   assert.deepEqual(ctx.sent.map((payload) => payload.achievementName), ['achievement4', 'achievement3']);
 });
 
+test('a save folder deleted then put back announces only what is earned next', async () => {
+  const { file } = scene('moved', [0, 1, 2]);
+  const game = discoverGame(userDirFile);
+  const ctx = context();
+  seedBaseline(file);
+  fs.rmSync(path.dirname(file), { recursive: true });
+  await handleChange(game, file, ctx, true);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  writeUnlocks(file, [0, 1, 2, 5]);
+  await handleChange(game, file, ctx);
+  assert.deepEqual(ctx.sent.map((payload) => payload.achievementName), ['achievement5']);
+});
+
+test('a save folder deleted to start over announces the same achievement again', async () => {
+  const { file } = scene('restarted', [0, 1, 2]);
+  const game = discoverGame(userDirFile);
+  const ctx = context();
+  seedBaseline(file);
+  fs.rmSync(path.dirname(file), { recursive: true });
+  await handleChange(game, file, ctx, true);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  writeUnlocks(file, [0]);
+  await handleChange(game, file, ctx);
+  writeUnlocks(file, [0, 1]);
+  await handleChange(game, file, ctx);
+  assert.deepEqual(ctx.sent.map((payload) => payload.achievementName), ['achievement0', 'achievement1']);
+});
+
 test('a save rewritten as delete-then-create is not a reset', async () => {
   const { file } = scene('rewrite', [0, 1, 2]);
   const game = discoverGame(userDirFile);

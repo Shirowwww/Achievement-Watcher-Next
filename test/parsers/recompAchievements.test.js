@@ -181,6 +181,9 @@ test("the launcher's copy is noted on the one game its install holds, and on non
   assert.deepEqual(linked.data.launcherCopy, { dataDir: launcher.dataDir, game: 'rexhopper' });
   assert.equal(untouched, other);
 
+  const oneOfSeveral = records.map((record) => ({ ...record, data: { ...record.data, game: 'rexhopper--two' } }));
+  assert.ok(!recomp.withLauncherCopies([native('x360-1', root)], oneOfSeveral)[0].data.launcherCopy, 'the list of another game of the install');
+
   const shared = recomp.withLauncherCopies([native('x360-1', root), native('x360-2', path.join(root, 'two'))], records);
   assert.ok(shared.every((record) => !record.data.launcherCopy));
   assert.ok(!recomp.withLauncherCopies([native('x360-3', path.join(root, '..', 'elsewhere'))], records)[0].data.launcherCopy);

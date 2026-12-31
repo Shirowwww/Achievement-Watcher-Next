@@ -99,6 +99,7 @@ async function handleChange(title, file, ctx, knownAtStart) {
       cacheSave(title.titleId, unlocked.map((entry) => entry.id));
       return;
     }
+    if (kit.startedOver(title.titleId, file, cacheLoad(title.titleId)?.unlocked, unlocked.map((entry) => entry.id))) cacheSave(title.titleId, []);
     const cache = cacheLoad(title.titleId);
     const hasBaseline = !!(cache && Array.isArray(cache.unlocked));
     if (hasBaseline || !knownAtStart.has(title.titleId)) {
@@ -149,8 +150,12 @@ function attachTrophies(target, ctx, knownAtStart) {
   const watcher = watchers.open(trophies, { recursive: true }, (evt, name) => {
     if (!kyty.UNLOCKS_FILE.test(path.basename(name || ''))) return;
     const title = titleFor(target, name);
-    // A removed file is a reset: the baseline follows it down, so re-earning a trophy announces it.
-    if (title) changes.run(title.titleId, () => handleChange(title, evt === 'remove' ? '' : name, ctx, knownAtStart));
+    if (!title) return;
+    changes.run(title.titleId, async () => {
+      if (await kit.wentWithFolder(title.titleId, name)) return;
+      // A removed file is a reset: the baseline follows it down, so re-earning a trophy announces it.
+      await handleChange(title, evt === 'remove' ? '' : name, ctx, knownAtStart);
+    });
   });
   if (watcher) debug.log(`[kytyps5] watching trophies under '${trophies}'`);
   return watcher;

@@ -31,6 +31,7 @@ const GREENY_CREDIT = Object.freeze({ label: 'Achievements by Greeny', url: 'htt
 // A platform's badge and icon, shared by every label of it.
 const PLAYSTATION = { family: 'playstation', icon: 'playstation.svg' };
 const XBOX_CONSOLE = { family: 'xbox', icon: 'xbox.svg', brand: 'xbox' };
+const XBOX_360_CONSOLE = { family: 'xbox', icon: 'xbox360.svg', brand: 'xbox360', console: 'xbox-360' };
 const UBISOFT = { family: 'ubisoft', icon: 'ubisoft.svg', search: 'ubisoft' };
 // Labels that legitimately end on the Steam badge: Steam via an emulator or a crack, plus placeholders.
 const STEAM = { family: 'steam' };
@@ -61,10 +62,10 @@ const SOURCE_ROWS = {
   'kytyps5 emulator': { ...PLAYSTATION, console: 'playstation-5', platform: 'kytyps5', emulatorData: true, noEmulatorFix: true, search: 'wiki', baseline: 'kytyps5', settingsSwitch: 'kytyps5' },
   [SOURCE_LABEL.PS5_RECOMP]: { ...PLAYSTATION, console: 'playstation-5', platform: 'kytyps5', emulatorData: true, recomp: true, search: 'wiki', settingsSwitch: 'ps5recomp' },
   'playstation network': { ...PLAYSTATION, rarity: 'cache-only', launchable: false, noEmulatorFix: true },
-  'xenia emulator': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, noEmulatorFix: true, search: 'wiki', compatibility: 'xenia', bootLog: 'xenia.log', baseline: 'xenia', settingsSwitch: 'xenia', hexTitleId: true },
-  [SOURCE_LABEL.X360_RECOMP]: { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, recomp: true, noEmulatorFix: true, compatibility: 'xenia', baseline: 'x360recomp', settingsSwitch: 'x360recomp', hexTitleId: true },
+  'xenia emulator': { ...XBOX_360_CONSOLE, platform: 'xenia', emulatorData: true, noEmulatorFix: true, search: 'wiki', compatibility: 'xenia', bootLog: 'xenia.log', baseline: 'xenia', settingsSwitch: 'xenia', hexTitleId: true },
+  [SOURCE_LABEL.X360_RECOMP]: { ...XBOX_360_CONSOLE, platform: 'xenia', emulatorData: true, recomp: true, noEmulatorFix: true, compatibility: 'xenia', baseline: 'x360recomp', settingsSwitch: 'x360recomp', hexTitleId: true },
   // A profile copied off a modded console: no PC executable, and nothing a reset may write back.
-  'xbox 360 profile': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, launchable: false, consoleCopy: true, noEmulatorFix: true, idSpace: 'xbox', settingsSwitch: 'xenia' },
+  'xbox 360 profile': { ...XBOX_360_CONSOLE, platform: 'xenia', emulatorData: true, launchable: false, consoleCopy: true, noEmulatorFix: true, idSpace: 'xbox', settingsSwitch: 'xenia' },
   // TrophyNX on a modded Switch: read off its SD card, no PC executable, nothing a reset may write back.
   trophynx: { family: 'nintendo', icon: 'switch.svg', emulatorData: true, rarity: 'cache-only', launchable: false, consoleCopy: true, settingsSwitch: 'trophynx' },
   // Greeny, another achievement system on a modded Switch.
@@ -75,7 +76,7 @@ const SOURCE_ROWS = {
   // GFWL games on the xlive-steamworks bridge, read like XLiveLessNess ones (parser/xlln.js).
   'xlive-steamworks': { ...XBOX_CONSOLE, emulatorData: true },
   [SOURCE_LABEL.XBOX_PC.toLowerCase()]: { family: 'xbox', icon: 'xbox.svg', purchased: 'xbox', rarity: 'cache-only', noEmulatorFix: true, idSpace: 'xbox' },
-  [SOURCE_LABEL.XBOX_360.toLowerCase()]: { ...XBOX_CONSOLE, console: 'xbox-360', purchased: 'xbox', rarity: 'cache-only', launchable: false, noEmulatorFix: true, idSpace: 'xbox' },
+  [SOURCE_LABEL.XBOX_360.toLowerCase()]: { ...XBOX_360_CONSOLE, purchased: 'xbox', rarity: 'cache-only', launchable: false, noEmulatorFix: true, idSpace: 'xbox' },
   // Short spellings the Watchdog and older index entries carry; they only name the platform.
   rpcs3: { platform: 'rpcs3', noEmulatorFix: true, search: 'rpcs3' },
   shadps4: { platform: 'shadps4', noEmulatorFix: true, search: 'wiki', compatibility: 'shadps4' },
@@ -188,9 +189,11 @@ const PORT_ICON_BY_MAKER = { playstation: 'playstation.svg', xbox: 'xbox.svg', n
 const NEUTRAL_PORT_ICON = 'ports.svg';
 // The Switch has its own logo; every other Nintendo console wears the maker's.
 const SWITCH_ICON = 'switch.svg';
+const XBOX_360_ICON = 'xbox360.svg';
 const portIconFile = (consoleName) => {
   const maker = portConsoleFamily(consoleName);
   if (maker === 'nintendo' && /switch/i.test(consoleName)) return SWITCH_ICON;
+  if (maker === 'xbox' && /360/.test(consoleName)) return XBOX_360_ICON;
   return PORT_ICON_BY_MAKER[maker] || NEUTRAL_PORT_ICON;
 };
 
@@ -198,6 +201,7 @@ const portIconFile = (consoleName) => {
 const SOURCE_ICON_FILES = new Set([
   ...Object.values(PORT_ICON_BY_MAKER),
   SWITCH_ICON,
+  XBOX_360_ICON,
   NEUTRAL_PORT_ICON,
 ]);
 const isSourceIconFile = (name) => SOURCE_ICON_FILES.has(String(name || ''));

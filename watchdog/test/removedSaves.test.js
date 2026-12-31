@@ -81,3 +81,56 @@ test('an unlock with no date of its own stays known, a dated one or one the new 
   const save = [{ name: 'a', Achieved: true, UnlockTime: 9 }, { name: 'B', Achieved: true, UnlockTime: 0 }, { name: 'C', Achieved: false }];
   assert.deepEqual(withoutRemoved(baseline, save).map((entry) => entry.Achieved), [false, true, false]);
 });
+
+const iniSave = (names, earned) =>
+  `[SteamAchievements]\nCount=${names.length}\n${names.map((name, i) => `[${name}]\nAchieved=${i in earned ? 1 : 0}\nCurProgress=0\nMaxProgress=0\nUnlockTime=${earned[i] || 0}\n`).join('')}`;
+
+// This root announces an unlock whatever its date, so an old save must be told from a new unlock otherwise.
+test('ProgramData\\Steam saves', { concurrency: true }, async (t) => {
+  const NAMES = Array.from({ length: 5 }, (_, i) => `ACH_${i}`);
+  const old = Object.fromEntries(NAMES.map((_, i) => [i, nowSeconds() - (9 - i) * DAY]));
+  const saveOf = (profile) => path.join(profile.root, 'ProgramData', 'Steam', 'user', '4242', 'stats', 'achievements.ini');
+  const write = (file, text) => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  };
+
+  const restored = t.test('a save reset then restored announces nothing old', async (t) => {
+    const profile = createProfile();
+    const file = saveOf(profile);
+    write(file, iniSave(NAMES, {}));
+    const watchdog = await startWatchdog(profile);
+    t.after(() => watchdog.stop());
+    write(file, iniSave(NAMES, { 0: nowSeconds() }));
+    await watchdog.waitForPopups(1);
+    fs.unlinkSync(file);
+    await sleep(2500);
+    write(file, iniSave(NAMES, old));
+    await sleep(3000);
+    write(file, iniSave(NAMES, old));
+    await sleep(2000);
+    assert.deepEqual(watchdog.popups(), ['Name 0']);
+  });
+
+  // Version 3.13.2 cut "ACH.PART_1" at the dot and kept the whole save as one entry named "ACH".
+  const dotted = t.test('a baseline that names none of the game achievements counts as a first look', async (t) => {
+    const profile = createProfile();
+    const names = NAMES.map((_, i) => `ACH.PART_${i}`);
+    const schemaFile = path.join(profile.userData, 'steam_cache', 'schema', 'english', '4242.db');
+    const schema = JSON.parse(fs.readFileSync(schemaFile, 'utf8'));
+    schema.achievement.list.forEach((entry, i) => (entry.name = names[i]));
+    fs.writeFileSync(schemaFile, JSON.stringify(schema));
+    write(path.join(profile.userData, 'steam_cache', 'data', '4242.db'), JSON.stringify([{ name: 'ACH', Achieved: false, CurProgress: 0, MaxProgress: 0, UnlockTime: 0 }]));
+    const file = saveOf(profile);
+    // One is still locked: a finished game would add its platinum.
+    const earned = { ...old };
+    delete earned[0];
+    write(file, iniSave(names, earned));
+    const watchdog = await startWatchdog(profile);
+    t.after(() => watchdog.stop());
+    write(file, iniSave(names, earned));
+    await sleep(4000);
+    assert.deepEqual(watchdog.popups(), ['Name 4', 'Name 3', 'Name 2'], 'the latest three, not the whole save');
+  });
+  await Promise.all([restored, dotted]);
+});

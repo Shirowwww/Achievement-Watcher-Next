@@ -8,6 +8,9 @@ const epicIdentity = require('../../app/util/epicIdentity.js');
 const { setRelay } = require('../../app/util/ipcInvoke.js');
 const request = require('../../app/node_modules/request-zero');
 const epic = require('../../app/parser/epic.js');
+const rememberedGames = require('../../app/parser/rememberedGames.js');
+const cacheFreshness = require('../../app/util/cacheFreshness.js');
+const { clearSafeCaches } = require('../../app/util/clearableCaches.js');
 
 test('a game saved without its title gets it once Epic knows it, and stays listed until then', async (t) => {
   epic.setUserDataPath(makeTempDir('aw-epic-title-'));
@@ -47,4 +50,33 @@ test('a new game keeps its achievements when nobody can say its title', async (t
 
   const game = await epic.getGameData({ appID: 'Untitled', lang: 'english' });
   assert.deepEqual([game.name, game.achievement.total], ['Unknown game', 1]);
+});
+
+test('a list kept through "Clear caches" is asked for again, and serves until Epic answers', async (t) => {
+  const root = makeTempDir('aw-epic-kept-');
+  epic.setUserDataPath(root);
+  const named = (...names) => ({ achievements: names.map((name) => ({ achievement: { name, unlockedDisplayName: name } })) });
+  t.mock.method(epicIdentity, 'resolveEpicArtifactIdentity', async () => null);
+  const getJson = t.mock.method(request, 'getJson', async () => named('ACH_1'));
+  setRelay({ invoke: async (channel) => ({ 'get-title-from-epic-id': 'Racer 6', 'get-steam-data': { achievements: [{ name: 'STEAM_1' }] } })[channel] || null, send() {} });
+  let steamappid;
+  t.after(() => setRelay(null));
+  t.mock.method(request, 'get', async () => Promise.reject(new Error('offline')));
+  const read = () => epic.getGameData({ appID: 'racer', lang: 'english', steamappid });
+  const names = async () => (await read()).achievement.list.map((entry) => entry.name);
+
+  assert.deepEqual(await names(), ['ACH_1']);
+  rememberedGames.record(root, 'racer');
+  await clearSafeCaches(root);
+  getJson.mock.mockImplementation(async () => Promise.reject(new Error('offline')));
+  assert.deepEqual(await names(), ['ACH_1']);
+  steamappid = '480';
+  assert.deepEqual(await names(), ['ACH_1'], 'the Steam list never stands in for it');
+  steamappid = undefined;
+  getJson.mock.mockImplementation(async () => named('ACH_1', 'ACH_NEW'));
+  assert.deepEqual(await cacheFreshness.run(true, names), ['ACH_1'], 'the opening scan does not wait');
+  assert.deepEqual(await names(), ['ACH_1', 'ACH_NEW']);
+  const asked = getJson.mock.callCount();
+  await read();
+  assert.equal(getJson.mock.callCount(), asked, 'answered once, kept as before');
 });

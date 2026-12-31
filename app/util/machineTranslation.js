@@ -55,15 +55,22 @@ const LANGUAGES = {
   vietnamese: { name: 'Vietnamese', deepl: 'VI', local: 'vi' },
 };
 
+// `weight`: one ideograph or syllable says about as much as three letters. The middle dot and the long
+// vowel mark are left out of kana: Chinese and Korean texts write foreign names with them.
 const SCRIPTS = {
-  kana: /[\u3040-\u30ff]/,
-  hangul: /[\uac00-\ud7af]/,
-  han: /[\u4e00-\u9fff]/,
-  cyrillic: /[\u0400-\u04ff]/,
-  greek: /[\u0370-\u03ff]/,
-  arabic: /[\u0600-\u06ff]/,
-  thai: /[\u0e00-\u0e7f]/,
+  kana: { letter: /[\u3041-\u3096\u30a1-\u30fa]/g, weight: 3 },
+  hangul: { letter: /[\uac00-\ud7af]/g, weight: 3 },
+  han: { letter: /[\u4e00-\u9fff]/g, weight: 3 },
+  cyrillic: { letter: /[\u0400-\u04ff]/g, weight: 1 },
+  greek: { letter: /[\u0370-\u03ff]/g, weight: 1 },
+  arabic: { letter: /[\u0600-\u06ff]/g, weight: 1 },
+  thai: { letter: /[\u0e00-\u0e7f]/g, weight: 1 },
+  latin: { letter: /\p{Script=Latin}/gu, weight: 1 },
 };
+// Chinese texts borrow this one as an ornament.
+const BORROWED_KANA = /\u306e/g;
+// What a text only quotes: a name kept in its own script says nothing about the language around it.
+const QUOTED = /\u300c[^\u300d]*\u300d|\u300e[^\u300f]*\u300f|\u300a[^\u300b]*\u300b|\u00ab[^\u00bb]*\u00bb|\u201c[^\u201d]*\u201d|\u201e[^\u201c\u201d]*[\u201c\u201d]|"[^"]*"|\([^)]*\)|\uff08[^\uff09]*\uff09/g;
 // The scripts a language is written in; a language missing here uses the Latin alphabet.
 const WRITTEN_IN = {
   japanese: ['kana', 'han'],
@@ -77,7 +84,7 @@ const WRITTEN_IN = {
   arabic: ['arabic'],
   thai: ['thai'],
 };
-const SOURCE_OF_SCRIPT = { kana: 'japanese', hangul: 'koreana', han: 'schinese', cyrillic: 'russian' };
+const SOURCE_OF_SCRIPT = { kana: 'japanese', hangul: 'koreana', han: 'schinese', cyrillic: 'russian', greek: 'greek', arabic: 'arabic', thai: 'thai' };
 // Words English texts are full of. One that the player's language has too says nothing there.
 const ENGLISH_WORDS = 'the your with you and every without from through defeat collect reach play kill finish unlock this that of for all earn find build'.split(' ');
 // The same for each Latin-script language: a text showing one is in that language, whatever English
@@ -120,7 +127,24 @@ function wordTest(words) {
 
 const textOf = (value) => (typeof value === 'string' ? value.trim() : '');
 const hasWords = (text) => /\p{L}{2}/u.test(text) && text.length <= MAX_TEXT_LENGTH;
-const scriptOf = (text) => Object.keys(SCRIPTS).find((name) => SCRIPTS[name].test(text)) || 'latin';
+
+// How much of a text each script writes. Japanese mixes both of its scripts: they count as one there,
+// and a Chinese text with a stray kana stays Chinese.
+function scriptWeights(text) {
+  const unquoted = text.replace(QUOTED, ' ');
+  const own = /\p{L}/u.test(unquoted) ? unquoted : text;
+  const count = (letter) => (own.match(letter) || []).length;
+  const weights = Object.fromEntries(Object.entries(SCRIPTS).map(([name, { letter, weight }]) => [name, count(letter) * weight]));
+  const kana = weights.kana - count(BORROWED_KANA) * SCRIPTS.kana.weight;
+  const japanese = kana > 0 && kana * 3 >= weights.han;
+  return { ...weights, kana: japanese ? weights.kana + weights.han : 0, han: japanese ? 0 : weights.han };
+}
+
+// The script most of a text is written in; between equals, not the Latin one.
+function scriptOf(text) {
+  const weights = scriptWeights(text);
+  return Object.keys(SCRIPTS).reduce((best, name) => (weights[name] > weights[best] ? name : best));
+}
 
 function settingsOf(options) {
   const saved = (options && options.translation) || {};
@@ -243,9 +267,10 @@ function foreignTest(list, lang, english) {
   const scripts = WRITTEN_IN[lang];
   if (scripts) {
     return (text) => {
-      const script = scriptOf(text);
-      if (script === 'han' && lang === 'japanese') return false;
-      return !scripts.includes(script);
+      const { latin, ...weights } = scriptWeights(text);
+      const own = scripts.reduce((sum, script) => sum + weights[script], 0);
+      // The Latin words such a text keeps (names, keys) are the game's choice.
+      return own === 0 || Object.keys(weights).some((script) => !scripts.includes(script) && weights[script] > own);
     };
   }
   if (lang === 'english') return (text) => scriptOf(text) !== 'latin';

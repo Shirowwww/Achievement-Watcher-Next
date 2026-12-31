@@ -239,6 +239,36 @@ test("a GOG game's own number is never kept, it would come back as the Steam gam
   assert.equal(fs.existsSync(watchdog.seenFile(userData, gogAppId)), false);
 });
 
+test('an achievement is relocked in what is remembered when the installed game lost its save', async () => {
+  removeRemembered();
+  achievementReset.setUserDataPath(userData);
+  const appid = '1245623';
+  const library = makeTempDir('aw-remember-lost-save-');
+  const root = path.join(library, 'Lost Save');
+  const save = path.join(root, 'saves', appid, 'achievements.json');
+  const write = (file, data) => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, typeof data === 'string' ? data : JSON.stringify(data));
+  };
+  const list = ['ACH_ONE', 'ACH_TWO'].map((name) => ({ name, displayName: name, description: '', hidden: 0, icon: '', icongray: '' }));
+  write(path.join(root, 'steam_settings', 'steam_appid.txt'), appid);
+  write(path.join(root, 'steam_settings', 'achievements.json'), list);
+  write(path.join(root, 'steam_settings', 'configs.user.ini'), '[user::saves]\nlocal_save_path=./saves\n');
+  write(path.join(root, 'steam_api64.dll'), 'x');
+  write(save, { ACH_ONE: { earned: true, earned_time: 1700000000 }, ACH_TWO: { earned: true, earned_time: 1700000100 } });
+  write(path.join(userData, 'steam_cache', 'schema', 'english', `${appid}.db`), { name: 'Lost Save', appid, img: {}, achievement: { total: 2, list } });
+  await libraryDirs.save([{ path: library, origin: 'manual', enabled: true }]);
+  const option = optionWith(true);
+  option.achievement_source.steamEmu = true;
+  const card = async () => (await scanLibrary(option)).find((game) => game.appid === appid);
+  assert.deepEqual(unlockedNames(await card()), ['ACH_ONE', 'ACH_TWO']);
+
+  fs.rmSync(path.join(root, 'saves'), { recursive: true });
+  const relocked = achievementRelock.run(achievementRelock.plan(await card(), 'ACH_ONE', { gameRunning: false }), { gameRunning: false });
+  assert.equal(relocked.ok, true);
+  assert.deepEqual(unlockedNames(await card()), ['ACH_TWO']);
+});
+
 test('a remembered game found by its install still reads its own save and counters (#298)', async () => {
   removeRemembered();
   const appid = '1245621';

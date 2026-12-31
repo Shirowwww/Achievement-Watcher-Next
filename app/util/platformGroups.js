@@ -18,7 +18,7 @@ const PLATFORMS = {
   'playstation-3': { label: 'PlayStation 3', img: 'RPCS3 Emulator' },
   'playstation-4': { label: 'PlayStation 4', img: 'ShadPS4 Emulator' },
   'playstation-5': { label: 'PlayStation 5', img: 'KytyPS5 Emulator' },
-  xbox: { label: 'Xbox', img: 'Xenia Emulator' },
+  xbox: { label: 'Xbox', img: 'xbox.svg' },
   'xbox-360': { label: 'Xbox 360', img: 'Xenia Emulator' },
   retroachievements: { label: 'RetroAchievements', img: 'RetroAchievements' },
   // Ports of many consoles: a neutral PC, never one console's logo.
