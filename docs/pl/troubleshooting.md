@@ -157,12 +157,12 @@ Wydania są podpisane własnym certyfikatem projektu (`CN=Shirow`), a nie certyf
 Każdy opublikowany instalator można znaleźć w VirusTotal po jego SHA-256:
 
 ```powershell
-Get-FileHash "Achievement.Watcher.Setup.3.13.2.exe" -Algorithm SHA256
+Get-FileHash "Achievement.Watcher.Setup.3.13.3.exe" -Algorithm SHA256
 ```
 
 Otwórz `https://www.virustotal.com/gui/file/<the hash it prints>`. Dla bieżącego wydania to
-[instalator 3.13.2](https://www.virustotal.com/gui/file/89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e)
-(`89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e`).
+[instalator 3.13.3](https://www.virustotal.com/gui/file/337dd0fc3a6ebb95ff89bd58fe1fc5b8a63104636f02da6b678d215389277195)
+(`337dd0fc3a6ebb95ff89bd58fe1fc5b8a63104636f02da6b678d215389277195`).
 
 Kilka wykryć w wersji zawierającej pliki emulatora to fałszywy alarm opisany niżej. Liczy się to, że skrót zgadza się z opublikowanym plikiem.
 

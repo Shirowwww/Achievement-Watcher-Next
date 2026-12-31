@@ -157,12 +157,12 @@ Les versions sont signées avec le certificat du projet (`CN=Shirow`), pas avec 
 Chaque installateur publié peut être retrouvé sur VirusTotal par son SHA-256 :
 
 ```powershell
-Get-FileHash "Achievement.Watcher.Setup.3.13.2.exe" -Algorithm SHA256
+Get-FileHash "Achievement.Watcher.Setup.3.13.3.exe" -Algorithm SHA256
 ```
 
 Ouvrez `https://www.virustotal.com/gui/file/<the hash it prints>`. Pour la version actuelle, c'est
-[l'installateur 3.13.2](https://www.virustotal.com/gui/file/89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e)
-(`89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e`).
+[l'installateur 3.13.3](https://www.virustotal.com/gui/file/337dd0fc3a6ebb95ff89bd58fe1fc5b8a63104636f02da6b678d215389277195)
+(`337dd0fc3a6ebb95ff89bd58fe1fc5b8a63104636f02da6b678d215389277195`).
 
 Quelques détections sur une version qui contient des fichiers d'émulateur sont le faux positif décrit ci-dessous. Ce qui compte, c'est que l'empreinte corresponde au fichier publié.
 
