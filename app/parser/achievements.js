@@ -4186,9 +4186,8 @@ function rememberSeenGame(option, appid, dataType, game) {
   const userDataPath = _userDataPath || userDataDir();
   try {
     rememberedGames.record(userDataPath, appid.appid);
-    const tracked = /^\d+$/.test(String(appid.appid)) || !(Object.hasOwn(SOURCE_READERS, dataType) && SOURCE_READERS[dataType].schema);
-    // A console's numeric title id would come back as the Steam game of that number.
-    if (tracked && recordIs(dataType, 'nativeNumericId')) return;
+    const tracked = !(Object.hasOwn(SOURCE_READERS, dataType) && SOURCE_READERS[dataType].schema);
+    // remember() refuses a number from a source with its own list (GOG, Xbox 360): it would come back as Steam's.
     if (rememberedGames.remember({ userDataPath, lang: option.achievement.lang, appid: appid.appid, game, tracked })) debug.log(`[${appid.appid}] remembered for when its files are gone`);
   } catch (err) {
     debug.log(`[${appid.appid}] could not remember its list and unlocks => ${err}`);

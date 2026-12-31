@@ -38,6 +38,7 @@ const libraryDirs = require('../../app/parser/libraryDirs.js');
 const kyty = require('../../app/parser/kytyps5.js');
 const watchdog = require('../../app/parser/watchdog.js');
 const rememberedGames = require('../../app/parser/rememberedGames.js');
+const gogUniverseLan = require('../../app/parser/gogUniverseLan.js');
 const achievementReset = require('../../app/parser/achievementReset.js');
 const achievementRelock = require('../../app/parser/achievementRelock.js');
 
@@ -220,6 +221,22 @@ test('a Steam emulator game only the library ever read keeps its unlocks once it
   assert.equal(await card(), undefined, 'nothing comes back after a reset');
   assert.deepEqual(achievementReset.restore(appid, reset.backupId).errors, []);
   assert.deepEqual(unlockedNames(await card()), ['ACH_THREE'], 'and its backup brings it back');
+});
+
+test("a GOG game's own number is never kept, it would come back as the Steam game of that number", async (t) => {
+  removeRemembered();
+  const gogAppId = '1207658924';
+  const gameDir = makeTempDir('aw-remember-gog-');
+  fs.writeFileSync(path.join(gameDir, 'game.exe'), 'x');
+  const saves = path.join(temp, 'GogLocal');
+  const ini = gogUniverseLan.achievementsIniPath({ localAppData: saves, gogAppId });
+  fs.mkdirSync(path.dirname(ini), { recursive: true });
+  fs.writeFileSync(ini, '[first_win]\nDescription=Win once\nUnlocked=true\nUnlockTime=1700000000\n');
+  t.after(() => fs.rmSync(saves, { recursive: true, force: true }));
+  const record = { appid: gogAppId, source: 'gog', name: 'Old GOG Game', data: { type: 'gogUniverseLan', title: 'Old GOG Game', gogAppId, gameDir, path: path.dirname(ini), localAppData: saves } };
+  const game = await achievements.getSavedAchievementsForAppid(optionWith(true), record, [record]);
+  assert.equal(game.achievement.unlocked, 1);
+  assert.equal(fs.existsSync(watchdog.seenFile(userData, gogAppId)), false);
 });
 
 test('a remembered game found by its install still reads its own save and counters (#298)', async () => {
