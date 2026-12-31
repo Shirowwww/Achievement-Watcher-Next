@@ -189,6 +189,46 @@ test('a PC port the launcher installed is read from its own unlock file, not lis
   assert.deepEqual([game.achievement.total, game.achievement.unlocked, game.installed], [67, 1, true]);
 });
 
+test("a game whose own unlock file was moved away keeps the unlocks RecompLauncher holds, beside those of a new file", async (t) => {
+  const { at, dataDir } = makeLibrary();
+  t.after(() => fs.rmSync(path.join(dataDir, 'achievements'), { recursive: true, force: true }));
+  achievements.initDebug({ isDev: false, userDataPath: makeTempDir('aw-recomplib-copies-') });
+  const root = at('savagewindrecomp');
+  const own = path.join(root, 'achievements.txt');
+  program(path.join(root, 'savagewind.exe'));
+  const state = JSON.parse(fs.readFileSync(path.join(dataDir, 'library.json'), 'utf8'));
+  state.installed.savagewindrecomp = record('savagewindrecomp', 'Savage Wind', root, 'savagewind.exe', { mode: 'own' });
+  put(path.join(dataDir, 'library.json'), JSON.stringify(state));
+  const ids = { 1: 'leave_shrine', 2: 'shrine_25', 3: 'shrine_60' };
+  const list = { format: 1, game: 'savagewindrecomp', source: 'event', console: 'switch', achievements: Object.entries(ids).map(([id, event]) => ({ id: Number(id), title: `RL ${id}`, points: 5, event })) };
+  put(path.join(dataDir, 'achievements', 'lists', 'savagewindrecomp.json'), JSON.stringify(list));
+  const saved = (id, at, extra = {}) => ({ game: 'savagewindrecomp', id, source: 'event', at, session: 's', casual: false, reason: '', earlier: false, synced: true, ...extra });
+  const store = { unlocks: [saved(1, 1798000001), saved(2, 1798000002), saved(3, 1798000003, { test: true })], native: {}, alias: {}, mine: {} };
+  const storeFile = path.join(dataDir, 'achievements', 'store.json');
+  put(storeFile, JSON.stringify(store));
+  const read = async () => {
+    achievements.forgetInstallScanCache();
+    achievements.forgetDiscoveryCache();
+    const games = await achievements.makeList(OPTION, () => {});
+    const cards = games.filter((game) => /savagewind/i.test(game.gameDir));
+    assert.equal(cards.length, 1, 'one card, not one per reader');
+    return { card: cards[0], unlocked: Object.fromEntries(cards[0].achievement.list.filter((a) => a.Achieved).map((a) => [a.name, Number(a.UnlockTime)])) };
+  };
+
+  const gone = await read();
+  assert.deepEqual(gone.unlocked, { leave_shrine: 1798000001, shrine_25: 1798000002 }, "a maker's test unlock never counts");
+  assert.equal(gone.card.achievement.unlocked, 2);
+  assert.ok(achievements.getScanFingerprint().files.some(([file]) => file === storeFile), 'an unlock the launcher adds makes the stored library stale');
+
+  put(own, '# Savage Wind achievements, per save\n@\tsave/save_0/1/game_data.sav\t1798233188\nleave_shrine\t1798232085\nshrine_60\t1798232090\n');
+  const both = await read();
+  assert.deepEqual(both.unlocked, { leave_shrine: 1798232085, shrine_25: 1798000002, shrine_60: 1798232090 }, "the game's own file keeps its dates");
+  assert.deepEqual(both.card.launcherHeld, ['leave_shrine', 'shrine_25']);
+
+  put(storeFile, '{ damaged');
+  assert.deepEqual((await read()).unlocked, { leave_shrine: 1798232085, shrine_60: 1798232090 });
+});
+
 test('the playtime of a RecompLauncher card follows the port AW now reads itself, other ports keep theirs', async (t) => {
   const moved = [];
   t.mock.method(require('../../app/parser/playtime.js'), 'carryOver', async (from, to) => moved.push([from, to]));

@@ -54,6 +54,15 @@ test('several achievements of one save are relocked in one run, the others kept'
   assert.deepEqual(fs.readFileSync(file), original, 'one backup brings both back');
 });
 
+test("an achievement RecompLauncher holds too is not relocked in the game's file alone", () => {
+  const { game, file } = gseGame({ ACH_A: unlocked(100), ACH_B: unlocked(200) });
+  const shared = { ...game, launcherHeld: ['ACH_A'] };
+  assert.deepEqual(relock.plan(shared, 'ACH_A', { gameRunning: false }).refusal, { reason: 'held-by', holder: 'RecompLauncher' });
+  assert.equal(relock.planMany(shared, ['ACH_A', 'ACH_B'], { gameRunning: false }).refusal.reason, 'held-by');
+  assert.equal(relock.plan(shared, 'ACH_B', { gameRunning: false }).refusal, null);
+  assert.equal(readSave(file).ACH_A.earned, true);
+});
+
 test('an achievement no save records as unlocked is skipped, not a reason to refuse the rest', () => {
   const { game } = gseGame({ ACH_A: unlocked(100) });
   const plan = relock.planMany(game, ['ACH_A', 'ACH_GONE'], { gameRunning: false });

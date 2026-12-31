@@ -383,6 +383,8 @@ function plan(game, achievement, { gameRunning = null, platform = process.platfo
   if (foreign) return refuse('uncertain', { file: foreign.path, message: `shared with other games (${foreign.reason})` });
   const held = blocked.length > 0 ? blocked[0].reason : targets.isOfficialPlatformSource(record.source) ? targets.heldElsewhereReason(record.source) : '';
   if (held) return refuse(held === targets.REASON.READ_ONLY ? 'read-only' : 'official');
+  // Relocked in the game's file alone, it would be read back from RecompLauncher's copy.
+  if (Array.isArray(record.launcherHeld) && record.launcherHeld.includes(ctx.name)) return refuse('held-by', { holder: reset.LAUNCHER_SOURCE });
   if (gameRunning !== false) return refuse(gameRunning ? 'running' : 'running-unknown');
   // A port on a shadPS4 fork shares the PS4 port label but keeps a trophy XML, which is edited like the emulator's.
   const keepsTrophyXml = extras.dataPathsOf(record).some((entry) => /^npwr\d{5}_\d{2}\.xml$/i.test(path.basename(String(entry.path || ''))));

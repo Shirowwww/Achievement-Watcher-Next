@@ -2179,6 +2179,34 @@ async function carryPortPlaytime(replaced, data) {
   }
 }
 
+/*
+  RecompLauncher keeps every unlock it saw, so a game whose own file was moved or started over still
+  has them there: they are added to what the file says, never taken away. `launcherHeld` names them
+  for a reset or a relock, which cannot clear the launcher's copy.
+*/
+function addLauncherUnlocks(game, records) {
+  const byName = new Map(game.achievement.list.map((achievement) => [String(achievement.name), achievement]));
+  const held = new Set();
+  let added = 0;
+  for (const { appid, data } of records) {
+    if (!data || !data.launcherCopy) continue;
+    try {
+      for (const { name, at, sure } of recompAchievements.copiedUnlocks(data.launcherCopy, game.achievement.list, { consoleIds: data.type !== recompPorts.TYPE })) {
+        const achievement = byName.get(name);
+        held.add(name);
+        if (!achievement.Achieved) {
+          Object.assign(achievement, { Achieved: true, UnlockTime: at });
+          added += 1;
+        } else if (sure && !(Number(achievement.UnlockTime) > 0)) achievement.UnlockTime = at;
+      }
+    } catch (err) {
+      debug.log(`[${appid}] RecompLauncher's copy of its unlocks could not be read => ${err}`);
+    }
+  }
+  if (held.size > 0) game.launcherHeld = [...held];
+  if (added > 0) debug.log(`[${game.appid}] ${added} unlock${added === 1 ? '' : 's'} only RecompLauncher still holds`);
+}
+
 // The entries of `found` whose source and appid are not in `data` yet, each once: the same game can
 // sit in two Wine prefixes.
 function entriesNotIn(data, found) {
@@ -3409,13 +3437,15 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
     }
   }
 
-  // RecompLauncher's own achievements, for the recomps no reader above reads from their own files.
-  if (!scope && source.pcports) {
+  // RecompLauncher's own achievements, for the recomps no reader above reads from their own files; the
+  // others keep the launcher's copy beside theirs, a scoped scan included or its games would lose it.
+  if (source.pcports) {
     try {
       const launched = recompAchievements.scan();
       const kept = recompAchievements.withoutNativeDuplicates(launched, data);
-      await carryPortPlaytime(launched.filter((record) => !kept.includes(record)), data);
-      const extra = entriesNotIn(data, kept);
+      if (!scope) await carryPortPlaytime(launched.filter((record) => !kept.includes(record)), data);
+      data = recompAchievements.withLauncherCopies(data, launched);
+      const extra = scope ? [] : entriesNotIn(data, kept);
       if (extra.length > 0) {
         data = data.concat(extra);
         debug.log(`-> RecompLauncher achievements data added (${extra.length})`);
@@ -4742,7 +4772,7 @@ const SOURCE_READERS = {
       recompAchievements.refreshArt(appid.data);
       return game;
     },
-    stateFiles: (record) => [recompAchievements.artFile(record && record.data)].filter(Boolean),
+    stateFiles: ({ data }) => [recompAchievements.artFile(data), data && data.dataDir ? recompAchievements.storeFile(data.dataDir) : ''].filter(Boolean),
     portRoot: ({ data }) => data.installRoot,
     claimedDirs: ({ data }) => [data.installRoot],
     menuFolders: ({ data }) => (data.dataDir ? [{ source: recompAchievements.SOURCE, path: path.dirname(recompAchievements.storeFile(data.dataDir)) }] : []),
@@ -6105,6 +6135,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
       // and that branch never writes a zero, so a counter still at 0 stayed undefined instead.
       if (appliedFromThisSource) isDuplicate = true;
     }
+    addLauncherUnlocks(game, appids);
     game.achievement = withoutRemoved(withoutUnearnedArchived(game.achievement));
     game.achievement.unlocked = game.achievement.list.filter((ach) => ach.Achieved == 1).length;
     // Reconcile the denominator with the real achievement list. A schema/list desync could leave
@@ -6179,6 +6210,7 @@ function achievementDataFiles(appidList) {
     for (const record of records) {
       const data = (record && record.data) || {};
       files.push(...achievementDataPaths(data));
+      if (data.launcherCopy) files.push(recompAchievements.storeFile(data.launcherCopy.dataDir));
       try {
         files.push(...askReader(record && record.appid ? record : { ...record, appid: entry && entry.appid }, 'stateFiles', []));
       } catch (err) {

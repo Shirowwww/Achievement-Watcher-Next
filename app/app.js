@@ -3356,6 +3356,13 @@ function relockRefusalText(refusal) {
         ),
         '',
       ];
+    case 'held-by':
+      return [
+        t('reset-ach-detail-blocked', 'Unlocks held by {sources} cannot be reset from here and are left untouched.', 'Les succès gérés par {sources} ne peuvent pas être réinitialisés ici et restent intacts.', {
+          sources: refusal.holder,
+        }),
+        '',
+      ];
     case 'running':
       return [
         t('relock-ach-running', 'Close the game first.', 'Ferme d’abord le jeu.'),

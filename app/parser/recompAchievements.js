@@ -26,6 +26,7 @@ const sourceIdentity = require(path.join(__dirname, '..', 'util', 'sourceIdentit
 const art = require(path.join(__dirname, 'recompAchievementArt.js'));
 const { achievementType } = require(path.join(__dirname, '..', 'util', 'retroAchievementsStatus.js'));
 const { medalOf, medalType } = require(path.join(__dirname, 'trophyGrade.js'));
+const { normalizeTitle, indexByTitle } = require(path.join(__dirname, '..', 'util', 'crossSchemaUnlocks.js'));
 
 const SOURCE = 'RecompLauncher';
 const TYPE = 'recomplauncher';
@@ -34,6 +35,8 @@ const STORE_FILE = 'store.json';
 const LIST_DIRS = ['dev-lists', 'lists'];
 // One game of a recomp holding several is "<recomp>--<game>" (games.rs SEP).
 const GAME_SEP = '--';
+// From here an id was added by a list's maker, not sent by the game (ach.rs X360_ADDED_FROM).
+const ADDED_FROM = 100001;
 const MAX_STORE_BYTES = 32 * 1024 * 1024;
 const MAX_LIST_BYTES = 4 * 1024 * 1024;
 const MAX_ACHIEVEMENTS = 2000;
@@ -147,7 +150,7 @@ function effectiveEntries(list, names) {
     const title = text(row.title) || (name ? text(name.title) : '');
     const description = text(row.description) || (name ? text(name.description) : '');
     const icon = own.length > 0 ? text(row.icon) : '';
-    if (!entries.some((entry) => entry.id === id)) entries.push({ id, title: title || `Achievement ${id}`, description, icon, points: numberOf(row.points), role: achievementType(row.type) });
+    if (!entries.some((entry) => entry.id === id)) entries.push({ id, title: title || `Achievement ${id}`, description, icon, points: numberOf(row.points), role: achievementType(row.type), event: text(row.event), native: numberOf(row.native) });
   }
   return entries;
 }
@@ -295,24 +298,43 @@ function scan(where) {
   return records;
 }
 
+// The folders a record read from the game's own files stands for, none for any other record.
+function nativeFolders(record) {
+  const data = (record && record.data) || {};
+  // A port read with an emulator's format (a shadPS4 fork) names its own install too.
+  // The GTA VI card carries a RecompLauncher port's folder after the fold: it must not drop that port first.
+  if (String(record && record.source).toLowerCase() === sourceIdentity.SOURCE_LABEL.MERITLINE) return [];
+  if (data.type === TYPE || !(sourceIdentity.isRecompSource(record && record.source) || data.installRoot)) return [];
+  return [data.gameDir, data.installRoot, data.root].filter((dir) => typeof dir === 'string' && dir).map((dir) => pathKey(dir));
+}
+
+const rootKeyOf = (record) => (record.data.installRoot ? pathKey(record.data.installRoot) : '');
+const sitsIn = (folders, root) => folders.some((dir) => dir === root || dir.startsWith(root + path.sep));
+
 /*
   The records no console reader already reads: a recomp whose own files AW reads (an Xbox 360 or
   PS3 recomp, a PC Port) keeps that source, which has the icons, every achievement and the real
-  scores, while store.json only copies those unlocks. `known` are the library's other records.
+  scores. `known` are the library's other records.
 */
 function withoutNativeDuplicates(records, known) {
-  const roots = [];
-  for (const record of Array.isArray(known) ? known : []) {
-    const data = (record && record.data) || {};
-    // A port read with an emulator's format (a shadPS4 fork) names its own install too.
-    // The GTA VI card carries a RecompLauncher port's folder after the fold: it must not drop that port first.
-    if (String(record && record.source).toLowerCase() === sourceIdentity.SOURCE_LABEL.MERITLINE) continue;
-    if (data.type === TYPE || !(sourceIdentity.isRecompSource(record && record.source) || data.installRoot)) continue;
-    for (const dir of [data.gameDir, data.installRoot, data.root]) if (typeof dir === 'string' && dir) roots.push(pathKey(dir));
-  }
-  return records.filter((record) => {
-    const root = record.data.installRoot ? pathKey(record.data.installRoot) : '';
-    return !root || !roots.some((dir) => dir === root || dir.startsWith(root + path.sep));
+  const folders = (Array.isArray(known) ? known : []).flatMap(nativeFolders);
+  return records.filter((record) => !rootKeyOf(record) || !sitsIn(folders, rootKeyOf(record)));
+}
+
+/*
+  `known` with the launcher's own copy noted on each game read from its own files (data.launcherCopy):
+  the launcher keeps the unlocks of a file since moved or started over. An install holding several
+  games on either side is left alone, nothing says which copy is whose.
+*/
+function withLauncherCopies(known, records) {
+  const roots = records.map(rootKeyOf);
+  const folders = known.map(nativeFolders);
+  return known.map((record, index) => {
+    if (folders[index].length === 0) return record;
+    const copies = records.filter((_, i) => roots[i] && sitsIn(folders[index], roots[i]));
+    if (copies.length !== 1 || folders.filter((dirs) => sitsIn(dirs, rootKeyOf(copies[0]))).length !== 1) return record;
+    const { dataDir, game } = copies[0].data;
+    return { ...record, data: { ...record.data, launcherCopy: { dataDir, game } } };
   });
 }
 
@@ -327,6 +349,42 @@ function readUnlocks(data, { account = false, live = false } = {}) {
   const found = localUnlocks(store, info.game, { live });
   if (account) for (const [id, at] of accountUnlocks(store, info.game)) if (!found.has(id)) found.set(id, at);
   return found;
+}
+
+/*
+  The api-name in `list` of one of the launcher's achievements: the name the port sent it under, the
+  console's own id, else the one achievement on each side carrying that title. '' when none is sure.
+  `consoleIds`: the list is the console's own, numbered by it.
+*/
+function nameIn(list, { id, entry, titles, ownTitles, isNative, consoleIds }) {
+  const has = (name) => name !== '' && list.some((achievement) => String(achievement.name) === name);
+  if (entry && has(entry.event)) return entry.event;
+  const native = entry && entry.native !== null ? entry.native : isNative && id < ADDED_FROM ? id : null;
+  if (consoleIds && native !== null) return has(String(native)) ? String(native) : '';
+  const title = entry ? normalizeTitle(entry.title) : '';
+  return title && ownTitles.get(title) === id && titles.has(title) ? String(titles.get(title)) : '';
+}
+
+/*
+  The unlocks the launcher holds for a game read from its own files, under that game's names:
+  [{ name, at, sure }], `sure` when the launcher saw it earned, so `at` is its real time.
+*/
+function copiedUnlocks(copy, achievements, { consoleIds = true } = {}) {
+  const info = isObject(copy) ? copy : {};
+  const list = Array.isArray(achievements) ? achievements : [];
+  const unlocks = readUnlocks(info, { account: true });
+  if (unlocks.size === 0 || list.length === 0) return [];
+  const seen = readUnlocks(info, { live: true });
+  const own = entriesOf(info);
+  const shared = {
+    titles: indexByTitle(list),
+    ownTitles: indexByTitle(own.entries.map((entry) => ({ name: entry.id, displayName: entry.title }))),
+    isNative: !own.list || own.list.source === 'native',
+    consoleIds,
+  };
+  return [...unlocks]
+    .map(([id, at]) => ({ name: nameIn(list, { ...shared, id, entry: own.entries.find((entry) => entry.id === id) || null }), at: seen.get(id) || at, sure: seen.get(id) > 0 }))
+    .filter(({ name }) => name !== '');
 }
 
 function getAchievements(data) {
@@ -410,6 +468,8 @@ module.exports = {
   getAchievements,
   getGameData,
   withoutNativeDuplicates,
+  withLauncherCopies,
+  copiedUnlocks,
   isStoreName,
   storeFile,
   refreshArt,

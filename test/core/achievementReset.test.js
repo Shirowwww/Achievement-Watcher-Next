@@ -159,6 +159,20 @@ test('a reset clears the saves, the baseline and the manual unlocks in one go', 
   assert.equal(sidecar[manualUnlock.gameKey('480', 'Goldberg')], undefined);
 });
 
+test("a reset clears the game's own file and says RecompLauncher's copy stays", (t) => {
+  const profile = tempProfile();
+  t.after(() => fs.rmSync(profile, { recursive: true, force: true }));
+  const game = { ...goldbergGame(profile), launcherHeld: ['ACH_WIN'] };
+
+  const plan = achievementReset.plan(game);
+  assert.equal(plan.supported, true);
+  assert.equal(plan.files.length, 2);
+  assert.deepEqual(plan.blocked.map((entry) => [entry.source, entry.reason]), [['RecompLauncher', targets.REASON.READ_ONLY]]);
+
+  const onlyCopy = achievementReset.plan({ ...game, dataPaths: [] });
+  assert.equal(onlyCopy.supported, false, 'nothing of its own is left to clear');
+});
+
 test('a restore that cannot put one file back leaves the saves as they were before it', (t) => {
   const profile = tempProfile();
   t.after(() => fs.rmSync(profile, { recursive: true, force: true }));

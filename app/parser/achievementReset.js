@@ -26,6 +26,8 @@ const { appHosts } = require(path.join(__dirname, '..', 'util', 'appHosts.js'));
 // The bounds stop a mis-resolved path (a whole library root) from walking a disk.
 const MAX_DEPTH = 4;
 const MAX_FILES = 500;
+// Named to the user when its copy of the unlocks stays (recompAchievements.js, not loaded for one name).
+const LAUNCHER_SOURCE = 'RecompLauncher';
 
 let userDataPath = null;
 
@@ -220,6 +222,9 @@ function plan(record, options = {}) {
   if (resettable.length === 0 && blocked.length === 0 && targets.isOfficialPlatformSource(game && game.source)) {
     blocked.push({ source: String(game.source), path: '', reason: targets.heldElsewhereReason(game.source) });
   }
+
+  // RecompLauncher's own copy (achievements.js addLauncherUnlocks) is never edited: it comes back at the next read.
+  if (game && Array.isArray(game.launcherHeld) && game.launcherHeld.length > 0) blocked.push({ source: LAUNCHER_SOURCE, path: '', reason: targets.REASON.READ_ONLY });
 
   const readerFiles = [];
   for (const extra of extras.extraSaveFiles(game || {})) {
@@ -550,6 +555,7 @@ function restore(appid, backupId, { registry, atomic = true } = {}) {
 }
 
 module.exports = {
+  LAUNCHER_SOURCE,
   withLateSaves,
   setUserDataPath,
   plan,

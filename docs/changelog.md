@@ -181,6 +181,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **RecompLauncher games wear its logo**: every game it installed, whatever console it came from, with or
   without achievements. They also have their own row in Collections > Platform, and you can pick
   RecompLauncher yourself with right-click > Platform.
+- **Unlocks RecompLauncher holds count too.** A game AW Next reads from its own files also gets the unlocks
+  RecompLauncher kept for it, so moving or losing the game's file no longer loses them. Resetting such a game
+  says that RecompLauncher's copy stays: reset it there as well.
 - **A game without achievements says so quietly.** Its page shows "No achievements" in place of a large blue
   button that opened an empty list, Game Health no longer calls it ready, and its icon is easier to see. With
   the game page turned off, the empty search, filters and "0 / 0" are gone too.

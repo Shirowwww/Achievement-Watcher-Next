@@ -167,6 +167,63 @@ test('a recomp an Xbox 360 reader already reads from its own files is not listed
   assert.equal(recomp.withoutNativeDuplicates(recomp.scan(launcher.where), []).length, 2);
 });
 
+test("the launcher's copy is noted on the one game its install holds, and on none when several share it", (t) => {
+  const launcher = makeLauncher(tempDir(t));
+  const root = launcher.install('rexhopper', 'Hopper');
+  launcher.list('rexhopper', { format: 1, game: 'rexhopper', source: 'native', console: 'x360' });
+  launcher.store.native.rexhopper = [{ id: 7, title: 'Last Jump', description: '', gamerscore: 30 }];
+  launcher.saveStore();
+  const records = recomp.scan(launcher.where);
+  const native = (appid, gameDir) => ({ appid, source: 'Xbox 360 Recomp', data: { type: 'x360recomp', gameDir } });
+  const other = { appid: '480', source: 'Goldberg', data: { type: 'file', path: root } };
+
+  const [linked, untouched] = recomp.withLauncherCopies([native('x360-1', root), other], records);
+  assert.deepEqual(linked.data.launcherCopy, { dataDir: launcher.dataDir, game: 'rexhopper' });
+  assert.equal(untouched, other);
+
+  const shared = recomp.withLauncherCopies([native('x360-1', root), native('x360-2', path.join(root, 'two'))], records);
+  assert.ok(shared.every((record) => !record.data.launcherCopy));
+  assert.ok(!recomp.withLauncherCopies([native('x360-3', path.join(root, '..', 'elsewhere'))], records)[0].data.launcherCopy);
+});
+
+test("the launcher's unlocks are named as the game's own list names them, or left out", (t) => {
+  const launcher = makeLauncher(tempDir(t));
+  const copy = (game) => ({ dataDir: launcher.dataDir, game });
+  const names = (game, list, options) => recomp.copiedUnlocks(copy(game), list, options).map(({ name }) => name);
+  const add = (game, ...ids) => ids.forEach((id) => launcher.store.unlocks.push(unlock(game, id, 1764000000 + id)));
+
+  // A port that names its events: the title may differ, the event is what its own file holds.
+  launcher.list('port', memoryList('port', 'switch', [
+    { id: 1, title: 'Out of the shrine', event: 'leave_shrine' },
+    { id: 2, title: 'Champion', event: 'gone_since' },
+    { id: 3, title: 'Twice', event: '' },
+    { id: 4, title: 'Unknown' },
+  ]));
+  add('port', 1, 2, 3, 4);
+  const port = [
+    { name: 'leave_shrine', displayName: 'Leave the shrine' },
+    { name: 'champion', displayName: 'Champion!' },
+    { name: 'a', displayName: 'Twice' },
+    { name: 'b', displayName: 'Twice' },
+    { name: '4', displayName: 'Something else' },
+  ];
+
+  // A console's own list: its ids, or `native` when the launcher's list numbers them otherwise.
+  launcher.store.native.console = [{ id: 7, title: 'Last Jump' }];
+  add('console', 7, 100001);
+  launcher.list('renumbered', { format: 1, game: 'renumbered', source: 'native', console: 'ps3', achievements: [{ id: 50, native: 7, title: 'Last Jump' }, { id: 100001, title: 'Made up' }] });
+  add('renumbered', 50, 100001);
+  launcher.list('website', memoryList('website', 'x360', [{ id: 7, title: 'Not that one' }]));
+  add('website', 7);
+  launcher.saveStore();
+
+  assert.deepEqual(names('port', port, { consoleIds: false }), ['leave_shrine', 'champion']);
+  const list = [{ name: 7, displayName: 'Dernier saut' }, { name: 100001, displayName: 'Autre' }];
+  assert.deepEqual(names('console', list), ['7']);
+  assert.deepEqual(names('renumbered', list), ['7']);
+  assert.deepEqual(names('website', list), [], "a website list's own numbers are not the console's");
+});
+
 test('only store.json and its temporary copy count as a change', () => {
   assert.ok(recomp.isStoreName('store.json'));
   assert.ok(recomp.isStoreName(path.join('x', 'store.json.tmp')));
