@@ -213,3 +213,41 @@ test('another preset or closing the editor goes back to editing every state', (t
       assert.equal(await onlyThisTier(tab), false, name);
     }
   }));
+
+test('a click on one element of a group picks it alone, so the arrows move nothing else', (t) =>
+  inContext(t, async (context) => {
+    const { tab, click, items, selectAll } = await openEditor(context, [words('First', 20, 20), shape(200, 60), shape(320, 60)]);
+    await selectAll();
+    await click('i:0');
+    await tab.keyboard.press('ArrowUp');
+    assert.deepEqual((await items()).map((item) => item.y), [19, 60, 60]);
+  }));
+
+test('a group is still dragged as one', (t) =>
+  inContext(t, async (context) => {
+    const { tab, centre, items, selectAll } = await openEditor(context, [shape(20, 20), shape(200, 60)]);
+    await selectAll();
+    const [x, y] = await centre('i:0');
+    await tab.mouse.move(x, y);
+    await tab.mouse.down();
+    await tab.mouse.move(x + 20, y + 20, { steps: 4 });
+    await tab.mouse.up();
+    const [first, second] = await items();
+    assert.ok(first.x > 20 && second.x > 200, 'both moved');
+  }));
+
+test('the arrows move the element clicked, whatever control was used before', (t) =>
+  inContext(t, async (context) => {
+    const { tab, click, items } = await openEditor(context, [shape(20, 20)]);
+    for (const control of ['.pd-controls input[type="range"]', '.pd-controls select', '#pd-width']) {
+      await tab.$eval(control, (node) => node.focus());
+      const [{ y }] = await items();
+      await click('i:0');
+      await tab.keyboard.press('ArrowUp');
+      assert.equal((await items())[0].y, y - 1, control);
+    }
+    await tab.$eval('#pd-cv-props input[type="checkbox"]', (node) => node.focus());
+    const [{ y }] = await items();
+    await tab.keyboard.press('ArrowUp');
+    assert.equal((await items())[0].y, y - 1, 'a switch has no use for the arrows');
+  }));

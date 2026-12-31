@@ -187,3 +187,22 @@ test("a card that states its time after its first frame still stays the chosen t
   const { closed } = await playUntilOnTime(play, 2000);
   assert.ok(closed > 1700 && closed < 2000 + LATE_MS, `closed at ${Math.round(closed)}`);
 }));
+
+test("an endless glow keeps breathing while the card is held longer", { timeout: 60000 }, (t) => inContext(t, async (context) => {
+  const page = await context.newPage();
+  await page.setContent(
+    '<meta name="duration" content="1000"><style>@keyframes glow{50%{outline-offset:9px}}@keyframes card{to{top:1px}}.on{animation:card 1s forwards,glow 400ms infinite}</style><body></body>',
+  );
+  await page.evaluate(holdScript(5000));
+  const states = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        document.body.className = "on";
+        const [card, glow] = document.body.getAnimations();
+        // Asked until the hold has begun: a busy machine reaches it late.
+        const look = () => (card.playState === "paused" ? resolve([card.playState, glow.playState]) : requestAnimationFrame(look));
+        look();
+      }),
+  );
+  assert.deepEqual(states, ["paused", "running"]);
+}));

@@ -119,3 +119,35 @@ test('going back to the shared look forgets what the state changed', () => {
   assert.deepEqual(parts.tiers, { gold: { hidden: { meta: true } } });
   assert.equal(tiers.resetPart(parts, 'meta', 'gold').tiers, undefined);
 });
+
+test('an element only some states draw is remembered where they draw it, for its faint copy in the others', () => {
+  const placed = { x: 300, y: 12, w: 24, h: 24 };
+  const layout = schema.normalizeCanvas({ items: [] });
+  const added = edit(layout, 'gold', true, (view) => view.items.push(schema.normalizeCanvasItem(star)));
+  const moved = edit(added, 'gold', true, (view) => Object.assign(view.items[0], placed));
+  for (const state of schema.CANVAS_STATES) {
+    const { x, y, w, h, off } = schema.canvasItemIn(moved.items[0], state);
+    assert.deepEqual({ x, y, w, h }, placed, state);
+    assert.equal(Boolean(off), state !== 'gold', state);
+  }
+  assert.deepEqual(schema.normalizeCanvas(moved), moved, 'read again, it stays the same');
+});
+
+test('an older layout is read that way too, and no state is drawn any differently', () => {
+  const item = { ...star, off: true, tiers: { silver: { w: 10 }, gold: { off: null, x: 200, w: 20 }, platinum: { off: null, x: 90 } } };
+  const read = schema.normalizeCanvas({ items: [item] }).items[0];
+  const place = (state) => {
+    const { x, w, off } = schema.canvasItemIn(read, state);
+    return [x, w, Boolean(off)];
+  };
+  assert.deepEqual(place('gold'), [200, 20, false]);
+  assert.deepEqual(place('platinum'), [90, 40, false]);
+  assert.deepEqual(place('bronze'), [200, 20, true]);
+  assert.deepEqual(place('silver'), [200, 10, true], 'what a state set itself is kept');
+});
+
+test('hiding an element in one state alone does not make it forget its place there', () => {
+  const layout = schema.normalizeCanvas({ items: [{ ...star, tiers: { gold: { x: 200 } } }] });
+  const hidden = edit(layout, 'normal', true, (view) => (view.items[0].off = true));
+  assert.equal(schema.canvasItemIn(hidden.items[0], 'normal').x, 0);
+});

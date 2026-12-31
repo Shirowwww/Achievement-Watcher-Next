@@ -684,16 +684,37 @@ function normalizeItemTiers(item, source) {
   const raw = source.tiers && typeof source.tiers === 'object' && !Array.isArray(source.tiers) ? source.tiers : {};
   const legacy = Array.isArray(source.states) ? CANVAS_STATES.filter((state) => source.states.includes(state)) : [];
   const limited = legacy.length && legacy.length < CANVAS_STATES.length;
-  const tiers = {};
+  const owns = {};
   for (const state of CANVAS_STATES) {
     const own = raw[state] && typeof raw[state] === 'object' && !Array.isArray(raw[state]) ? { ...raw[state] } : {};
     if (limited && !legacy.includes(state) && !Object.hasOwn(own, 'off')) own.off = true;
-    if (!Object.keys(own).length) continue;
-    const drawn = normalizeCanvasItem(overlay(item, own, CANVAS_TIER_FIXED));
+    if (Object.keys(own).length) owns[state] = own;
+  }
+  if (item.off) takeDrawnLook(item, owns);
+  const tiers = {};
+  for (const [state, own] of Object.entries(owns)) {
+    const drawn = drawnWith(item, own);
     const diff = drawn ? tierDiff(item, drawn) : {};
     if (Object.keys(diff).length) tiers[state] = diff;
   }
   return Object.keys(tiers).length ? tiers : null;
+}
+
+const drawnWith = (item, own) => normalizeCanvasItem(overlay(item, own, CANVAS_TIER_FIXED));
+
+/*
+  Off unless a state switches it on, and changed by every state that does, the item's own look is
+  drawn nowhere. It takes the first one that is, so the editor's faint copy sits where a popup draws it.
+*/
+function takeDrawnLook(item, owns) {
+  const looks = Object.entries(owns)
+    .map(([state, own]) => [state, drawnWith(item, own)])
+    .filter(([, look]) => look && !look.off);
+  if (!looks.length || looks.some(([, look]) => Object.keys(tierDiff(item, look)).every((key) => key === 'off'))) return;
+  const shared = { ...looks[0][1], off: true };
+  for (const [state, look] of looks) owns[state] = tierDiff(shared, look);
+  for (const key of Object.keys(item)) if (!(key in shared)) delete item[key];
+  Object.assign(item, shared);
 }
 
 // The item as one state draws it, with no tiers left on it.

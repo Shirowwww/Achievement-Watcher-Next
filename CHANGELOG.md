@@ -41,6 +41,12 @@ renamed in 3.9.0 and the history is kept under one file.
   It now says "Achievement 2", as the library does.
 - **Updates no longer start PowerShell.** The small check that reopens AW Next when an update fails ran as a
   hidden PowerShell script, which Bitdefender blocks with a warning. It is now a plain command file.
+- **Preset editor: the arrow keys move what you clicked, and only that.** They could go to a slider or a field
+  used just before, and clicking one element of a group kept the whole group picked.
+- **Preset editor: another tier's elements stay in place.** An element made for one tier showed up bigger and
+  somewhere else, faintly, while you edited the other tiers.
+- **A preset's glow no longer freezes.** With a notification duration set in Settings, a pulsing or breathing
+  glow stopped for a few seconds in the middle of the notification.
 
 ## 3.13.3 - 2026-12-31
 

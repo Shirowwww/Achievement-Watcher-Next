@@ -78,6 +78,8 @@ const CROP_ZOOM_STEP = 1.08;
 const ROTATOR_ROOM_PX = 26;
 const PART_NAME_ROOM_PX = 22;
 const NUDGE_BIG = 10;
+// Inputs with no use for the arrows or Delete, which then still act on the element picked.
+const KEYLESS_INPUTS = new Set(['checkbox', 'color', 'file']);
 const PART_SCALE = [0.2, 4];
 const TEXT_SIZE = [6, 96];
 const LINE_ICONS = { text: 'fa-font', image: 'fa-image', shape: 'fa-shapes', icon: 'fa-trophy', part: 'fa-th-large' };
@@ -961,11 +963,19 @@ function createCanvasEditor(options) {
     follow(event);
   }
 
+  // A press on the card leaves the focus where it was: a slider or a field used before would go on
+  // taking the arrows, and the panel would stay on the element whose field is being typed in.
+  function leaveControl() {
+    const focused = document.activeElement;
+    if (focused && root.contains(focused)) focused.blur();
+  }
+
   // The group moves as one and does not snap: each member would pull towards a different line.
-  function startGroupDrag(event) {
+  // Pressed and let go without moving, it picks the one element under the press.
+  function startGroupDrag(event, id) {
     const boxes = movable();
-    if (!boxes.length) return;
-    drag = { kind: 'group', boxes: boxes.map((box) => ({ ...box })), start: toCanvas(current.g, event), moved: false };
+    if (!boxes.length) return select(id);
+    drag = { kind: 'group', id, boxes: boxes.map((box) => ({ ...box })), start: toCanvas(current.g, event), moved: false };
     follow(event);
   }
 
@@ -973,8 +983,7 @@ function createCanvasEditor(options) {
   // `clickId` (the card, or nothing). With Shift or Ctrl held, both add to what is picked already.
   function startMarquee(event, clickId) {
     if (!current) return;
-    // A field being typed in settles first, as a click anywhere else would settle it.
-    if (props.contains(document.activeElement)) document.activeElement.blur();
+    leaveControl();
     const add = addsToGroup(event);
     const start = toCanvas(current.g, event);
     drag = { kind: 'marquee', clickId, add, base: add ? selection() : [], start, end: start, moved: false };
@@ -987,7 +996,7 @@ function createCanvasEditor(options) {
     if (addsToGroup(event) || !options.moveCardPart) return false;
     const part = cardPart(current.g, framePoint(current.g, event));
     if (!part || !options.cardPartMovable(part.id)) return false;
-    if (props.contains(document.activeElement)) document.activeElement.blur();
+    leaveControl();
     drag = { kind: 'cardPart', part, start: toCanvas(current.g, event), moved: false };
     follow(event);
     return true;
@@ -1127,6 +1136,7 @@ function createCanvasEditor(options) {
     if (done && done.kind === 'marquee') return endMarquee(done);
     if (done && done.kind === 'cardPart') return endCardPart(done);
     if (done && done.moved) commit();
+    else if (done && done.kind === 'group') return select(done.id);
     else if (done && done.under && done.under !== selected) return select(done.under);
     render();
   }
@@ -1140,8 +1150,7 @@ function createCanvasEditor(options) {
 
   overlay.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || !current) return;
-    // The panel stays on the element whose field is being typed in, whatever is picked meanwhile.
-    if (props.contains(document.activeElement)) document.activeElement.blur();
+    leaveControl();
     // Picking repaints the overlay, so the stage below could no longer tell this was a pick and
     // would clear it again.
     if (event.target.closest('[data-id], [data-h], .pd-cv-rot')) event.stopPropagation();
@@ -1153,7 +1162,7 @@ function createCanvasEditor(options) {
     if (!node) return;
     const id = node.dataset.id;
     if (id === CARD_ID) return void (startCardPart(event) || startMarquee(event, CARD_ID));
-    if (grouped() && picks.includes(id) && !addsToGroup(event)) return startGroupDrag(event);
+    if (grouped() && picks.includes(id) && !addsToGroup(event)) return startGroupDrag(event, id);
     // A press on the picked frame still drags the pick; a click that never moves picks what is on
     // top under the pointer, as an image editor does.
     const under = node.classList.contains('pd-cv-sel') ? boxUnder(event) : null;
@@ -2629,7 +2638,7 @@ function createCanvasEditor(options) {
     const focused = document.activeElement;
     // An open colour picker spends its own keys, Escape included: it closes the picker alone.
     if (focused && focused.closest && focused.closest('.aw-color-popover')) return;
-    if (focused && /^(?:input|textarea|select)$/i.test(focused.tagName)) {
+    if (focused && /^(?:input|textarea|select)$/i.test(focused.tagName) && !KEYLESS_INPUTS.has(focused.type)) {
       // Escape leaves the field; passed on, it would close Settings under the editor.
       if (event.key !== 'Escape' || !full) return;
       focused.blur();

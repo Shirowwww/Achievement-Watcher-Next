@@ -4,7 +4,7 @@
   The user's notification duration, as the popup's whole time on screen. A longer one freezes the
   animations and the preset's own timers a moment in, a shorter one plays them faster, so the exit is
   always seen and ends on time. A scrolling line (class `marquee`) is left running, or a long
-  description would stop halfway.
+  description would stop halfway, and so is an endless animation: a glow keeps its own pace.
 */
 
 // The latest moment the popup is frozen; its entrance is over by then.
@@ -31,6 +31,7 @@ function holdScript(durationMs) {
   function moving(){
     return document.getAnimations().filter(function(a){
       var el=a.effect&&a.effect.target;
+      if(a.effect&&a.effect.getComputedTiming().iterations===Infinity)return false;
       return a.playState!=='finished'&&!(el&&el.classList&&el.classList.contains('marquee'));
     });
   }
