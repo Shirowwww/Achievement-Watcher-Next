@@ -441,9 +441,13 @@
           "name": "Omistusmerkki",
           "description": "Näyttää pienen tietokuvakkeen peleissä, jotka omistetaan kaupan tai tilin kautta."
         },
+        "showMuted": {
+          "name": "Ilmoitukset pois -kuvake",
+          "description": "Näyttää yliviivatun kellon peleissä, joiden ilmoitukset olet poistanut käytöstä."
+        },
         "coverIcons": {
           "name": "Kuvakkeet kuvituksen päällä",
-          "description": "Siirtää alustan kuvakkeen, pelin kunnon pisteen ja omistusmerkin kuvituksen päälle sen oikeaan alakulmaan. Luettelo- ja Tiedot-näkymät pitävät ne rivillä.",
+          "description": "Siirtää alustan kuvakkeen, pelin kunnon pisteen, omistusmerkin ja Ilmoitukset pois -kuvakkeen kuvituksen päälle sen oikeaan alakulmaan. Luettelo- ja Tiedot-näkymät pitävät ne rivillä.",
           "always": "Aina",
           "hover": "Vain hiiren alla"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Järjestä vetämällä",
     "collection-hidden": "Piilotetut",
     "collection-attention": "Vaatii huomiota",
+    "collection-muted": "Ilmoitukset pois käytöstä",
     "attention-repair-hint": "Voit korjata nämä pelit kerralla Asetuksissa",
     "game-hide": "Piilota näkymästä",
     "game-unhide": "Näytä uudelleen",

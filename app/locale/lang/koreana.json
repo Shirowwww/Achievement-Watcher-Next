@@ -441,9 +441,13 @@
           "name": "소유 표시",
           "description": "상점이나 계정을 통해 보유한 게임에 작은 정보 아이콘을 표시합니다."
         },
+        "showMuted": {
+          "name": "알림 꺼짐 아이콘",
+          "description": "알림을 끈 게임에 줄이 그어진 종 아이콘을 표시합니다."
+        },
         "coverIcons": {
           "name": "아트워크 위 아이콘",
-          "description": "플랫폼 아이콘, 게임 상태 점, 소유 표시를 아트워크의 오른쪽 아래 모서리로 옮깁니다. 목록 보기와 상세 정보 보기에서는 행에 그대로 둡니다.",
+          "description": "플랫폼 아이콘, 게임 상태 점, 소유 표시, 알림 꺼짐 아이콘을 아트워크의 오른쪽 아래 모서리로 옮깁니다. 목록 보기와 상세 정보 보기에서는 행에 그대로 둡니다.",
           "always": "항상",
           "hover": "마우스를 올릴 때만"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "끌어서 순서 바꾸기",
     "collection-hidden": "숨김",
     "collection-attention": "확인 필요",
+    "collection-muted": "알림 꺼짐",
     "attention-repair-hint": "설정에서 이 게임들을 한 번에 복구할 수 있습니다",
     "game-hide": "화면에서 숨기기",
     "game-unhide": "다시 표시",

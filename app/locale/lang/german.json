@@ -441,9 +441,13 @@
           "name": "Besitz-Markierung",
           "description": "Zeigt das kleine Info-Symbol bei Spielen, die über einen Shop oder ein Konto besessen werden."
         },
+        "showMuted": {
+          "name": "Symbol für ausgeschaltete Benachrichtigungen",
+          "description": "Zeigt eine durchgestrichene Glocke bei Spielen, deren Benachrichtigungen du ausgeschaltet hast."
+        },
         "coverIcons": {
           "name": "Symbole auf der Grafik",
-          "description": "Verschiebt das Plattformsymbol, den Spielzustandspunkt und die Besitz-Markierung auf die Grafik, in deren rechte untere Ecke. Die Ansichten Liste und Details behalten sie in der Zeile.",
+          "description": "Verschiebt das Plattformsymbol, den Spielzustandspunkt, die Besitz-Markierung und das Symbol für ausgeschaltete Benachrichtigungen auf die Grafik, in deren rechte untere Ecke. Die Ansichten Liste und Details behalten sie in der Zeile.",
           "always": "Immer",
           "hover": "Nur beim Überfahren"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Zum Umsortieren ziehen",
     "collection-hidden": "Ausgeblendet",
     "collection-attention": "Zu prüfen",
+    "collection-muted": "Benachrichtigungen aus",
     "attention-repair-hint": "Diese Spiele lassen sich in den Einstellungen auf einmal reparieren",
     "game-hide": "Aus der Ansicht ausblenden",
     "game-unhide": "Wieder anzeigen",

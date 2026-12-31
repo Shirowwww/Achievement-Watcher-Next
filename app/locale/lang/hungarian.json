@@ -441,9 +441,13 @@
           "name": "Tulajdonjel",
           "description": "Megjeleníti a kis infóikont az áruházon vagy fiókon keresztül birtokolt játékoknál."
         },
+        "showMuted": {
+          "name": "Kikapcsolt értesítések ikonja",
+          "description": "Áthúzott harangot mutat azokon a játékokon, amelyek értesítéseit kikapcsoltad."
+        },
         "coverIcons": {
           "name": "Ikonok a grafikán",
-          "description": "A platformikont, a játék állapotának pontját és a tulajdonjelet a grafikára helyezi, annak jobb alsó sarkába. A Lista és a Részletek nézet a sorban hagyja őket.",
+          "description": "A platformikont, a játék állapotának pontját, a tulajdonjelet és a kikapcsolt értesítések ikonját a grafikára helyezi, annak jobb alsó sarkába. A Lista és a Részletek nézet a sorban hagyja őket.",
           "always": "Mindig",
           "hover": "Csak rámutatáskor"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Húzd az átrendezéshez",
     "collection-hidden": "Rejtett",
     "collection-attention": "Ellenőrzendő",
+    "collection-muted": "Értesítések kikapcsolva",
     "attention-repair-hint": "Ezeket a játékokat egyszerre is megjavíthatod a Beállításokban",
     "game-hide": "Elrejtés a nézetből",
     "game-unhide": "Megjelenítés újra",

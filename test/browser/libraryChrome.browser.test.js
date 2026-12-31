@@ -31,6 +31,7 @@ const harness = `<!doctype html><html><head><meta charset="utf-8"><style>${css}<
       <div class="info-head">
         <div class="title">Example game</div>
         <div class="game-meta">
+          <span class="muted-badge">m</span>
           <span class="health-badge ready"></span>
           <span class="ownership-badge purchased">i</span>
           <img class="source-icon" alt="Steam">
@@ -127,6 +128,7 @@ function readAfterSettling(page, { mode, scale, gap, hidden, width = 1, height =
           source: shown('.source-icon'),
           health: shown('.health-badge'),
           ownership: shown('.ownership-badge'),
+          muted: shown('.muted-badge'),
           trophy: shown('.achievement-button'),
         });
 
@@ -230,6 +232,7 @@ test('each Show/Hide setting hides its own element and leaves the others alone',
     libraryShowSource: 'source',
     libraryShowHealth: 'health',
     libraryShowOwnership: 'ownership',
+    libraryShowMuted: 'muted',
     libraryShowAchievementButton: 'trophy',
   };
 
@@ -432,8 +435,9 @@ test('the hover choice shows the icons on the hovered tile only, and a tile with
   assert.equal((await coverIcons(page, 'portrait', 'hover')).shown, true, 'under the mouse');
   assert.equal((await coverIcons(page, 'list', 'hover')).shown, true, 'a list row always keeps them');
 
-  const off = { libraryShowSource: false, libraryShowHealth: false, libraryShowOwnership: false };
+  const off = { libraryShowSource: false, libraryShowHealth: false, libraryShowOwnership: false, libraryShowMuted: false };
   assert.equal((await coverIcons(page, 'portrait', 'always', { off })).shown, false, 'every mark hidden leaves no empty pill');
+  assert.equal((await coverIcons(page, 'portrait', 'always', { off: { ...off, libraryShowMuted: true } })).shown, true, 'the bell alone keeps the pill');
   assert.equal((await coverIcons(page, 'portrait', 'always', { off: { ...off, libraryShowSource: true } })).shown, true);
   await page.close();
 });

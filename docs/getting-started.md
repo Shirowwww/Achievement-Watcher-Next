@@ -131,6 +131,9 @@ When some games have an orange or red health dot, the menu also offers **Needs a
 lists only those games, so you can open [Game Health](game-health.md) on each one and repair it. The
 entry goes away once every game is fixed.
 
+**Notifications off** lists the games whose notifications you turned off (right-click >
+**Game settings > Show notifications**). Their tile carries a crossed-out bell.
+
 <div align="center">
 <picture><source srcset="assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="screenshot/library-filter-menu.png" width="420" height="491" alt="The library filter menu: All games, a Favourites collection, New collection, then Progress filters (Not started, In progress, Almost done, 100%, 100% base game) and Platform filters" loading="lazy" decoding="async"></picture><br>
 <sub>The filter menu: collections, progress and platform</sub>

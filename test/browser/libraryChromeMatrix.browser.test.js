@@ -33,6 +33,7 @@ const card = (name, percent, barClass = '') => `
       <div class="info-head">
         <div class="title">${name}</div>
         <div class="game-meta">
+          <span class="muted-badge">m</span>
           <span class="health-badge ready"></span>
           <span class="ownership-badge purchased">i</span>
           <img class="source-icon" alt="Steam">
@@ -124,6 +125,7 @@ function measure(page, { mode, scale, density, off }) {
         ['libraryShowSource', '.source-icon'],
         ['libraryShowHealth', '.health-badge'],
         ['libraryShowOwnership', '.ownership-badge'],
+        ['libraryShowMuted', '.muted-badge'],
         ['libraryShowAchievementButton', '.achievement-button'],
         ['libraryShowConfigButton', '.config-button'],
         ['showPlayButton', '.play-button'],

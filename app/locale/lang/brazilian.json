@@ -441,9 +441,13 @@
           "name": "Marca de propriedade",
           "description": "Mostra o pequeno ícone de informação nos jogos que você possui por meio de uma loja ou conta."
         },
+        "showMuted": {
+          "name": "Ícone de notificações desativadas",
+          "description": "Mostra um sino riscado nos jogos cujas notificações você desativou."
+        },
         "coverIcons": {
           "name": "Ícones sobre a arte",
-          "description": "Move o ícone da plataforma, o indicador de estado do jogo e a marca de propriedade para cima da arte, no canto inferior direito. As visualizações Lista e Detalhes os mantêm na linha.",
+          "description": "Move o ícone da plataforma, o indicador de estado do jogo, a marca de propriedade e o ícone de notificações desativadas para cima da arte, no canto inferior direito. As visualizações Lista e Detalhes os mantêm na linha.",
           "always": "Sempre",
           "hover": "Só ao passar o mouse"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Arraste para reordenar",
     "collection-hidden": "Ocultos",
     "collection-attention": "Requer atenção",
+    "collection-muted": "Notificações desativadas",
     "attention-repair-hint": "Você pode reparar esses jogos de uma vez nas Configurações",
     "game-hide": "Ocultar da exibição",
     "game-unhide": "Exibir novamente",

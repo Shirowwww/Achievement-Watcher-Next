@@ -441,9 +441,13 @@
           "name": "Eigendomsmarkering",
           "description": "Toont het kleine infopictogram bij games die je bezit via een winkel of account."
         },
+        "showMuted": {
+          "name": "Pictogram voor uitgeschakelde meldingen",
+          "description": "Toont een doorgestreepte bel bij games waarvan je de meldingen hebt uitgeschakeld."
+        },
         "coverIcons": {
           "name": "Pictogrammen op de artwork",
-          "description": "Verplaatst het platformpictogram, de gamestatuspunt en de eigendomsmarkering naar de artwork, in de rechterbenedenhoek. De weergaven Lijst en Details houden ze in de rij.",
+          "description": "Verplaatst het platformpictogram, de gamestatuspunt, de eigendomsmarkering en het pictogram voor uitgeschakelde meldingen naar de artwork, in de rechterbenedenhoek. De weergaven Lijst en Details houden ze in de rij.",
           "always": "Altijd",
           "hover": "Alleen bij aanwijzen"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Sleep om te herschikken",
     "collection-hidden": "Verborgen",
     "collection-attention": "Aandacht nodig",
+    "collection-muted": "Meldingen uit",
     "attention-repair-hint": "Je kunt deze games in één keer repareren via Instellingen",
     "game-hide": "Uit de weergave verbergen",
     "game-unhide": "Weer tonen",

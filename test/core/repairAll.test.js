@@ -118,7 +118,7 @@ function openLibrary({ games, reports, excluded = [], filters = {} }) {
       if (reports[appid] instanceof Error) throw reports[appid];
       return { state: reports[appid] };
     },
-    repaintStatusBadge: (game) => context.awCollections.healthChanged(game),
+    repaintStatusBadge: (game) => context.awCollections.marksChanged(game),
     formatErr: String,
     debug: { log() {} },
     repairAllSafely: async (list) => passes.push(list.map((game) => game.appid)),

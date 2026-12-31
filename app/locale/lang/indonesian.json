@@ -441,9 +441,13 @@
           "name": "Tanda kepemilikan",
           "description": "Menampilkan ikon info kecil pada game yang dimiliki melalui toko atau akun."
         },
+        "showMuted": {
+          "name": "Ikon notifikasi nonaktif",
+          "description": "Menampilkan lonceng tercoret pada game yang notifikasinya Anda matikan."
+        },
         "coverIcons": {
           "name": "Ikon di atas gambar",
-          "description": "Memindahkan ikon platform, titik kesehatan game, dan tanda kepemilikan ke atas gambar, di sudut kanan bawahnya. Tampilan Daftar dan Detail tetap menaruhnya di baris.",
+          "description": "Memindahkan ikon platform, titik kesehatan game, tanda kepemilikan, dan ikon notifikasi nonaktif ke atas gambar, di sudut kanan bawahnya. Tampilan Daftar dan Detail tetap menaruhnya di baris.",
           "always": "Selalu",
           "hover": "Hanya saat disorot"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Seret untuk mengurutkan ulang",
     "collection-hidden": "Tersembunyi",
     "collection-attention": "Perlu perhatian",
+    "collection-muted": "Notifikasi nonaktif",
     "attention-repair-hint": "Kamu bisa memperbaiki semua game ini sekaligus di Pengaturan",
     "game-hide": "Sembunyikan dari tampilan",
     "game-unhide": "Tampilkan lagi",

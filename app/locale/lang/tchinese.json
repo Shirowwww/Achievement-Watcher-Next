@@ -441,9 +441,13 @@
           "name": "擁有標記",
           "description": "在透過商店或帳號擁有的遊戲上顯示小的資訊圖示。"
         },
+        "showMuted": {
+          "name": "通知已關閉圖示",
+          "description": "在您已關閉通知的遊戲上顯示帶斜線的鈴鐺。"
+        },
         "coverIcons": {
           "name": "美術圖上的圖示",
-          "description": "將平台圖示、遊戲健康狀態圓點和擁有標記移到美術圖的右下角。清單與詳細資料檢視仍將它們保留在列中。",
+          "description": "將平台圖示、遊戲健康狀態圓點、擁有標記和通知已關閉圖示移到美術圖的右下角。清單與詳細資料檢視仍將它們保留在列中。",
           "always": "一律顯示",
           "hover": "僅滑鼠停留時"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "拖曳以重新排序",
     "collection-hidden": "已隱藏",
     "collection-attention": "需要注意",
+    "collection-muted": "通知已關閉",
     "attention-repair-hint": "可以在「設定」中一次修復這些遊戲",
     "game-hide": "從顯示中隱藏",
     "game-unhide": "重新顯示",

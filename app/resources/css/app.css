@@ -2740,6 +2740,10 @@ body.is-resizing #game-list {
   display: none;
 }
 
+#game-list.hide-tile-muted .game-box .info .muted-badge {
+  display: none;
+}
+
 #game-list.hide-tile-achievement-button .game-box .achievement-button {
   display: none;
 }
@@ -2759,8 +2763,8 @@ body.is-resizing #game-list {
   margin-bottom: 0;
 }
 
-/* One rule for the whole grid, so its cards keep one height: any ownership mark left keeps the row. */
-#game-list.hide-tile-title.hide-tile-source.hide-tile-health:is(.hide-tile-ownership, :not(:has(.ownership-badge))):not(.view-list):not(.view-details)
+/* One rule for the whole grid, so its cards keep one height: any mark left keeps the row. */
+#game-list.hide-tile-title.hide-tile-source.hide-tile-health:is(.hide-tile-ownership, :not(:has(.ownership-badge))):is(.hide-tile-muted, :not(:has(.muted-badge))):not(.view-list):not(.view-details)
   .game-box
   .info
   .info-head {
@@ -9929,6 +9933,17 @@ body {
   font-size: 14px;
 }
 
+/* The crossed-out bell is a wide glyph: a size down, it weighs as much as the marks beside it. */
+#game-list .game-box .info .muted-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: help;
+}
+
 #game-list .game-box .info .source-icon {
   display: block;
   width: 14px;
@@ -10219,7 +10234,8 @@ body {
 /* Drawn only around a mark that shows: a tile with none has no empty pill. */
 #game-list.tile-icons-on-cover:not(.view-list, .view-details, .hide-tile-source) .game-box .info .game-meta:has(.source-icon),
 #game-list.tile-icons-on-cover:not(.view-list, .view-details, .hide-tile-health) .game-box .info .game-meta:has(.health-badge),
-#game-list.tile-icons-on-cover:not(.view-list, .view-details, .hide-tile-ownership) .game-box .info .game-meta:has(.ownership-badge) {
+#game-list.tile-icons-on-cover:not(.view-list, .view-details, .hide-tile-ownership) .game-box .info .game-meta:has(.ownership-badge),
+#game-list.tile-icons-on-cover:not(.view-list, .view-details, .hide-tile-muted) .game-box .info .game-meta:has(.muted-badge) {
   display: flex;
 }
 

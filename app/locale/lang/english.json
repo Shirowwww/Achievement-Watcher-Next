@@ -441,9 +441,13 @@
           "name": "Ownership mark",
           "description": "Show the small info icon on games owned through a store or an account."
         },
+        "showMuted": {
+          "name": "Notifications off icon",
+          "description": "Show a crossed-out bell on the games whose notifications you turned off."
+        },
         "coverIcons": {
           "name": "Icons on the artwork",
-          "description": "Move the platform icon, the game health dot and the ownership mark onto the artwork, in its bottom right corner. The List and Details views keep them in the row.",
+          "description": "Move the platform icon, the game health dot, the ownership mark and the notifications off icon onto the artwork, in its bottom right corner. The List and Details views keep them in the row.",
           "always": "Always",
           "hover": "On hover only"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Drag to reorder",
     "collection-hidden": "Hidden",
     "collection-attention": "Needs attention",
+    "collection-muted": "Notifications off",
     "attention-repair-hint": "You can repair these games in one go in Settings",
     "game-hide": "Hide from view",
     "game-unhide": "Show again",

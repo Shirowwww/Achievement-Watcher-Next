@@ -417,9 +417,13 @@
           "name": "Marque de possession",
           "description": "Affiche la petite icône d’information sur les jeux possédés via une boutique ou un compte."
         },
+        "showMuted": {
+          "name": "Icône des notifications coupées",
+          "description": "Affiche une cloche barrée sur les jeux dont tu as coupé les notifications."
+        },
         "coverIcons": {
           "name": "Icônes sur l’illustration",
-          "description": "Place l’icône de plateforme, le point d’état du jeu et la marque de possession sur l’illustration, dans son coin inférieur droit. Les vues Liste et Détails les gardent sur la ligne.",
+          "description": "Place l’icône de plateforme, le point d’état du jeu, la marque de possession et l’icône des notifications coupées sur l’illustration, dans son coin inférieur droit. Les vues Liste et Détails les gardent sur la ligne.",
           "always": "Toujours",
           "hover": "Au survol seulement"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Glisser pour réordonner",
     "collection-hidden": "Masqués",
     "collection-attention": "À vérifier",
+    "collection-muted": "Notifications coupées",
     "attention-repair-hint": "Tu peux réparer ces jeux d’un coup dans les Paramètres",
     "game-hide": "Masquer de l’affichage",
     "game-unhide": "Réafficher",

@@ -441,9 +441,13 @@
           "name": "Eiermerke",
           "description": "Viser det lille infoikonet på spill som eies via en butikk eller en konto."
         },
+        "showMuted": {
+          "name": "Ikon for avslåtte varsler",
+          "description": "Viser en overstreket bjelle på spillene du har slått av varsler for."
+        },
         "coverIcons": {
           "name": "Ikoner på grafikken",
-          "description": "Flytter plattformikonet, spilltilstandsprikken og eiermerket opp på grafikken, i nederste høyre hjørne. Visningene Liste og Detaljer beholder dem i raden.",
+          "description": "Flytter plattformikonet, spilltilstandsprikken, eiermerket og ikonet for avslåtte varsler opp på grafikken, i nederste høyre hjørne. Visningene Liste og Detaljer beholder dem i raden.",
           "always": "Alltid",
           "hover": "Kun ved pekeren over"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Dra for å endre rekkefølge",
     "collection-hidden": "Skjulte",
     "collection-attention": "Trenger oppmerksomhet",
+    "collection-muted": "Varsler av",
     "attention-repair-hint": "Du kan reparere disse spillene på én gang i Innstillinger",
     "game-hide": "Skjul fra visning",
     "game-unhide": "Vis igjen",

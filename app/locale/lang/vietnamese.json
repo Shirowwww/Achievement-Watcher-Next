@@ -441,9 +441,13 @@
           "name": "Dấu sở hữu",
           "description": "Hiển thị biểu tượng thông tin nhỏ trên các game sở hữu qua cửa hàng hoặc tài khoản."
         },
+        "showMuted": {
+          "name": "Biểu tượng tắt thông báo",
+          "description": "Hiện chuông gạch chéo trên các trò chơi mà bạn đã tắt thông báo."
+        },
         "coverIcons": {
           "name": "Biểu tượng trên hình ảnh",
-          "description": "Chuyển biểu tượng nền tảng, chấm tình trạng trò chơi và dấu sở hữu lên hình ảnh, ở góc dưới bên phải. Kiểu xem Danh sách và Chi tiết vẫn giữ chúng trong hàng.",
+          "description": "Chuyển biểu tượng nền tảng, chấm tình trạng trò chơi, dấu sở hữu và biểu tượng tắt thông báo lên hình ảnh, ở góc dưới bên phải. Kiểu xem Danh sách và Chi tiết vẫn giữ chúng trong hàng.",
           "always": "Luôn luôn",
           "hover": "Chỉ khi di chuột"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Kéo để sắp xếp lại",
     "collection-hidden": "Đã ẩn",
     "collection-attention": "Cần xem lại",
+    "collection-muted": "Đã tắt thông báo",
     "attention-repair-hint": "Bạn có thể sửa các trò chơi này cùng lúc trong Cài đặt",
     "game-hide": "Ẩn khỏi chế độ xem",
     "game-unhide": "Hiện lại",

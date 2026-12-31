@@ -441,9 +441,13 @@
           "name": "Značka vlastnictví",
           "description": "Zobrazí malou informační ikonu u her vlastněných přes obchod nebo účet."
         },
+        "showMuted": {
+          "name": "Ikona vypnutých oznámení",
+          "description": "Zobrazí přeškrtnutý zvonek u her, u kterých jste vypnuli oznámení."
+        },
         "coverIcons": {
           "name": "Ikony na grafice",
-          "description": "Přesune ikonu platformy, tečku stavu hry a značku vlastnictví na grafiku, do jejího pravého dolního rohu. Zobrazení Seznam a Podrobnosti je ponechávají v řádku.",
+          "description": "Přesune ikonu platformy, tečku stavu hry, značku vlastnictví a ikonu vypnutých oznámení na grafiku, do jejího pravého dolního rohu. Zobrazení Seznam a Podrobnosti je ponechávají v řádku.",
           "always": "Vždy",
           "hover": "Jen po najetí myší"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Přetažením změníte pořadí",
     "collection-hidden": "Skryté",
     "collection-attention": "Vyžaduje pozornost",
+    "collection-muted": "Oznámení vypnuta",
     "attention-repair-hint": "Tyto hry můžete opravit najednou v Nastavení",
     "game-hide": "Skrýt ze zobrazení",
     "game-unhide": "Zobrazit znovu",

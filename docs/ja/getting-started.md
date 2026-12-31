@@ -113,6 +113,8 @@ Linux の場合 (x64、ベータ):
 
 状態ドットがオレンジや赤のゲームがあると、メニューに **要確認** も表示されます。そのゲームだけが並ぶので、一つずつ [ゲームの状態](game-health.md) を開いて修復できます。すべて直ると、この項目は消えます。
 
+**通知オフ** には、通知をオフにしたゲーム (右クリック > **ゲーム設定 > 通知を表示**) が並びます。タイルには斜線の入ったベルが付きます。
+
 <div align="center">
 <picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="ライブラリのフィルターメニュー: すべてのゲーム、お気に入りコレクション、新しいコレクション、続いて進捗のフィルター (未開始、進行中、もう少し、100%、ベースゲーム 100%) とプラットフォームのフィルター" loading="lazy" decoding="async"></picture><br>
 <sub>フィルターメニュー: コレクション、進捗、プラットフォーム</sub>

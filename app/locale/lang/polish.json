@@ -441,9 +441,13 @@
           "name": "Znacznik własności",
           "description": "Pokazuje małą ikonę informacji przy grach posiadanych przez sklep lub konto."
         },
+        "showMuted": {
+          "name": "Ikona wyłączonych powiadomień",
+          "description": "Pokazuje przekreślony dzwonek przy grach, których powiadomienia są wyłączone."
+        },
         "coverIcons": {
           "name": "Ikony na grafice",
-          "description": "Przenosi ikonę platformy, kropkę stanu gry i znacznik własności na grafikę, w jej prawy dolny róg. Widoki Lista i Szczegóły zostawiają je w wierszu.",
+          "description": "Przenosi ikonę platformy, kropkę stanu gry, znacznik własności i ikonę wyłączonych powiadomień na grafikę, w jej prawy dolny róg. Widoki Lista i Szczegóły zostawiają je w wierszu.",
           "always": "Zawsze",
           "hover": "Tylko po najechaniu"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Przeciągnij, aby zmienić kolejność",
     "collection-hidden": "Ukryte",
     "collection-attention": "Wymaga uwagi",
+    "collection-muted": "Powiadomienia wyłączone",
     "attention-repair-hint": "Możesz naprawić te gry za jednym razem w Ustawieniach",
     "game-hide": "Ukryj w widoku",
     "game-unhide": "Pokaż ponownie",

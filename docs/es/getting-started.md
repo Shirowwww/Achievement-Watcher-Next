@@ -113,6 +113,8 @@ El botón de colecciones, junto al filtro de juegos instalados, abre un menú qu
 
 Cuando algunos juegos tienen un punto de estado naranja o rojo, el menú ofrece también **Requiere atención**. Muestra solo esos juegos, para que abras el [Estado del juego](game-health.md) de cada uno y lo repares. La entrada desaparece cuando todos los juegos están arreglados.
 
+**Notificaciones desactivadas** muestra los juegos cuyas notificaciones has desactivado (clic derecho > **Ajustes del juego > Mostrar notificaciones**). Su recuadro lleva una campana tachada.
+
 <div align="center">
 <picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="El menú de filtro de la biblioteca: Todos los juegos, una colección Favoritos, Nueva colección, y luego los filtros de progreso (Sin empezar, En curso, Casi terminado, 100 %, 100 % juego base) y los filtros de plataforma" loading="lazy" decoding="async"></picture><br>
 <sub>El menú de filtro: colecciones, progreso y plataforma</sub>

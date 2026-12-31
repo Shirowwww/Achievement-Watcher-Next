@@ -5054,6 +5054,18 @@ function gameNeedsAttention(game) {
   return status.kind === 'health' && gameHealth.isAttentionState(status.state);
 }
 
+// oxlint-disable-next-line no-unused-vars -- also read by ui/collections.js, for the Notifications off view.
+function gameIsMuted(game) {
+  return !gameNotificationPreset.notificationsEnabled(game && game.appid);
+}
+
+// The marks before the platform icon: a crossed-out bell, then the health dot or the ownership mark.
+function tileMarksHtml(game) {
+  if (!gameIsMuted(game)) return statusBadgeHtml(game);
+  const label = escapeHtml(t('collection-muted', 'Notifications off', 'Notifications coupées'));
+  return `<span class="muted-badge" title="${label}" role="img" aria-label="${label}"><i class="fas fa-bell-slash" aria-hidden="true"></i></span>${statusBadgeHtml(game)}`;
+}
+
 function statusBadgeHtml(game) {
   const status = statusBadgeFor(game);
   if (status.kind === 'none') return '';
@@ -5151,7 +5163,14 @@ function rememberGameHealthState(appid, state) {
   if (game) repaintStatusBadge(game);
 }
 
-// Redraws the status mark on the tile and, while it is open on this game, on the game screen.
+// The main process saved this game's notification choices: its tile and the Notifications off view follow.
+function refreshMutedMark(appid) {
+  gameNotificationPreset.invalidate();
+  const game = gameList.find((entry) => String(entry.appid) === String(appid));
+  if (game) repaintStatusBadge(game);
+}
+
+// Redraws the marks on the tile and, while it is open on this game, the status one on the game screen.
 function repaintStatusBadge(game) {
   const appid = String(game.appid);
   const meta = $('#game-list .game-box')
@@ -5160,9 +5179,9 @@ function repaintStatusBadge(game) {
     })
     .find('.game-meta');
   // Removed and re-added rather than replaced: a game that had no mark gains one once installed.
-  meta.children('.health-badge, .ownership-badge').remove();
-  meta.prepend(statusBadgeHtml(game));
-  window.awCollections?.healthChanged(game);
+  meta.children('.muted-badge, .health-badge, .ownership-badge').remove();
+  meta.prepend(tileMarksHtml(game));
+  window.awCollections?.marksChanged(game);
   if (String($('#achievement .wrapper > .header').attr('data-appid')) === appid) paintHeaderStatusBadge(game);
 }
 
@@ -7198,7 +7217,7 @@ var app = {
                         tileTitle !== game.name && game.name ? ` data-original-title="${escapeHtml(game.name)}"` : ''
                       }${tileSortTitle ? ` data-sort-title="${escapeHtml(tileSortTitle)}"` : ''}><span class="library-scroll-content">${escapeHtml(tileTitle)}</span></div>
                       <div class="game-meta">
-                        ${statusBadgeHtml(game)}
+                        ${tileMarksHtml(game)}
                         ${
                           sourceIcon.img
                             ? `<img class="source-icon" src="${escapeHtml(sourceIcon.img)}" data-kind="${escapeHtml(sourceIcon.kind)}" title="${escapeHtml(
@@ -8354,6 +8373,7 @@ var app = {
               async click(menuItem) {
                 const result = await ipcRenderer.invoke('game-preset:notifications', { appid: String(appid), enabled: menuItem.checked }).catch((err) => ({ ok: false, err }));
                 if (!result || !result.ok) debug.log(`[game-preset] could not turn notifications ${menuItem.checked ? 'on' : 'off'} for ${appid} => ${formatErr(result && result.err)}`);
+                else refreshMutedMark(appid);
               },
             })
           );
@@ -11840,6 +11860,7 @@ var app = {
       try {
         const result = await ipcRenderer.invoke('game-preset:set', { appid, settings });
         if (!result || !result.ok) throw new Error('preset-save-failed');
+        refreshMutedMark(appid);
         if (String(root.attr('data-appid')) === appid) {
           const saved = gameNotificationPreset.normalizeSettings(result.settings || {});
           applyGameNotificationPanelSettings(saved);

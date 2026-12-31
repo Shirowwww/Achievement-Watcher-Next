@@ -29,6 +29,8 @@ const TOGGLES = Object.freeze([
   Object.freeze({ key: 'libraryShowHealth', hiddenClass: 'hide-tile-health' }),
   // The "i" of a game the store or an account vouches for (#300), apart from the health dot.
   Object.freeze({ key: 'libraryShowOwnership', hiddenClass: 'hide-tile-ownership' }),
+  // The crossed-out bell of a game whose own notifications are off.
+  Object.freeze({ key: 'libraryShowMuted', hiddenClass: 'hide-tile-muted' }),
   Object.freeze({ key: 'libraryShowAchievementButton', hiddenClass: 'hide-tile-achievement-button' }),
   Object.freeze({ key: 'libraryShowConfigButton', hiddenClass: 'hide-tile-config-button' }),
   // Older options.ini files call this one showPlayButton, so the key keeps its historical name
@@ -36,7 +38,7 @@ const TOGGLES = Object.freeze([
   Object.freeze({ key: 'showPlayButton', hiddenClass: 'hide-play-button' }),
 ]);
 
-// Where the platform icon, the health dot and the ownership mark sit: under the artwork, or in its
+// Where the platform icon and the marks beside it sit: under the artwork, or in its
 // corner all the time or while the tile is hovered. Same place in every view that is a grid.
 const COVER_ICONS = Object.freeze({
   off: Object.freeze([]),

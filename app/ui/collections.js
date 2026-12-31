@@ -38,33 +38,44 @@
   }
 
   /*
-    The keys of the games whose health dot is orange or red, by app.js's gameNeedsAttention (read when
-    called: this file loads first). Rebuilt with the whole filter, kept up to date one game at a time
-    as tiles stream in and as health reports land, so a big library is never walked per tile.
+    The views derived from the games: a health dot orange or red, notifications off. Both verdicts are
+    app.js's, read when called: this file loads first. Rebuilt with the whole filter, kept up to date
+    one game at a time as tiles stream in and marks change, so a big library is never walked per tile.
   */
-  let attention = null;
+  const DERIVED_VIEWS = {
+    [collections.ATTENTION_ID]: (game) => typeof gameNeedsAttention === 'function' && gameNeedsAttention(game),
+    [collections.MUTED_ID]: (game) => typeof gameIsMuted === 'function' && gameIsMuted(game),
+  };
+  const isDerived = (id) => Object.hasOwn(DERIVED_VIEWS, id);
+  let derived = null;
   let settled = false;
-  const needsAttention = (game) => !!game && typeof gameNeedsAttention === 'function' && gameNeedsAttention(game);
 
-  function attentionKeys() {
-    if (!attention) attention = new Set(gameList.filter(needsAttention).map((game) => String(game.appid)));
-    return attention;
+  function derivedKeys() {
+    if (!derived) {
+      const keysOf = (holds) => new Set(gameList.filter((game) => game && holds(game)).map((game) => String(game.appid)));
+      derived = Object.fromEntries(Object.entries(DERIVED_VIEWS).map(([id, holds]) => [id, keysOf(holds)]));
+    }
+    return derived;
   }
 
-  // Returns whether the game's membership changed.
-  function noteAttention(game) {
-    if (!attention || !game) return false;
+  // The views this game just joined or left.
+  function noteGame(game) {
+    if (!derived || !game) return [];
     const key = String(game.appid);
-    const needs = needsAttention(game);
-    if (needs === attention.has(key)) return false;
-    if (needs) attention.add(key);
-    else attention.delete(key);
-    return true;
+    return Object.entries(DERIVED_VIEWS)
+      .filter(([id, holds]) => {
+        const belongs = !!holds(game);
+        if (belongs === derived[id].has(key)) return false;
+        if (belongs) derived[id].add(key);
+        else derived[id].delete(key);
+        return true;
+      })
+      .map(([id]) => id);
   }
 
-  // The stored state plus the derived Needs attention members, for the util/collections.js rules.
+  // The stored state plus the members of the derived views, for the util/collections.js rules.
   function viewState() {
-    return { ...state, attention: attentionKeys() };
+    return { ...state, ...derivedKeys() };
   }
 
   function storedId() {
@@ -80,7 +91,7 @@
     if (id === collections.HIDDEN_ID) return state.hidden.length ? id : '';
     // Until the first scan settles the view stays on, so a remembered choice never flashes the whole
     // library; then, like Hidden, it lasts while it has a game.
-    if (id === collections.ATTENTION_ID) return !settled || collections.hasAttentionGames(viewState()) ? id : '';
+    if (isDerived(id)) return !settled || collections.hasDerivedGames(viewState(), id) ? id : '';
     return collections.collectionById(state, id) ? id : '';
   }
 
@@ -94,10 +105,16 @@
     return { id: collections.ATTENTION_ID, name: t('collection-attention', 'Needs attention', 'À vérifier'), color: 'var(--warning)', icon: 'tools', image: '' };
   }
 
+  // The games whose own notifications are off, under the same bell as their tile.
+  function mutedView() {
+    return { id: collections.MUTED_ID, name: t('collection-muted', 'Notifications off', 'Notifications coupées'), color: '#a4b0be', icon: 'bell-slash', image: '' };
+  }
+
   function activeView() {
     const id = activeId();
     if (id === collections.HIDDEN_ID) return hiddenView();
     if (id === collections.ATTENTION_ID) return attentionView();
+    if (id === collections.MUTED_ID) return mutedView();
     return collections.collectionById(state, id);
   }
 
@@ -279,7 +296,7 @@
 
   // Stats and the empty state follow the visible tiles, as they do for the installed-only filter.
   function applyFilter({ animateStats = false } = {}) {
-    attention = null;
+    derived = null;
     const list = document.querySelector('#game-list ul');
     if (list) collectionFilter.applyToList(list, activeMembers(), activeExcluded());
     paintButton();
@@ -298,31 +315,33 @@
     const key = collectionFilter.tileKey(li);
     const filters = activeFilters();
     const game = tileGame || (filtering(filters) ? gameList.find((entry) => entry && String(entry.appid) === key) : null);
-    noteAttention(game);
+    noteGame(game);
     const hidden = collections.excludedKeys(state, activeId());
     const excluded = game && filtering(filters) && !keptByFilters(game, filters) ? new Set([...(hidden || []), key]) : hidden;
     collectionFilter.applyToTile(li, activeMembers(), excluded);
   }
 
   /*
-    A health report changed a game's dot. Only a change of membership costs anything, and only the
-    open Needs attention view repaints, once for a burst of reports. The menu counts on opening.
+    A game's dot or its notifications changed. Only a change of membership costs anything, and only
+    the open view it belongs to repaints, once for a burst of reports. The menu counts on opening.
   */
-  const ATTENTION_REPAINT_MS = 250;
-  let attentionRepaint = null;
-  function healthChanged(game) {
-    if (!noteAttention(game) || storedId() !== collections.ATTENTION_ID || attentionRepaint) return;
-    attentionRepaint = setTimeout(() => {
-      attentionRepaint = null;
-      repaintAttentionView();
-    }, ATTENTION_REPAINT_MS);
+  const VIEW_REPAINT_MS = 250;
+  let viewRepaint = null;
+  function marksChanged(game) {
+    if (!noteGame(game).includes(storedId()) || viewRepaint) return;
+    viewRepaint = setTimeout(() => {
+      viewRepaint = null;
+      repaintDerivedView();
+    }, VIEW_REPAINT_MS);
   }
 
-  // Once its last game is repaired the view is forgotten, so a later problem never opens the library
+  // Once its last game has left, the view is forgotten, so a later one never opens the library
   // filtered by surprise.
-  function repaintAttentionView() {
-    attention = null;
-    if (collections.hasAttentionGames(viewState())) applyFilter();
+  function repaintDerivedView() {
+    const id = storedId();
+    if (!isDerived(id)) return;
+    derived = null;
+    if (collections.hasDerivedGames(viewState(), id)) applyFilter();
     else setActive('');
   }
 
@@ -330,8 +349,8 @@
   // scan finds nothing yet: the background health reports may still find a game, and reopen it.
   function settle() {
     settled = true;
-    attention = null;
-    if (storedId() === collections.ATTENTION_ID) applyFilter();
+    derived = null;
+    if (isDerived(storedId())) applyFilter();
   }
 
   // All games too: the hidden games stay out of its stats.
@@ -587,9 +606,9 @@
         })
       );
     }
-    // Shown only while a game needs it: an empty view would be a view of nothing.
-    if (collections.hasAttentionGames(viewState())) {
-      const view = attentionView();
+    // Each shown only while it has a game: an empty view would be a view of nothing.
+    for (const view of [attentionView(), mutedView()]) {
+      if (!collections.hasDerivedGames(viewState(), view.id)) continue;
       panel.append(
         menuRow({
           label: view.name,
@@ -1101,7 +1120,7 @@
     if (collection) openForm(collection);
   }
 
-  window.awCollections = { applyToTile, scopeGames, gameMenuItem, hideMenuItem, hideMany, refresh, activeId, paintCrumb, healthChanged, settle, repairAttentionGames };
+  window.awCollections = { applyToTile, scopeGames, gameMenuItem, hideMenuItem, hideMany, refresh, activeId, paintCrumb, marksChanged, settle, repairAttentionGames };
 
   $(function () {
     reload();

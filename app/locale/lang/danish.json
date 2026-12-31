@@ -441,9 +441,13 @@
           "name": "Ejerskabsmærke",
           "description": "Viser det lille infoikon på spil, der ejes via en butik eller en konto."
         },
+        "showMuted": {
+          "name": "Ikon for slukkede notifikationer",
+          "description": "Viser en overstreget klokke på de spil, hvis notifikationer du har slået fra."
+        },
         "coverIcons": {
           "name": "Ikoner på grafikken",
-          "description": "Flytter platformikonet, spiltilstandsprikken og ejerskabsmærket op på grafikken, i nederste højre hjørne. Visningerne Liste og Detaljer beholder dem i rækken.",
+          "description": "Flytter platformikonet, spiltilstandsprikken, ejerskabsmærket og ikonet for slukkede notifikationer op på grafikken, i nederste højre hjørne. Visningerne Liste og Detaljer beholder dem i rækken.",
           "always": "Altid",
           "hover": "Kun ved mouseover"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Træk for at omarrangere",
     "collection-hidden": "Skjulte",
     "collection-attention": "Kræver opmærksomhed",
+    "collection-muted": "Notifikationer slået fra",
     "attention-repair-hint": "Du kan reparere disse spil på én gang i Indstillinger",
     "game-hide": "Skjul fra visning",
     "game-unhide": "Vis igen",

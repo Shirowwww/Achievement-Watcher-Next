@@ -441,9 +441,13 @@
           "name": "Ägarmärke",
           "description": "Visar den lilla infoikonen på spel som ägs via en butik eller ett konto."
         },
+        "showMuted": {
+          "name": "Ikon för avstängda aviseringar",
+          "description": "Visar en överstruken klocka på de spel vars aviseringar du har stängt av."
+        },
         "coverIcons": {
           "name": "Ikoner på grafiken",
-          "description": "Flyttar plattformsikonen, hälsopricken för spel och ägarmärket upp på grafiken, i dess nedre högra hörn. Vyerna Lista och Detaljer behåller dem på raden.",
+          "description": "Flyttar plattformsikonen, hälsopricken för spel, ägarmärket och ikonen för avstängda aviseringar upp på grafiken, i dess nedre högra hörn. Vyerna Lista och Detaljer behåller dem på raden.",
           "always": "Alltid",
           "hover": "Endast vid hovring"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Dra för att ändra ordning",
     "collection-hidden": "Dolda",
     "collection-attention": "Behöver åtgärdas",
+    "collection-muted": "Aviseringar av",
     "attention-repair-hint": "Du kan reparera de här spelen på en gång i Inställningar",
     "game-hide": "Dölj från vyn",
     "game-unhide": "Visa igen",

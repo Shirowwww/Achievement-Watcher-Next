@@ -242,10 +242,19 @@ test('the Needs attention view lists its derived members, never the hidden games
 
 test('the Needs attention entry exists only while a game that is not hidden needs it', () => {
   const none = { ...collections.emptyState(), attention: new Set() };
-  assert.equal(collections.hasAttentionGames(none), false);
-  assert.equal(collections.hasAttentionGames(collections.emptyState()), false);
+  assert.equal(collections.hasDerivedGames(none, collections.ATTENTION_ID), false);
+  assert.equal(collections.hasDerivedGames(collections.emptyState(), collections.ATTENTION_ID), false);
   const one = { ...none, attention: ['10'] };
-  assert.equal(collections.hasAttentionGames(one), true);
-  assert.equal(collections.hasAttentionGames(collections.hideGames(one, '10')), false);
-  assert.equal(collections.hasAttentionGames({ ...one, attention: ['10', '12'], hidden: ['10'] }), true);
+  assert.equal(collections.hasDerivedGames(one, collections.ATTENTION_ID), true);
+  assert.equal(collections.hasDerivedGames(collections.hideGames(one, '10'), collections.ATTENTION_ID), false);
+  assert.equal(collections.hasDerivedGames({ ...one, attention: ['10', '12'], hidden: ['10'] }, collections.ATTENTION_ID), true);
+});
+
+test('each derived view lists its own members', () => {
+  const games = [{ appid: 10 }, { appid: 11 }, { appid: 12 }];
+  const state = { ...collections.emptyState(), attention: new Set(['10']), muted: new Set(['11', '12']), hidden: ['12'] };
+  assert.deepEqual(collections.filterGames(games, state, collections.MUTED_ID), [{ appid: 11 }]);
+  assert.equal(collections.countGames(games, state, collections.MUTED_ID), 1);
+  assert.equal(collections.hasDerivedGames(state, collections.MUTED_ID), true);
+  assert.equal(collections.hasDerivedGames({ ...state, muted: ['12'] }, collections.MUTED_ID), false, 'only a hidden game is muted');
 });

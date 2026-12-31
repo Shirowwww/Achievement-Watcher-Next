@@ -1,9 +1,9 @@
 'use strict';
 
 /*
-  The Needs attention view in the real ui/collections.js, run in a vm with the DOM and jQuery stubbed:
-  the tiles it keeps, the menu entry that exists only while a game needs it, and the list following a
-  repair reported by Game health.
+  The Needs attention and Notifications off views in the real ui/collections.js, run in a vm with the
+  DOM and jQuery stubbed: the tiles they keep, the menu entry that exists only while a game is in
+  them, and the list following a change of a game's marks.
 */
 
 const assert = require('node:assert/strict');
@@ -31,7 +31,7 @@ function fakeJquery() {
   return (arg) => (typeof arg === 'function' ? undefined : empty);
 }
 
-function load({ games, broken }) {
+function load({ games, broken = new Set(), muted = new Set() }) {
   const tiles = games.map((game) => fakeTile(String(game.appid)));
   const list = { children: tiles };
   const storage = new Map();
@@ -39,6 +39,7 @@ function load({ games, broken }) {
   const context = {
     gameList: games,
     gameNeedsAttention: (game) => broken.has(String(game.appid)),
+    gameIsMuted: (game) => muted.has(String(game.appid)),
     updateInstalledEmptyState: () => {},
     localStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, String(value)), removeItem: (key) => storage.delete(key) },
     document: { querySelector: (selector) => (selector === '#game-list ul' ? list : null), getElementById: () => null },
@@ -89,12 +90,12 @@ test('a repaired game leaves the view, and the last one brings back All games fo
   assert.deepEqual(view.shown(), ['10', '12']);
 
   broken.delete('10');
-  view.api.healthChanged({ appid: '10' });
+  view.api.marksChanged({ appid: '10' });
   view.repaint();
   assert.deepEqual(view.shown(), ['12']);
 
   broken.delete('12');
-  view.api.healthChanged({ appid: '12' });
+  view.api.marksChanged({ appid: '12' });
   view.repaint();
   assert.deepEqual(view.shown(), ['10', '11', '12']);
   assert.equal(view.storage.has('collectionFilter'), false, 'forgotten, so a later problem never filters the library by surprise');
@@ -134,7 +135,39 @@ test('a scan that finds nothing yet keeps the remembered choice, and a later rep
   assert.equal(view.storage.get('collectionFilter'), collections.ATTENTION_ID, 'only a repair forgets the choice');
 
   broken.add('11');
-  view.api.healthChanged({ appid: '11' });
+  view.api.marksChanged({ appid: '11' });
   view.repaint();
   assert.deepEqual(view.shown(), ['11']);
+});
+
+test('the Notifications off view follows a game muted or unmuted while it is open', () => {
+  const muted = new Set(['10']);
+  const view = load({ games: library(), broken: new Set(['12']), muted });
+  view.storage.set('collectionFilter', collections.MUTED_ID);
+  view.api.settle();
+  assert.deepEqual(view.shown(), ['10'], 'a game that needs attention is not a muted one');
+
+  muted.add('11');
+  view.api.marksChanged({ appid: '11' });
+  view.repaint();
+  assert.deepEqual(view.shown(), ['10', '11']);
+
+  muted.clear();
+  view.api.marksChanged({ appid: '10' });
+  view.api.marksChanged({ appid: '11' });
+  view.repaint();
+  assert.deepEqual(view.shown(), ['10', '11', '12'], 'the last one unmuted brings back All games');
+  assert.equal(view.storage.has('collectionFilter'), false);
+});
+
+test('a change in one derived view leaves the other one as it is', () => {
+  const muted = new Set();
+  const view = load({ games: library(), broken: new Set(['11']), muted });
+  view.storage.set('collectionFilter', collections.ATTENTION_ID);
+  view.api.settle();
+  muted.add('12');
+  view.api.marksChanged({ appid: '12' });
+  view.repaint();
+  assert.deepEqual(view.shown(), ['11']);
+  assert.equal(view.api.activeId(), collections.ATTENTION_ID);
 });

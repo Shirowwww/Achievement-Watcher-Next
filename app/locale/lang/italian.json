@@ -441,9 +441,13 @@
           "name": "Indicatore di possesso",
           "description": "Mostra la piccola icona informativa sui giochi posseduti tramite uno store o un account."
         },
+        "showMuted": {
+          "name": "Icona delle notifiche disattivate",
+          "description": "Mostra una campanella barrata sui giochi di cui hai disattivato le notifiche."
+        },
         "coverIcons": {
           "name": "Icone sulla grafica",
-          "description": "Sposta l’icona della piattaforma, il puntino di stato del gioco e l’indicatore di possesso sulla grafica, nel suo angolo in basso a destra. Le viste Elenco e Dettagli li mantengono nella riga.",
+          "description": "Sposta l’icona della piattaforma, il puntino di stato del gioco, l’indicatore di possesso e l’icona delle notifiche disattivate sulla grafica, nel suo angolo in basso a destra. Le viste Elenco e Dettagli li mantengono nella riga.",
           "always": "Sempre",
           "hover": "Solo al passaggio"
         },
@@ -2369,6 +2373,7 @@
     "collection-drag": "Trascina per riordinare",
     "collection-hidden": "Nascosti",
     "collection-attention": "Da verificare",
+    "collection-muted": "Notifiche disattivate",
     "attention-repair-hint": "Puoi riparare questi giochi in una volta sola nelle Impostazioni",
     "game-hide": "Nascondi dalla vista",
     "game-unhide": "Mostra di nuovo",
