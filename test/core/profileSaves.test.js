@@ -130,6 +130,52 @@ test('saves of games without an appid are told apart by their own folder', async
   assert.equal(read(pc.pc, `${saves}/Catnip/achievements.json`), 'backup C');
 });
 
+test('a newer save behind a linked folder is kept', async (t) => {
+  const pc = machine(t, 'me');
+  const saves = 'users/me/AppData/Roaming/GSE Saves';
+  put(pc.pc, `${saves}/400/achievements.json`, 'backup');
+  const { destination } = await backup(pc);
+  const game = path.join(pc.pc, ...saves.split('/'), '400');
+  fs.rmSync(game, { recursive: true });
+  put(pc.sandbox, 'synced/achievements.json', 'played since', RECENT);
+  fs.symlinkSync(path.join(pc.sandbox, 'synced'), game, 'junction');
+  fs.symlinkSync(path.join(pc.sandbox, 'synced'), path.join(pc.sandbox, 'synced', 'loop'), 'junction');
+  assert.equal((await restoreOn(pc, destination)).savesKept, 1);
+  assert.equal(read(pc.sandbox, 'synced/achievements.json'), 'played since');
+});
+
+test('a newer save whose name no backup can hold still counts as newer', async (t) => {
+  const pc = machine(t, 'me');
+  const saves = 'users/me/AppData/Roaming/GSE Saves';
+  put(pc.pc, `${saves}/400/achievements.json`, 'backup');
+  const { destination } = await backup(pc);
+  put(pc.pc, `${saves}/400/achievements.json`, 'mine', OLD - 86400000);
+  put(pc.pc, `${saves}/400/remote/${'x'.repeat(220)}.sav`, 'played since', RECENT);
+  assert.equal((await restoreOn(pc, destination)).savesKept, 1);
+  assert.equal(read(pc.pc, `${saves}/400/achievements.json`), 'mine');
+});
+
+for (const [root, account, one, other] of [
+  ['users/me/AppData/Roaming/NemirtingasGalaxyEmu', '46988', '111', '222'],
+  ['users/me/AppData/Roaming/NemirtingasEpicEmu', 'account', 'Fennec', 'Catnip'],
+  ['ProgramData/Steam', '1234', '400', '620'],
+]) {
+  test(`games under an account folder are told apart, each kept whole (${root})`, async (t) => {
+    const pc = machine(t, 'me');
+    const saves = `${root}/${account}`;
+    put(pc.pc, `${saves}/${one}/achievements.json`, 'backup');
+    put(pc.pc, `${saves}/${one}/remote/a.sav`, 'backup');
+    put(pc.pc, `${saves}/${other}/achievements.json`, 'other');
+    const { destination } = await backup(pc);
+    put(pc.pc, `${saves}/${one}/achievements.json`, 'mine', OLD - 86400000);
+    put(pc.pc, `${saves}/${one}/remote/a.sav`, 'played since', RECENT);
+    fs.rmSync(path.join(pc.pc, ...saves.split('/'), other), { recursive: true });
+    assert.equal((await restoreOn(pc, destination)).savesKept, 1);
+    assert.equal(read(pc.pc, `${saves}/${one}/achievements.json`), 'mine');
+    assert.equal(read(pc.pc, `${saves}/${other}/achievements.json`), 'other');
+  });
+}
+
 test('without the setting no save is read, and the file still opens in older versions', async (t) => {
   const pc = machine(t, 'me');
   put(pc.pc, 'users/me/AppData/Roaming/GSE Saves/400/achievements.json', '{}');

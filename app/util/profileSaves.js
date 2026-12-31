@@ -21,25 +21,31 @@ const CLOCK_SLACK_MS = 2000;
 
 const ROWS = SAVE_ROOTS.map((row) => ({ row, prefix: `${row.env}/${row.dir.join('/')}/` })).sort((a, b) => b.prefix.length - a.prefix.length);
 
-// { key, row, rest } of a path in the archive, or null when it is not in a known emulator folder.
-function parseEntry(rel) {
-  if (!isSafeRelativePath(rel)) return null;
+// Roots laid out as <account>/<game>: the account can be a number, and the game a name.
+const ACCOUNT_ROOTS = new Set(['APPDATA/NemirtingasEpicEmu/', 'APPDATA/NemirtingasGalaxyEmu/', 'PROGRAMDATA/Steam/']);
+
+// { key, row, prefix, rest } of a path under a known emulator folder, whatever its name, or null.
+function locate(rel) {
   const [top, key, ...tail] = rel.split('/');
   if (top !== SAVES_DIR || !(key === WINDOWS_KEY || key === LINUX_KEY || PREFIX_KEY.test(key))) return null;
   const inside = tail.join('/');
   const found = ROWS.find(({ prefix }) => inside.startsWith(prefix));
-  return found ? { key, row: found.row, rest: inside.slice(found.prefix.length).split('/') } : null;
+  return found ? { key, ...found, rest: inside.slice(found.prefix.length).split('/') } : null;
 }
+
+// The same for a path of the archive, which must also be one any system can write.
+const parseEntry = (rel) => (isSafeRelativePath(rel) ? locate(rel) : null);
 
 const isSaveEntry = (rel) => parseEntry(rel) !== null;
 
-// The save a file belongs to: its appid folder, else its own folder, else itself when it sits at the root.
+// The save a file belongs to: its game or appid folder, else its own folder, else itself at the root.
 function gameOf(rel) {
-  const { rest } = parseEntry(rel);
+  const { rest, prefix } = locate(rel);
   const root = rel.slice(0, rel.length - rest.join('/').length);
   const folders = rest.slice(0, -1);
   const appid = folders.findIndex((name) => /^\d+$/.test(name));
-  const own = appid >= 0 ? folders.slice(0, appid + 1) : folders;
+  const depth = ACCOUNT_ROOTS.has(prefix) ? 2 : appid >= 0 ? appid + 1 : folders.length;
+  const own = folders.slice(0, depth);
   return `${root}${(own.length ? own : rest).join('/')}`.toLowerCase();
 }
 
@@ -103,6 +109,44 @@ function listSaves(hosts) {
     if (host.root) list.prefixes.push({ key, root: host.root, user: userOf(host) });
   }
   return list;
+}
+
+function statOrNull(file) {
+  try {
+    return fs.statSync(file);
+  } catch {
+    return null;
+  }
+}
+
+// The newest file of each game on one host. Unlike the export it follows links and takes any name:
+// a restore writes through a link, and a file no backup can hold is still the user's latest save.
+function newestHere(host, key) {
+  const newest = new Map();
+  const walk = (abs, rel, parents) => {
+    let entries = [];
+    let real = '';
+    try {
+      real = fs.realpathSync(abs);
+      if (!parents.includes(real)) entries = fs.readdirSync(abs);
+    } catch {
+      return;
+    }
+    for (const name of entries) {
+      const child = path.join(abs, name);
+      const childRel = `${rel}/${name}`;
+      const stat = statOrNull(child);
+      if (!stat) continue;
+      if (stat.isDirectory()) walk(child, childRel, [...parents, real]);
+      else if (stat.isFile()) newest.set(gameOf(childRel), Math.max(newest.get(gameOf(childRel)) || 0, stat.mtimeMs));
+    }
+  };
+  const documents = documentsOf(host);
+  for (const row of SAVE_ROOTS) {
+    const root = rowDir(row, host, documents);
+    if (root) walk(root, [SAVES_DIR, key, row.env, ...row.dir].join('/'), []);
+  }
+  return newest;
 }
 
 // The host of this machine a saved one stands for: the same prefix folder, and its user when it has several.
@@ -173,9 +217,9 @@ function placeSaves({ stagingRoot, asideRoot, saves, prefixes, hosts, log = () =
   for (const [key, ofHost] of groupBy(saves, (save) => parseEntry(save.path).key)) {
     const host = hostFor(key, hosts, prefixes);
     const documents = host ? documentsOf(host) : null;
-    const here = groupBy(host ? savesUnder(host, key).files : [], (file) => gameOf(file.rel));
+    const here = host ? newestHere(host, key) : new Map();
     for (const [game, files] of groupBy(ofHost, (save) => gameOf(save.path))) {
-      if (newestOf(here.get(game) || []) > newestOf(files) + CLOCK_SLACK_MS) {
+      if ((here.get(game) || 0) > newestOf(files) + CLOCK_SLACK_MS) {
         outcome.kept += 1;
         outcome.notPlaced += files.length;
         continue;
