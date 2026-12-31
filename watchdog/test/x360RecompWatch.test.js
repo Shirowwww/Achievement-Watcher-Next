@@ -267,6 +267,27 @@ test('an earned-ini list toasts its new unlock, and a profile that appears later
   }
 });
 
+test("an Enhanced Edition's first unlock toasts from the storage folder the game has just made", async () => {
+  const titleId = '4B4E081F';
+  const root = path.join(temp, 'NeverDead');
+  fs.mkdirSync(root, { recursive: true });
+  const file = path.join(root, 'storage', 'achievements.txt');
+  cacheTitle(titleId, [6, 7]);
+  const record = { appid: `x360-${titleId}`, data: { type: 'x360recomp', format: 'txt-dated', titleId, file, folder: 'NeverDead', pendingRoot: root } };
+  const sent = [];
+  try {
+    await watcher._internal.rediscover(ctxFor(sent), () => [record], { full: true });
+    assert.equal(watcher._internal.wakesDiscovery(path.join(temp, 'Other', 'storage', 'achievements.txt')), true);
+    const now = new Date();
+    const two = (value) => String(value).padStart(2, '0');
+    write(file, `6 ${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}:${two(now.getMinutes())}\r\n`);
+    await handleChange(record, file, ctxFor(sent));
+    assert.deepEqual(sent.map((event) => event.achievementDisplayName), ['Name 6']);
+  } finally {
+    watcher.stop();
+  }
+});
+
 test('a profile copied in later joins the baseline with its old unlocks, only a recent one toasts', async () => {
   const titleId = '4D5307FB';
   const root = path.join(temp, 'CopiedProfile');

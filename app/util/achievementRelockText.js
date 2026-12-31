@@ -486,6 +486,7 @@ function editTextBuffer(buffer, edit, { utf8 = false } = {}) {
 
 const relockTsv = (text, id) => removeLines(text, (line) => (/^(\d+)\t(\d+)\s*$/.exec(line) || [])[1] === String(id));
 const relockEarnedIni = (text, id) => removeLines(text, (line) => Number((/^\s*(\d{1,5})\s*=\s*(\d{1,12})\s*$/.exec(line) || [])[1]) === id);
+const relockDatedText = (text, id) => removeLines(text, (line) => Number((/^\s*(\d{1,5})\s+\d{4}-\d{2}-\d{2} \d{2}:\d{2}\s*$/.exec(line) || [])[1]) === id);
 
 module.exports = {
   sameName,
@@ -503,5 +504,6 @@ module.exports = {
   relockToml,
   relockTsv,
   relockEarnedIni,
+  relockDatedText,
   editTextBuffer,
 };

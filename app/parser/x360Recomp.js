@@ -9,7 +9,8 @@
     <root>\SaveData\Achievements.json          the full list with names, gamerscore and an unlocked flag
     <exe folder>\hdd\achievements.bin          XEXRecomp runtime: 16-byte records of id and unix time
 
-  Ports known by name (x360Ports.js) add ACH-DATA and Lost Odyssey's `id=unixtime` achievements.ini;
+  Ports known by name (x360Ports.js) add ACH-DATA, Lost Odyssey's `id=unixtime` achievements.ini and
+  the Enhanced Editions' `id date time` storage/achievements.txt;
   lists of one title found in several places (profiles/<name>/, a second install) are merged.
 
   <root> is the game folder, or the game's own folder under Documents (ReXGlue's default). Only the
@@ -56,6 +57,7 @@ module.exports = {
   parseJson: formats.parseJson,
   parseUnleashed: formats.parseUnleashed,
   parseEarnedIni: formats.parseEarnedIni,
+  parseDatedText: formats.parseDatedText,
   parseXexRecompBin: formats.parseXexRecompBin,
   clearJsonBuffer: formats.clearJsonBuffer,
   filetimeToUnixSeconds: formats.filetimeToUnixSeconds,

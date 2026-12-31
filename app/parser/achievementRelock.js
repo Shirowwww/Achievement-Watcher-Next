@@ -55,6 +55,7 @@ function x360Format(name) {
   if (/^[0-9a-f]{8}\.toml$/.test(name)) return 'x360-toml';
   if (name.endsWith('.tsv')) return 'x360-tsv';
   if (name === 'achievements.ini') return 'x360-earned-ini';
+  if (name === 'achievements.txt') return 'x360-dated-txt';
   if (name === 'ach-data' || name === 'sonicnextachievementdata.bin') return 'ach-data';
   if (name === 'achievements.json') return 'x360-json';
   if (name === 'achievements.bin') return 'x360-xexrecomp';
@@ -99,6 +100,7 @@ const EDITORS = {
   'x360-toml': (ctx) => eachTextId(ctx.x360Ids, text.relockToml),
   'x360-tsv': (ctx) => eachTextId(ctx.x360Ids, text.relockTsv),
   'x360-earned-ini': (ctx) => eachTextId(ctx.x360Ids, text.relockEarnedIni),
+  'x360-dated-txt': (ctx) => eachTextId(ctx.x360Ids, text.relockDatedText),
   'ach-data': (ctx) => eachId(ctx.x360Ids, binary.relockAchData),
   'x360-json': (ctx) => eachId(ctx.x360Ids, (buffer, id) => cleared(lazy('x360RecompFormats.js').clearJsonBuffer(buffer, id))),
   // XEXRecomp's records are XLLN's shape: 16 bytes opening on a u32 LE id.

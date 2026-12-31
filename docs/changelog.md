@@ -137,6 +137,9 @@ renamed in 3.9.0 and the history is kept under one file.
   Next reads by itself also show their achievements without adding a folder, and keep their playtime.
 - **Super Mario Galaxy 1 and 2 on PC.** The achievements of the SuperNova1, SuperNova2 and Nebula ports show
   with their dates and pop up while you play. In SuperNova, turn achievements on in the game's menu first.
+- **NeverDead, Eat Lead, Majin and Ninja Blade on PC (#325).** The Enhanced Edition ports of these Xbox 360
+  games show with their achievements, dates and popups. Add the game's folder in Settings > Folders, or let
+  Smart Find spot it.
 - **Your own GTA VI achievement packs.** Names, descriptions, hidden flags and pictures from a pack added
   to the SumoNoir achievements mod now show in AW Next.
 - **More GTA VI launchers.** TEQUILA, portable copies of the VODKA launchers and Larp More Better unzipped

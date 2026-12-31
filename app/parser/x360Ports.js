@@ -142,6 +142,11 @@ const PORTS = Object.freeze([
   // Its own record (user/saves/achievements.toml) sits in the game folder: the parent of program/ once installed.
   { name: 'Crash: Mind over Mutant', titleIds: ['565507FA'], exes: ['crash_mom.exe'], native: ['crash_mom'], layout: 'record' },
   { name: 'The Bourne Conspiracy', titleIds: ['565507D4'], exes: ['tbc.exe'], layout: 'documents', app: 'tbc' },
+  // OriginalSwayze's Enhanced Editions share one runtime. The launcher beside the game tells Ninja Blade from its own PC release.
+  { name: 'NeverDead', titleIds: ['4B4E081F'], exes: ['neverdead.exe'], companions: ['neverdeadlauncher.exe'], layout: 'storage-txt' },
+  { name: 'Majin and the Forsaken Kingdom', titleIds: ['4E4D0816'], exes: ['majin.exe'], companions: ['majinlauncher.exe'], layout: 'storage-txt' },
+  { name: 'Eat Lead: The Return of Matt Hazard', titleIds: ['445007EB'], exes: ['eatlead.exe'], companions: ['eatleadlauncher.exe'], layout: 'storage-txt' },
+  { name: 'Ninja Blade', titleIds: ['465307D9'], exes: ['ninjablade.exe'], native: ['ninjablade'], companions: ['ninjabladelauncher.exe', 'play.sh'], layout: 'storage-txt' },
   // TekRantGaming's collections: one folder per game (<launcher>/games/<id>), saves in Documents\<id>.
   { name: 'Sneak King', titleIds: ['4D538802'], exes: ['sneak_king.exe'], layout: 'documents' },
   { name: "Big Bumpin'", titleIds: ['4D538801'], exes: ['big_bumpin.exe'], layout: 'documents' },
@@ -580,8 +585,14 @@ function recordTarget(choice, install) {
   return { format: 'toml', file: path.join(root, 'user', 'saves', 'achievements.toml'), pendingRoot: root };
 }
 
+// The Enhanced Editions keep their saves and their unlock list in storage, beside the game.
+function storageTxtTarget(choice, install) {
+  return { format: 'txt-dated', file: path.join(install, 'storage', 'achievements.txt'), pendingRoot: install };
+}
+
 const LAYOUTS = Object.freeze({
   record: recordTarget,
+  'storage-txt': storageTxtTarget,
   profiles: profilesTarget,
   unleashed: unleashedTarget,
   renut: renutTarget,

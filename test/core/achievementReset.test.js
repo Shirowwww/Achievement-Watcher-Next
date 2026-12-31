@@ -408,6 +408,16 @@ test('a recompiled game kept in several profiles is reset in every one of them',
   assert.equal(fs.existsSync(main) || fs.existsSync(alice), false);
 });
 
+test("an Enhanced Edition's dated list is reset, never the saves in the same folder", (t) => {
+  const profile = tempProfile();
+  t.after(() => fs.rmSync(profile, { recursive: true, force: true }));
+  const list = write(path.join(profile, 'nd', 'storage', 'achievements.txt'), '6 2026-12-31 11:38\r\n');
+  const save = write(path.join(profile, 'nd', 'storage', 'content', '00000001', 'ND', 'ND.sav'), 'save');
+  achievementReset.run(achievementReset.plan({ appid: 'x360-4B4E081F', source: 'Xbox 360 Recomp', dataPaths: [{ source: 'Xbox 360 Recomp', path: list }] }));
+  assert.equal(fs.existsSync(list), false);
+  assert.equal(fs.existsSync(save), true);
+});
+
 test('a JSON list that does not parse is left alone rather than rewritten', () => {
   const x360 = require(path.join(appDir, 'parser', 'x360Recomp.js'));
   assert.throws(() => x360.clearJsonBuffer(Buffer.from('{"achievements": [')));

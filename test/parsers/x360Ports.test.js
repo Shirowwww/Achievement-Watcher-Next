@@ -393,3 +393,43 @@ test("a port's own folders are read through the scan's directory reader", (t) =>
   x360.scan(folders.library);
   assert.ok(seen.includes(profiles), 'the memoised reader sees the profiles folder');
 });
+
+const localTime = (...parts) => new Date(...parts).getTime() / 1000;
+
+test('an Enhanced Edition waits on storage/achievements.txt, then reads its dated lines in local time', (t) => {
+  const folders = setup(t);
+  const dir = install(folders, 'NeverDead Enhanced Edition', ['neverdead.exe', 'NeverDeadLauncher.exe']);
+  let [game] = only(x360.scan(folders.library), 'x360-4B4E081F');
+  assert.equal(game.data.pending, true);
+  assert.equal(game.data.exe, path.join(dir, 'neverdead.exe'));
+  assert.deepEqual(x360.getAchievements(game.data), []);
+
+  const file = write(path.join(dir, 'storage', 'achievements.txt'), '6 2026-12-31 11:38\r\n');
+  [game] = only(x360.scan(folders.library), 'x360-4B4E081F');
+  assert.equal(game.data.file, file);
+  assert.equal(game.data.pending, false);
+  assert.deepEqual(x360.getAchievements(game.data), [{ id: '6', achieved: true, earned_time: localTime(2026, 11, 31, 11, 38) }]);
+
+  write(path.join(dir, 'Game', 'default.xex'), xexOf('4B4E081F'));
+  [game] = only(x360.scan(folders.library), 'x360-4B4E081F');
+  assert.equal(game.data.xex, path.join(dir, 'Game', 'default.xex'), 'the unpacked game gives its own list');
+});
+
+test('every Enhanced Edition is known, and only with its launcher beside it', (t) => {
+  const folders = setup(t);
+  install(folders, 'Majin', ['majin.exe', 'MajinLauncher.exe']);
+  install(folders, 'Eat Lead', ['eatlead.exe', 'EatLeadLauncher.exe']);
+  install(folders, 'Ninja Blade EE', ['ninjablade.exe', 'NinjaBladeLauncher.exe']);
+  assert.deepEqual(x360.scan(folders.library).map((game) => game.appid).sort(), ['x360-445007EB', 'x360-465307D9', 'x360-4E4D0816']);
+
+  const store = path.join(path.dirname(folders.library), 'Store');
+  write(path.join(store, 'Ninja Blade', 'NinjaBlade.exe'), 'MZ');
+  assert.deepEqual(x360.scan(store), [], "Ninja Blade's own PC release is not the recompiled one");
+});
+
+test('a dated list with a torn line or a repeated id is refused whole', () => {
+  assert.throws(() => x360.parseDatedText('6 2026-12-31 11:38\r\n7 2026-12'), /entry/);
+  assert.throws(() => x360.parseDatedText('6 2026-12-31 11:38\n6 2026-12-31 11:40\n'), /repeated/);
+  assert.equal(x360.parseDatedText('6 2026-19-45 11:38\n').get(6), 0, 'a time that is not a real date is no date');
+  assert.equal(x360.parseDatedText('').size, 0);
+});

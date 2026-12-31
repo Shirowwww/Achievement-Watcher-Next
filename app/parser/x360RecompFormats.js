@@ -2,8 +2,8 @@
 
 /*
   The unlock lists the recompiled games write, read into one id -> unix seconds map per game:
-  ReXGlue's toml, the TSV profiles, the JSON list, Unleashed's ACH-DATA, Lost Odyssey's earned ini
-  and XEXRecomp's achievements.bin. A list a game keeps per profile is merged, each unlock at its earliest known time.
+  ReXGlue's toml, the TSV profiles, the JSON list, Unleashed's ACH-DATA, Lost Odyssey's earned ini,
+  the Enhanced Editions' dated text and XEXRecomp's achievements.bin. A list a game keeps per profile is merged, each unlock at its earliest known time.
 */
 
 const fs = require('fs');
@@ -119,6 +119,23 @@ function parseEarnedIni(text) {
     if (id < 1 || id > 0xffff) throw new Error('earned list has an incomplete entry');
     if (unlocked.has(id)) throw new Error(`earned list has a repeated id ${id}`);
     unlocked.set(id, plausibleUnix(Number(row[2])));
+  }
+  return unlocked;
+}
+
+/*
+  The Enhanced Editions' storage/achievements.txt: one `<id> <YYYY-MM-DD HH:MM>` line per unlock, in
+  the PC's own time zone. Strict like the earned list: a torn line or a repeated id throws.
+*/
+function parseDatedText(text) {
+  const unlocked = new Map();
+  for (const line of String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const row = /^\s*(\d{1,5})\s+(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})\s*$/.exec(line);
+    if (!row) throw new Error('dated list has an incomplete entry');
+    const id = Number(row[1]);
+    if (unlocked.has(id)) throw new Error(`dated list has a repeated id ${id}`);
+    unlocked.set(id, plausibleUnix(Date.parse(`${row[2]}T${row[3]}`) / 1000));
   }
   return unlocked;
 }
@@ -290,6 +307,8 @@ function getAchievements(data) {
     unlocked = profileUnlocks(info, (buffer) => parseToml(buffer.toString('utf8')));
   } else if (info.format === 'ini-earned') {
     unlocked = profileUnlocks(info, (buffer) => parseEarnedIni(buffer.toString('utf8')));
+  } else if (info.format === 'txt-dated') {
+    unlocked = profileUnlocks(info, (buffer) => parseDatedText(buffer.toString('utf8')));
   } else if (info.format === 'tsv') {
     unlocked = tsvUnlocks(info.dir);
   } else if (info.format === 'unleashed') {
@@ -308,6 +327,7 @@ module.exports = {
   parseToml,
   parseUnleashed,
   parseEarnedIni,
+  parseDatedText,
   parseXexRecompBin,
   parseTsv,
   decodeText,

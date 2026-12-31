@@ -209,7 +209,7 @@ test('KytyPS5: the id leaves both lists of its own set only, every other tick ke
   restoreAndCompare('PPSA00001', result, [[baseFile, Buffer.from(base)]]);
 });
 
-test('Xbox 360 ports: toml, tsv, earned list, JSON and ACH-DATA each lose the one id', () => {
+test('Xbox 360 ports: toml, tsv, earned list, dated list, JSON and ACH-DATA each lose the one id', () => {
   const toml = '[unlocked.5]\ntime = 1700000000\n\n[unlocked.6]\ntime = 1700000100\n';
   assert.deepEqual([...x360.parseToml(text.relockToml(toml, 5).text).keys()], [6]);
   const legacy = 'unlocked = [5, 6]\n';
@@ -220,6 +220,9 @@ test('Xbox 360 ports: toml, tsv, earned list, JSON and ACH-DATA each lose the on
 
   const earned = '# Achievements earned: id=unix time\r\n5=1700000000\r\n6=1700000100\r\n';
   assert.deepEqual([...x360.parseEarnedIni(text.relockEarnedIni(earned, 5).text).keys()], [6]);
+
+  const dated = '5 2026-12-31 11:38\r\n6 2026-12-31 11:52\r\n';
+  assert.equal(text.relockDatedText(dated, 5).text, '6 2026-12-31 11:52\r\n');
 
   const json = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(JSON.stringify({ achievements: [{ id: 5, unlocked: true }, { id: 6, unlocked: true }] }), 'utf16le')]);
   const cleared = x360.clearJsonBuffer(json, 5);
