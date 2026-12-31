@@ -1,83 +1,114 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
 const { test } = require('node:test');
 const path = require('node:path');
 
-const { guardScript, startInstallRelaunchGuard } = require(path.join(__dirname, '../../app/util/installRelaunchGuard.js'));
+const modulePath = path.join(__dirname, '../../app/util/installRelaunchGuard.js');
+const { guardScript, failurePageHtml, startInstallRelaunchGuard } = require(modulePath);
 
 const INSTALLER = 'C:\\Users\\x\\AppData\\Local\\achievement-watcher-updater\\pending\\Achievement Watcher Setup 3.12.9.exe';
 const EXE = "F:\\Games\\Achievement Watcher NEXT\\O'Neil\\Achievement Watcher.exe";
+const WINDOWS_ONLY = process.platform === 'win32' ? false : 'Windows-only';
 
-test('the guard waits for the installer by name, then starts AW only when no copy runs', () => {
-  const script = guardScript({ installer: INSTALLER, exe: EXE, args: ['--hidden'] });
-  assert.match(script, /\$installer = 'Achievement Watcher Setup 3\.12\.9'/);
-  assert.match(script, /\$app = 'Achievement Watcher'/);
-  assert.match(script, /while \(\(Get-Date\) -lt \$deadline -and \(Get-Process -Name \$installer\)\)/);
-  assert.match(script, /if \(Get-Process -Name \$app\) \{ Write-Guard \('AW is running, file version ' \+ \$version\); exit \}/);
-  assert.match(script, /^Start-Process -FilePath 'F:\\Games\\Achievement Watcher NEXT\\O''Neil\\Achievement Watcher\.exe' -ArgumentList @\('--hidden'\)$/m);
-  assert.ok(script.indexOf('Get-Process -Name $installer') < script.indexOf('Start-Process -FilePath'), 'nothing starts before the installer is gone');
-  assert.ok(script.indexOf('exit }') < script.indexOf('Start-Process -FilePath'), 'a running copy is never doubled');
-});
+const tempDir = (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-guard-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
+  return dir;
+};
 
-test('every step of the handover is written to the logs folder (#301)', () => {
-  const script = guardScript({ installer: INSTALLER, exe: EXE, logFile: "C:\\Users\\x\\AppData\\Roaming\\AW\\logs\\update-guard.log" });
-  assert.match(script, /^\$log = 'C:\\Users\\x\\AppData\\Roaming\\AW\\logs\\update-guard\.log'$/m);
-  for (const step of ['the installer ended', 'AW is missing from its install folder', 'AW is not running, starting file version', 'AW closed within 20 s of starting']) {
-    assert.ok(script.includes(step), `logs "${step}"`);
-  }
-  assert.match(guardScript({ installer: INSTALLER, exe: EXE }), /^\$log = ''$/m, 'no log file: Write-Guard writes nothing');
-});
-
-test('an AW that is gone or dies at once is reported to the user with the release page (#301)', () => {
-  const alert = { title: 'The update did not complete', body: "AW Next couldn't start", url: 'https://github.com/x/releases' };
-  const script = guardScript({ installer: INSTALLER, exe: EXE, alert });
-  assert.match(script, /Popup\('AW Next couldn''t start', 0, 'The update did not complete', 48\); Start-Process 'https:\/\/github\.com\/x\/releases'/);
-  assert.match(script, /if \(-not \$exists\) \{ Write-Guard 'AW is missing from its install folder'; Show-Failure; exit \}/);
-  assert.match(script, /else \{ Write-Guard 'AW closed within 20 s of starting'; Show-Failure \}/);
-  assert.match(guardScript({ installer: INSTALLER, exe: EXE }), /^function Show-Failure \{ \}$/m, 'no text: no popup');
-});
-
-test('the restarted copy never runs as plain Node, and a quote in a path cannot break out', () => {
-  const script = guardScript({ installer: "a'b.exe", exe: EXE });
-  assert.match(script, /Remove-Item Env:ELECTRON_RUN_AS_NODE/);
-  assert.match(script, /\$installer = 'a''b'/);
-  assert.doesNotMatch(script, /-ArgumentList/, 'no switches, no argument list');
-});
-
-test('the guard gets a process of its own through start, hidden, and only on Windows', () => {
+test('nothing on its command line or in its file is what antivirus engines block', (t) => {
+  const dir = tempDir(t);
   const calls = [];
   const spawnFn = (file, args, options) => {
     calls.push({ file, args, options });
     return { unref() {} };
   };
-  assert.equal(startInstallRelaunchGuard({ installer: INSTALLER, exe: EXE, spawnFn, platform: 'win32' }), true);
-  assert.equal(calls[0].file, 'cmd.exe');
-  assert.deepEqual(calls[0].args.slice(0, 6), ['/d', '/c', 'start', '""', '/min', 'powershell.exe']);
-  assert.ok(calls[0].args.includes('Hidden'));
-  assert.equal(calls[0].options.windowsHide, true);
-  assert.equal(calls[0].options.stdio, 'ignore');
-  const encoded = calls[0].args[calls[0].args.indexOf('-EncodedCommand') + 1];
-  assert.equal(Buffer.from(encoded, 'base64').toString('utf16le'), guardScript({ installer: INSTALLER, exe: EXE }), 'the script travels encoded, untouched');
-  assert.equal(startInstallRelaunchGuard({ installer: INSTALLER, exe: EXE, spawnFn, platform: 'linux' }), false);
-  assert.equal(startInstallRelaunchGuard({ installer: '', exe: EXE, spawnFn, platform: 'win32' }), false);
+  assert.equal(startInstallRelaunchGuard({ installer: INSTALLER, exe: EXE, dir, spawnFn, platform: 'win32' }), true);
+  const [{ file, args, options }] = calls;
+  const written = fs.readFileSync(path.join(dir, 'update-guard.cmd'), 'utf8');
+  assert.equal(file, 'cmd.exe');
+  assert.doesNotMatch(args.join(' ') + written, /powershell|encoded|bypass|wscript|mshta/i);
+  assert.equal(options.windowsHide, true);
+  assert.equal(options.cwd, dir, 'never the install folder, which the old uninstaller must rename');
+  assert.equal(startInstallRelaunchGuard({ installer: INSTALLER, exe: EXE, dir, spawnFn, platform: 'linux' }), false);
+  assert.equal(startInstallRelaunchGuard({ installer: '', exe: EXE, dir, spawnFn, platform: 'win32' }), false);
   assert.equal(calls.length, 1);
 });
 
-test('the guard never sits in the install folder the old uninstaller must rename', () => {
-  const calls = [];
-  const spawnFn = (file, args, options) => {
-    calls.push(options);
-    return { unref() {} };
-  };
-  startInstallRelaunchGuard({ installer: INSTALLER, exe: EXE, spawnFn, platform: 'win32' });
-  assert.ok(calls[0].cwd, 'a working directory of its own, not the one AW inherited from its shortcut');
-  assert.ok(!calls[0].cwd.toLowerCase().startsWith(path.win32.dirname(EXE).toLowerCase()));
+test('a percent sign in a folder name stays one, and every line ends the way cmd reads it', () => {
+  const script = guardScript({ installer: INSTALLER, exe: 'C:\\100% games\\AW.exe' });
+  assert.ok(script.includes('"C:\\100%% games\\AW.exe"'));
+  assert.doesNotMatch(script, /[^\r]\n/);
 });
 
-test('a guard that cannot start never stops the install', () => {
+test('an AW that cannot come back is reported on a page that links to the release (#301)', () => {
+  const page = failurePageHtml({ title: 'The update did not complete', body: 'Not <b>started</b>', url: 'https://github.com/x/releases' });
+  assert.ok(page.includes('href="https://github.com/x/releases"'));
+  assert.ok(page.includes('Not &lt;b&gt;started&lt;/b&gt;'));
+});
+
+test('a guard that cannot start never stops the install', (t) => {
   const spawnFn = () => {
     throw new Error('ENOENT');
   };
-  assert.equal(startInstallRelaunchGuard({ installer: INSTALLER, exe: EXE, spawnFn, platform: 'win32' }), false);
+  assert.equal(startInstallRelaunchGuard({ installer: INSTALLER, exe: EXE, dir: tempDir(t), spawnFn, platform: 'win32' }), false);
+  assert.equal(startInstallRelaunchGuard({ installer: INSTALLER, exe: EXE, dir: path.join(tempDir(t), 'missing'), spawnFn: () => ({ unref() {} }), platform: 'win32' }), false);
+});
+
+/*
+  The real guard, started by a process that exits at once as AW does. ping.exe under other names
+  stands for the installer and for AW: it runs for as many seconds as it is told, and shows nothing.
+*/
+const TIMING = { firstWait: 1, poll: 1, installLimit: 60, settle: 1, aliveCheck: 1 };
+const PING = path.join(process.env.SystemRoot || '', 'System32', 'PING.EXE');
+
+function runGuard(t, { installerSeconds, appSeconds, appRuns = false, appExists = true }) {
+  const dir = path.join(tempDir(t), "Zoé & l'été 100%");
+  fs.mkdirSync(dir);
+  const tag = path.basename(path.dirname(dir));
+  const installer = path.join(dir, `${tag} Setup é 1.0.exe`);
+  const exe = path.join(dir, `${tag} & co.exe`);
+  fs.copyFileSync(PING, installer);
+  if (appExists) fs.copyFileSync(PING, exe);
+  const options = { installer, exe, args: ['-n', String(appSeconds), '127.0.0.1'], dir, logsDir: dir, timing: TIMING };
+  const launch = `const { spawn } = require('child_process');
+    const start = (file, seconds) => spawn(file, ['-n', String(seconds), '127.0.0.1'], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    start(${JSON.stringify(installer)}, ${installerSeconds});
+    if (${appRuns}) start(${JSON.stringify(exe)}, ${appSeconds});
+    require(${JSON.stringify(modulePath)}).startInstallRelaunchGuard(${JSON.stringify(options)});
+    setTimeout(() => process.exit(0), 300);`;
+  spawnSync(process.execPath, ['-e', launch], { windowsHide: true });
+  return path.join(dir, 'update-guard.log');
+}
+
+async function logOf(file, last) {
+  let text = '';
+  for (let tries = 0; tries < 240; tries++) {
+    if (fs.existsSync(file)) text = fs.readFileSync(file, 'utf8');
+    if (last.test(text)) return text;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error(`the guard never got there:\n${text}`);
+}
+
+// Side by side: they spend their time waiting.
+test('the guard in a real run', { skip: WINDOWS_ONLY, timeout: 120000, concurrency: true }, async (t) => {
+  const run = (name, play) => t.test(name, play);
+  await Promise.all([
+    run('it outlives AW, waits for the installer and starts AW again', async (sub) => {
+      const text = await logOf(runGuard(sub, { installerSeconds: 5, appSeconds: 8 }), /still running/);
+      assert.match(text, /waiting for the installer .*\r?\n.*the installer ended\r?\n.*AW is not running, starting the file dated .*\d.*\r?\n.*AW is still running 1 s later/);
+    }),
+    run('a copy already running is never doubled', async (sub) => {
+      const text = await logOf(runGuard(sub, { installerSeconds: 2, appSeconds: 12, appRuns: true }), /AW is running/);
+      assert.doesNotMatch(text, /starting the file/);
+    }),
+    run('an AW that is gone from its folder is told apart', async (sub) => {
+      await logOf(runGuard(sub, { installerSeconds: 2, appSeconds: 1, appExists: false }), /AW is missing from its install folder/);
+    }),
+  ]);
 });

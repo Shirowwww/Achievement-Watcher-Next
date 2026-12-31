@@ -1,8 +1,10 @@
 'use strict';
 
+const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
+const { escapeHtml } = require('./escapeHtml.js');
 
 /*
   Windows: brings AW back when an update's installer gives up.
@@ -17,85 +19,125 @@ const { spawn } = require('child_process');
 
   Processes are matched by name, not by path: an installer running elevated hides its path from an
   unelevated reader, and a guard that misses it would start AW in the middle of the install.
+
+  A plain batch file, never PowerShell: hidden and given an encoded script, it is what antivirus
+  behaviour engines block (Bitdefender did, on a member's PC).
 */
 
-const INSTALL_TIMEOUT_S = 900;
-const SETTLE_S = 15;
-const FIRST_WAIT_S = 5;
-const ALIVE_CHECK_S = 20;
+const TIMING_S = { firstWait: 5, poll: 3, installLimit: 900, settle: 15, aliveCheck: 20 };
 const GUARD_LOG = 'update-guard.log';
+const GUARD_FILE = 'update-guard.cmd';
+const FAILURE_PAGE = 'update-failed.html';
+const CRLF = '\r\n';
 
-const psLiteral = (value) => `'${String(value).replace(/'/g, "''")}'`;
-const processName = (file) => path.win32.basename(String(file || ''), path.win32.extname(String(file || '')));
+const system32 = (tool) => `"%SystemRoot%\\System32\\${tool}"`;
+// A value inside a quoted batch argument: only a percent sign still means something there.
+const quoted = (value) => `"${String(value).replace(/"/g, '').replace(/%/g, '%%')}"`;
+const wait = (seconds) => `${system32('ping.exe')} -n ${Math.max(1, Math.round(seconds)) + 1} 127.0.0.1 >nul`;
+// Sets errorlevel 0 while a process of that name runs. `find` by its full path: Git has another one.
+const isRunning = (name) => `${system32('tasklist.exe')} /nh /fo csv /fi ${quoted(`imagename eq ${name}`)} 2>nul | ${system32('find.exe')} /i ${quoted(name)} >nul`;
 
 // Every step lands in the logs folder, so an update that leaves AW closed is no longer a blank (#301).
-function logLines(logFile) {
-  return [
-    `$log = ${psLiteral(logFile || '')}`,
-    "function Write-Guard($m) { if ($log) { Add-Content -LiteralPath $log -Value ('[' + (Get-Date).ToUniversalTime().ToString('o') + '] ' + $m) } }",
-  ];
-}
-
-// AW cannot be brought back (no exe, or it dies at once): say so and open the download page.
-function alertLines({ title, body, url }) {
-  if (!body) return ['function Show-Failure { }'];
-  const open = url ? `; Start-Process ${psLiteral(url)}` : '';
-  return [`function Show-Failure { $null = (New-Object -ComObject WScript.Shell).Popup(${psLiteral(body)}, 0, ${psLiteral(title || '')}, 48)${open} }`];
-}
+const logTo = (logFile) => (message) => (logFile ? `>>${quoted(logFile)} echo [%date% %time%] ${message}` : 'rem');
 
 /**
- * @param {{ installer: string, exe: string, args?: string[], logFile?: string, alert?: { title?: string, body?: string, url?: string } }} options
- * @returns {string} the PowerShell script the guard runs
+ * @param {{ installer: string, exe: string, args?: string[], logFile?: string, failurePage?: string, timing?: Partial<typeof TIMING_S> }} options
+ * @returns {string} the batch file the guard runs
  */
-function guardScript({ installer, exe, args = [], logFile = '', alert = {} }) {
-  const argList = args.length ? ` -ArgumentList @(${args.map(psLiteral).join(', ')})` : '';
-  const exeLiteral = psLiteral(exe);
+function guardScript({ installer, exe, args = [], logFile = '', failurePage = '', timing = {} }) {
+  const time = { ...TIMING_S, ...timing };
+  const setup = path.win32.basename(installer);
+  const app = path.win32.basename(exe);
+  const log = logTo(logFile);
+  const fail = failurePage ? `start "" ${quoted(failurePage)}` : 'rem';
   return [
-    "$ErrorActionPreference = 'SilentlyContinue'",
-    'Remove-Item Env:ELECTRON_RUN_AS_NODE',
-    ...logLines(logFile),
-    ...alertLines(alert),
-    `$installer = ${psLiteral(processName(installer))}`,
-    `$app = ${psLiteral(processName(exe))}`,
-    "Write-Guard ('waiting for the installer ' + $installer)",
-    `Start-Sleep -Seconds ${FIRST_WAIT_S}`,
-    `$deadline = (Get-Date).AddSeconds(${INSTALL_TIMEOUT_S})`,
-    'while ((Get-Date) -lt $deadline -and (Get-Process -Name $installer)) { Start-Sleep -Seconds 2 }',
-    "if (Get-Process -Name $installer) { Write-Guard 'the installer is still running after the timeout' } else { Write-Guard 'the installer ended' }",
-    `Start-Sleep -Seconds ${SETTLE_S}`,
-    `$exists = Test-Path -LiteralPath ${exeLiteral}`,
-    `$version = if ($exists) { (Get-Item -LiteralPath ${exeLiteral}).VersionInfo.ProductVersion } else { 'missing' }`,
-    "if (Get-Process -Name $app) { Write-Guard ('AW is running, file version ' + $version); exit }",
-    "if (-not $exists) { Write-Guard 'AW is missing from its install folder'; Show-Failure; exit }",
-    "Write-Guard ('AW is not running, starting file version ' + $version)",
-    `Start-Process -FilePath ${exeLiteral}${argList}`,
-    `Start-Sleep -Seconds ${ALIVE_CHECK_S}`,
-    `if (Get-Process -Name $app) { Write-Guard 'AW is still running ${ALIVE_CHECK_S} s later' } else { Write-Guard 'AW closed within ${ALIVE_CHECK_S} s of starting'; Show-Failure }`,
+    '@echo off',
+    'setlocal DisableDelayedExpansion',
+    `${system32('chcp.com')} 65001 >nul`,
+    'set "ELECTRON_RUN_AS_NODE="',
+    log(`waiting for the installer ${quoted(setup)}`),
+    // This very file runs in cmd.exe: a list without it cannot be trusted, and AW must not start mid-install.
+    isRunning('cmd.exe'),
+    'if errorlevel 1 goto blind',
+    wait(time.firstWait),
+    `set /a left=${Math.max(1, Math.ceil(time.installLimit / time.poll))}`,
+    ':installing',
+    isRunning(setup),
+    'if errorlevel 1 goto ended',
+    'set /a left-=1',
+    'if %left% leq 0 goto late',
+    wait(time.poll),
+    'goto installing',
+    ':late',
+    log('the installer is still running after the timeout'),
+    'goto settle',
+    ':ended',
+    log('the installer ended'),
+    ':settle',
+    wait(time.settle),
+    'set "dated=missing"',
+    `if exist ${quoted(exe)} for %%F in (${quoted(exe)}) do set "dated=%%~tF"`,
+    isRunning(app),
+    'if errorlevel 1 goto closed',
+    log('AW is running, file dated %dated%'),
+    'exit /b 0',
+    ':closed',
+    `if not exist ${quoted(exe)} goto gone`,
+    log('AW is not running, starting the file dated %dated%'),
+    `start "" /b ${[exe, ...args].map(quoted).join(' ')}`,
+    wait(time.aliveCheck),
+    isRunning(app),
+    'if errorlevel 1 goto died',
+    log(`AW is still running ${time.aliveCheck} s later`),
+    'exit /b 0',
+    ':died',
+    log(`AW closed within ${time.aliveCheck} s of starting`),
+    fail,
+    'exit /b 0',
+    ':gone',
+    log('AW is missing from its install folder'),
+    fail,
+    'exit /b 0',
+    ':blind',
+    log('Windows gave no process list, so AW is left to the installer'),
+    'exit /b 0',
+    '',
+  ].join(CRLF);
+}
+
+// AW cannot be brought back (no exe, or it dies at once): a page says so and links to the download.
+function failurePageHtml({ title, body, url }) {
+  const link = url ? `<p><a href="${escapeHtml(url)}">${escapeHtml(url)}</a></p>` : '';
+  return [
+    '<!doctype html><html><head><meta charset="utf-8">',
+    `<title>${escapeHtml(title || 'AW Next')}</title>`,
+    '<style>body{max-width:34em;margin:15vh auto;padding:0 1.5em;font:17px/1.5 "Segoe UI",sans-serif;color-scheme:light dark}</style></head>',
+    `<body><h1>${escapeHtml(title || 'AW Next')}</h1><p>${escapeHtml(body)}</p>${link}</body></html>`,
   ].join('\n');
 }
 
 /**
- * Starts the guard, detached so it outlives AW. Never throws: an install must not depend on it.
+ * Starts the guard, which outlives AW. Never throws: an install must not depend on it.
  * @returns {boolean} whether the guard was started
  */
-function startInstallRelaunchGuard({ installer, exe = process.execPath, args = [], logsDir = '', alert = {}, spawnFn = spawn, platform = process.platform } = {}) {
+function startInstallRelaunchGuard({ installer, exe = process.execPath, args = [], dir = os.tmpdir(), logsDir = '', alert = {}, timing, spawnFn = spawn, platform = process.platform } = {}) {
   if (platform !== 'win32' || !installer || !exe) return false;
   try {
     const logFile = logsDir ? path.win32.join(logsDir, GUARD_LOG) : '';
-    // Encoded, so no quote in a path or a switch is ever re-parsed on the way to PowerShell.
-    const encoded = Buffer.from(guardScript({ installer, exe, args, logFile, alert }), 'utf16le').toString('base64');
+    const failurePage = alert.body ? path.win32.join(dir, FAILURE_PAGE) : '';
+    if (failurePage) fs.writeFileSync(failurePage, failurePageHtml(alert));
+    fs.writeFileSync(path.join(dir, GUARD_FILE), guardScript({ installer, exe, args, logFile, failurePage, timing }));
     /*
-      Through cmd's `start`, measured on Windows 11: a PowerShell spawned `detached` gets no console
-      and never runs its script, and one spawned attached dies with AW. `start` gives it a console
-      and a life of its own; it hides that console at once.
+      Through cmd's `start /b`: a direct child dies with AW, and a detached one has no console, so each
+      tool it runs would open a window. This one keeps the first cmd's hidden console and its own life.
+      It sits in `dir`: left in AW's install folder, it would make the uninstaller's rename of it fail.
     */
-    const child = spawnFn(
-      'cmd.exe',
-      ['/d', '/c', 'start', '""', '/min', 'powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-EncodedCommand', encoded],
-      // Started from a shortcut, AW works in its install folder; a guard left there would make the
-      // old uninstaller's rename of that folder fail, and with it every update.
-      { stdio: 'ignore', windowsHide: true, cwd: os.tmpdir() }
-    );
+    const child = spawnFn('cmd.exe', ['/d', '/c', 'start', '""', '/b', 'cmd.exe', '/d', '/c', `.\\${GUARD_FILE}`], {
+      stdio: 'ignore',
+      windowsHide: true,
+      windowsVerbatimArguments: true,
+      cwd: dir,
+    });
     child.unref();
     return true;
   } catch {
@@ -103,4 +145,4 @@ function startInstallRelaunchGuard({ installer, exe = process.execPath, args = [
   }
 }
 
-module.exports = { guardScript, startInstallRelaunchGuard, INSTALL_TIMEOUT_S };
+module.exports = { guardScript, failurePageHtml, startInstallRelaunchGuard };

@@ -1246,8 +1246,9 @@ function startWindowsInstaller(silent) {
     ),
     url: links.releases,
   };
-  const logsDir = path.join(app.getPath('userData'), 'logs');
-  const guarded = startInstallRelaunchGuard({ installer: getUpdater().installerPath, args: mainWindowHidden() ? ['--hidden'] : [], logsDir, alert });
+  const dir = app.getPath('userData');
+  const logsDir = path.join(dir, 'logs');
+  const guarded = startInstallRelaunchGuard({ installer: getUpdater().installerPath, args: mainWindowHidden() ? ['--hidden'] : [], dir, logsDir, alert });
   if (!guarded) debug.log('[updater] the relaunch guard could not start; the installer alone reopens AW');
   getUpdater().quitAndInstall(silent, true);
 }

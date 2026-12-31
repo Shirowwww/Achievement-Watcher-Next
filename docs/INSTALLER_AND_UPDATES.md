@@ -193,6 +193,14 @@ The check runs again when the download finishes and just before the installer st
 file with its SHA-512 compared between the two. electron-updater reuses an installer cached by a
 previous launch without verifying it, so a cached file that fails is deleted.
 
+### When the installer gives up
+
+The installer reopens the app once it is done. Right before the handover the app also starts a guard
+(`app/util/installRelaunchGuard.js`), a batch file in the user data folder that waits for the installer
+to end and starts the app only if no copy runs by then. If that fails too, it opens a page with the
+download link. Each step goes to `logs\update-guard.log`. It must never use PowerShell: Bitdefender
+blocks a hidden, encoded script.
+
 ### Certificates and what happens if one is lost
 
 Two certificates are pinned:

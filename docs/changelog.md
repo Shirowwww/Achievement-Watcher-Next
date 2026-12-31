@@ -46,6 +46,8 @@ renamed in 3.9.0 and the history is kept under one file.
   menu, which the Simple interface hides. Game Health now offers it as well, on Windows and Linux (#327).
 - **Ubisoft unlocks with no known name.** When Ubisoft has no text for a game, the notification only said "2".
   It now says "Achievement 2", as the library does.
+- **Updates no longer start PowerShell.** The small check that reopens AW Next when an update fails ran as a
+  hidden PowerShell script, which Bitdefender blocks with a warning. It is now a plain command file.
 
 ## 3.13.3 - 2026-12-31
 
