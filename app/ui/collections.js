@@ -170,22 +170,20 @@
     'complete-base': t('library-filter-complete-base', '100% base game', '100 % jeu de base'),
   });
 
-  // The platforms the library holds, as the stats panel names them: [{ key, label }].
-  function libraryPlatforms() {
+  // The platforms of the games this view lists, as the stats panel names them: [{ key, label }].
+  function libraryPlatforms(selected) {
     if (typeof profileStatsGroupOf !== 'function') return [];
-    const found = new Map();
-    for (const game of gameList) {
-      const group = game ? profileStatsGroupOf(game) : null;
-      if (group && !found.has(group.key)) found.set(group.key, { key: group.key, label: group.label });
-    }
-    return [...found.values()].sort((a, b) => a.label.localeCompare(b.label));
+    const listed = new Set(collections.filterGames(gameList, viewState(), activeId()));
+    const installedOnly = installedOnlyEnabled();
+    const isListed = (game) => listed.has(game) && (!installedOnly || !!game.installed);
+    return libraryFilter.platformsOf(gameList, { groupOf: profileStatsGroupOf, isListed, selected });
   }
 
   function filterNames(filters) {
     const names = [];
     if (filters.progress !== 'all') names.push(progressLabels()[filters.progress]);
     // A remembered platform no game has any more still filters, so the button still says so.
-    const platform = filters.platform && (libraryPlatforms().find((entry) => entry.key === filters.platform) || { label: filters.platform });
+    const platform = filters.platform && (libraryPlatforms(filters.platform).find((entry) => entry.key === filters.platform) || { label: filters.platform });
     if (platform) names.push(platform.label);
     return names;
   }
@@ -557,7 +555,7 @@
     for (const mode of libraryFilter.PROGRESS_FILTERS) {
       panel.append(menuRow({ label: labels[mode], marker: marker(icons[mode]), selected: filters.progress === mode, onPick: () => setFilter(PROGRESS_KEY, mode) }));
     }
-    const platforms = libraryPlatforms();
+    const platforms = libraryPlatforms(filters.platform);
     // A remembered platform stays clearable even once the library holds a single one.
     if (platforms.length < 2 && !filters.platform) return;
     panel.append('<div class="collection-menu-separator" role="separator"></div>', heading(t('library-filter-platform', 'Platform', 'Plateforme')));

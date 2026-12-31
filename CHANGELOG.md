@@ -20,6 +20,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 - **No more gap above the progress bar.** Hiding the game name, the platform icon, the health dot and the
   ownership mark left an empty band under the cover. The bar now sits right below it.
+- **No more empty platforms in the filter.** Collections > Platform also listed the platforms of hidden games,
+  so picking one could show nothing. It now offers only the platforms of the games on screen.
 
 ## 3.13.3 - 2026-12-31
 

@@ -73,6 +73,15 @@ test('the platform filter compares the key it is given, and a malformed one keep
   assert.equal(filter.matchesFilters(steam, { progress: 'complete', platform: 'steam', platformOf }), false);
 });
 
+test('the platform menu leaves out a platform whose games the view does not list, but the one in use', () => {
+  const groupOf = (g) => ({ key: g.platform, label: g.platform.toUpperCase() });
+  const games = [game([], { platform: 'steam' }), game([], { platform: 'recomp', hidden: true }), game([], { platform: 'gog' }), game([], { platform: 'gog' }), null];
+  const isListed = (g) => !g.hidden;
+
+  assert.deepEqual(filter.platformsOf(games, { groupOf, isListed }), [{ key: 'gog', label: 'GOG' }, { key: 'steam', label: 'STEAM' }]);
+  assert.deepEqual(filter.platformsOf(games, { groupOf, isListed, selected: 'recomp' }).map((entry) => entry.key), ['gog', 'recomp', 'steam']);
+});
+
 // A perfect game's tile wears a platinum halo; Settings counts its DLC, or the base game alone, or nothing.
 test('a perfect game is the whole list by default, the base game alone on request, and nothing when off', () => {
   const allDone = game([ach(true), ach(true, 'Second Wind')]);

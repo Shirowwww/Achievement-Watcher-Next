@@ -57,4 +57,15 @@ function matchesFilters(game, { progress = 'all', platform = '', platformOf = ()
   return matchesProgress(game, progress, categoryOf) && (!wanted || platformOf(game) === wanted);
 }
 
-module.exports = { PROGRESS_FILTERS, ALMOST_PERCENT, PERFECT_MODES, normalizeProgressFilter, normalizePlatformFilter, normalizePerfectMode, matchesProgress, matchesFilters, isPerfect };
+// The platforms worth offering, [{ key, label }] by name: those with a game the view lists, and the
+// `selected` one, so a filter in use can still be seen and cleared.
+function platformsOf(games, { groupOf, isListed = () => true, selected = '' }) {
+  const found = new Map();
+  for (const game of games) {
+    const group = game ? groupOf(game) : null;
+    if (group && !found.has(group.key) && (group.key === selected || isListed(game))) found.set(group.key, { key: group.key, label: group.label });
+  }
+  return [...found.values()].sort((a, b) => a.label.localeCompare(b.label));
+}
+
+module.exports = { PROGRESS_FILTERS, ALMOST_PERCENT, PERFECT_MODES, normalizeProgressFilter, normalizePlatformFilter, normalizePerfectMode, matchesProgress, matchesFilters, platformsOf, isPerfect };
