@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Úspechy preložené do vášho jazyka, voliteľná úroveň a hodnosť, okná s postupom na každej platforme s počítadlami a oveľa rýchlejšie spustenie. Táto verzia tiež opravuje dlhý zoznam chýbajúcich okien, stratených odomknutí a nastavení, ktoré sa neuložili."
+    },
+    {
+      "kind": "heading",
+      "text": "Hlavné novinky"
+    },
+    {
+      "kind": "item",
+      "text": "Automatický preklad. Úspechy, ktoré hra necháva v inom jazyku, sa zobrazia vo vašom, v knižnici, v prekryve aj vo vyskakovacích oknách. Môže bežať vo vašom počítači bez kľúča, alebo cez DeepL či Gemini s vaším vlastným bezplatným kľúčom. Zapnite ho v Nastavenia > Všeobecné. Mnohé hry navyše dostanú oficiálny text zo svojej verzie pre PlayStation a netreba nič zapínať."
+    },
+    {
+      "kind": "item",
+      "text": "Úroveň a hodnosť. Vaše úspechy sa sčítavajú do úrovne a hodnosti od Bronz IV po Diamant I a vzácnejšie dávajú viac bodov. Predvolene vypnuté, v Nastavenia > Všeobecné."
+    },
+    {
+      "kind": "item",
+      "text": "Okná s postupom všade. Emulátory Switchu, TrophyNX, PC porty, GTA VI a hry z EA a Xbox PC teraz zobrazia okno, keď sa pohne počítadlo, napríklad 12 z 46."
+    },
+    {
+      "kind": "item",
+      "text": "Sólová platina. Vynechajte z platiny a percenta hry jej úspechy pre viacerých hráčov a online úspechy, pre každú hru zvlášť."
+    },
+    {
+      "kind": "item",
+      "text": "Oveľa rýchlejšie. Prvé spustenie so 400 hrami zo Steamu trvá menej ako 20 sekúnd namiesto viac ako troch minút a Nastavenia sa otvoria hneď."
+    },
+    {
+      "kind": "item",
+      "text": "Okná pre Epic Games Store. S pripojeným účtom Epic sa úspech zobrazí približne do 30 sekúnd."
+    },
+    {
+      "kind": "item",
+      "text": "Prehľadnejšie okno nastavení. Karta Priečinky je jednoduchšia a pri zatváraní Nastavení s neuloženými zmenami sa aplikácia opýta, čo s nimi."
+    },
+    {
+      "kind": "item",
+      "text": "Jednoduchšie opravy. Opraviť údaje hier doplní zoznamy, ikony a nastavenia emulátora bez zásahu do cracku. Opraviť všetky hry dokáže nahradiť aj crack hier, ktoré ste nikdy nespustili, a vy si vyberiete ktorých."
+    },
+    {
+      "kind": "heading",
+      "text": "Ďalšie novinky"
+    },
+    {
+      "kind": "item",
+      "text": "PC porty konzolových hier: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 a 2, The Order: 1886, NeverDead, Eat Lead, Majin a Ninja Blade (#325), k tomu logá, úrovne a štítky pre hry z RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: nájde sa viac spúšťačov, PengVIn funguje na Linuxe a Steam Decku a všetkých 54 úspechov sa zobrazí aj bez modu."
+    },
+    {
+      "kind": "item",
+      "text": "Vyskakovacie okná: zvuk pre bronz, striebro a zlato, obrázky trofejí PlayStation, sila a dĺžka vibrácií a viac možností úprav v importovaných motívoch Steam Achievement Notifier."
+    },
+    {
+      "kind": "item",
+      "text": "Štítky: každý úspech môže uvádzať, že sa dá zmeškať, alebo že súvisí s príbehom, voľbou, obťažnosťou či hrou viacerých hráčov."
+    },
+    {
+      "kind": "item",
+      "text": "Snímky obrazovky a klipy: vyberte, pri ktorých vzácnostiach sa vytvoria, a otvorte ich zo stránky hry."
+    },
+    {
+      "kind": "item",
+      "text": "Účty: hry zo Steamu, ktoré už nevlastníte (#311), hry pre Xbox 360 z vášho účtu Xbox a hry od Rockstar, ktoré ste odinštalovali, zostávajú v knižnici."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: oprava úspechov GOG funguje v hrách cez Wine a Proton a aktualizácia, ktorá sa nespustí, vráti predchádzajúcu verziu."
+    },
+    {
+      "kind": "item",
+      "text": "Opravy: prekryv sa otvorí hneď a nad správnou hrou, funguje každý pripojený ovládač, po zmazaní uložených pozícií zostanú odomknutia, ktoré AW Next videl, staré odomknutia už znova nevyskakujú a zamknutý súbor či plný disk už neobnovia predvolené nastavenia."
+    },
+    {
+      "kind": "text",
+      "text": "Úplný zoznam nájdete v úplnom zozname zmien."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

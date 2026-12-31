@@ -36,8 +36,8 @@ local saves and console emulators, shows them in one library, and pops up each u
 Every source in one list, with rarity, covers and your own collections. Trophy mode grades each
 achievement gold, silver or bronze, and a game that also came out on PlayStation takes its real
 trophies and platinum. Each game has its own page: trailer, store text in your language, ratings,
-guides and your captures. A Millennium plugin and a Playnite extension show the list inside Steam and
-Playnite.
+guides and your captures. Achievements a game leaves in another language can be translated into yours.
+A Millennium plugin and a Playnite extension show the list inside Steam and Playnite.
 
 </td>
 <td width="50%" valign="top">

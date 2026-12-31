@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Des succès traduits dans ta langue, un niveau et un rang en option, des popups de progression sur toutes les plateformes qui comptent et un démarrage bien plus rapide. Cette version corrige aussi une longue liste de popups manqués, de déblocages perdus et de réglages qui ne tenaient pas."
+    },
+    {
+      "kind": "heading",
+      "text": "Points forts"
+    },
+    {
+      "kind": "item",
+      "text": "Traduction automatique. Les succès qu'un jeu laisse dans une autre langue s'affichent dans la tienne, dans la bibliothèque, l'overlay et les popups. Elle peut tourner sur ton PC sans clé, ou passer par DeepL ou Gemini avec ta propre clé gratuite. Active-la dans Paramètres > Général. Beaucoup de jeux reçoivent aussi le texte officiel de leur version PlayStation, sans rien activer."
+    },
+    {
+      "kind": "item",
+      "text": "Un niveau et un rang. Tes succès s'additionnent pour former un niveau et un rang, de Bronze IV à Diamant I, et les plus rares donnent plus de points. Désactivé par défaut, dans Paramètres > Général."
+    },
+    {
+      "kind": "item",
+      "text": "Des popups de progression partout. Les émulateurs Switch, TrophyNX, les portages PC, GTA VI et les jeux EA et Xbox sur PC affichent maintenant un popup quand un compteur avance, comme 12 sur 46."
+    },
+    {
+      "kind": "item",
+      "text": "Platine solo. Exclus les succès multijoueur et en ligne d'un jeu de son platine et de son pourcentage, un jeu à la fois."
+    },
+    {
+      "kind": "item",
+      "text": "Bien plus rapide. Le premier démarrage avec 400 jeux Steam prend moins de 20 secondes au lieu de plus de trois minutes, et les Paramètres s'ouvrent aussitôt."
+    },
+    {
+      "kind": "item",
+      "text": "Popups Epic Games Store. Avec ton compte Epic connecté, un succès s'affiche en 30 secondes environ."
+    },
+    {
+      "kind": "item",
+      "text": "Une fenêtre Paramètres plus claire. L'onglet Dossiers est plus simple, et si tu fermes les Paramètres avec des changements non enregistrés, l'application te demande quoi en faire."
+    },
+    {
+      "kind": "item",
+      "text": "Des réparations plus simples. Réparer les données des jeux complète les listes, les icônes et les réglages d'émulateur sans toucher à un crack. Réparer tous les jeux peut aussi remplacer le crack des jeux que tu n'as jamais lancés, et tu choisis lesquels."
+    },
+    {
+      "kind": "heading",
+      "text": "Aussi nouveau"
+    },
+    {
+      "kind": "item",
+      "text": "Portages PC de jeux console : Breath of the Wild (Savage Wind), Super Mario Galaxy 1 et 2, The Order: 1886, NeverDead, Eat Lead, Majin et Ninja Blade (#325), plus des logos, des niveaux de trophée et des étiquettes pour les jeux RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI : davantage de lanceurs sont trouvés, PengVIn fonctionne sous Linux et Steam Deck, et les 54 succès s'affichent même sans mod."
+    },
+    {
+      "kind": "item",
+      "text": "Popups : un son pour le bronze, l'argent et l'or, les images de trophées PlayStation, la force et la durée de la vibration, et plus d'éléments à modifier sur les thèmes Steam Achievement Notifier importés."
+    },
+    {
+      "kind": "item",
+      "text": "Étiquettes : chaque succès peut indiquer qu'il est manquable, ou lié à l'histoire, à un choix, à une difficulté ou au multijoueur."
+    },
+    {
+      "kind": "item",
+      "text": "Captures d'écran et clips : choisis les raretés qui en déclenchent, et ouvre-les depuis la page du jeu."
+    },
+    {
+      "kind": "item",
+      "text": "Comptes : les jeux Steam que tu ne possèdes plus (#311), les jeux Xbox 360 de ton compte Xbox et les jeux Rockstar que tu as désinstallés restent dans la bibliothèque."
+    },
+    {
+      "kind": "item",
+      "text": "Linux : le correctif des succès GOG fonctionne sur les jeux Wine et Proton, et une mise à jour qui ne démarre pas ramène la version précédente."
+    },
+    {
+      "kind": "item",
+      "text": "Correctifs : l'overlay s'ouvre aussitôt et sur le bon jeu, toutes les manettes connectées fonctionnent, les sauvegardes supprimées gardent les déblocages vus par AW Next, les anciens déblocages ne réapparaissent plus en popup, et un fichier verrouillé ou un disque plein ne réinitialise plus tes paramètres."
+    },
+    {
+      "kind": "text",
+      "text": "Consulte le journal des modifications complet pour la liste complète."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

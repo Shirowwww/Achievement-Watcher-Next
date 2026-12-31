@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Logros traducidos a tu idioma, un nivel y un rango opcionales, ventanas de progreso en todas las plataformas con contadores y un arranque mucho más rápido. Esta versión también corrige una larga lista de ventanas que no aparecían, desbloqueos perdidos y ajustes que no se guardaban."
+    },
+    {
+      "kind": "heading",
+      "text": "Lo más destacado"
+    },
+    {
+      "kind": "item",
+      "text": "Traducción automática. Los logros que un juego deja en otro idioma aparecen en el tuyo, en la biblioteca, el overlay y las ventanas emergentes. Puede funcionar en tu PC sin clave, o mediante DeepL o Gemini con tu propia clave gratuita. Actívala en Ajustes > General. Además, muchos juegos reciben el texto oficial de su versión de PlayStation, sin tener que activar nada."
+    },
+    {
+      "kind": "item",
+      "text": "Nivel y rango. Tus logros suman un nivel y un rango de Bronce IV a Diamante I, y los más raros dan más puntos. Desactivado por defecto, en Ajustes > General."
+    },
+    {
+      "kind": "item",
+      "text": "Ventanas de progreso en todas partes. Los emuladores de Switch, TrophyNX, los ports para PC, GTA VI, EA y los juegos de Xbox PC ahora muestran una ventana cuando avanza un contador, por ejemplo 12 de 46."
+    },
+    {
+      "kind": "item",
+      "text": "Platino en solitario. Deja fuera del platino y del porcentaje de un juego sus logros multijugador y en línea, juego por juego."
+    },
+    {
+      "kind": "item",
+      "text": "Mucho más rápido. El primer arranque con 400 juegos de Steam tarda menos de 20 segundos en lugar de más de tres minutos, y Ajustes se abre al instante."
+    },
+    {
+      "kind": "item",
+      "text": "Ventanas emergentes de Epic Games Store. Con tu cuenta de Epic conectada, cada logro aparece en unos 30 segundos."
+    },
+    {
+      "kind": "item",
+      "text": "Una ventana de Ajustes más clara. La pestaña Carpetas es más sencilla y, al cerrar Ajustes con cambios sin guardar, se te pregunta qué hacer con ellos."
+    },
+    {
+      "kind": "item",
+      "text": "Reparaciones más fáciles. Reparar los datos de los juegos completa las listas, los iconos y los ajustes del emulador sin tocar ningún crack. Reparar todos los juegos también puede sustituir el crack de juegos que nunca has iniciado, y tú eliges cuáles."
+    },
+    {
+      "kind": "heading",
+      "text": "También nuevo"
+    },
+    {
+      "kind": "item",
+      "text": "Ports para PC de juegos de consola: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 y 2, The Order: 1886, NeverDead, Eat Lead, Majin y Ninja Blade (#325), además de logotipos, niveles y etiquetas para los juegos de RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: se encuentran más launchers, PengVIn funciona en Linux y Steam Deck, y los 54 logros aparecen incluso sin un mod."
+    },
+    {
+      "kind": "item",
+      "text": "Ventanas emergentes: un sonido para bronce, plata y oro, imágenes de trofeos de PlayStation, intensidad y duración de la vibración, y más opciones de edición en los temas importados de Steam Achievement Notifier."
+    },
+    {
+      "kind": "item",
+      "text": "Etiquetas: cada logro puede indicar que es perdible, o que está ligado a la historia, a una decisión, a una dificultad o al multijugador."
+    },
+    {
+      "kind": "item",
+      "text": "Capturas y clips: elige qué rarezas los generan y ábrelos desde la página del juego."
+    },
+    {
+      "kind": "item",
+      "text": "Cuentas: los juegos de Steam que ya no tienes (#311), los juegos de Xbox 360 de tu cuenta de Xbox y los juegos de Rockstar que has desinstalado se mantienen en la biblioteca."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: el arreglo de logros de GOG funciona en juegos con Wine y Proton, y una actualización que no llega a iniciarse recupera la versión anterior."
+    },
+    {
+      "kind": "item",
+      "text": "Correcciones: el overlay se abre al instante y sobre el juego correcto, funcionan todos los mandos conectados, las partidas borradas conservan los desbloqueos que vio AW Next, los desbloqueos antiguos ya no vuelven a aparecer, y un archivo bloqueado o un disco lleno ya no restablecen tus ajustes."
+    },
+    {
+      "kind": "text",
+      "text": "Consulta el registro de cambios completo para ver la lista completa."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

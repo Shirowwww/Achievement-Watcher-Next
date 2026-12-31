@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Prestasjoner oversatt til ditt språk, et valgfritt nivå og en rang, fremgangsvarsler på alle plattformene som teller, og en mye raskere oppstart. Denne versjonen retter også en lang rekke uteblitte varsler, tapte opplåsinger og innstillinger som ikke ble husket."
+    },
+    {
+      "kind": "heading",
+      "text": "Høydepunkter"
+    },
+    {
+      "kind": "item",
+      "text": "Automatisk oversettelse. Prestasjoner et spill lar stå på et annet språk, vises på ditt, i biblioteket, overlayet og varslene. Det kan kjøre på PC-en din uten nøkkel, eller gjennom DeepL eller Gemini med din egen gratisnøkkel. Slå det på i Innstillinger > Generelt. Mange spill får også den offisielle teksten fra PlayStation-versjonen, uten at du må slå på noe."
+    },
+    {
+      "kind": "item",
+      "text": "Et nivå og en rang. Prestasjonene dine summeres til et nivå og en rang fra Bronse IV til Diamant I, og sjeldnere prestasjoner gir flere poeng. Av som standard, i Innstillinger > Generelt."
+    },
+    {
+      "kind": "item",
+      "text": "Fremgangsvarsler overalt. Switch-emulatorer, TrophyNX, PC-porter, GTA VI og EA- og Xbox PC-spill viser nå et varsel når en teller øker, for eksempel 12 av 46."
+    },
+    {
+      "kind": "item",
+      "text": "Solo-platina. Hold flerspiller- og nettprestasjonene i et spill utenfor platinaen og prosenten, ett spill om gangen."
+    },
+    {
+      "kind": "item",
+      "text": "Mye raskere. Første oppstart med 400 Steam-spill tar under 20 sekunder i stedet for over tre minutter, og Innstillinger åpnes med en gang."
+    },
+    {
+      "kind": "item",
+      "text": "Varsler for Epic Games Store. Med Epic-kontoen din tilkoblet dukker en prestasjon opp innen omtrent 30 sekunder."
+    },
+    {
+      "kind": "item",
+      "text": "Et ryddigere innstillingsvindu. Fanen Mapper er enklere, og lukker du Innstillinger med endringer som ikke er lagret, blir du spurt hva du vil gjøre med dem."
+    },
+    {
+      "kind": "item",
+      "text": "Enklere reparasjoner. Reparer spilldata fullfører lister, ikoner og emulatorinnstillinger uten å røre noen crack. Fiks alle spill kan også bytte ut cracken i spill du aldri har startet, og du velger hvilke."
+    },
+    {
+      "kind": "heading",
+      "text": "Også nytt"
+    },
+    {
+      "kind": "item",
+      "text": "PC-porter av konsollspill: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 og 2, The Order: 1886, NeverDead, Eat Lead, Majin og Ninja Blade (#325), pluss logoer, nivåer og merkelapper for RecompLauncher-spill."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: flere launchere blir funnet, PengVIn virker på Linux og Steam Deck, og de 54 prestasjonene vises selv uten en mod."
+    },
+    {
+      "kind": "item",
+      "text": "Varsler: en lyd for bronse, sølv og gull, PlayStation-trofébilder, styrke og lengde på vibrasjonen, og mer du kan redigere i importerte Steam Achievement Notifier-temaer."
+    },
+    {
+      "kind": "item",
+      "text": "Merkelapper: hver prestasjon kan vise at du kan gå glipp av den, eller at den henger sammen med historien, et valg, en vanskelighetsgrad eller flerspiller."
+    },
+    {
+      "kind": "item",
+      "text": "Skjermbilder og klipp: velg hvilke sjeldenheter som får det, og åpne dem fra spillets side."
+    },
+    {
+      "kind": "item",
+      "text": "Kontoer: Steam-spill du ikke lenger eier (#311), Xbox 360-spill på Xbox-kontoen din og Rockstar-spill du har avinstallert, blir værende i biblioteket."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: GOG-prestasjonsfiksen virker på Wine- og Proton-spill, og en oppdatering som ikke starter, henter tilbake forrige versjon."
+    },
+    {
+      "kind": "item",
+      "text": "Rettelser: overlayet åpnes med en gang og på riktig spill, alle tilkoblede kontrollere virker, slettede lagringer beholder opplåsingene AW Next har sett, gamle opplåsinger dukker ikke opp på nytt, og en låst fil eller en full disk tilbakestiller ikke lenger innstillingene dine."
+    },
+    {
+      "kind": "text",
+      "text": "Se hele changeloggen for den fullstendige listen."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

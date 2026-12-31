@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Thành tựu được dịch sang ngôn ngữ của bạn, cấp và hạng tùy chọn, cửa sổ tiến độ trên mọi nền tảng có bộ đếm, và khởi động nhanh hơn nhiều. Phiên bản này cũng sửa hàng loạt lỗi cửa sổ không hiện, mở khóa bị mất và cài đặt không được giữ lại."
+    },
+    {
+      "kind": "heading",
+      "text": "Điểm nổi bật"
+    },
+    {
+      "kind": "item",
+      "text": "Dịch tự động. Những thành tựu mà game để ở ngôn ngữ khác sẽ hiện bằng ngôn ngữ của bạn, trong thư viện, lớp phủ và các cửa sổ bật lên. Tính năng có thể chạy trên PC của bạn mà không cần khóa, hoặc qua DeepL hay Gemini với khóa miễn phí của riêng bạn. Bật trong Cài đặt > Chung. Nhiều game còn nhận được văn bản chính thức từ phiên bản PlayStation, không cần bật gì cả."
+    },
+    {
+      "kind": "item",
+      "text": "Cấp và hạng. Thành tựu của bạn cộng lại thành một cấp và một hạng từ Đồng IV đến Kim cương I, thành tựu càng hiếm càng cho nhiều điểm. Mặc định tắt, nằm trong Cài đặt > Chung."
+    },
+    {
+      "kind": "item",
+      "text": "Cửa sổ tiến độ ở khắp nơi. Trình giả lập Switch, TrophyNX, các bản port PC, GTA VI, game EA và Xbox PC giờ hiện cửa sổ khi bộ đếm thay đổi, chẳng hạn 12 trên 46."
+    },
+    {
+      "kind": "item",
+      "text": "Bạch kim chơi đơn. Loại các thành tựu nhiều người chơi và trực tuyến của một game khỏi bạch kim và tỷ lệ phần trăm của nó, theo từng game."
+    },
+    {
+      "kind": "item",
+      "text": "Nhanh hơn nhiều. Lần khởi động đầu tiên với 400 game Steam mất chưa đến 20 giây thay vì hơn ba phút, và Cài đặt mở ngay lập tức."
+    },
+    {
+      "kind": "item",
+      "text": "Cửa sổ bật lên cho Epic Games Store. Khi đã kết nối tài khoản Epic, thành tựu sẽ hiện trong khoảng 30 giây."
+    },
+    {
+      "kind": "item",
+      "text": "Cửa sổ Cài đặt gọn gàng hơn. Tab Thư mục đơn giản hơn, và khi đóng Cài đặt lúc còn thay đổi chưa lưu, ứng dụng sẽ hỏi bạn muốn làm gì với chúng."
+    },
+    {
+      "kind": "item",
+      "text": "Sửa lỗi game dễ hơn. Sửa dữ liệu trò chơi bổ sung danh sách, biểu tượng và cài đặt trình giả lập mà không đụng đến bản crack. Sửa mọi trò chơi còn có thể thay bản crack của những game bạn chưa từng mở, và bạn chọn game nào."
+    },
+    {
+      "kind": "heading",
+      "text": "Cũng mới"
+    },
+    {
+      "kind": "item",
+      "text": "Bản port PC của game console: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 và 2, The Order: 1886, NeverDead, Eat Lead, Majin và Ninja Blade (#325), cùng logo, cấp bậc và thẻ cho các game RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: tìm được thêm nhiều launcher, PengVIn chạy được trên Linux và Steam Deck, và cả 54 thành tựu đều hiện ngay cả khi không có mod."
+    },
+    {
+      "kind": "item",
+      "text": "Cửa sổ bật lên: âm thanh riêng cho đồng, bạc và vàng, hình cúp PlayStation, độ mạnh và thời lượng rung, và nhiều mục chỉnh sửa hơn trên các chủ đề Steam Achievement Notifier đã nhập."
+    },
+    {
+      "kind": "item",
+      "text": "Thẻ: mỗi thành tựu có thể cho biết nó có thể bị bỏ lỡ, hoặc gắn với cốt truyện, một lựa chọn, một độ khó hay chế độ nhiều người chơi."
+    },
+    {
+      "kind": "item",
+      "text": "Ảnh chụp màn hình và clip: chọn độ hiếm nào sẽ được ghi lại, và mở chúng từ trang của game."
+    },
+    {
+      "kind": "item",
+      "text": "Tài khoản: game Steam bạn không còn sở hữu (#311), game Xbox 360 trong tài khoản Xbox và game Rockstar bạn đã gỡ cài đặt vẫn nằm trong thư viện."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: bản sửa thành tựu GOG hoạt động với game chạy qua Wine và Proton, và bản cập nhật không khởi động được sẽ đưa phiên bản trước trở lại."
+    },
+    {
+      "kind": "item",
+      "text": "Sửa lỗi: lớp phủ mở ngay và đúng trên game đang chơi, mọi tay cầm đang kết nối đều hoạt động, xóa tệp lưu vẫn giữ các mở khóa mà AW Next đã thấy, mở khóa cũ không còn bật lên lần nữa, và tệp bị khóa hay đĩa đầy không còn đặt lại cài đặt của bạn."
+    },
+    {
+      "kind": "text",
+      "text": "Xem changelog đầy đủ để biết danh sách đầy đủ."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

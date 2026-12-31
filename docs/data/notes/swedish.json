@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Prestationer översatta till ditt språk, en valfri nivå och rang, förloppspopupar på varje plattform som har räknare och en mycket snabbare start. Den här versionen rättar också en lång lista med uteblivna popupar, förlorade upplåsningar och inställningar som inte sparades."
+    },
+    {
+      "kind": "heading",
+      "text": "Höjdpunkter"
+    },
+    {
+      "kind": "item",
+      "text": "Automatisk översättning. Prestationer som ett spel har kvar på ett annat språk visas på ditt, i biblioteket, överlägget och popuparna. Den kan köras på din dator utan nyckel, eller via DeepL eller Gemini med din egen gratisnyckel. Slå på den i Inställningar > Allmänt. Många spel får dessutom den officiella texten från sin PlayStation-version, utan att du behöver slå på något."
+    },
+    {
+      "kind": "item",
+      "text": "Nivå och rang. Dina prestationer läggs ihop till en nivå och en rang från Brons IV till Diamant I, och sällsynta prestationer ger fler poäng. Av som standard, i Inställningar > Allmänt."
+    },
+    {
+      "kind": "item",
+      "text": "Förloppspopupar överallt. Switch-emulatorer, TrophyNX, PC-portar, GTA VI, EA- och Xbox PC-spel visar nu en popup när en räknare rör sig, till exempel 12 av 46."
+    },
+    {
+      "kind": "item",
+      "text": "Soloplatina. Lämna ett spels flerspelar- och onlineprestationer utanför dess platina och procent, ett spel i taget."
+    },
+    {
+      "kind": "item",
+      "text": "Mycket snabbare. Första starten med 400 Steam-spel tar under 20 sekunder i stället för mer än tre minuter, och Inställningar öppnas direkt."
+    },
+    {
+      "kind": "item",
+      "text": "Popupar för Epic Games Store. Med ditt Epic-konto anslutet dyker en prestation upp inom ungefär 30 sekunder."
+    },
+    {
+      "kind": "item",
+      "text": "Ett renare inställningsfönster. Fliken Mappar är enklare, och om du stänger Inställningar med osparade ändringar får du välja vad som ska hända med dem."
+    },
+    {
+      "kind": "item",
+      "text": "Enklare reparationer. Reparera speldata kompletterar listor, ikoner och emulatorinställningar utan att röra någon crack. Fixa alla spel kan också byta ut cracken i spel du aldrig har startat, och du väljer vilka."
+    },
+    {
+      "kind": "heading",
+      "text": "Även nytt"
+    },
+    {
+      "kind": "item",
+      "text": "PC-portar av konsolspel: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 och 2, The Order: 1886, NeverDead, Eat Lead, Majin och Ninja Blade (#325), plus logotyper, nivåer och taggar för RecompLauncher-spel."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: fler startprogram hittas, PengVIn fungerar på Linux och Steam Deck och de 54 prestationerna visas även utan mod."
+    },
+    {
+      "kind": "item",
+      "text": "Popupar: ett ljud för brons, silver och guld, PlayStation-trofébilder, vibrationens styrka och längd och mer att redigera i importerade teman från Steam Achievement Notifier."
+    },
+    {
+      "kind": "item",
+      "text": "Taggar: varje prestation kan visa att den kan missas, eller att den hör till berättelsen, ett val, en svårighetsgrad eller flerspelarläget."
+    },
+    {
+      "kind": "item",
+      "text": "Skärmbilder och klipp: välj vilka sällsynthetsnivåer som får dem och öppna dem från spelets sida."
+    },
+    {
+      "kind": "item",
+      "text": "Konton: Steam-spel som du inte längre äger (#311), Xbox 360-spel på ditt Xbox-konto och Rockstar-spel som du har avinstallerat stannar kvar i biblioteket."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: GOG-prestationsfixen fungerar i Wine- och Proton-spel, och en uppdatering som inte går att starta återställer den tidigare versionen."
+    },
+    {
+      "kind": "item",
+      "text": "Rättelser: överlägget öppnas direkt och över rätt spel, alla anslutna kontroller fungerar, raderade sparfiler behåller de upplåsningar AW Next har sett, gamla upplåsningar dyker inte upp igen, och en låst fil eller en full disk återställer inte längre dina inställningar."
+    },
+    {
+      "kind": "text",
+      "text": "Se hela ändringsloggen för den fullständiga listan."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

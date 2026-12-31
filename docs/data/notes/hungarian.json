@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "A nyelvedre lefordított eredmények, választható szint és rang, haladásjelző felugró ablakok minden fontos platformon, és sokkal gyorsabb indulás. Ez a verzió egy hosszú listát is kijavít az elmaradt felugró ablakokról, elveszett feloldásokról és meg nem maradó beállításokról."
+    },
+    {
+      "kind": "heading",
+      "text": "Fő újdonságok"
+    },
+    {
+      "kind": "item",
+      "text": "Automatikus fordítás. Azok az eredmények, amelyeket a játék más nyelven hagy, a tieden jelennek meg a könyvtárban, az overlayen és a felugró ablakokban. Futhat a PC-den kulcs nélkül, vagy DeepL-en vagy Geminin keresztül a saját ingyenes kulcsoddal. Kapcsold be a Beállítások > Általános oldalon. Sok játék megkapja a PlayStation-verziója hivatalos szövegét is, semmit sem kell bekapcsolni hozzá."
+    },
+    {
+      "kind": "item",
+      "text": "Szint és rang. Az eredményeid szintet és rangot adnak ki Bronz IV-től Gyémánt I-ig, és a ritkábbak több pontot érnek. Alapértelmezetten ki van kapcsolva, a Beállítások > Általános oldalon."
+    },
+    {
+      "kind": "item",
+      "text": "Haladásjelző ablakok mindenhol. A Switch emulátorok, a TrophyNX, a PC-s átiratok, a GTA VI, valamint az EA és Xbox PC-s játékok mostantól felugró ablakot mutatnak, ha egy számláló lép, például 46-ból 12."
+    },
+    {
+      "kind": "item",
+      "text": "Egyjátékos platina. Hagyd ki egy játék többjátékos és online eredményeit a platinájából és a százalékából, játékonként külön."
+    },
+    {
+      "kind": "item",
+      "text": "Sokkal gyorsabb. Az első indítás 400 Steam játékkal 20 másodpercnél is kevesebb a korábbi több mint három perc helyett, a Beállítások pedig azonnal megnyílik."
+    },
+    {
+      "kind": "item",
+      "text": "Epic Games Store felugró ablakok. Összekapcsolt Epic-fiókkal az eredmény nagyjából 30 másodpercen belül felugrik."
+    },
+    {
+      "kind": "item",
+      "text": "Letisztultabb Beállítások ablak. A Mappák lap egyszerűbb lett, és ha mentetlen módosításokkal zárod be a Beállításokat, az alkalmazás megkérdezi, mi legyen velük."
+    },
+    {
+      "kind": "item",
+      "text": "Egyszerűbb javítás. A Játékadatok javítása kiegészíti a listákat, ikonokat és emulátorbeállításokat, a crackhez nem nyúlva. Az Összes játék javítása a soha el nem indított játékok crackjét is le tudja cserélni, és te választod ki, melyekét."
+    },
+    {
+      "kind": "heading",
+      "text": "További újdonságok"
+    },
+    {
+      "kind": "item",
+      "text": "Konzoljátékok PC-s átiratai: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 és 2, The Order: 1886, NeverDead, Eat Lead, Majin és Ninja Blade (#325), valamint logók, trófeafokozatok és címkék a RecompLauncher játékaihoz."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: több indítót talál meg, a PengVIn működik Linuxon és Steam Decken, és az 54 eredmény mod nélkül is megjelenik."
+    },
+    {
+      "kind": "item",
+      "text": "Felugró ablakok: külön hang bronzhoz, ezüsthöz és aranyhoz, PlayStation trófeaképek, a rezgés erőssége és hossza, és több szerkeszthető elem az importált Steam Achievement Notifier témákon."
+    },
+    {
+      "kind": "item",
+      "text": "Címkék: minden eredmény jelezheti, hogy elszalasztható, vagy hogy a történethez, egy döntéshez, nehézségi szinthez vagy a többjátékos módhoz kötődik."
+    },
+    {
+      "kind": "item",
+      "text": "Képernyőképek és videoklipek: válaszd ki, mely ritkaságoknál készüljenek, és nyisd meg őket a játék oldaláról."
+    },
+    {
+      "kind": "item",
+      "text": "Fiókok: a már nem birtokolt Steam játékok (#311), az Xbox-fiókod Xbox 360 játékai és az eltávolított Rockstar játékok a könyvtárban maradnak."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: a GOG eredményjavítás működik Wine és Proton alatt futó játékoknál, és az el nem induló frissítés visszahozza az előző verziót."
+    },
+    {
+      "kind": "item",
+      "text": "Javítások: az overlay azonnal és a megfelelő játéknál nyílik meg, minden csatlakoztatott kontroller működik, a törölt mentések megőrzik az AW Next által látott feloldásokat, a régi feloldások nem ugranak fel újra, és egy zárolt fájl vagy megtelt lemez többé nem állítja vissza a beállításaidat."
+    },
+    {
+      "kind": "text",
+      "text": "A teljes listát a teljes változásnaplóban találod."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Obiettivi tradotti nella tua lingua, un livello e un rango facoltativi, popup dei progressi su tutte le piattaforme che contano e un avvio molto più rapido. Questa versione corregge anche una lunga serie di popup mancati, sblocchi persi e impostazioni che non venivano salvate."
+    },
+    {
+      "kind": "heading",
+      "text": "In evidenza"
+    },
+    {
+      "kind": "item",
+      "text": "Traduzione automatica. Gli obiettivi che un gioco lascia in un'altra lingua compaiono nella tua, nella libreria, nell'overlay e nei popup. Può funzionare sul tuo PC senza chiave, oppure tramite DeepL o Gemini con una tua chiave gratuita. Attivala in Impostazioni > Generale. Molti giochi ricevono anche il testo ufficiale della loro versione PlayStation, senza dover attivare nulla."
+    },
+    {
+      "kind": "item",
+      "text": "Un livello e un rango. I tuoi obiettivi si sommano in un livello e in un rango da Bronzo IV a Diamante I, e quelli più rari danno più punti. Disattivato per impostazione predefinita, in Impostazioni > Generale."
+    },
+    {
+      "kind": "item",
+      "text": "Popup dei progressi ovunque. Gli emulatori Switch, TrophyNX, i port per PC, GTA VI e i giochi EA e Xbox per PC ora mostrano un popup quando un contatore avanza, per esempio 12 di 46."
+    },
+    {
+      "kind": "item",
+      "text": "Platino in solitaria. Escludi gli obiettivi multigiocatore e online di un gioco dal suo platino e dalla percentuale, un gioco alla volta."
+    },
+    {
+      "kind": "item",
+      "text": "Molto più veloce. Il primo avvio con 400 giochi Steam richiede meno di 20 secondi invece di oltre tre minuti, e le Impostazioni si aprono subito."
+    },
+    {
+      "kind": "item",
+      "text": "Popup per Epic Games Store. Con il tuo account Epic collegato, il popup di un obiettivo compare entro circa 30 secondi."
+    },
+    {
+      "kind": "item",
+      "text": "Una finestra Impostazioni più ordinata. La scheda Cartelle è più semplice e, se chiudi le Impostazioni con modifiche non salvate, ti viene chiesto cosa farne."
+    },
+    {
+      "kind": "item",
+      "text": "Riparazioni più semplici. Ripara i dati dei giochi completa elenchi, icone e impostazioni degli emulatori senza toccare i crack. Correggi tutti i giochi può anche sostituire il crack dei giochi che non hai mai avviato, e scegli tu quali."
+    },
+    {
+      "kind": "heading",
+      "text": "Altre novità"
+    },
+    {
+      "kind": "item",
+      "text": "Port per PC di giochi per console: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 e 2, The Order: 1886, NeverDead, Eat Lead, Majin e Ninja Blade (#325), oltre a loghi, gradi ed etichette per i giochi di RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: vengono trovati più launcher, PengVIn funziona su Linux e Steam Deck, e i 54 obiettivi compaiono anche senza mod."
+    },
+    {
+      "kind": "item",
+      "text": "Popup: un suono per bronzo, argento e oro, immagini dei trofei PlayStation, intensità e durata della vibrazione, e più elementi modificabili nei temi importati da Steam Achievement Notifier."
+    },
+    {
+      "kind": "item",
+      "text": "Etichette: ogni obiettivo può indicare se è mancabile, o se è legato alla storia, a una scelta, a una difficoltà o al multigiocatore."
+    },
+    {
+      "kind": "item",
+      "text": "Screenshot e clip: scegli quali rarità li ottengono e aprili dalla pagina del gioco."
+    },
+    {
+      "kind": "item",
+      "text": "Account: i giochi Steam che non possiedi più (#311), i giochi Xbox 360 del tuo account Xbox e i giochi Rockstar che hai disinstallato restano nella libreria."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: la correzione degli obiettivi GOG funziona sui giochi Wine e Proton, e se un aggiornamento non si avvia viene ripristinata la versione precedente."
+    },
+    {
+      "kind": "item",
+      "text": "Correzioni: l'overlay si apre subito e sul gioco giusto, tutti i controller collegati funzionano, i salvataggi eliminati conservano gli sblocchi visti da AW Next, i vecchi sblocchi non tornano più come popup, e un file bloccato o un disco pieno non azzerano più le tue impostazioni."
+    },
+    {
+      "kind": "text",
+      "text": "Consulta il changelog completo per l'elenco completo."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

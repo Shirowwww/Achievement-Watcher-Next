@@ -14,7 +14,7 @@ Entries are grouped as **Added**, **Improved**, **Fixed**, **Compatibility**, **
 **Website & Docs**. Releases before 3.9.0 shipped as *Achievement Watcher 3.x*; the product was
 renamed in 3.9.0 and the history is kept under one file.
 
-## Unreleased
+## 3.13.3 - 2026-12-31
 
 ### Added
 
@@ -42,37 +42,25 @@ renamed in 3.9.0 and the history is kept under one file.
 - **A shortcut for the AW Next window.** Pick keys in Settings > General, or buttons in Settings > Controller,
   to bring the window up from anywhere and hide it again. None is set by default.
 - **A profile level and rank.** Turn on Profile level in Settings > General and your achievements add up to a
-  level, on the scale PlayStation uses: a rare one gives more points than a common one, and a platinum gives
-  the most. The same points move a coloured rank, from Bronze IV to Diamond I, that is much harder to climb.
-  Both sit next to your trophies, with the points left to the next one in Library stats. A popup can show
-  them: a text of the preset editor takes `{level}`, `{rank}` and `{xp}`, the points of that unlock. Off by
-  default.
-- **See what your level is made of.** With Profile level on, a bar beside your rank shows how far the next one
-  is. Hover the level or the rank, or open Library stats, to see what a bronze, silver, gold and platinum are
-  worth. Each game's page shows the points it has given you, out of all it can give.
-- **Very rare achievements bring more points.** Under 5% of players, the rarer the achievement, the more it
-  adds to your level and rank: from 90 points up to 285 at 0.5% or less, still under a platinum. The other
-  achievements keep their points, so no level or rank goes down.
+  level and a rank, from Bronze IV to Diamond I, on the scale PlayStation uses: the rarer the achievement, the
+  more points it gives, and a platinum gives the most. Each achievement says what it brings, on the game's page
+  and in the overlay, and Library stats shows how far the next level and rank are. A popup can show them too:
+  a text of the preset editor takes `{level}`, `{rank}` and `{xp}`. Off by default.
 - **Screenshots and clips one click away.** On a game's page, an unlocked achievement that has a screenshot or a
   clip shows a small camera or video icon that opens it, as the overlay already did.
-- **The points of every achievement.** With Profile level on, each achievement says how many points it brings,
-  on the game's page and in the overlay, locked ones included. The top of the overlay adds what the game has
-  given you so far, out of all it can give.
-- **Missable and Win condition tags for RecompLauncher games.** The tags RecompLauncher gives its achievements
-  show on the game's page. The overlay shows them too, for RetroAchievements games as well.
 - **The overlay remembers where you were.** Close it and open it again while the game runs: the filter and the
   scroll are as you left them. The sort you picked stays for every game, until you pick another.
-- **Bronze, silver and gold for RecompLauncher games.** Their achievements take a tier from the points
-  RecompLauncher gives them: 5 or 10 is bronze, 25 silver, 50 gold. The library, the overlay, the popups and
-  their sounds, the captures and your level all follow it. A list without points stays as it was.
+- **RecompLauncher games, followed closer.** Every game it installed wears its logo and has its own row in
+  Collections > Platform. Their achievements take bronze, silver or gold from the points RecompLauncher gives
+  them, and show its Missable and Win condition tags. A game AW Next reads from its own files also gets the
+  unlocks RecompLauncher kept, so losing that file loses nothing. To reset such a game, reset it in
+  RecompLauncher as well.
 - **Vibration strength and length.** Settings > Notification has a slider for each under Gamepad vibration. The
   controller vibrates as you let go, so you feel what you picked.
 - **Rockstar games you uninstalled stay in the library.** With your Rockstar account connected, a Rockstar Games
   Launcher game you played on this PC keeps its card and its unlocks after you uninstall it. Settings > Sources
   goes back to the installed ones only. Without internet, the last unlocks read from the account are shown. If
   you also have the game on Steam or Epic, both cards stay.
-- **Test a bronze, silver or gold popup.** Settings > Notification has a test button for each, with the colour,
-  sound and volume you picked for that tier.
 - **Repair game data, without touching the crack (#295).** Settings > Advanced > Setup & maintenance now
   completes the achievement lists, icons and emulator settings of every game in Needs attention, and never
   replaces a crack or emulator DLL. It also turns off an emulator's offline mode that keeps unlocks from
@@ -95,30 +83,28 @@ renamed in 3.9.0 and the history is kept under one file.
   with their list, unlock dates, medals and unlock popups. Add the SD card, or a copy of its
   config/greeny folder, in Settings > Folders, or use Settings > Consoles & ports > Import from a
   Nintendo Switch. AW Next only reads the files.
-- **Lists from companion programs.** A tool that tracks a game AW Next cannot read can put its own
-  achievement list next to its save, and the game shows with its unlocks and popups. The format is in
-  [Compatible sources](https://shirowwww.github.io/Achievement-Watcher-Next/sources.html#lists-from-a-companion-program).
+- **Lists from companion programs.** A tool that tracks a game AW Next cannot read can put its own achievement
+  list next to its save, and the game shows with its unlocks and popups. The format is in [Compatible
+  sources](https://shirowwww.github.io/Achievement-Watcher-Next/sources.html#lists-from-a-companion-program).
 - **Screenshots and clips by rarity.** Settings > Captures: choose which rarities get a screenshot and which
   get a clip, each on its own, such as screenshots for bronzes and clips for silvers and golds. Every
   achievement is captured until you choose. A size warning, off by default, tells you once when your
   screenshots and clips together go past the size you set, and the page shows what they take now.
-- **Move the small trophy of an imported SAN theme.** In the preset editor, drag the trophy beside the title
-  where you want it, resize it, or hide it. The logo can be resized the same way.
-- **Width and height of an imported SAN theme.** In the preset editor, Card > Width and Card > Height stretch
-  the card one way only, from 70% to 200%, while the texts keep their size.
-- **Fonts and weights on imported SAN themes.** Settings > Notification presets > Edit a preset > Text:
-  the heading, the title and the description can each take a font file of yours and their own weight.
-- **Missable achievements marked.** Each achievement now says when it can be missed, or is
-  tied to the story, a choice, a difficulty, multiplayer or collectibles. Works with emulated copies and with other stores and consoles too;
-  the tags come from the [Steam Hunters](https://steamhunters.com) community. Settings > General >
+- **More to edit on imported SAN themes.** In the preset editor, drag, resize or hide the small trophy beside
+  the title, resize the logo, stretch the card one way only with Card > Width and Card > Height, and give the
+  heading, the title and the description their own font file and weight. An icon or a text now moves by tenths
+  of a pixel.
+- **Missable achievements marked.** Each achievement now says when it can be missed, or is tied to the story, a
+  choice, a difficulty, multiplayer or collectibles. Works with emulated copies and with other stores and
+  consoles too; the tags come from the [Steam Hunters](https://steamhunters.com) community. Settings > General >
   Trophies and rarity > Achievement tags shows them always, only once an achievement is unlocked, or never.
 - **PlayStation trophy pictures on unlock popups.** Settings > Notification > PlayStation trophy pictures:
   a game that also came out on PlayStation shows the trophy's own picture, without the black square
   behind it, when that picture has no background. Other games keep their usual one. Off by default.
-- **A sound for bronze, silver and gold.** Settings > Notification > Sounds, with the Advanced interface:
-  each tier can have its own unlock sound and volume, matching the color its popup shows, console trophies
-  included. Until you choose one, your unlocks sound the same as before. The Windows notification tests now
-  play the sound of the kind you test too.
+- **A sound for bronze, silver and gold.** Settings > Notification > Sounds, with the Advanced interface: each
+  tier can have its own unlock sound and volume, console trophies included. Until you choose one, your unlocks
+  sound the same as before. Settings > Notification and each game's own notification page have a test button
+  for every tier.
 - **Smaller profile backups.** Settings > Advanced > Profile backup > Include undo copies: turn it off
   to leave out the copies that undo emulator fixes and achievement resets. On by default, and followed
   by automatic backups too.
@@ -127,26 +113,17 @@ renamed in 3.9.0 and the history is kept under one file.
 - **GOG games recognized on their own.** A game you added by hand, or one with no achievements, now
   shows under GOG instead of PC when its files come from GOG. With a Steam emulator installed it stays
   under Steam, where its achievements come from.
-- **GTA VI's list without a mod.** The 54 achievements now show even when nothing records them, so you
-  can mark them by hand. Your marks stay if you add an achievement mod later.
+- **GTA VI: more launchers, and a list without a mod.** The 54 achievements show even when nothing records them,
+  so you can mark them by hand. TEQUILA, Clancy, jaxe, VODKA Continued, portable copies of the VODKA launchers
+  and what the XSEmu launcher installs are found, with the data and mods folders you gave them. An achievement
+  mod placed in the game's own `mods` folder is found too, and a pack added to the SumoNoir mod shows its own
+  names and pictures.
 - **Progress for Epic games run with an emulator.** Achievements with a counter now show how far you are,
   and the progress is followed while you play, for the games whose goals are published.
-- **The Order: 1886 on PC.** The trophies of the current PC ports are now read and followed live.
-- **Breath of the Wild on PC (Savage Wind).** Its 67 achievements show with their dates and pop up while you
-  play, once they are turned on in the game's Gameplay options. PC ports installed by RecompLauncher that AW
-  Next reads by itself also show their achievements without adding a folder, and keep their playtime.
-- **Super Mario Galaxy 1 and 2 on PC.** The achievements of the SuperNova1, SuperNova2 and Nebula ports show
-  with their dates and pop up while you play. In SuperNova, turn achievements on in the game's menu first.
-- **NeverDead, Eat Lead, Majin and Ninja Blade on PC (#325).** The Enhanced Edition ports of these Xbox 360
-  games show with their achievements, dates and popups. Add the game's folder in Settings > Folders, or let
-  Smart Find spot it.
-- **Your own GTA VI achievement packs.** Names, descriptions, hidden flags and pictures from a pack added
-  to the SumoNoir achievements mod now show in AW Next.
-- **More GTA VI launchers.** TEQUILA, portable copies of the VODKA launchers and Larp More Better unzipped
-  anywhere are found with the data folder you gave them. A mods folder you chose in their settings counts
-  too, and on Linux so do the settings and Wine or Proton prefixes of VODKA's own launcher. Clancy, jaxe,
-  VODKA Continued and what the XSEmu launcher installs are found as well, with the default save folders of
-  Clancy, jaxe, Darner and GIMZZY's LARP.
+- **More PC ports of console games.** Breath of the Wild (Savage Wind), Super Mario Galaxy 1 and 2 (SuperNova1,
+  SuperNova2, Nebula), The Order: 1886, and the Enhanced Edition ports of NeverDead, Eat Lead, Majin and Ninja
+  Blade (#325) show their achievements with their dates, and pop up while you play. In Breath of the Wild and
+  SuperNova, turn achievements on in the game's own options first.
 - **GTA VI on PengVIn (Linux and Steam Deck).** The game shows up with its achievements, dates, progress and
   playtime, and new unlocks pop, with no mod needed. If you also use Meritline there, it stays one card.
 - **A way back from a failed update on Linux.** The version you have is kept until the new one has started.
@@ -172,18 +149,15 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **Xbox 360 games wear the Xbox 360 logo (#205).** Xenia games, Xbox 360 recompiled ports and the games of an
+  Xbox 360 profile get the silver and green sphere, in the library, the filters and the statistics. Xbox PC games
+  keep the Xbox logo.
 - **Settings no longer drops your changes in silence.** Closing the window by a click beside it, with changes
   not saved yet, asks whether to save them, drop them or stay. The bottom of the window says when there are some.
 - **A clearer Folders tab.** Smart Find comes first and says what it looks for. Library folders and save
   folders each have their own card, with their list and their own button.
 - **The same percentage everywhere.** The library, the game page, the overlay, the steps and Playnite (extension
   1.3.6) round it the same way: 100% only once everything is unlocked, never 0% after a first unlock.
-- **RecompLauncher games wear its logo**: every game it installed, whatever console it came from, with or
-  without achievements. They also have their own row in Collections > Platform, and you can pick
-  RecompLauncher yourself with right-click > Platform.
-- **Unlocks RecompLauncher holds count too.** A game AW Next reads from its own files also gets the unlocks
-  RecompLauncher kept for it, so moving or losing the game's file no longer loses them. Resetting such a game
-  says that RecompLauncher's copy stays: reset it there as well.
 - **A game without achievements says so quietly.** Its page shows "No achievements" in place of a large blue
   button that opened an empty list, Game Health no longer calls it ready, and its icon is easier to see. With
   the game page turned off, the empty search, filters and "0 / 0" are gone too.
@@ -198,39 +172,27 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Glows and moved parts are no longer cut in notification presets.** The halo of an icon that comes in with
   Flash, and an icon or a text moved or enlarged past the card, stopped dead at the edge of the popup. The
   popup now makes room for them. A preset you made from scratch needs to be saved once more.
-- **The preset editor follows Trophies grading.** Every achievement is at least a bronze there, but the editor
-  still offered a Normal look that no unlock ever showed, so its changes seemed lost in Preview. It now starts
-  on Bronze.
 - **Removing a duplicate no longer hides the game itself (#324).** A recompiled game could once show twice, and
   removing its folder's bare entry later kept the real one out of the library too. It now comes back on its own,
   and removing one game of a bundle leaves the others in the same folder.
-- **A game's own test notifications have Bronze, Silver and Gold too**, like the ones in Settings.
-- **Finer placement in an imported SAN theme.** An icon or a text moves by tenths of a pixel, so it can sit
-  exactly in the middle on a theme or a screen that is scaled up.
 - **Several controllers connected at once.** With the input on Auto, AW Next stayed on the first controller it
-  saw, so the shortcuts did nothing on the others. It now follows the one you press a button on.
+  saw, so the shortcuts did nothing on the others. It now follows the one you press a button on, and the
+  shortcut that enlarges a popup works.
 - **The controller, popups and clips no longer pause after a start or a saved setting.** With a big library or a
-  slow disk, AW Next stopped reading the controller for up to half a minute while it looked for games, so the
-  overlay and window combos did nothing. It now looks in the background.
-- **Sort by rarity uses the bronze, silver and gold tiers when a game has no unlock rates**, as with
-  RecompLauncher games, in the overlay.
-- **The right stick scrolls the overlay again.** Holding the Move & scroll buttons and pushing the right stick
-  did nothing; it now scrolls the achievement list.
-- **The game's icon in the overlay too.** When a game gives its achievements no picture, the overlay now shows the
-  game's icon like the game's page does, instead of a plain trophy.
+  slow disk, they did nothing for up to half a minute while AW Next looked for games.
 - **PlayStation trophies for more games.** A game whose name writes its number another way than PlayStation
   does (Season Two, Season 2, Part II) now finds its trophies and its platinum.
 - **The locked platinum stays on top** when a game's achievements are sorted by percentage.
 - **Pause and enlarge keeps the popup's place.** The enlarged card of a popup set away from the screen's edge
   moved to that edge.
-- **A bigger small trophy on the enlarged PlayStation card**, as tall beside the title as on the console.
 - **Preset preview no longer see-through.** Buttons showed behind the preview while scrolling the Notification
   presets settings.
 - **The in-game overlay opens at once.** For some games, mostly new ones, it waited on the internet and took
   10 to 25 seconds to show. It now opens with what is already on the PC and fills in the rest while open.
-- **The overlay no longer shows another game when yours has no achievements.** It says "No achievements for
-  this game" instead, also for a game AW Next does not know when it runs in full screen on Windows, or was
-  started by Steam or umu on Linux.
+- **The overlay shows the right game.** It says "No achievements for this game" instead of showing another one,
+  and goes back to the game still running when you close one of two. RPCS3 and shadPS4 games list their first
+  trophy, often the platinum, and their pins hold. The right stick scrolls the list again, sorting by rarity
+  works on games without unlock rates, and on Windows the overlay no longer flashes as it opens.
 - **The library is no longer searched over and over while a game runs.** A game writing in its own folder
   made AW Next look for new games in every folder about twice every three minutes until it closed.
 - **Platinum requires: DLC included now waits for every achievement.** A game with an achievement for its
@@ -252,10 +214,10 @@ renamed in 3.9.0 and the history is kept under one file.
 - **The popup duration you pick is the time it stays.** With a duration set in Settings, a popup could vanish
   at once in the middle, before that time and without its exit. Every preset now stays exactly that long
   and always plays its exit, imported themes included. The Onyx preset no longer delays the next popup.
-- **GOG games fixed with UniverseLAN.** The game no longer opens a console window beside it, games fixed
-  earlier included, and their achievements can be relocked or reset like any other game's.
-  A copy that also had a Steam emulator in its folder is one card instead of two, and Game Health names
-  UniverseLAN and no longer says the game is not tracking.
+- **The GOG achievement fix.** The game no longer opens a console window beside it, shows as one card with its
+  playtime, name and cover, and can be relocked or reset like any other. A repack without `goggame-<id>.info`
+  is now recognized by its files and looked up in GOG's database. When the answer is not clear, AW Next says so
+  and changes nothing.
 - **GTA V added by hand had no achievements.** Steam renamed the original game to "Legacy" and hides it
   from its search. It and the other original Rockstar games now get their list from their title.
 - **Missing unlock popups on a PC with a very large game list.** The background process could run out of
@@ -263,13 +225,6 @@ renamed in 3.9.0 and the history is kept under one file.
   the list.
 - **"Achievement data is incomplete" that no repair could clear.** An achievement Steam itself publishes
   without a description no longer counts as a problem in Game Health.
-- **One card after the GOG achievement fix.** A game added by hand no longer shows a second time once the fix
-  is applied: its card reads the GOG achievements and keeps its playtime, name and cover.
-- **The GOG achievement fix on repacks without GOG's info file.** A repack that dropped `goggame-<id>.info`
-  was never offered the fix, in the right-click menu or in Game Health. AW Next now recognizes the copy by
-  its files and asks GOG's database which game it is when you apply the fix, and a demo listed beside the
-  game no longer stops it. If GOG has no clear answer, it says so and changes nothing. Undo the last repair also removes the info file it adds.
-  It stays available after the GBE Fork fix was applied to such a copy, as long as nothing was recorded.
 - **Re-lock right after the first unlock.** Re-locking or resetting a game whose first achievement came while
   AW Next was open no longer answers that no save was found.
 - **Playtime of games added by hand.** A game added through its launcher now gets the time its real program
@@ -278,14 +233,12 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Emulator in the wrong folder of a Unity game.** With the emulator dropped in the game's `_Data` folder
   itself, the game never loads it and no achievement was ever recorded, while Game Health said all was well.
   It now says so, and the repair puts the emulator and its settings in the right folder.
-- **Light font weights on SAN themes.** Below 500, the weight chosen for a line often changed nothing.
-  Each weight now uses the matching font of the theme, and the bundled fonts gained lighter and
-  regular versions.
 - **More SteamFix (FreeTP) games (#310).** A game that keeps SteamFix next to its real executable in
   Binaries\Win64, like Hela: of Mice & Magic, was listed without achievements. It now gets its list, its
   unlocks and its popups.
-- **Colours of imported SAN themes.** Changing the text colour or the background did nothing on a theme
-  whose card sets its own, like the PS5 card of a theme pack. Your choice now shows.
+- **Imported SAN themes.** Changing the text colour or the background now shows on a theme whose card sets its
+  own, and weights below 500 use the matching font. One damaged theme no longer stops the others from
+  importing, every theme you pick is imported past 64, and each keeps its own pictures and sounds.
 - **Xbox unlocks show right after the import.** A game played from another copy could stay at 0 until
   a manual refresh, and at the next start too.
 - **A failed account import is retried after an hour.** An Xbox, PlayStation or RetroAchievements
@@ -300,7 +253,6 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Achievement proxy on more Ubisoft cracks.** A crack whose Uplay loader AW Next does not recognize
   was refused the proxy although the Ubisoft fix was offered. The proxy is no longer offered where it
   would stop the game from starting: over AW Next's own Ubisoft emulator, or an ALI213 loader.
-- **Same game icon everywhere.** Game Health and the other game windows show the icon of the game page.
 - **Emulator offer on an ignored warning.** Game Health still said AW Next could replace a crack that
   records nothing after you ignored that warning, but the button was gone. It now stays.
 - **Renamed ColdClient loader.** Game Health said no loader matched the game when the release had renamed
@@ -353,13 +305,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Hundreds of Edge processes.** On a PC where Edge or Chrome fails to start for AW Next, the lookups
   on Exophase started it again for every game and could leave its processes running until the PC
   froze. A failed browser is now closed completely, and AW Next waits a few hours before trying again.
-- **Remember seen unlocks.** A game still installed whose save was deleted keeps the unlocks AW Next
-  saw, as it did before 3.13.2.
-  This now holds for the unlocks only the library saw, in games made with a Steam emulator: before, the ones
-  earned while AW Next was closed could be lost with the save.
-- **GTA VI achievements.** A progress folder that was out of reach for a while, on an external drive
-  for example, no longer announces its old unlocks again when it comes back. An achievement mod placed
-  in the game's own `mods` folder is found too, not only one beside the runtime.
+- **Remember seen unlocks.** A game still installed whose save was deleted keeps the unlocks AW Next saw, as it
+  did before 3.13.2, the ones earned while AW Next was closed included.
 - **Playtime behind a launcher.** A game set to start through its launcher is now timed on the game
   itself when AW Next can tell which program it is. For GTA VI, a VODKA launcher left open no longer
   counts as playing.
@@ -370,13 +317,6 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Reset playtime.** The right-click menu now asks before setting a game's playtime back to zero.
 - **Nintendo Switch lists.** A malformed TrophyNX achievement list can no longer freeze AW Next while it
   is being checked.
-- **The clip and screenshot helpers have an icon and a name.** Windows showed a blank page and
-  aw-next-clip in its microphone settings; it now shows AW Next's icon and what the program does.
-- **Your choices survive a locked file.** When an antivirus or a backup held one of AW Next's files for
-  a moment, the next change could erase the rest: achievements marked by hand, steps, pins, covers,
-  muted games, watched folders and more. AW Next now leaves the file as it is.
-- **Games added by hand after a crash.** If their file was cut short, AW Next sets it aside and you can
-  add games again. The file is now written in one go, so a crash no longer cuts it.
 - **Windows accounts named Codex, Rune or Goldberg.** Goldberg saves were listed under the wrong
   emulator because of the account's name. Achievements you marked by hand under the old label are kept.
 - **Achievements with a dot in their name.** In saves kept as .ini files, names like Portal 2's
@@ -387,40 +327,22 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Games with accents in their title.** Their folder, executable, rarity and playtime are now matched
   when the files are spelled without accents.
 - **Crash Bandicoot and other "Crash" games.** Their executable was taken for a crash reporter.
-- **Epic games stuck on "Unknown game".** The title is now asked again until Epic knows it.
-- **Importing steps from a locked file.** AW Next no longer says that the file is not a steps file.
 - **Ubisoft games taken for an older one.** An install like Far Cry 5 or Assassin's Creed Unity could
   get the achievements of the first game of its series. AW Next now compares the whole title.
-- **Damaged game or folder lists.** A damaged list of game executables blocked every new choice. It is
-  now set aside and you can choose again. A damaged list of watched folders is no longer erased.
 - **Popups under an uninstalled game.** When a copy used the ID of another game, that game's unlocks
   could still go to the copy after it was uninstalled.
 - **Missing achievements on EA, GOG and Ubisoft.** An EA achievement with a ">" in its text, the rest
   of a long GOG list, and Ubisoft games without an English list now show.
 - **GOG games on Linux.** One damaged GOG Galaxy database no longer hides the games of the other Wine
   prefixes.
-- **Cloud saves after an interrupted copy.** Files left by a copy that was cut short no longer join the
-  next one.
-- **Settings kept when their file is locked.** If an antivirus or a backup held the settings file for more
-  than a moment at startup, AW Next replaced it with the defaults. It now leaves the file alone: your
-  settings are back at the next start.
-- **Restore points staying in the list.** A locked list of emulator backups was rewritten with only the
-  latest one.
-- **Old unlocks announced again.** A second RPCS3 install, or a second GOG or Ubisoft account, no longer
-  replays the achievements of the first. A MarkerPatch or MadnessPatch file that was locked at startup no
-  longer replays them all, and one damaged ShadPS4 trophy file no longer stops the other games from being
-  followed.
-- **Achievements imported by a GTA VI runtime.** The ones it took over from another save no longer pop.
+- **Old unlocks announced again.** They came back as new popups with a second RPCS3 install, a second GOG or
+  Ubisoft account, a save or an Xbox 360 profile read while it was being written, a GTA VI progress folder that
+  was out of reach for a while, a save put back from a copy, or an Xbox game played before its first import.
+  Achievements earned while AW Next was closed no longer all pop up with your next one either.
 - **Playtime after a failed save.** The minutes are counted again at the next save instead of being lost.
 - **Games started by a script on Linux.** Their playtime was missed when the script became the game.
 - **Playtime of PS3 and PS4 ports.** It keeps counting when the port's launcher closes after starting the
   game.
-- **Accounts that signed back in by themselves.** Disconnecting EA, Rockstar, Epic, Xbox, PlayStation or
-  Steam while AW Next was refreshing it could connect it again. Epic no longer reuses the old account
-  after a disconnect, and an Xbox account is no longer signed out because the PC was offline.
-- **Settings lost with a refused startup entry.** When the system refused Launch at startup, none of the
-  other settings were saved. They now are, and the message still tells you.
-- **A cover you picked online** no longer goes away after one failed download.
 - **Cancel in Settings with a custom theme.** It now puts back the colours you had, even after looking at
   other themes. Renaming or deleting an imported notification preset no longer leaves the editor stuck.
 - **Crack replacement that failed halfway.** The backup of your original file is kept when it could not be
@@ -428,15 +350,10 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Ubisoft games installed while AW Next is open** now show at the next refresh.
 - **Unlocks missing on a merged card.** EA and Epic unlocks now show on a card shared with GreenLuma or a
   Steam game, and an Xbox, EA or Epic game no longer disappears beside a leftover Steam save.
-- **Overlay with two games open.** Closing one now hands the overlay to the game still running.
 - **Playtime across sleep.** The hours the PC spends asleep are no longer counted.
-- **Advanced steam_settings since 26 December.** The generator's new release has one download per
-  processor, and AW Next took the ARM one, which no usual PC can start. It now takes yours, and replaces a
-  wrong one already downloaded. When GitHub cannot be reached, the version already there is used, and the
-  message names GitHub instead of a failed Steam sign-in.
-- **Advanced steam_settings that ended on "Steam is down" or no answer.** Steam's servers stopped answering the
-  way older releases of the generator connect: AW Next now takes the newer one at once instead of within a week.
-  Without a Steam account it finishes in a few seconds, where every game used to wait and then fail.
+- **Advanced steam_settings since 26 December.** The generator's new release has one download per processor, and
+  AW Next took the one no usual PC can start. It now takes yours and replaces a wrong one. Without a Steam
+  account it finishes in a few seconds, where every game used to wait and then fail.
 - **Achievement texts stuck in English.** When Steam was out of reach the first time a game was read, its
   English texts stayed for good, in the library and in the files written for the emulator. Steam's own text
   in your language now replaces them.
@@ -446,34 +363,14 @@ renamed in 3.9.0 and the history is kept under one file.
   off its wireless adapter.
 - **Library sorted by latest unlock.** A game moves up as soon as it unlocks something, and its tile shows
   the new achievement without a refresh.
-- **The gamepad shortcut that enlarges a popup** now works.
-- **Backups kept.** Clearing that number to type another one saved 1 on the way, and the next automatic
-  backup deleted all the older ones. An empty field now keeps the number it had.
-- **Trophies of RPCS3 and shadPS4 games in the overlay.** The first one, often the platinum, was missing from
-  the list, and none of them could be pinned there.
 - **Titles made of digits.** The popup of an achievement called "0451" showed 451.
 - **Lutris and Bottles games in a folder with an accent** or a long path are now found.
 - **Steam games with quotes in their name** keep their whole name.
-- **Watched folders that vanished.** When their list was locked as Settings opened, it showed empty and OK
-  saved it so. They could also be lost, very rarely, when a scan read the list while another program held
-  it open. The folders are now kept.
 - **A watched folder on a NAS that is off** no longer empties the library of every Goldberg, CODEX and RUNE
-  game saved on this PC.
-- **Unlocks announced while a watched NAS is off.** The background process waited 21 seconds at a time for it,
-  over and over, and every popup waited with it.
-- **First unlocks missed.** A recompiled port started for the first time and an Xbox 360 profile imported for
-  the first time got no notification until AW Next restarted. An unlock whose save was locked by another
-  program for a moment is announced too.
-- **Old Xbox 360 unlocks announced as new.** This happened when Achievement Watcher Next read a profile
-  while it was still being copied to the PC.
+  game saved on this PC, nor makes every popup wait.
 - **Games missing after copying an Xbox 360 profile.** If AW Next started during the copy, its games stayed
   out of the library until you refreshed it.
-- **Covers and names after a cut connection.** An answer from SteamGridDB or Epic lost on its way counted as
-  "not found" for up to 30 days. It is now asked again.
 - **Network paths in a game's launch arguments** (`\\NAS\saves`) reach the game whole.
-- **What stays when a store does not answer.** A game keeps its PlayStation grades and platinum, its Ubisoft
-  name and cover, its Epic unlocks, and its place in the library after you change the achievement language.
-- **Pinned trophies of RPCS3 and shadPS4 games** stay pinned when you open the game again.
 - **Fixes applied again after a game update.** The GOG fix put back the version made for the older game. The
   Steam emulator and the removal of Steam's protection kept only the older original, so the new file had no
   copy to come back to. Undo also keeps the original of a big exe it could not write back.
@@ -481,59 +378,35 @@ renamed in 3.9.0 and the history is kept under one file.
   Install was offered afterwards.
 - **Play on Linux for a game installed through a non-Steam shortcut.** It handed Steam a link that starts
   nothing. The game now opens like any other.
-- **What you set survives a locked file, a full disk or a crash.** An antivirus holding a file for a moment,
-  a disk with no room left or a power cut could reset or drop your settings, game and sort names, AppIDs set
-  by hand, a game's right-click choices, themes, presets, covers, avatar, and your saved emulator password
-  and translation keys. Each is now written whole or left as it was, and a choice that cannot be saved is
-  reported.
-- **Unlocks that vanished after one bad read.** Epic, EA, PlayStation, Xbox, RetroAchievements, PC port and
-  PS4 recompilation unlocks were lost when their file was locked, or their store did not answer, during a
-  scan. They stay, and so do the games remembered after they were removed. Your Steam library stays listed
-  when Steam does not answer, and Switch unlocks survive a damaged file.
-- **Clear caches kept to what can be fetched again.** It also erased Switch emulator achievements, the
-  unlocks of removed games and the lists of removed console games.
-- **Profile backups were missing files.** Imported themes, console profiles, and Switch and PS4 port unlocks
-  are now in them. A restore that fails half way no longer loses your covers, sounds or presets. An automatic
-  backup every few hours keeps to the hours you chose, two days and a week included.
+- **What you set survives a locked file, a full disk or a crash.** An antivirus or a backup holding one of AW
+  Next's files, a full disk or a power cut could reset or drop your settings, watched folders, games added by
+  hand, achievements you marked, steps, pins, covers, themes, presets and backups. Each file is now written
+  whole or left as it was, a damaged one is set aside, and a choice that cannot be saved is reported. The other
+  settings are saved even when the system refuses Launch at startup.
+- **Unlocks and games that vanished after one bad answer.** When a store did not answer or a file was locked
+  during a scan, Epic, EA, PlayStation, Xbox, RetroAchievements, PC port and PS4 recompilation unlocks were
+  lost, and owned games could leave the library for hours. They stay, with their PlayStation grades and
+  platinum.
+- **Clear caches and profile backups.** Clearing the caches keeps the unlocks of Switch emulators, removed games
+  and removed console games. Backups now hold imported themes, console profiles, and Switch and PS4 port
+  unlocks, and emptying the number of backups to keep no longer deletes the older ones.
 - **AW Next starts when its data folder cannot be written,** and opens on a screen that is still connected
   after you unplug a monitor. Starting it again while it closes no longer leaves a copy that tracks nothing.
-- **Starting with Windows before the network.** Covers asked for too early stayed missing, and the trophies
-  of games without their global rates counted as bronze, until the next start. Both are asked for again.
 - **The wrong picture on an unlock popup.** An Xbox or PlayStation achievement could show the picture of an
   earlier one of the same game, and a picture downloaded for the first time could be missing.
-- **A game played for the first time is announced.** With Xenia, GOG Galaxy or shadPS4, the unlocks of a game
-  that had no save yet were not shown until AW Next restarted.
-- **Old achievements announced again.** A save read while it was being written brought back old popups for
-  KytyPS5, PS5 ports, shadPS4, Ubisoft Connect, Xbox 360 ports, Games for Windows Live and Alan Wake 2.
-  An Xbox game played before its first import announced everything you had already earned in it.
-- **Unlocks missed by the background process.** It follows a save folder that was deleted and created again,
-  reads a save late on a busy PC, and no longer restarts over old, unrelated errors. A Windows toast shows
-  for an achievement whose text holds invalid characters.
 - **Captures.** A network folder is kept after a restart, and two achievements with the same name unlocked
   together each keep their own clip and screenshot. On Linux, a clip that could not be saved no longer
   shifts the names of the next ones.
-- **Controller shortcuts.** They work on an Xbox controller with a PlayStation one also connected, on a PC
-  without a working GameInput, and after the clock is set back. A button no longer stays held when reading
-  the controller fails. The overlay names a touchpad shortcut in full.
-- **Account sign-in.** Clicking before the page has loaded no longer closes the window, EA and Ubisoft
-  finish after a short network cut, and Settings no longer says a sign-in failed when the account did
-  connect. A Rockstar outage no longer asks you to sign in again. When a store refuses a sign-in, the message
-  now says that a VPN can be the cause.
-- **Two accounts of the same store.** Signing in to another Xbox, PlayStation or EA account added its unlocks
-  to those of the first one. Each account now keeps its own, and the first one's games come back with it.
+- **Accounts.** Two Xbox, PlayStation or EA accounts no longer mix their unlocks. Disconnecting an account while
+  it refreshes no longer connects it again, and being offline no longer signs you out of Xbox. The sign-in
+  windows survive an early click and a short network cut, and a refused sign-in now says that a VPN can be the
+  cause.
 - **GOG and Ubisoft accounts on a Linux without a keyring** stay signed in, like the other stores.
-- **Accounts that stopped refreshing.** After the PC's clock had been set ahead for a while, games and unlocks
-  were not asked for again until that date came.
 - **Extra achievement languages is gone from Settings > General.** What you typed there was never used.
-- **Epic games.** An owned game no longer disappears for half a day when Epic is busy, and a title with
-  punctuation finds its Steam release. Achievement lists still load after you sign out of Epic,
-  or once the sign-in has expired.
-- **Covers, icons and store pictures.** Artwork that SteamGridDB, SteamDB, GOG or PlayStation refused for a
-  moment is asked for again, and a server that never answers no longer holds a picture back. Re-download
-  cover keeps the current one until the new one is there. A game icon cut short by a full disk is drawn
-  again.
-- **"No achievements" kept for a game that has some.** It was remembered after a lookup that other sites had
-  refused to answer.
+- **Covers, names and lists are asked for again.** A store or a cover site that was busy counted as "not found"
+  for up to 30 days, and a start before the network left covers missing until the next one. AW Next now asks
+  again, and keeps the cover, the name and the list it had until then. It also checks for updates again after
+  the update server stopped answering.
 - **A translated name on the wrong achievement,** when Steam's page gave no picture for it.
 - **Unlocks dated 1970** when a save was read half written now show without a date.
 - **Emulator and Ubisoft fixes.** A fix stops when the original DLL cannot be backed up, and restoring a
@@ -553,18 +426,10 @@ renamed in 3.9.0 and the history is kept under one file.
   not listed twice, and saved settings apply even when the startup entry is refused. The setup guide shows
   the theme you pick at once and keeps the folders it finds after you finish it. Opened again later, it
   looks for your games when you changed something in it.
-- **Preset and theme editor.** Undo takes back one edit at a time, imported pictures and fonts included.
-  Copying or renaming with a very long name no longer replaces or hides another one, and an import asks
-  first when your design is not saved. Theme edits stay on the theme they were made on. An export or a save
-  stopped by a full disk leaves the older file whole, and an import that could not be written says so. A name
-  already used by a built-in preset is refused, and so is an SVG picture in a theme, as soon as you pick it.
-  In the layout editor, the panel shows the settings of the element you clicked, keys no longer act during a
-  drag, and a card that cannot be resized offers no handles.
-- **Steam Achievement Notifier packages.** One damaged theme no longer stops the others from importing, every
-  theme you pick is imported past 64, and each keeps its own pictures and sounds, also when two share a name
-  or are named in Japanese. A card keeps a picture named like "bg (1).png", and an unpacked package is read
-  from any folder. In the settings of an imported theme, typing is no longer cut by the first save and every
-  colour shows as it is.
+- **Preset and theme editor.** The state you pick, like "Silver only", holds until you pick All, and an animation
+  set for it stays on it. With Trophies grading the editor starts on Bronze, since every achievement is at least
+  one. Undo takes back one edit at a time, an import asks first when your design is not saved, theme edits stay
+  on the theme they were made on, and a very long name no longer replaces another preset.
 - **Console lists.** Switch and PS4 port lists show again after their file was locked for a moment, Switch
   saves are found among many files, a port keeps its pictures when one is missing, and a damaged Xbox 360
   profile no longer stops the scan.
@@ -578,32 +443,18 @@ renamed in 3.9.0 and the history is kept under one file.
   games with a trademark sign, and no longer stops at a wrong date. Undoing a theme conversion done twice
   gives the original theme back. The Decky list fills in when AW Next starts after the panel.
   The connection they use comes back once its port is free.
-- **The overlay no longer flashes a cut-off piece of itself as it opens** on Windows, and it now fades out
-  when it closes.
-- **Preset editor: the state you edit stays picked.** After choosing "Silver only", clicking another element
-  or another trophy went back to editing every state. It now holds until you pick All.
-- **Preset editor: an animation set for one trophy stays on that trophy.** With "Bronze only" picked, the effect
-  given to the icon, a text or the progress bar changed for silver, gold and the others too.
 - **A clock once set in the future no longer freezes things.** After the PC's date had been ahead for a while,
   the background refreshes, scheduled backups, update offers, covers, titles, unlock rates and emulator
   downloads waited for that date. They start again.
-- **Files that were damaged or in use.** A Steam game no longer stays at 0% after a power cut damaged AW Next's
-  copy of its unlocks. The rarity recorded when you earned an achievement is kept when another program holds
-  the file, and so are your game names, your GOG and Ubisoft account games and your console addresses.
 - **Files saved as Unicode (UTF-16)** by Notepad or PowerShell are read: options.ini keeps your settings, and an
   emulator save shows its achievements.
 - **Rockstar Social Club** games whose save is an .ini file no longer show locked achievements as unlocked.
-- **No answer from the network.** AW Next no longer stops checking for updates and refreshing your library when
-  the update server stops answering, and a stalled download fails after a minute. Games keep their names
-  and artwork when the Steam store cannot be reached.
-- **Popups that were missed.** An achievement is announced when it comes right after you changed a setting, when
-  a backup or an antivirus holds the save for a few seconds, when it reads like another one unlocked at the
-  same moment, and when you earn it again after deleting a save to start over. A preset that refuses to
-  close no longer holds the popups after it.
-- **Popups you did not need.** Achievements earned while AW Next was closed no longer all pop up with your next
-  one, and a platinum you ticked by hand is not announced again.
-- **Linux: unlocks seen past the limit of watched folders.** When an editor or a sync client had used up what the
-  system allows, some games' achievements were never announced. AW Next now looks at those folders itself.
+- **Popups that were missed.** The first unlock of a game that had no save yet (Xenia, GOG Galaxy, shadPS4, a
+  recompiled port, an imported Xbox 360 profile) waited for AW Next to restart. An unlock is now also announced
+  right after you change a setting, when another program holds the save for a few seconds, when two come at the
+  same moment, when you added the game by hand, when the save folder was deleted and created again, and on Linux
+  when the system has no room left to watch more folders. A preset that refuses to close no longer holds the
+  popups after it.
 - **Changing the language without a connection** no longer empties every game: the texts already on your PC stay
   until Steam can be reached.
 - **Small windows.** "Add game manually" keeps Cancel and Add in view, the full preset editor keeps Save, Done and

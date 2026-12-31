@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Achievements translated into your language, an optional level and rank, progress popups on every platform that counts, and a much faster start. This version also fixes a long list of missed popups, lost unlocks and settings that did not stick."
+    },
+    {
+      "kind": "heading",
+      "text": "Highlights"
+    },
+    {
+      "kind": "item",
+      "text": "Automatic translation. Achievements a game leaves in another language show in yours, in the library, the overlay and the popups. It can run on your PC with no key, or through DeepL or Gemini with your own free key. Turn it on in Settings > General. Many games also get the official text of their PlayStation version, with nothing to turn on."
+    },
+    {
+      "kind": "item",
+      "text": "A level and a rank. Your achievements add up to a level and a rank from Bronze IV to Diamond I, and rarer ones give more points. Off by default, in Settings > General."
+    },
+    {
+      "kind": "item",
+      "text": "Progress popups everywhere. Switch emulators, TrophyNX, PC ports, GTA VI, EA and Xbox PC games now show a popup when a counter moves, like 12 of 46."
+    },
+    {
+      "kind": "item",
+      "text": "Solo platinum. Leave the multiplayer and online achievements of a game out of its platinum and percentage, one game at a time."
+    },
+    {
+      "kind": "item",
+      "text": "Much faster. The first start with 400 Steam games takes under 20 seconds instead of more than three minutes, and Settings open at once."
+    },
+    {
+      "kind": "item",
+      "text": "Epic Games Store popups. With your Epic account connected, an achievement pops up within about 30 seconds."
+    },
+    {
+      "kind": "item",
+      "text": "A cleaner Settings window. The Folders tab is simpler, and closing Settings with unsaved changes asks what to do with them."
+    },
+    {
+      "kind": "item",
+      "text": "Easier repairs. Repair game data completes lists, icons and emulator settings without touching a crack. Fix all games can also replace the crack of games you never started, and you pick which ones."
+    },
+    {
+      "kind": "heading",
+      "text": "Also new"
+    },
+    {
+      "kind": "item",
+      "text": "PC ports of console games: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 and 2, The Order: 1886, NeverDead, Eat Lead, Majin and Ninja Blade (#325), plus logos, tiers and tags for RecompLauncher games."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: more launchers are found, PengVIn works on Linux and Steam Deck, and the 54 achievements show even without a mod."
+    },
+    {
+      "kind": "item",
+      "text": "Popups: a sound for bronze, silver and gold, PlayStation trophy pictures, vibration strength and length, and more to edit on imported Steam Achievement Notifier themes."
+    },
+    {
+      "kind": "item",
+      "text": "Tags: each achievement can say that it is missable, or tied to the story, a choice, a difficulty or multiplayer."
+    },
+    {
+      "kind": "item",
+      "text": "Screenshots and clips: pick which rarities get one, and open them from the game's page."
+    },
+    {
+      "kind": "item",
+      "text": "Accounts: Steam games you no longer own (#311), Xbox 360 games of your Xbox account, and Rockstar games you uninstalled stay in the library."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: the GOG achievement fix works on Wine and Proton games, and an update that fails to start brings the previous version back."
+    },
+    {
+      "kind": "item",
+      "text": "Fixes: the overlay opens at once and on the right game, every connected controller works, deleted saves keep the unlocks AW Next saw, old unlocks no longer pop up again, and a locked file or a full disk no longer resets your settings."
+    },
+    {
+      "kind": "text",
+      "text": "See the full changelog for the complete list."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

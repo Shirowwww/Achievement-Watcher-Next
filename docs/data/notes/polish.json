@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Osiągnięcia przetłumaczone na Twój język, opcjonalny poziom i ranga, okna postępu na wszystkich liczących się platformach i znacznie szybsze uruchamianie. Ta wersja naprawia też długą listę pominiętych okien, utraconych odblokowań i ustawień, które się nie zapisywały."
+    },
+    {
+      "kind": "heading",
+      "text": "Najważniejsze"
+    },
+    {
+      "kind": "item",
+      "text": "Tłumaczenie automatyczne. Osiągnięcia, które gra zostawia w innym języku, pojawiają się w Twoim: w bibliotece, na nakładce i w wyskakujących oknach. Może działać na Twoim komputerze bez klucza albo przez DeepL lub Gemini z Twoim własnym darmowym kluczem. Włącz je w Ustawienia > Ogólne. Wiele gier dostaje też oficjalne teksty ze swojej wersji na PlayStation, bez włączania czegokolwiek."
+    },
+    {
+      "kind": "item",
+      "text": "Poziom i ranga. Twoje osiągnięcia składają się na poziom i rangę od Brąz IV do Diament I, a rzadsze dają więcej punktów. Domyślnie wyłączone, w Ustawienia > Ogólne."
+    },
+    {
+      "kind": "item",
+      "text": "Okna postępu wszędzie. Emulatory Switcha, TrophyNX, porty na PC, GTA VI oraz gry EA i Xbox na PC pokazują teraz okno, gdy licznik rośnie, na przykład 12 z 46."
+    },
+    {
+      "kind": "item",
+      "text": "Platyna solo. Wyłącz osiągnięcia wieloosobowe i sieciowe danej gry z jej platyny i procentu, osobno dla każdej gry."
+    },
+    {
+      "kind": "item",
+      "text": "Znacznie szybciej. Pierwsze uruchomienie z 400 grami Steam trwa mniej niż 20 sekund zamiast ponad trzech minut, a Ustawienia otwierają się od razu."
+    },
+    {
+      "kind": "item",
+      "text": "Okna dla Epic Games Store. Przy połączonym koncie Epic okno osiągnięcia pojawia się w ciągu około 30 sekund."
+    },
+    {
+      "kind": "item",
+      "text": "Przejrzystsze okno Ustawień. Karta Foldery jest prostsza, a zamknięcie Ustawień z niezapisanymi zmianami powoduje pytanie, co z nimi zrobić."
+    },
+    {
+      "kind": "item",
+      "text": "Łatwiejsze naprawy. Napraw dane gier uzupełnia listy, ikony i ustawienia emulatorów bez ruszania cracka. Napraw wszystkie gry może też podmienić crack w grach, których nigdy nie uruchomiono, a Ty wybierasz, w których."
+    },
+    {
+      "kind": "heading",
+      "text": "Także nowe"
+    },
+    {
+      "kind": "item",
+      "text": "Porty PC gier konsolowych: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 i 2, The Order: 1886, NeverDead, Eat Lead, Majin i Ninja Blade (#325), a do tego logo, poziomy i tagi dla gier RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: wykrywanych jest więcej launcherów, PengVIn działa na Linuksie i Steam Deck, a 54 osiągnięcia są widoczne nawet bez moda."
+    },
+    {
+      "kind": "item",
+      "text": "Wyskakujące okna: dźwięk dla brązu, srebra i złota, obrazki trofeów PlayStation, siła i długość wibracji oraz więcej elementów do edycji w zaimportowanych motywach Steam Achievement Notifier."
+    },
+    {
+      "kind": "item",
+      "text": "Tagi: każde osiągnięcie może informować, że da się je przegapić albo że wiąże się z fabułą, wyborem, poziomem trudności lub trybem wieloosobowym."
+    },
+    {
+      "kind": "item",
+      "text": "Zrzuty ekranu i klipy: wybierz, które rzadkości je dostają, i otwieraj je ze strony gry."
+    },
+    {
+      "kind": "item",
+      "text": "Konta: gry Steam, których już nie posiadasz (#311), gry z Xbox 360 z Twojego konta Xbox i odinstalowane gry Rockstar zostają w bibliotece."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: poprawka osiągnięć GOG działa w grach uruchamianych przez Wine i Proton, a aktualizacja, która nie chce się uruchomić, przywraca poprzednią wersję."
+    },
+    {
+      "kind": "item",
+      "text": "Poprawki: nakładka otwiera się od razu i na właściwej grze, działa każdy podłączony kontroler, po usunięciu zapisów zostają odblokowania widziane przez AW Next, stare odblokowania nie wyskakują ponownie, a zablokowany plik lub pełny dysk nie resetuje już Twoich ustawień."
+    },
+    {
+      "kind": "text",
+      "text": "Pełną listę znajdziesz w pełnym dzienniku zmian."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

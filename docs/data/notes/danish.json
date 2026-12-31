@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Præstationer oversat til dit sprog, et valgfrit niveau og en rang, popups med fremskridt på alle de platforme, der tæller, og en meget hurtigere opstart. Denne version retter også en lang række udeblevne popups, mistede oplåsninger og indstillinger, der ikke blev husket."
+    },
+    {
+      "kind": "heading",
+      "text": "Højdepunkter"
+    },
+    {
+      "kind": "item",
+      "text": "Automatisk oversættelse. Præstationer, som et spil har på et andet sprog, vises på dit, i biblioteket, overlayet og popups. Den kan køre på din pc uden nøgle eller gennem DeepL eller Gemini med din egen gratis nøgle. Slå den til i Indstillinger > Generelt. Mange spil får også den officielle tekst fra deres PlayStation-version, uden at du skal slå noget til."
+    },
+    {
+      "kind": "item",
+      "text": "Et niveau og en rang. Dine præstationer lægges sammen til et niveau og en rang fra Bronze IV til Diamant I, og de sjældne giver flere point. Slået fra som standard, i Indstillinger > Generelt."
+    },
+    {
+      "kind": "item",
+      "text": "Popups med fremskridt overalt. Switch-emulatorer, TrophyNX, pc-porteringer, GTA VI, EA-spil og Xbox-spil til pc viser nu en popup, når en tæller rykker, f.eks. 12 af 46."
+    },
+    {
+      "kind": "item",
+      "text": "Solo-platin. Hold et spils multiplayer- og onlinepræstationer uden for dets platin og procent, ét spil ad gangen."
+    },
+    {
+      "kind": "item",
+      "text": "Meget hurtigere. Den første start med 400 Steam-spil tager under 20 sekunder i stedet for over tre minutter, og Indstillinger åbner med det samme."
+    },
+    {
+      "kind": "item",
+      "text": "Popups fra Epic Games Store. Med din Epic-konto forbundet popper en præstation op inden for cirka 30 sekunder."
+    },
+    {
+      "kind": "item",
+      "text": "Et mere overskueligt indstillingsvindue. Fanen Mapper er enklere, og hvis du lukker Indstillinger med ændringer, der ikke er gemt, spørger appen, hvad der skal ske med dem."
+    },
+    {
+      "kind": "item",
+      "text": "Nemmere reparationer. Reparer spildata udfylder lister, ikoner og emulatorindstillinger uden at røre et crack. Reparer alle spil kan også udskifte cracket i spil, du aldrig har startet, og du vælger hvilke."
+    },
+    {
+      "kind": "heading",
+      "text": "Også nyt"
+    },
+    {
+      "kind": "item",
+      "text": "Pc-porteringer af konsolspil: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 og 2, The Order: 1886, NeverDead, Eat Lead, Majin og Ninja Blade (#325), plus logoer, trofæklasser og tags til RecompLauncher-spil."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: flere launchere findes, PengVIn virker på Linux og Steam Deck, og de 54 præstationer vises også uden mod."
+    },
+    {
+      "kind": "item",
+      "text": "Popups: en lyd for bronze, sølv og guld, billeder af PlayStation-trofæer, vibrationens styrke og varighed og mere at redigere i importerede temaer fra Steam Achievement Notifier."
+    },
+    {
+      "kind": "item",
+      "text": "Tags: hver præstation kan vise, at den kan overses eller er knyttet til historien, et valg, en sværhedsgrad eller multiplayer."
+    },
+    {
+      "kind": "item",
+      "text": "Skærmbilleder og klip: vælg, hvilke sjældenheder der får et, og åbn dem fra spillets side."
+    },
+    {
+      "kind": "item",
+      "text": "Konti: Steam-spil, du ikke længere ejer (#311), Xbox 360-spil fra din Xbox-konto og Rockstar-spil, du har afinstalleret, bliver i biblioteket."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: GOG-præstationsrettelsen virker på Wine- og Proton-spil, og en opdatering, der ikke kan starte, bringer den forrige version tilbage."
+    },
+    {
+      "kind": "item",
+      "text": "Rettelser: overlayet åbner med det samme og på det rigtige spil, alle tilsluttede controllere virker, slettede gemmefiler beholder de oplåsninger, AW Next har set, gamle oplåsninger popper ikke op igen, og en låst fil eller en fuld disk nulstiller ikke længere dine indstillinger."
+    },
+    {
+      "kind": "text",
+      "text": "Se den fulde changelog for den komplette liste."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Dilinize çevrilmiş başarımlar, isteğe bağlı bir seviye ve rütbe, sayaç tutan her platformda ilerleme açılır pencereleri ve çok daha hızlı bir açılış. Bu sürüm ayrıca kaçan açılır pencereler, kaybolan açılmalar ve kalıcı olmayan ayarlardan oluşan uzun bir listeyi de düzeltiyor."
+    },
+    {
+      "kind": "heading",
+      "text": "Öne çıkanlar"
+    },
+    {
+      "kind": "item",
+      "text": "Otomatik çeviri. Bir oyunun başka bir dilde bıraktığı başarımlar; kütüphanede, katmanda ve açılır pencerelerde sizin dilinizde görünür. Anahtar gerekmeden bilgisayarınızda çalışabilir veya kendi ücretsiz anahtarınızla DeepL ya da Gemini üzerinden yapılabilir. Ayarlar > Genel bölümünden açın. Birçok oyun ayrıca PlayStation sürümünün resmi metnini alır; bunun için hiçbir şeyi açmanız gerekmez."
+    },
+    {
+      "kind": "item",
+      "text": "Seviye ve rütbe. Başarımlarınız bir seviye ve Bronz IV'ten Elmas I'e uzanan bir rütbe oluşturur; daha nadir olanlar daha çok puan verir. Varsayılan olarak kapalıdır, Ayarlar > Genel bölümünde bulunur."
+    },
+    {
+      "kind": "item",
+      "text": "Her yerde ilerleme açılır pencereleri. Switch emülatörleri, TrophyNX, PC portları, GTA VI, EA ve Xbox PC oyunları artık bir sayaç ilerlediğinde açılır pencere gösteriyor, örneğin 46'da 12."
+    },
+    {
+      "kind": "item",
+      "text": "Tek kişilik platin. Bir oyunun çok oyunculu ve çevrim içi başarımlarını platininin ve yüzdesinin dışında bırakın; her oyun için ayrı ayrı."
+    },
+    {
+      "kind": "item",
+      "text": "Çok daha hızlı. 400 Steam oyunuyla ilk açılış üç dakikadan uzun sürmek yerine 20 saniyenin altında tamamlanıyor ve Ayarlar anında açılıyor."
+    },
+    {
+      "kind": "item",
+      "text": "Epic Games Store açılır pencereleri. Epic hesabınız bağlıyken başarım yaklaşık 30 saniye içinde ekrana gelir."
+    },
+    {
+      "kind": "item",
+      "text": "Daha sade bir Ayarlar penceresi. Klasörler sekmesi daha basit; Ayarlar'ı kaydedilmemiş değişikliklerle kapattığınızda bunlarla ne yapılacağı soruluyor."
+    },
+    {
+      "kind": "item",
+      "text": "Daha kolay onarım. Oyun verilerini onar, crack'e dokunmadan listeleri, simgeleri ve emülatör ayarlarını tamamlar. Tüm oyunları düzelt, hiç başlatmadığınız oyunların crack'ini de değiştirebilir; hangilerinin değişeceğini siz seçersiniz."
+    },
+    {
+      "kind": "heading",
+      "text": "Ayrıca yeni"
+    },
+    {
+      "kind": "item",
+      "text": "Konsol oyunlarının PC portları: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 ve 2, The Order: 1886, NeverDead, Eat Lead, Majin ve Ninja Blade (#325); ayrıca RecompLauncher oyunları için logolar, kademeler ve etiketler."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: daha fazla başlatıcı bulunuyor, PengVIn Linux ve Steam Deck'te çalışıyor ve 54 başarımın tamamı mod olmadan da görünüyor."
+    },
+    {
+      "kind": "item",
+      "text": "Açılır pencereler: bronz, gümüş ve altın için ayrı ses, PlayStation kupa görselleri, titreşim gücü ve süresi ve içe aktarılan Steam Achievement Notifier temalarında düzenlenebilecek daha fazla şey."
+    },
+    {
+      "kind": "item",
+      "text": "Etiketler: her başarım kaçırılabilir olduğunu veya hikâyeye, bir seçime, bir zorluk derecesine ya da çok oyunculu moda bağlı olduğunu belirtebiliyor."
+    },
+    {
+      "kind": "item",
+      "text": "Ekran görüntüleri ve klipler: hangi nadirliklerde alınacağını seçin ve bunları oyunun sayfasından açın."
+    },
+    {
+      "kind": "item",
+      "text": "Hesaplar: artık sahip olmadığınız Steam oyunları (#311), Xbox hesabınızdaki Xbox 360 oyunları ve kaldırdığınız Rockstar oyunları kütüphanede kalır."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: GOG başarım düzeltmesi Wine ve Proton oyunlarında çalışıyor; başlamayan bir güncelleme ise önceki sürümü geri getiriyor."
+    },
+    {
+      "kind": "item",
+      "text": "Düzeltmeler: katman anında ve doğru oyunun üzerinde açılıyor, bağlı her kumanda çalışıyor, silinen kayıtlarda AW Next'in gördüğü açılmalar korunuyor, eski açılmalar yeniden karşınıza çıkmıyor ve kilitli bir dosya veya dolu bir disk artık ayarlarınızı sıfırlamıyor."
+    },
+    {
+      "kind": "text",
+      "text": "Tam liste için tam değişiklik günlüğüne bakın."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

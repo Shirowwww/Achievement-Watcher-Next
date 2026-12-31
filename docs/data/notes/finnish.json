@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Saavutukset käännettyinä omalle kielellesi, valinnainen taso ja arvo, edistymisilmoitukset kaikilla merkittävillä alustoilla ja paljon nopeampi käynnistys. Tämä versio korjaa myös pitkän listan väliin jääneitä ponnahdusikkunoita, kadonneita avauksia ja asetuksia, jotka eivät pysyneet."
+    },
+    {
+      "kind": "heading",
+      "text": "Kohokohdat"
+    },
+    {
+      "kind": "item",
+      "text": "Automaattinen käännös. Saavutukset, jotka peli näyttää muulla kielellä, näkyvät sinun kielelläsi kirjastossa, overlayssa ja ponnahdusikkunoissa. Käännös voi toimia tietokoneellasi ilman avainta tai DeepL:n tai Geminin kautta omalla ilmaisella avaimellasi. Ota se käyttöön kohdassa Asetukset > Yleiset. Monet pelit saavat myös PlayStation-versionsa viralliset tekstit, eikä mitään tarvitse kytkeä päälle."
+    },
+    {
+      "kind": "item",
+      "text": "Taso ja arvo. Saavutuksesi kartuttavat tasoa ja arvoa väliltä Pronssi IV - Timantti I, ja harvinaisemmista saa enemmän pisteitä. Oletuksena pois käytöstä, kohdassa Asetukset > Yleiset."
+    },
+    {
+      "kind": "item",
+      "text": "Edistymisilmoitukset kaikkialla. Switch-emulaattorit, TrophyNX, PC-porttaukset, GTA VI sekä EA:n ja Xboxin PC-pelit näyttävät nyt ponnahdusikkunan, kun laskuri etenee, esimerkiksi 12/46."
+    },
+    {
+      "kind": "item",
+      "text": "Yksinpelin platina. Jätä pelin moninpeli- ja verkkosaavutukset pois sen platinasta ja prosenttiluvusta, peli kerrallaan."
+    },
+    {
+      "kind": "item",
+      "text": "Paljon nopeampi. Ensimmäinen käynnistys 400 Steam-pelillä kestää alle 20 sekuntia yli kolmen minuutin sijaan, ja Asetukset aukeavat heti."
+    },
+    {
+      "kind": "item",
+      "text": "Epic Games Store -ilmoitukset. Kun Epic-tilisi on yhdistetty, saavutus ponnahtaa näkyviin noin 30 sekunnissa."
+    },
+    {
+      "kind": "item",
+      "text": "Selkeämpi Asetukset-ikkuna. Kansiot-välilehti on yksinkertaisempi, ja jos suljet Asetukset tallentamattomien muutosten kanssa, sovellus kysyy, mitä niille tehdään."
+    },
+    {
+      "kind": "item",
+      "text": "Helpompi korjaaminen. Korjaa pelien tiedot täydentää luettelot, kuvakkeet ja emulaattoriasetukset koskematta crackiin. Korjaa kaikki pelit voi myös vaihtaa crackin peleissä, joita et ole koskaan käynnistänyt, ja sinä valitset missä."
+    },
+    {
+      "kind": "heading",
+      "text": "Muut uutuudet"
+    },
+    {
+      "kind": "item",
+      "text": "Konsolipelien PC-porttaukset: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 ja 2, The Order: 1886, NeverDead, Eat Lead, Majin ja Ninja Blade (#325), sekä logot, pokaaliluokat ja tunnisteet RecompLauncher-peleille."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: useampi käynnistin löytyy, PengVIn toimii Linuxissa ja Steam Deckillä, ja 54 saavutusta näkyvät ilman modiakin."
+    },
+    {
+      "kind": "item",
+      "text": "Ponnahdusikkunat: oma ääni pronssille, hopealle ja kullalle, PlayStation-pokaalien kuvat, värinän voimakkuus ja kesto sekä enemmän muokattavaa tuoduissa Steam Achievement Notifier -teemoissa."
+    },
+    {
+      "kind": "item",
+      "text": "Tunnisteet: jokainen saavutus voi kertoa, että se voi jäädä välistä tai että se liittyy tarinaan, valintaan, vaikeustasoon tai moninpeliin."
+    },
+    {
+      "kind": "item",
+      "text": "Kuvakaappaukset ja videoleikkeet: valitse, mistä harvinaisuuksista ne otetaan, ja avaa ne pelin sivulta."
+    },
+    {
+      "kind": "item",
+      "text": "Tilit: Steam-pelit, joita et enää omista (#311), Xbox-tilisi Xbox 360 -pelit ja poistamasi Rockstar-pelit pysyvät kirjastossa."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: GOG-saavutuskorjaus toimii Wine- ja Proton-peleissä, ja käynnistymätön päivitys palauttaa edellisen version."
+    },
+    {
+      "kind": "item",
+      "text": "Korjaukset: overlay aukeaa heti ja oikeaan peliin, kaikki liitetyt ohjaimet toimivat, poistetut tallennukset säilyttävät AW Nextin näkemät avaukset, vanhat avaukset eivät enää ponnahda uudelleen, eikä lukittu tiedosto tai täysi levy enää nollaa asetuksiasi."
+    },
+    {
+      "kind": "text",
+      "text": "Koko muutosloki sisältää täydellisen luettelon."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

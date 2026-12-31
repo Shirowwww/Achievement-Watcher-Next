@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Pencapaian diterjemahkan ke bahasa Anda, level dan peringkat opsional, popup progres di semua platform yang penting, dan startup yang jauh lebih cepat. Versi ini juga memperbaiki banyak popup yang terlewat, unlock yang hilang, dan pengaturan yang tidak tersimpan."
+    },
+    {
+      "kind": "heading",
+      "text": "Sorotan"
+    },
+    {
+      "kind": "item",
+      "text": "Terjemahan otomatis. Pencapaian yang dibiarkan game dalam bahasa lain kini tampil dalam bahasa Anda, di pustaka, overlay, dan popup. Fitur ini bisa berjalan di PC Anda tanpa kunci, atau lewat DeepL atau Gemini dengan kunci gratis Anda sendiri. Aktifkan di Pengaturan > Umum. Banyak game juga mendapat teks resmi dari versi PlayStation-nya, tanpa perlu mengaktifkan apa pun."
+    },
+    {
+      "kind": "item",
+      "text": "Level dan peringkat. Pencapaian Anda dijumlahkan menjadi level dan peringkat dari Perunggu IV sampai Berlian I, dan yang lebih langka memberi lebih banyak poin. Nonaktif secara default, di Pengaturan > Umum."
+    },
+    {
+      "kind": "item",
+      "text": "Popup progres di mana-mana. Emulator Switch, TrophyNX, port PC, GTA VI, serta game EA dan Xbox PC kini menampilkan popup saat penghitung bertambah, misalnya 12 dari 46."
+    },
+    {
+      "kind": "item",
+      "text": "Platinum solo. Keluarkan pencapaian multipemain dan online sebuah game dari platinum dan persentasenya, satu game demi satu."
+    },
+    {
+      "kind": "item",
+      "text": "Jauh lebih cepat. Start pertama dengan 400 game Steam memakan waktu kurang dari 20 detik, bukan lebih dari tiga menit, dan Pengaturan langsung terbuka."
+    },
+    {
+      "kind": "item",
+      "text": "Popup Epic Games Store. Dengan akun Epic yang terhubung, popup pencapaian muncul dalam waktu sekitar 30 detik."
+    },
+    {
+      "kind": "item",
+      "text": "Jendela Pengaturan yang lebih rapi. Tab Folder lebih sederhana, dan menutup Pengaturan dengan perubahan yang belum disimpan akan menanyakan apa yang harus dilakukan."
+    },
+    {
+      "kind": "item",
+      "text": "Perbaikan lebih mudah. Perbaiki data game melengkapi daftar, ikon, dan pengaturan emulator tanpa menyentuh crack. Perbaiki semua game juga bisa mengganti crack game yang belum pernah Anda mulai, dan Anda memilih yang mana."
+    },
+    {
+      "kind": "heading",
+      "text": "Juga baru"
+    },
+    {
+      "kind": "item",
+      "text": "Port PC dari game konsol: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 dan 2, The Order: 1886, NeverDead, Eat Lead, Majin, dan Ninja Blade (#325), plus logo, tingkatan, dan tag untuk game RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: lebih banyak launcher ditemukan, PengVIn berfungsi di Linux dan Steam Deck, dan 54 pencapaiannya tampil bahkan tanpa mod."
+    },
+    {
+      "kind": "item",
+      "text": "Popup: suara untuk perunggu, perak, dan emas, gambar trofi PlayStation, kekuatan dan durasi getaran, serta lebih banyak hal yang bisa disunting pada tema Steam Achievement Notifier yang diimpor."
+    },
+    {
+      "kind": "item",
+      "text": "Tag: tiap pencapaian bisa menyebutkan bahwa ia bisa terlewat, atau terkait cerita, pilihan, tingkat kesulitan, atau multipemain."
+    },
+    {
+      "kind": "item",
+      "text": "Screenshot dan klip: pilih kelangkaan mana yang mendapatkannya, dan buka dari halaman game."
+    },
+    {
+      "kind": "item",
+      "text": "Akun: game Steam yang tidak lagi Anda miliki (#311), game Xbox 360 di akun Xbox Anda, dan game Rockstar yang sudah Anda hapus instalannya tetap ada di pustaka."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: perbaikan pencapaian GOG berfungsi pada game Wine dan Proton, dan pembaruan yang gagal dijalankan akan memulihkan versi sebelumnya."
+    },
+    {
+      "kind": "item",
+      "text": "Perbaikan: overlay langsung terbuka dan pada game yang tepat, semua controller yang tersambung berfungsi, save yang dihapus tetap menyimpan unlock yang pernah dilihat AW Next, unlock lama tidak muncul lagi sebagai popup, dan berkas terkunci atau disk penuh tidak lagi mengatur ulang pengaturan Anda."
+    },
+    {
+      "kind": "text",
+      "text": "Lihat changelog lengkap untuk daftar selengkapnya."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

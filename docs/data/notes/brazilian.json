@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Conquistas traduzidas para o seu idioma, um nível e um ranque opcionais, pop-ups de progresso em todas as plataformas que contam e uma inicialização muito mais rápida. Esta versão também corrige uma longa lista de pop-ups perdidos, desbloqueios sumidos e configurações que não ficavam salvas."
+    },
+    {
+      "kind": "heading",
+      "text": "Destaques"
+    },
+    {
+      "kind": "item",
+      "text": "Tradução automática. As conquistas que um jogo deixa em outro idioma aparecem no seu, na biblioteca, no overlay e nos pop-ups. Ela pode rodar no seu PC sem chave, ou pelo DeepL ou Gemini com a sua própria chave gratuita. Ative em Configurações > Geral. Muitos jogos também recebem o texto oficial da versão PlayStation, sem precisar ativar nada."
+    },
+    {
+      "kind": "item",
+      "text": "Um nível e um ranque. Suas conquistas somam um nível e um ranque de Bronze IV a Diamante I, e as mais raras dão mais pontos. Desativado por padrão, em Configurações > Geral."
+    },
+    {
+      "kind": "item",
+      "text": "Pop-ups de progresso em todo lugar. Emuladores de Switch, TrophyNX, ports para PC, GTA VI e jogos EA e Xbox para PC agora mostram um pop-up quando um contador avança, como 12 de 46."
+    },
+    {
+      "kind": "item",
+      "text": "Platina solo. Deixe as conquistas multijogador e online de um jogo fora da platina e da porcentagem, um jogo de cada vez."
+    },
+    {
+      "kind": "item",
+      "text": "Muito mais rápido. A primeira inicialização com 400 jogos da Steam leva menos de 20 segundos em vez de mais de três minutos, e as Configurações abrem na hora."
+    },
+    {
+      "kind": "item",
+      "text": "Pop-ups da Epic Games Store. Com sua conta Epic conectada, a conquista aparece em cerca de 30 segundos."
+    },
+    {
+      "kind": "item",
+      "text": "Uma janela de Configurações mais limpa. A aba Pastas está mais simples, e ao fechar as Configurações com alterações não salvas o app pergunta o que fazer com elas."
+    },
+    {
+      "kind": "item",
+      "text": "Reparos mais fáceis. Reparar dados dos jogos completa listas, ícones e configurações de emuladores sem mexer em nenhum crack. Corrigir todos os jogos também pode substituir o crack de jogos que você nunca iniciou, e você escolhe quais."
+    },
+    {
+      "kind": "heading",
+      "text": "Mais novidades"
+    },
+    {
+      "kind": "item",
+      "text": "Ports para PC de jogos de console: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 e 2, The Order: 1886, NeverDead, Eat Lead, Majin e Ninja Blade (#325), além de logotipos, categorias e etiquetas para jogos do RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: mais launchers são encontrados, o PengVIn funciona no Linux e no Steam Deck, e as 54 conquistas aparecem mesmo sem mod."
+    },
+    {
+      "kind": "item",
+      "text": "Pop-ups: um som para bronze, prata e ouro, imagens de troféus do PlayStation, força e duração da vibração, e mais opções para editar em temas importados do Steam Achievement Notifier."
+    },
+    {
+      "kind": "item",
+      "text": "Etiquetas: cada conquista pode indicar que é perdível, ou ligada à história, a uma escolha, a uma dificuldade ou ao multijogador."
+    },
+    {
+      "kind": "item",
+      "text": "Capturas de tela e clipes: escolha quais raridades geram um e abra-os na página do jogo."
+    },
+    {
+      "kind": "item",
+      "text": "Contas: jogos da Steam que você não possui mais (#311), jogos de Xbox 360 da sua conta Xbox e jogos da Rockstar que você desinstalou continuam na biblioteca."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: a correção de conquistas da GOG funciona em jogos com Wine e Proton, e uma atualização que não consegue iniciar traz de volta a versão anterior."
+    },
+    {
+      "kind": "item",
+      "text": "Correções: o overlay abre na hora e no jogo certo, todo controle conectado funciona, saves apagados mantêm os desbloqueios que o AW Next viu, desbloqueios antigos não voltam a aparecer, e um arquivo bloqueado ou um disco cheio não redefine mais suas configurações."
+    },
+    {
+      "kind": "text",
+      "text": "Veja o changelog completo para a lista completa."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

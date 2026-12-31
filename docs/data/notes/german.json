@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "In deine Sprache übersetzte Erfolge, optional ein Level und ein Rang, Fortschritts-Popups auf jeder Plattform, die zählt, und ein viel schnellerer Start. Diese Version behebt außerdem eine lange Liste verpasster Popups, verlorener Freischaltungen und Einstellungen, die nicht erhalten blieben."
+    },
+    {
+      "kind": "heading",
+      "text": "Highlights"
+    },
+    {
+      "kind": "item",
+      "text": "Automatische Übersetzung. Erfolge, die ein Spiel in einer anderen Sprache lässt, erscheinen in deiner, in der Bibliothek, im Overlay und in den Popups. Sie kann ohne Schlüssel auf deinem PC laufen oder über DeepL oder Gemini mit deinem eigenen kostenlosen Schlüssel. Aktiviere sie unter Einstellungen > Allgemein. Viele Spiele erhalten auch die offiziellen Texte ihrer PlayStation-Version, ohne dass du etwas einschalten musst."
+    },
+    {
+      "kind": "item",
+      "text": "Ein Level und ein Rang. Deine Erfolge ergeben zusammen ein Level und einen Rang von Bronze IV bis Diamant I, und seltenere geben mehr Punkte. Standardmäßig aus, unter Einstellungen > Allgemein."
+    },
+    {
+      "kind": "item",
+      "text": "Fortschritts-Popups überall. Switch-Emulatoren, TrophyNX, PC-Portierungen, GTA VI sowie EA- und Xbox-Spiele am PC zeigen jetzt ein Popup, wenn sich ein Zähler bewegt, etwa 12 von 46."
+    },
+    {
+      "kind": "item",
+      "text": "Solo-Platin. Nimm die Mehrspieler- und Online-Erfolge eines Spiels aus seinem Platin und Prozentwert heraus, Spiel für Spiel."
+    },
+    {
+      "kind": "item",
+      "text": "Viel schneller. Der erste Start mit 400 Steam-Spielen dauert unter 20 Sekunden statt mehr als drei Minuten, und die Einstellungen öffnen sofort."
+    },
+    {
+      "kind": "item",
+      "text": "Popups für den Epic Games Store. Mit verbundenem Epic-Konto erscheint ein Erfolg innerhalb von etwa 30 Sekunden."
+    },
+    {
+      "kind": "item",
+      "text": "Ein aufgeräumteres Einstellungsfenster. Der Reiter Ordner ist einfacher, und wenn du die Einstellungen mit ungespeicherten Änderungen schließt, wirst du gefragt, was damit geschehen soll."
+    },
+    {
+      "kind": "item",
+      "text": "Einfacheres Reparieren. Spieldaten reparieren vervollständigt Listen, Symbole und Emulator-Einstellungen, ohne einen Crack anzufassen. Alle Spiele reparieren kann auch den Crack von Spielen ersetzen, die du nie gestartet hast, und du wählst aus, welche."
+    },
+    {
+      "kind": "heading",
+      "text": "Außerdem neu"
+    },
+    {
+      "kind": "item",
+      "text": "PC-Portierungen von Konsolenspielen: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 und 2, The Order: 1886, NeverDead, Eat Lead, Majin und Ninja Blade (#325), dazu Logos, Trophäenstufen und Schlagwörter für RecompLauncher-Spiele."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: Mehr Launcher werden gefunden, PengVIn funktioniert unter Linux und auf dem Steam Deck, und die 54 Erfolge erscheinen auch ohne Mod."
+    },
+    {
+      "kind": "item",
+      "text": "Popups: ein Ton für Bronze, Silber und Gold, PlayStation-Trophäenbilder, Stärke und Dauer der Vibration und mehr zum Bearbeiten bei importierten Themes von Steam Achievement Notifier."
+    },
+    {
+      "kind": "item",
+      "text": "Schlagwörter: Jeder Erfolg kann angeben, dass er verpassbar ist oder an die Story, eine Entscheidung, einen Schwierigkeitsgrad oder den Mehrspielermodus gebunden ist."
+    },
+    {
+      "kind": "item",
+      "text": "Screenshots und Clips: Wähle, bei welchen Seltenheiten welche entstehen, und öffne sie auf der Seite des Spiels."
+    },
+    {
+      "kind": "item",
+      "text": "Konten: Steam-Spiele, die du nicht mehr besitzt (#311), Xbox-360-Spiele deines Xbox-Kontos und deinstallierte Rockstar-Spiele bleiben in der Bibliothek."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: Der GOG-Erfolgs-Fix funktioniert bei Wine- und Proton-Spielen, und ein Update, das nicht startet, bringt die vorherige Version zurück."
+    },
+    {
+      "kind": "item",
+      "text": "Korrekturen: Das Overlay öffnet sofort und beim richtigen Spiel, jeder angeschlossene Controller funktioniert, gelöschte Spielstände behalten die Freischaltungen, die AW Next gesehen hat, alte Freischaltungen poppen nicht erneut auf, und eine gesperrte Datei oder ein voller Datenträger setzt deine Einstellungen nicht mehr zurück."
+    },
+    {
+      "kind": "text",
+      "text": "Die vollständige Liste findest du im vollständigen Changelog."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

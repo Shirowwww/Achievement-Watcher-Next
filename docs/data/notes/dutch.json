@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Prestaties vertaald naar je eigen taal, een optioneel niveau en een rang, voortgangspop-ups op elk platform dat telt, en een veel snellere start. Deze versie lost ook een lange lijst gemiste pop-ups, verloren ontgrendelingen en instellingen die niet bleven staan op."
+    },
+    {
+      "kind": "heading",
+      "text": "Hoogtepunten"
+    },
+    {
+      "kind": "item",
+      "text": "Automatische vertaling. Prestaties die een game in een andere taal laat staan, verschijnen in de jouwe, in de bibliotheek, de overlay en de pop-ups. Ze kan op je pc draaien zonder sleutel, of via DeepL of Gemini met je eigen gratis sleutel. Zet hem aan in Instellingen > Algemeen. Veel games krijgen ook de officiële tekst van hun PlayStation-versie, zonder dat je iets hoeft aan te zetten."
+    },
+    {
+      "kind": "item",
+      "text": "Een niveau en een rang. Je prestaties tellen op tot een niveau en een rang van Brons IV tot Diamant I, en zeldzamere geven meer punten. Standaard uit, in Instellingen > Algemeen."
+    },
+    {
+      "kind": "item",
+      "text": "Overal voortgangspop-ups. Switch-emulators, TrophyNX, pc-ports, GTA VI, EA-games en Xbox-games op pc tonen nu een pop-up wanneer een teller verandert, zoals 12 van 46."
+    },
+    {
+      "kind": "item",
+      "text": "Solo-platina. Laat de multiplayer- en online prestaties van een game buiten de platina en het percentage, per game apart."
+    },
+    {
+      "kind": "item",
+      "text": "Veel sneller. De eerste start met 400 Steam-games duurt minder dan 20 seconden in plaats van ruim drie minuten, en Instellingen opent direct."
+    },
+    {
+      "kind": "item",
+      "text": "Pop-ups voor de Epic Games Store. Met je Epic-account verbonden verschijnt een prestatie binnen ongeveer 30 seconden."
+    },
+    {
+      "kind": "item",
+      "text": "Een overzichtelijker instellingenvenster. Het tabblad Mappen is eenvoudiger, en als je Instellingen sluit met niet-opgeslagen wijzigingen, wordt gevraagd wat je ermee wilt doen."
+    },
+    {
+      "kind": "item",
+      "text": "Makkelijker repareren. Gamegegevens repareren vult lijsten, pictogrammen en emulatorinstellingen aan zonder een crack aan te raken. Alle games repareren kan ook de crack vervangen van games die je nooit hebt gestart, en jij kiest welke."
+    },
+    {
+      "kind": "heading",
+      "text": "Ook nieuw"
+    },
+    {
+      "kind": "item",
+      "text": "Pc-ports van consolegames: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 en 2, The Order: 1886, NeverDead, Eat Lead, Majin en Ninja Blade (#325), plus logo's, trofeeklassen en labels voor RecompLauncher-games."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: er worden meer launchers gevonden, PengVIn werkt op Linux en Steam Deck, en de 54 prestaties verschijnen ook zonder mod."
+    },
+    {
+      "kind": "item",
+      "text": "Pop-ups: een geluid voor brons, zilver en goud, afbeeldingen van PlayStation-trofeeën, trilsterkte en trilduur, en meer om aan te passen in geïmporteerde thema's van Steam Achievement Notifier."
+    },
+    {
+      "kind": "item",
+      "text": "Labels: elke prestatie kan aangeven dat hij mistbaar is, of gekoppeld aan het verhaal, een keuze, een moeilijkheidsgraad of multiplayer."
+    },
+    {
+      "kind": "item",
+      "text": "Screenshots en clips: kies welke zeldzaamheden er een krijgen en open ze vanaf de pagina van de game."
+    },
+    {
+      "kind": "item",
+      "text": "Accounts: Steam-games die je niet meer bezit (#311), Xbox 360-games van je Xbox-account en Rockstar-games die je hebt verwijderd blijven in de bibliotheek."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: de GOG-prestatiefix werkt bij Wine- en Proton-games, en een update die niet wil starten zet de vorige versie terug."
+    },
+    {
+      "kind": "item",
+      "text": "Oplossingen: de overlay opent meteen en bij de juiste game, elke aangesloten controller werkt, verwijderde saves behouden de ontgrendelingen die AW Next heeft gezien, oude ontgrendelingen verschijnen niet opnieuw, en een vergrendeld bestand of volle schijf reset je instellingen niet meer."
+    },
+    {
+      "kind": "text",
+      "text": "Zie de volledige changelog voor de volledige lijst."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",

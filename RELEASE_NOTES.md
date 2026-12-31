@@ -1,36 +1,38 @@
-# Achievement Watcher Next 3.13.2
+# Achievement Watcher Next 3.13.3
 
-Share your achievement steps and your presets and themes with the community, track Nintendo Switch games, sign in to GOG, pause a popup to read it, and a Steam client update no longer leaves the Millennium plugin's pages empty.
+Achievements translated into your language, an optional level and rank, progress popups on every platform that counts, and a much faster start. This version also fixes a long list of missed popups, lost unlocks and settings that did not stick.
 
 ## Highlights
 
-- **Steps gallery.** Share the steps you wrote under a game's achievements (Steps > Share these steps) and import other players' in two clicks (Steps > Browse shared steps). A maintainer reads each set before it is listed.
-- **Publish presets and themes from the app.** Publish to the gallery sits next to Export, and Preset gallery and Theme gallery open the community pages.
-- **Nintendo Switch.** Games on Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu and yuzu now show achievements, and TrophyNX on a modded Switch can be read from the SD card or over FTP.
-- **GOG account (#299).** Sign in from Settings > Accounts and every game you own shows with its achievements, unlock dates and rarity, even without GOG Galaxy.
-- **Pause and enlarge a popup.** A key (Alt+P by default) or a controller combo (Guide+B) freezes the popup as a full card with the game's progress. Off by default.
-- **Ubisoft achievement proxy.** For Ubisoft releases the Ubisoft fix cannot change, such as RELOADED copies: turn it on in Settings > Ubisoft, and Game Health sets it up and can take it back out. Based on Mofi's Ubisoft_Ach_Hub.
-- **Grand Theft Auto VI on every PC runtime (#241).** VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner and others are found on their own and share one card, with or without Meritline.
-- **Steam Achievement Notifier theme packs** such as AETHER now import with their own card, and each preset can have its own position.
-- **Library:** a sort menu, collections you can reorder, a "Needs attention" view for games that need repair, a tighter compact profile, and playtime per game in Library stats.
+- **Automatic translation.** Achievements a game leaves in another language show in yours, in the library, the overlay and the popups. It can run on your PC with no key, or through DeepL or Gemini with your own free key. Turn it on in Settings > General. Many games also get the official text of their PlayStation version, with nothing to turn on.
+- **A level and a rank.** Your achievements add up to a level and a rank from Bronze IV to Diamond I, and rarer ones give more points. Off by default, in Settings > General.
+- **Progress popups everywhere.** Switch emulators, TrophyNX, PC ports, GTA VI, EA and Xbox PC games now show a popup when a counter moves, like 12 of 46.
+- **Solo platinum.** Leave the multiplayer and online achievements of a game out of its platinum and percentage, one game at a time.
+- **Much faster.** The first start with 400 Steam games takes under 20 seconds instead of more than three minutes, and Settings open at once.
+- **Epic Games Store popups.** With your Epic account connected, an achievement pops up within about 30 seconds.
+- **A cleaner Settings window.** The Folders tab is simpler, and closing Settings with unsaved changes asks what to do with them.
+- **Easier repairs.** Repair game data completes lists, icons and emulator settings without touching a crack. Fix all games can also replace the crack of games you never started, and you pick which ones.
 
 ## Also new
 
-- **More games found on their own:** God of War Collection PC (#297), Killzone 2 PC (#307) and SteamFix (FreeTP.Org) games, plus Xbox account support on Linux (#296) and better pictures for RecompLauncher achievements.
-- **Notifications:** your own text and preset for the playtime popups, a Steam toast look on Linux (#298), and an option to hide the "when you unlocked it" rate line.
-- **Steam Deck (#298):** toasts in Game Mode show the rarity and the progress bar in full (Decky plugin 0.4.0), and AW Next comes back when you return from Desktop Mode.
-- **Steam and Ubisoft:** achievements are back on Steam's pages with the December 2026 Steam client (Millennium plugin 0.1.7), and Ubisoft games cracked with a loader that forwards to the crack no longer get a fix that stopped them from starting.
-- **Fixes:** no more blue flash before your theme, the library no longer says "No game matches these filters." while it loads, the executable you pick stays picked, and browser folders no longer pile up in Temp.
+- **PC ports of console games:** Breath of the Wild (Savage Wind), Super Mario Galaxy 1 and 2, The Order: 1886, NeverDead, Eat Lead, Majin and Ninja Blade (#325), plus logos, tiers and tags for RecompLauncher games.
+- **GTA VI:** more launchers are found, PengVIn works on Linux and Steam Deck, and the 54 achievements show even without a mod.
+- **Popups:** a sound for bronze, silver and gold, PlayStation trophy pictures, vibration strength and length, and more to edit on imported Steam Achievement Notifier themes.
+- **Tags:** each achievement can say that it is missable, or tied to the story, a choice, a difficulty or multiplayer.
+- **Screenshots and clips:** pick which rarities get one, and open them from the game's page.
+- **Accounts:** Steam games you no longer own (#311), Xbox 360 games of your Xbox account, and Rockstar games you uninstalled stay in the library.
+- **Linux:** the GOG achievement fix works on Wine and Proton games, and an update that fails to start brings the previous version back.
+- **Fixes:** the overlay opens at once and on the right game, every connected controller works, deleted saves keep the unlocks AW Next saw, old unlocks no longer pop up again, and a locked file or a full disk no longer resets your settings.
 
-See the [full changelog](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/CHANGELOG.md#3132---2026-12-21) for the complete list.
+See the [full changelog](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/CHANGELOG.md#3133---2026-12-31) for the complete list.
 
 ## Install
 
 | File | What it is |
 |---|---|
-| `Achievement.Watcher.Setup.3.13.2.exe` | The Windows installer. An installed copy also updates itself. |
-| `Achievement.Watcher.Portable.3.13.2.zip` | The same build with no installer: extract it anywhere, it keeps its settings, caches and logs in a `data` folder beside the executable. |
-| `Achievement.Watcher.3.13.2.AppImage` | Linux (beta): make it executable and run it as is, it updates itself. Needs FUSE 2 (`libfuse2t64` on Ubuntu 24.04). |
+| `Achievement.Watcher.Setup.3.13.3.exe` | The Windows installer. An installed copy also updates itself. |
+| `Achievement.Watcher.Portable.3.13.3.zip` | The same build with no installer: extract it anywhere, it keeps its settings, caches and logs in a `data` folder beside the executable. |
+| `Achievement.Watcher.3.13.3.AppImage` | Linux (beta): make it executable and run it as is, it updates itself. Needs FUSE 2 (`libfuse2t64` on Ubuntu 24.04). |
 | `aw-next-millennium.zip` | The Steam plugin for Millennium: extract it into `<Steam>\millennium\plugins\`. |
 | `AwNextAchievements_*.pext` | The Playnite extension: open it and Playnite installs it. |
 | `aw-next-decky.zip` | The Steam Deck plugin for Decky Loader: install it from Decky's developer settings. |
@@ -39,4 +41,4 @@ See the [full changelog](https://github.com/Shirowwww/Achievement-Watcher-Next/b
 
 ---
 
-[Full changelog](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/CHANGELOG.md#3132---2026-12-21) · [Documentation](https://shirowwww.github.io/Achievement-Watcher-Next/) · [Linux guide](https://shirowwww.github.io/Achievement-Watcher-Next/linux.html) · [Troubleshooting](https://shirowwww.github.io/Achievement-Watcher-Next/troubleshooting.html)
+[Full changelog](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/CHANGELOG.md#3133---2026-12-31) · [Documentation](https://shirowwww.github.io/Achievement-Watcher-Next/) · [Linux guide](https://shirowwww.github.io/Achievement-Watcher-Next/linux.html) · [Troubleshooting](https://shirowwww.github.io/Achievement-Watcher-Next/troubleshooting.html)

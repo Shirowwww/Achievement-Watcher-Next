@@ -1,4 +1,86 @@
 {
+  "3.13.3": [
+    {
+      "kind": "text",
+      "text": "Úspěchy přeložené do vašeho jazyka, volitelná úroveň a hodnost, okna s postupem na všech platformách, na kterých záleží, a mnohem rychlejší spuštění. Tato verze také opravuje dlouhou řadu zmeškaných oken, ztracených odemčení a nastavení, která se neuchovala."
+    },
+    {
+      "kind": "heading",
+      "text": "Hlavní novinky"
+    },
+    {
+      "kind": "item",
+      "text": "Automatický překlad. Úspěchy, které hra nechává v jiném jazyce, se zobrazí ve vašem, v knihovně, v overlayi i ve vyskakovacích oknech. Může běžet na vašem PC bez klíče, nebo přes DeepL či Gemini s vaším vlastním bezplatným klíčem. Zapněte ho v Nastavení > Obecné. Mnoho her navíc získá oficiální texty své verze pro PlayStation, aniž byste cokoli zapínali."
+    },
+    {
+      "kind": "item",
+      "text": "Úroveň a hodnost. Z vašich úspěchů se skládá úroveň a hodnost od Bronz IV po Diamant I a vzácnější dávají více bodů. Ve výchozím stavu vypnuto, v Nastavení > Obecné."
+    },
+    {
+      "kind": "item",
+      "text": "Okna s postupem všude. Emulátory Switche, TrophyNX, PC porty, GTA VI a hry EA a Xbox na PC teď zobrazí okno, když se počítadlo posune, například 12 z 46."
+    },
+    {
+      "kind": "item",
+      "text": "Sólová platina. Vynechte úspěchy z multiplayeru a online režimu z platiny a procent hry, u každé hry zvlášť."
+    },
+    {
+      "kind": "item",
+      "text": "Mnohem rychlejší. První spuštění se 400 hrami ze Steamu trvá méně než 20 sekund místo více než tří minut a Nastavení se otevře okamžitě."
+    },
+    {
+      "kind": "item",
+      "text": "Okna pro Epic Games Store. S připojeným účtem Epic vyskočí úspěch zhruba do 30 sekund."
+    },
+    {
+      "kind": "item",
+      "text": "Přehlednější okno Nastavení. Karta Složky je jednodušší a při zavření Nastavení s neuloženými změnami se aplikace zeptá, co s nimi."
+    },
+    {
+      "kind": "item",
+      "text": "Snazší opravy. Opravit data her doplní seznamy, ikony a nastavení emulátorů, aniž by sáhla na crack. Opravit všechny hry umí také vyměnit crack u her, které jste nikdy nespustili, a vy vyberete u kterých."
+    },
+    {
+      "kind": "heading",
+      "text": "Další novinky"
+    },
+    {
+      "kind": "item",
+      "text": "PC porty konzolových her: Breath of the Wild (Savage Wind), Super Mario Galaxy 1 a 2, The Order: 1886, NeverDead, Eat Lead, Majin a Ninja Blade (#325), k tomu loga, stupně trofejí a štítky pro hry z RecompLauncheru."
+    },
+    {
+      "kind": "item",
+      "text": "GTA VI: najde se více launcherů, PengVIn funguje na Linuxu a Steam Decku a 54 úspěchů se zobrazí i bez modu."
+    },
+    {
+      "kind": "item",
+      "text": "Vyskakovací okna: zvuk pro bronz, stříbro a zlato, obrázky trofejí z PlayStation, síla a délka vibrací a více úprav u importovaných motivů ze Steam Achievement Notifier."
+    },
+    {
+      "kind": "item",
+      "text": "Štítky: každý úspěch může uvádět, že je zmeškatelný nebo že souvisí s příběhem, volbou, obtížností či hrou více hráčů."
+    },
+    {
+      "kind": "item",
+      "text": "Snímky obrazovky a klipy: vyberte, u kterých vzácností se pořídí, a otevřete je ze stránky hry."
+    },
+    {
+      "kind": "item",
+      "text": "Účty: hry ze Steamu, které už nevlastníte (#311), hry pro Xbox 360 z vašeho účtu Xbox a odinstalované hry od Rockstaru zůstávají v knihovně."
+    },
+    {
+      "kind": "item",
+      "text": "Linux: oprava úspěchů GOG funguje u her přes Wine a Proton a pokud se aktualizace nespustí, vrátí se předchozí verze."
+    },
+    {
+      "kind": "item",
+      "text": "Opravy: overlay se otevře okamžitě a u správné hry, funguje každý připojený ovladač, smazané uložené pozice si zachovají odemčení, která AW Next viděl, stará odemčení znovu nevyskakují a zamčený soubor nebo plný disk už neresetuje vaše nastavení."
+    },
+    {
+      "kind": "text",
+      "text": "Úplný seznam najdete v úplném seznamu změn."
+    }
+  ],
   "3.13.2": [
     {
       "kind": "text",
