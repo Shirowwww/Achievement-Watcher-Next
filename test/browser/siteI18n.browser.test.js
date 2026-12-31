@@ -61,7 +61,9 @@ async function untranslated(page, code, prefix) {
         if (typeof wanted !== 'string' || !wanted) return;
         // The page script points a link to a guide at the copy in the page's language
         // (linux.html -> fr/linux.html); the dictionary text is written with the English address.
-        const got = wanted.indexOf('<') > -1 ? node.innerHTML.split('href="' + args.code + '/').join('href="') : node.textContent;
+        // Reading the markup back spells a no-break space out.
+        const markup = node.innerHTML.split('href="' + args.code + '/').join('href="').split('&nbsp;').join('\u00a0');
+        const got = wanted.indexOf('<') > -1 ? markup : node.textContent;
         if (got !== wanted) missed.push(key);
       });
       return missed;

@@ -36,7 +36,7 @@ Goldberg 和 GBE Fork 是 Steam 模拟器：它们代替 Steam，并把每个解
 右键单击游戏，然后选择 **模拟器与工具**。
 
 <div align="center">
-<picture><source srcset="../assets/shot/emulator-tools-800.webp 800w, ../assets/shot/emulator-tools.webp 1049w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/emulator-tools.png" width="560" height="336" alt="模拟器与工具右键菜单" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/emulator-tools-800.webp 800w, ../assets/shot/emulator-tools.webp 1049w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/emulator-tools.png" width="560" height="336" alt="模拟器与工具右键菜单"></picture><br>
 <sub>右键单击游戏 → 模拟器与工具</sub>
 </div>
 
@@ -53,7 +53,7 @@ Steam 文件位于 `Engine\Binaries\ThirdParty\Steamworks` 下的 Unreal Engine 
 **设置 > Steam / GBE Fork** (高级模式) 中有这些选项。默认全部关闭。
 
 <div align="center">
-<picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="设置 - Steam / GBE Fork"></picture><br>
+<picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel-1280.webp 1280w, ../assets/shot/steam-gbe-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="528" alt="设置 - Steam / GBE Fork" loading="lazy" decoding="async"></picture><br>
 <sub>自动修复、DLC 和身份开关，以及 SteamStub 解除</sub>
 </div>
 

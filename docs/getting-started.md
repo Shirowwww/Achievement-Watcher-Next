@@ -37,7 +37,7 @@ Your data is kept here:
 A first-run guide asks a few questions in six steps.
 
 <div align="center">
-<picture><source srcset="assets/shot/onboarding-dialog-800.webp 800w, assets/shot/onboarding-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/onboarding-dialog.png" width="720" height="474" alt="First-run guide, choosing the language and the Simple or Advanced interface"></picture><br>
+<picture><source srcset="assets/shot/onboarding-dialog-800.webp 800w, assets/shot/onboarding-dialog-1280.webp 1280w, assets/shot/onboarding-dialog-1920.webp 1920w, assets/shot/onboarding-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/onboarding-dialog.png" width="720" height="474" alt="First-run guide, choosing the language and the Simple or Advanced interface"></picture><br>
 <sub>The first step: the language and the Simple or Advanced interface</sub>
 </div>
 
@@ -51,7 +51,7 @@ A first-run guide asks a few questions in six steps.
 6. **Ready**: a recap with a **Change** button for each choice.
 
 <div align="center">
-<picture><source srcset="assets/shot/onboarding-ready-dialog-800.webp 800w, assets/shot/onboarding-ready-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="The last step of the first-run guide, with the recap and the Good to know cards" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/onboarding-ready-dialog-800.webp 800w, assets/shot/onboarding-ready-dialog-1280.webp 1280w, assets/shot/onboarding-ready-dialog-1920.webp 1920w, assets/shot/onboarding-ready-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="The last step of the first-run guide, with the recap and the Good to know cards" loading="lazy" decoding="async"></picture><br>
 <sub>The last step: each choice with its Change button, then a few features worth knowing about</sub>
 </div>
 
@@ -62,7 +62,7 @@ Sign-ins live in **Settings > Accounts**. Each one is optional and adds what thi
 its own.
 
 <div align="center">
-<picture><source srcset="assets/shot/accounts-panel-800.webp 800w, assets/shot/accounts-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/accounts-panel.png" width="720" height="529" alt="Settings, Accounts: Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games and EA, each in its own row" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/accounts-panel-800.webp 800w, assets/shot/accounts-panel-1280.webp 1280w, assets/shot/accounts-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/accounts-panel.png" width="720" height="528" alt="Settings, Accounts: Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games and EA, each in its own row" loading="lazy" decoding="async"></picture><br>
 <sub>Every sign-in on one page, each optional</sub>
 </div>
 
@@ -71,7 +71,7 @@ its own.
 The **Interface** control at the top of **Settings** switches between the two at any time.
 
 <div align="center">
-<picture><source srcset="assets/shot/settings-panel-800.webp 800w, assets/shot/settings-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/settings-panel.png" width="720" height="529" alt="AW Next settings" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/settings-panel-800.webp 800w, assets/shot/settings-panel-1280.webp 1280w, assets/shot/settings-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/settings-panel.png" width="720" height="528" alt="AW Next settings" loading="lazy" decoding="async"></picture><br>
 <sub>The Interface control sits beside the panel title; the search field looks through every tab</sub>
 </div>
 
@@ -93,7 +93,7 @@ counts in Advanced. An existing installation upgrades to Advanced.
 - **What's new**, beside it, shows the notes of every version.
 
 <div align="center">
-<picture><source srcset="assets/shot/whats-new-800.webp 800w, assets/shot/whats-new.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/whats-new.png" width="800" height="492" alt="Settings, What's new: a list of versions on the left and the notes of the selected version on the right, with a search field and a Stable or With nightlies switch" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/whats-new-800.webp 800w, assets/shot/whats-new-1280.webp 1280w, assets/shot/whats-new-1920.webp 1920w, assets/shot/whats-new.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/whats-new.png" width="800" height="493" alt="Settings, What's new: a list of versions on the left and the notes of the selected version on the right, with a search field and a Stable or With nightlies switch" loading="lazy" decoding="async"></picture><br>
 <sub>What's new: pick a version, or search the notes</sub>
 </div>
 
@@ -108,7 +108,7 @@ The selector between the library search and the `+` button offers six views: lar
 covers, a compact version of each, a list, and a details table with playtime and last session.
 
 <div align="center">
-<picture><source srcset="assets/shot/library-views-800.webp 800w, assets/shot/library-views.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/library-views.png" width="800" height="492" alt="The Details library view with latest achievement, last session and playtime" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/library-views-800.webp 800w, assets/shot/library-views-1280.webp 1280w, assets/shot/library-views-1920.webp 1920w, assets/shot/library-views.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/library-views.png" width="800" height="493" alt="The Details library view with latest achievement, last session and playtime" loading="lazy" decoding="async"></picture><br>
 <sub>The Details view: latest achievement, last session and playtime for every game</sub>
 </div>
 
@@ -130,7 +130,7 @@ lists only those games, so you can open [Game Health](game-health.md) on each on
 entry goes away once every game is fixed.
 
 <div align="center">
-<picture><source srcset="assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="screenshot/library-filter-menu.png" width="420" height="491" alt="The library filter menu: All games, a Favourites collection, New collection, then Progress filters (Not started, In progress, Almost done, 100%, 100% base game) and Platform filters" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/library-filter-menu-800.webp 800w, assets/shot/library-filter-menu.webp 1080w" sizes="(max-width: 700px) 100vw, 420px"><img src="screenshot/library-filter-menu.png" width="420" height="519" alt="The library filter menu: All games, a Favourites collection, New collection, then Progress filters (Not started, In progress, Almost done, 100%, 100% base game) and Platform filters" loading="lazy" decoding="async"></picture><br>
 <sub>The filter menu: collections, progress and platform</sub>
 </div>
 
@@ -140,7 +140,7 @@ Click a game to open its page. The overview shows its details, your playtime and
 **Play**, its achievements, **Game health** and its settings.
 
 <div align="center">
-<picture><source srcset="assets/shot/game-page-800.webp 800w, assets/shot/game-page.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/game-page.png" width="800" height="492" alt="A game's page: Play, Achievements 31 / 49, Trailer, Cover and Game health buttons, the game's description, trailers and screenshots, and the playtime card" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/game-page-800.webp 800w, assets/shot/game-page-1280.webp 1280w, assets/shot/game-page-1920.webp 1920w, assets/shot/game-page.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/game-page.png" width="800" height="493" alt="A game's page: Play, Achievements 31 / 49, Trailer, Cover and Game health buttons, the game's description, trailers and screenshots, and the playtime card" loading="lazy" decoding="async"></picture><br>
 <sub>The overview of a game: details, media and your playtime</sub>
 </div>
 
@@ -148,7 +148,7 @@ The achievement list can be searched and filtered: **All**, **Unlocked**, **Lock
 **In progress**.
 
 <div align="center">
-<picture><source srcset="assets/shot/game-page-achievements-800.webp 800w, assets/shot/game-page-achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/game-page-achievements.png" width="800" height="492" alt="A game's achievement list filtered to Locked, each achievement with its icon, description and the share of players who have it" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/game-page-achievements-800.webp 800w, assets/shot/game-page-achievements-1280.webp 1280w, assets/shot/game-page-achievements-1920.webp 1920w, assets/shot/game-page-achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/game-page-achievements.png" width="800" height="493" alt="A game's achievement list filtered to Locked, each achievement with its icon, description and the share of players who have it" loading="lazy" decoding="async"></picture><br>
 <sub>The achievement list, here showing only what is still locked</sub>
 </div>
 
@@ -176,7 +176,7 @@ Collections are your own groups of games.
 </div>
 
 <div align="center">
-<picture><source srcset="assets/shot/collections-panel-800.webp 800w, assets/shot/collections-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/collections-panel.png" width="800" height="278" alt="The library filtered to a Favourites collection, with the profile numbers counting only its games" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/collections-panel-800.webp 800w, assets/shot/collections-panel-1280.webp 1280w, assets/shot/collections-panel-1920.webp 1920w, assets/shot/collections-panel.webp 2568w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/collections-panel.png" width="800" height="279" alt="The library filtered to a Favourites collection, with the profile numbers counting only its games" loading="lazy" decoding="async"></picture><br>
 <sub>Viewing one collection: the button takes its icon and colour, and the totals count only its games</sub>
 </div>
 
@@ -184,7 +184,7 @@ Collections are your own groups of games.
 collection. Its games stay in the library.
 
 <div align="center">
-<picture><source srcset="assets/shot/collection-editor.webp 538w" sizes="(max-width: 700px) 100vw, 360px"><img src="screenshot/collection-editor.png" width="360" height="401" alt="The collection editor, with name, colour, icon and image" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/collection-editor.webp 860w" sizes="(max-width: 700px) 100vw, 360px"><img src="screenshot/collection-editor.png" width="360" height="403" alt="The collection editor, with name, colour, icon and image" loading="lazy" decoding="async"></picture><br>
 <sub>The collection editor</sub>
 </div>
 
@@ -194,7 +194,7 @@ The round button beside the completion rate in the profile header opens **Librar
 beside it folds the profile header into one line.
 
 <div align="center">
-<picture><source srcset="assets/shot/stats-overview-800.webp 800w, assets/shot/stats-overview.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/stats-overview.png" width="800" height="513" alt="The Library stats panel: overall completion, unlocked and locked counts, average per game and playtime" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/stats-overview-800.webp 800w, assets/shot/stats-overview-1280.webp 1280w, assets/shot/stats-overview.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/stats-overview.png" width="800" height="512" alt="The Library stats panel: overall completion, unlocked and locked counts, average per game and playtime" loading="lazy" decoding="async"></picture><br>
 <sub>The overview: completion, counts, average per game and playtime</sub>
 </div>
 
@@ -208,14 +208,14 @@ beside it folds the profile header into one line.
   one platform.
 
 <div align="center">
-<picture><source srcset="assets/shot/stats-trophies-800.webp 800w, assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/stats-trophies.png" width="800" height="513" alt="The trophy counts by grade, the platinum games and the rarest achievements" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/stats-trophies-800.webp 800w, assets/shot/stats-trophies-1280.webp 1280w, assets/shot/stats-trophies.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/stats-trophies.png" width="800" height="512" alt="The trophy counts by grade, the platinum games and the rarest achievements" loading="lazy" decoding="async"></picture><br>
 <sub>Trophies, platinum games and your rarest unlocks</sub>
 </div>
 
 At the bottom, **By platform** gives one row per platform.
 
 <div align="center">
-<picture><source srcset="assets/shot/stats-platforms-800.webp 800w, assets/shot/stats-platforms.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/stats-platforms.png" width="800" height="513" alt="The By platform table: games, perfect games, unlocked achievements and overall completion for each platform" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/stats-platforms-800.webp 800w, assets/shot/stats-platforms-1280.webp 1280w, assets/shot/stats-platforms.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/stats-platforms.png" width="800" height="512" alt="The By platform table: games, perfect games, unlocked achievements and overall completion for each platform" loading="lazy" decoding="async"></picture><br>
 <sub>Games, perfect games and completion for each platform</sub>
 </div>
 

@@ -12,7 +12,7 @@ Wszystko poniżej jest w **Ustawienia > Powiadomienia**, poza zrzutami, klipami 
 W Linuksie powiadomienie pochodzi z pulpitu (GNOME lub KDE), a nakładka działa tak samo. Tryb Nie przeszkadzać i powiadomienia priorytetowe opisuje tam [Obsługiwane pulpity](linux.md#supported-desktops).
 
 <div align="center">
-<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="529" alt="Ustawienia - Powiadomienia"></picture><br>
+<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel-1280.webp 1280w, ../assets/shot/notifications-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="528" alt="Ustawienia - Powiadomienia"></picture><br>
 <sub>Jeden tryb dostarczania, jeden preset - resztą zajmuje się tryb Automatycznie</sub>
 </div>
 
@@ -28,7 +28,7 @@ W Linuksie powiadomienie pochodzi z pulpitu (GNOME lub KDE), a nakładka działa
 Okno biblioteki może być zamknięte: powiadomienia wysyła śledzenie w tle.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="Okienko odblokowania" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-800.webp 800w, ../assets/shot/notification-popup.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="Okienko odblokowania" loading="lazy" decoding="async"></picture><br>
 <sub>Okienko nakładki narysowane przez wybrany preset z obrazem gry</sub>
 </div>
 
@@ -170,17 +170,17 @@ Ustaw **Ustawienia > Ogólne > Odznaki rzadkości** na **Wszystkie, styl PlaySta
 **Progi rzadkości** przesuwają te granice. Stopnie widać na stronie gry, w nakładce, w profilu i w powiadomieniach.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="Nagłówek profilu z liczbą trofeów platynowych, złotych, srebrnych, brązowych i zwykłych" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile-1280.webp 1280w, ../assets/shot/trophy-profile.webp 1410w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="95" alt="Nagłówek profilu z liczbą trofeów platynowych, złotych, srebrnych, brązowych i zwykłych" loading="lazy" decoding="async"></picture><br>
 <sub>Profil liczy każde odblokowanie według stopnia, z platyną za ukończone gry</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-game-panel.webp 800w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Strona gry, na której każde osiągnięcie ma stopień złoty, srebrny lub brązowy" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-game-panel-800.webp 800w, ../assets/shot/trophy-game-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Strona gry, na której każde osiągnięcie ma stopień złoty, srebrny lub brązowy" loading="lazy" decoding="async"></picture><br>
 <sub>Na stronie gry każde osiągnięcie ma swój stopień i odsetek graczy, którzy je mają</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup-trophy.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="Okienko odblokowania w stylu złotym" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-trophy-800.webp 800w, ../assets/shot/notification-popup-trophy.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="Okienko odblokowania w stylu złotym" loading="lazy" decoding="async"></picture><br>
 <sub>Złote odblokowanie w presecie AW Next</sub>
 </div>
 
@@ -298,7 +298,7 @@ Nic nigdy nie jest usuwane za Ciebie.
 3. Osiągnięcia odblokowane blisko siebie dzielą jeden klip, chyba że **Odblokowania blisko siebie** ustawisz na **Jeden na osiągnięcie**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Ustawienia, Przechwytywanie: sekcja Klip wideo z przełącznikiem" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel-1280.webp 1280w, ../assets/shot/video-clip-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="528" alt="Ustawienia, Przechwytywanie: sekcja Klip wideo z przełącznikiem" loading="lazy" decoding="async"></picture><br>
 <sub>Sekcja Klip wideo jest w karcie Przechwytywanie i pozostaje wyłączona, dopóki jej nie włączysz</sub>
 </div>
 

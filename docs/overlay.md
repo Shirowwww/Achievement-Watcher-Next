@@ -4,7 +4,7 @@ The overlay shows the achievement list of the game you are playing, over the gam
 descriptions, lock state, unlock dates and progress. Drag it by its header; it stays on top.
 
 <div align="center">
-<picture><source srcset="assets/shot/overlay.webp 570w" sizes="(max-width: 700px) 100vw, 360px"><img src="screenshot/overlay.png" width="360" height="632" alt="In-game overlay achievement list"></picture><br>
+<picture><source srcset="assets/shot/overlay-800.webp 800w, assets/shot/overlay.webp 900w" sizes="(max-width: 700px) 100vw, 360px"><img src="screenshot/overlay.png" width="360" height="640" alt="In-game overlay achievement list"></picture><br>
 <sub>Status, rarity and date columns, with search and filters</sub>
 </div>
 
@@ -40,7 +40,7 @@ A hidden achievement you have not unlocked keeps its description masked: *Hidden
 Click it, or press **A** on a controller, to reveal that one. Search skips masked descriptions.
 
 <div align="center">
-<picture><source srcset="assets/shot/overlay-hidden-800.webp 800w, assets/shot/overlay-hidden.webp 1164w" sizes="(max-width: 700px) 100vw, 560px"><img src="screenshot/overlay-hidden.png" width="560" height="481" alt="The overlay list twice: hidden descriptions masked, then one revealed" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/overlay-hidden-800.webp 800w, assets/shot/overlay-hidden-1280.webp 1280w, assets/shot/overlay-hidden.webp 1848w" sizes="(max-width: 700px) 100vw, 560px"><img src="screenshot/overlay-hidden.png" width="560" height="485" alt="The overlay list twice: hidden descriptions masked, then one revealed" loading="lazy" decoding="async"></picture><br>
 <sub>Before and after a click on "We've all been there before...": only that description is revealed</sub>
 </div>
 

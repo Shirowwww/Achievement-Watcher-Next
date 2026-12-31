@@ -18,7 +18,7 @@ Unter Linux werden die üblichen Probleme (das AppImage startet nicht, die Schl�
 ## Protokolle und lokale Daten öffnen {#open-logs-and-local-data}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Einstellungen - Erweitert, Diagnose"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="Einstellungen - Erweitert, Diagnose"></picture><br>
 <sub>App-Versionen und schneller Zugriff auf Protokolle, Daten und Updates</sub>
 </div>
 

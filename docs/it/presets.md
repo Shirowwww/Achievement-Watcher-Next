@@ -63,7 +63,7 @@ codice né file da modificare.
 3. Premi **Crea preimpostazione**. Prima di allora non viene salvato nulla.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Preset notifiche"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel-1280.webp 1280w, ../assets/shot/notification-preset-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Preset notifiche"></picture><br>
 <sub>Parti da un design completo e modellalo sotto un'anteprima dal vivo del vero popup, che resta visibile mentre i controlli scorrono</sub>
 </div>
 
@@ -126,7 +126,7 @@ aggiornamenti.
 sinistra, le impostazioni dell'elemento scelto a destra.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="492" alt="L'editor di layout: in alto gli strumenti per aggiungere elementi, a sinistra i livelli, al centro la scheda con la scelta di stato e sfondo sotto, a destra le impostazioni" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor-1280.webp 1280w, ../assets/shot/preset-editor-1920.webp 1920w, ../assets/shot/preset-editor.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="493" alt="L'editor di layout: in alto gli strumenti per aggiungere elementi, a sinistra i livelli, al centro la scheda con la scelta di stato e sfondo sotto, a destra le impostazioni" loading="lazy" decoding="async"></picture><br>
 <sub>L'editor di layout: livelli a sinistra, scheda al centro, impostazioni a destra</sub>
 </div>
 
@@ -150,7 +150,7 @@ e **logo**. Spunta ciò che vuoi cambiare. Vengono salvate solo le tue modifiche
 incluso, così quando un aggiornamento lo migliora, migliora anche la tua versione.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Personalizzazione del preset AW Next con un file di carattere e un logo, in anteprima dal vivo" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel-1280.webp 1280w, ../assets/shot/preset-customize-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Personalizzazione del preset AW Next con un file di carattere e un logo, in anteprima dal vivo" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next con un suo file di carattere e un logo in alto a destra: cambiano solo le sezioni spuntate</sub>
 </div>
 

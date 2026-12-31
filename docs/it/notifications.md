@@ -12,7 +12,7 @@ Tutto ciò che segue è in **Impostazioni > Notifiche**, tranne screenshot, clip
 Su Linux la notifica è quella del desktop (GNOME o KDE) e l'overlay funziona allo stesso modo. Non disturbare e le notifiche prioritarie lì sono spiegati in [Desktop supportati](linux.md#supported-desktops).
 
 <div align="center">
-<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="529" alt="Impostazioni - Notifiche"></picture><br>
+<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel-1280.webp 1280w, ../assets/shot/notifications-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="528" alt="Impostazioni - Notifiche"></picture><br>
 <sub>Una modalità di consegna, un preset - Automatico pensa al resto</sub>
 </div>
 
@@ -28,7 +28,7 @@ Su Linux la notifica è quella del desktop (GNOME o KDE) e l'overlay funziona al
 La finestra della libreria può restare chiusa: è il monitoraggio in background a inviare le notifiche.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="Un popup di sblocco" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-800.webp 800w, ../assets/shot/notification-popup.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="Un popup di sblocco" loading="lazy" decoding="async"></picture><br>
 <sub>Il popup dell'overlay, disegnato dal preset scelto con l'immagine del gioco</sub>
 </div>
 
@@ -170,17 +170,17 @@ Imposta **Impostazioni > Generale > Badge di rarità** su **Tutti, stile PlaySta
 **Soglie di rarità** sposta quei limiti. I gradi compaiono nella pagina del gioco, nell'overlay, nel profilo e nelle notifiche.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="L'intestazione del profilo con il numero di trofei platino, oro, argento, bronzo e comuni" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile-1280.webp 1280w, ../assets/shot/trophy-profile.webp 1410w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="95" alt="L'intestazione del profilo con il numero di trofei platino, oro, argento, bronzo e comuni" loading="lazy" decoding="async"></picture><br>
 <sub>Il profilo conta ogni sblocco per grado, con il platino per i giochi finiti</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-game-panel.webp 800w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Una pagina di gioco in cui ogni obiettivo è oro, argento o bronzo" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-game-panel-800.webp 800w, ../assets/shot/trophy-game-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Una pagina di gioco in cui ogni obiettivo è oro, argento o bronzo" loading="lazy" decoding="async"></picture><br>
 <sub>Nella pagina di un gioco ogni obiettivo porta il suo grado e la quota di giocatori che lo hanno</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup-trophy.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="Un popup di sblocco in stile oro" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-trophy-800.webp 800w, ../assets/shot/notification-popup-trophy.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="Un popup di sblocco in stile oro" loading="lazy" decoding="async"></picture><br>
 <sub>Uno sblocco oro con il preset AW Next</sub>
 </div>
 
@@ -297,7 +297,7 @@ occupano adesso. Non viene mai eliminato nulla al posto tuo.
 3. Obiettivi sbloccati a breve distanza condividono una clip, a meno che **Sblocchi ravvicinati** sia su **Una per obiettivo**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Impostazioni, Catture: la sezione Clip video con il suo interruttore" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel-1280.webp 1280w, ../assets/shot/video-clip-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="528" alt="Impostazioni, Catture: la sezione Clip video con il suo interruttore" loading="lazy" decoding="async"></picture><br>
 <sub>La sezione Clip video è nella scheda Catture ed è spenta finché non la accendi</sub>
 </div>
 

@@ -115,7 +115,8 @@
     }
   }
 
-  // The plural a language uses for n: the 'one' text for one, the other for the rest.
+  // The plural a language uses for n: the 'one' text for one, the other for the rest. A language with
+  // a form for a few (2 to 4 in Russian and Polish) writes both in the second text, few|many.
   function plural(n, one, other) {
     var form = 'other';
     try {
@@ -123,7 +124,8 @@
     } catch (err) {
       form = Number(n) === 1 ? 'one' : 'other';
     }
-    return form === 'one' ? one : other;
+    var forms = other.split('|');
+    return form === 'one' ? one : form === 'few' ? forms[0] : forms[forms.length - 1];
   }
 
   // A template with {names}: the values become bold text nodes, never markup.
@@ -174,19 +176,32 @@
     return img;
   }
 
-  // A cover, or the game's name on a plain card when its file brought none (a version 1 file).
+  // Steam keeps each portrait at twice the size beside it. Phones do without, for its weight.
+  var STEAM_PORTRAIT_RE = /\/library_600x900\.jpg(?=$|\?)/;
+  var roomy = window.matchMedia('(min-width: 761px)');
+
+  // A cover, or the game's name on a plain card when its file brought none (a version 1 file) or
+  // its address does not answer.
   function coverArt(game, className, eager) {
     var art = element('span', 'cover-art' + (className ? ' ' + className : ''));
+    function blank() {
+      art.classList.add('cover-blank');
+      art.textContent = '';
+      art.appendChild(element('span', null, game.name));
+    }
     var img = picture(game.cover, null, '');
     if (img) {
       img.width = 600;
       img.height = 900;
       if (eager) img.loading = 'eager';
+      if (roomy.matches && STEAM_PORTRAIT_RE.test(img.src)) img.srcset = img.src + ' 1x, ' + img.src.replace(STEAM_PORTRAIT_RE, '/library_600x900_2x.jpg') + ' 2x';
+      img.addEventListener('error', function () {
+        if (!img.srcset) return blank();
+        // No larger one for this game: the address the file gave.
+        img.removeAttribute('srcset');
+      });
       art.appendChild(img);
-    } else {
-      art.classList.add('cover-blank');
-      art.appendChild(element('span', null, game.name));
-    }
+    } else blank();
     return art;
   }
 
@@ -256,6 +271,18 @@
     else window.history.pushState(null, '', address);
     route();
     window.scrollTo(0, 0);
+    landOnTitle();
+  }
+
+  function landOnTitle() {
+    land(wantedGame() ? $('[data-game-name]') : document.querySelector('h1'));
+  }
+
+  // Where the keyboard goes on from when what was pressed has left the page.
+  function land(node) {
+    if (!node) return;
+    node.setAttribute('tabindex', '-1');
+    node.focus({ preventScroll: true });
   }
 
   // --- the games ----------------------------------------------------------------------------------
@@ -453,7 +480,7 @@
 
     var stats = $('[data-game-stats]');
     stats.textContent = '';
-    stats.appendChild(stat(game.withSteps, t('steps.statWithSteps', 'achievements with steps')));
+    stats.appendChild(stat(game.withSteps, plural(game.withSteps, t('steps.statOneWithSteps', 'achievement with steps'), t('steps.statWithSteps', 'achievements with steps'))));
     stats.appendChild(stat(game.authors, plural(game.authors, t('steps.statAuthor', 'author'), t('steps.statAuthors', 'authors'))));
     stats.appendChild(stat(game.steps, plural(game.steps, t('steps.statStep', 'step'), t('steps.statSteps', 'steps'))));
     if (state.online) stats.appendChild(stat(game.downloads, plural(game.downloads, t('steps.statDownload', 'download'), t('steps.statDownloads', 'downloads'))));
@@ -679,7 +706,7 @@
     });
     actions.appendChild(copy);
     actions.appendChild(
-      element('p', 'hint', text(t('steps.importHint2', 'Adds these {n} steps under {achievement}. Steps you already have keep their ticks.'), { n: number(version.steps.length), achievement: achievement.displayName || achievement.name }))
+      element('p', 'hint', text(plural(version.steps.length, t('steps.importHintOne', 'Adds this step under {achievement}. Steps you already have keep their ticks.'), t('steps.importHint2', 'Adds these {n} steps under {achievement}. Steps you already have keep their ticks.')), { n: number(version.steps.length), achievement: achievement.displayName || achievement.name }))
     );
     host.appendChild(actions);
   }
@@ -986,7 +1013,10 @@
     view.sort = event.target.value;
     drawAchievements();
   });
-  window.addEventListener('popstate', route);
+  window.addEventListener('popstate', function () {
+    route();
+    landOnTitle();
+  });
   document.addEventListener('aw-i18n-applied', function () {
     route();
   });

@@ -14,7 +14,7 @@ Une **source** est un endroit où AW Next lit les succès : un lanceur, le fichi
 Ni clé Steam Web API ni compte ne sont nécessaires. Après avoir activé une source, actualisez la bibliothèque.
 
 <div align="center">
-<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="529" alt="Paramètres - Sources de jeux"></picture><br>
+<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel-1280.webp 1280w, ../assets/shot/sources-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="528" alt="Paramètres - Sources de jeux"></picture><br>
 <sub>Chaque source a son propre interrupteur ; le bouclier marque les plateformes officielles</sub>
 </div>
 
@@ -68,7 +68,7 @@ Une tuile porte un petit badge pour ce que le compte a appris à AW Next : achet
 AW Next lit les fichiers que les émulateurs Steam écrivent : **Goldberg** et **GBE Fork** (qu'AW Next sait aussi installer et réparer), **GreenLuma**, **LumaPlay**, **SmartSteamEmu**, **CreamAPI**, les émulateurs de **Nemirtingas**, et les releases de la scène comme **CODEX**, **RUNE** et **CPY**. Si un jeu sauvegarde dans un endroit inhabituel, ajoutez son dossier dans **Paramètres > Dossiers**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="529" alt="Paramètres - Dossiers" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel-1280.webp 1280w, ../assets/shot/folders-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="528" alt="Paramètres - Dossiers" loading="lazy" decoding="async"></picture><br>
 <sub>Les dossiers qu'AW Next vérifie seul, et ceux que vous ajoutez : les sauvegardes d'un jeu ou toute une bibliothèque</sub>
 </div>
 
@@ -91,7 +91,7 @@ Si l'un de ces jeux n'affiche aucun succès, son panneau **Game Health** nomme l
 Ces interrupteurs sont dans **Paramètres > Consoles et portages**, sous **Émulateurs**. Chaque ligne indique combien de jeux elle a trouvés.
 
 <div align="center">
-<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="529" alt="Paramètres, Consoles et portages : les interrupteurs RPCS3, shadPS4, KytyPS5 et Xenia, chacun avec le nombre de jeux trouvés" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel-1280.webp 1280w, ../assets/shot/consoles-ports-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="528" alt="Paramètres, Consoles et portages : les interrupteurs RPCS3, shadPS4, KytyPS5 et Xenia, chacun avec le nombre de jeux trouvés" loading="lazy" decoding="async"></picture><br>
 <sub>Activez les émulateurs que vous utilisez ; chaque ligne compte les jeux qu'elle a trouvés</sub>
 </div>
 
@@ -111,7 +111,7 @@ Pendant que RPCS3 tourne, le raccourci de l'[overlay](overlay.md) ouvre le jeu e
 Les jeux joués sur un émulateur relié à RetroAchievements viennent de votre compte. Activez l'interrupteur **RetroAchievements** dans **Paramètres > Consoles et portages**, puis saisissez votre nom d'utilisateur et la **Clé Web API** de retroachievements.org/settings dans **Paramètres > Comptes**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="529" alt="Paramètres, Sources : l'interrupteur RetroAchievements au-dessus des cartes de compte" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel-1280.webp 1280w, ../assets/shot/retroachievements-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="528" alt="Paramètres, Sources : l'interrupteur RetroAchievements au-dessus des cartes de compte" loading="lazy" decoding="async"></picture><br>
 <sub>La carte du compte RetroAchievements</sub>
 </div>
 

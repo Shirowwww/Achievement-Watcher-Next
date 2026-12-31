@@ -5,7 +5,7 @@
   A plain static file: GitHub Pages publishes this folder, and a file without front matter is copied
   out untouched, so what is written here is what is served. The guides around it stay Markdown
   rendered by the Primer theme; this page has its own stylesheets,
-  assets/css/site.css (shared with the galleries) and assets/css/home.css.
+  assets/css/site.css (shared with the galleries), assets/css/home.css and assets/css/play.css.
 
   Every string a reader sees carries data-i18n. English lives in the markup, so the page works with
   no script and search engines see real text; a translation is an overlay in assets/i18n/.
@@ -36,8 +36,8 @@
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://shirowwww.github.io/Achievement-Watcher-Next/assets/img/social.png" />
-    <meta name="theme-color" content="#eef2f8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a101d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" />
 
     <script type="application/ld+json">
       {
@@ -81,8 +81,7 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/font/archivo-latin.woff2" crossorigin />
     <link rel="stylesheet" href="assets/css/site.css" />
     <link rel="stylesheet" href="assets/css/home.css" />
-    <link rel="stylesheet" href="assets/css/tour.css" />
-    <link rel="stylesheet" href="assets/css/effects.css" />
+    <link rel="stylesheet" href="assets/css/play.css" />
 
     <!--
       Applied before the first paint, so a reader who chose dark never sees a white flash, and a reader
@@ -141,7 +140,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" /></svg>
         </button>
 
-        <nav class="site-nav" id="site-nav" data-i18n-attr="aria-label:nav.primary" aria-label="Primary">
+        <nav class="site-nav" id="site-nav" data-lenis-prevent data-i18n-attr="aria-label:nav.primary" aria-label="Primary">
           <a href="#features" data-i18n="nav.features">Features</a>
           <a href="#sources" data-i18n="nav.sources">Sources</a>
           <a href="gallery/" data-i18n="nav.presets">Presets</a>
@@ -155,6 +154,10 @@
 
         <div class="head-actions">
           <span class="lang-slot" data-lang-picker></span>
+          <button class="play-btn" type="button" data-play-open aria-haspopup="dialog">
+            <span class="visually-hidden" data-i18n="play.open">Achievements of this page</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v4H8v-4h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z" /></svg><span data-play-count>0/10</span>
+          </button>
           <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme"></button>
           <a class="btn btn-small" href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-installer data-i18n="nav.download">
             Download
@@ -165,270 +168,293 @@
 
     <main id="main">
       <!--
-        The hero is a game screen: a scene from "Northbound", the made-up game every preview on this
-        site uses. The player reaches the objective in the corner and the real popup lands where the
-        app puts it by default, centred at the bottom. assets/js/home.js runs the sequence.
+        A wall of achievement icons, grey while they are locked, as they are in the app. One lights up
+        and the real popup lands with it; assets/js/wall.js runs the turns and lights the ones the
+        pointer meets. The icons are drawn for this site, for games that do not exist.
       -->
-      <div class="hero-pin">
-      <section class="hero">
+      <section class="hero" data-wall>
         <div class="hero-copy">
-          <h1>
-            <span class="line"><span data-i18n="hero.title">Every launcher.</span></span>
-            <span class="line"><span data-i18n="hero.titleAccent">One popup.</span></span>
-          </h1>
-          <div class="hero-side">
-            <p class="hero-sub" data-i18n="hero.sub">
-              A free, open-source achievement tracker. Steam, GOG, Epic, Ubisoft, EA, Xbox, PlayStation, Rockstar,
-              RetroAchievements, emulators and cracked games in one library, and a popup over your game at every unlock.
-            </p>
-            <div class="hero-cta">
-              <a class="btn btn-lg" href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-installer>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1z" />
-                </svg>
-                <span class="for-windows" data-i18n="hero.download">Download the installer</span>
-                <span class="for-linux" data-i18n="install.downloadLinux">Download for Linux</span>
-              </a>
-              <a class="btn btn-lg btn-ghost" href="getting-started.html" data-i18n="hero.start">Setup guide</a>
-            </div>
-            <ul class="hero-facts">
-              <li data-release-line data-i18n="hero.noteVersion">Latest release on GitHub</li>
-              <li data-i18n="hero.eyebrow">Windows 10 and 11, Linux</li>
-              <li data-i18n="hero.noteLicense">LGPL-3.0, no account or API key required</li>
-              <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-i18n="hero.allDownloads">Portable ZIP, Linux AppImage and all downloads</a></li>
-            </ul>
-            <button class="tour-link" type="button" data-tour>
-              <span class="tour-disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" /></svg></span>
+          <h1><span data-i18n="hero.title">All your achievements,</span> <span data-i18n="hero.titleAccent">in one place.</span></h1>
+          <p class="hero-sub" data-i18n="hero.sub">
+            A free, open-source achievement tracker. Steam, GOG, Epic, Ubisoft, EA, Xbox, PlayStation, Rockstar,
+            RetroAchievements, emulators and cracked games in one library, and a popup over your game at every unlock.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-lg" href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-installer>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1z" />
+              </svg>
+              <span class="for-windows" data-i18n="install.downloadWindows">Download for Windows</span>
+              <span class="for-linux" data-i18n="install.downloadLinux">Download for Linux</span>
+            </a>
+            <button class="btn btn-lg btn-ghost" type="button" data-tour>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" /></svg>
               <span data-i18n="tour.watch">Watch the tour</span>
-              <span class="tour-time">0:52</span>
+              <small>0:52</small>
             </button>
           </div>
+          <ul class="hero-facts">
+            <li data-release-line data-i18n="hero.noteVersion">Latest release on GitHub</li>
+            <li data-i18n="hero.eyebrow">Windows 10 and 11, Linux</li>
+            <li data-i18n="hero.noteLicense">LGPL-3.0, no account or API key required</li>
+            <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-i18n="hero.allDownloads">Portable ZIP, Linux AppImage and all downloads</a></li>
+            <li><a href="getting-started.html" data-i18n="hero.start">Setup guide</a></li>
+          </ul>
         </div>
 
-        <figure class="game" data-game aria-label="Live preview: the real popup the app shows over your game." data-i18n-attr="aria-label:hero.caption">
-          <div class="game-screen" data-ui>
-            <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <defs>
-                <linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#090f26" />
-                  <stop offset="0.38" stop-color="#232560" />
-                  <stop offset="0.6" stop-color="#6b3f78" />
-                  <stop offset="0.74" stop-color="#d9836a" />
-                  <stop offset="0.86" stop-color="#ffc98c" />
-                </linearGradient>
-                <radialGradient id="hero-glow" cx="1060" cy="560" r="520" gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stop-color="#ffe2b0" stop-opacity="0.9" />
-                  <stop offset="0.35" stop-color="#ffb27a" stop-opacity="0.35" />
-                  <stop offset="1" stop-color="#ffb27a" stop-opacity="0" />
-                </radialGradient>
-                <linearGradient id="hero-main" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#2a2550" />
-                  <stop offset="1" stop-color="#14132f" />
-                </linearGradient>
-              </defs>
-              <rect width="1600" height="900" fill="url(#hero-sky)" />
-              <g class="nb-stars" fill="#fff">
-                <circle cx="120" cy="80" r="1.6" opacity="0.8" /><circle cx="260" cy="150" r="1.2" opacity="0.6" />
-                <circle cx="410" cy="60" r="1.8" opacity="0.9" /><circle cx="530" cy="190" r="1.1" opacity="0.5" />
-                <circle cx="660" cy="110" r="1.4" opacity="0.7" /><circle cx="790" cy="40" r="1.2" opacity="0.6" />
-                <circle cx="900" cy="140" r="1.6" opacity="0.6" /><circle cx="1180" cy="70" r="1.3" opacity="0.7" />
-                <circle cx="1300" cy="170" r="1.1" opacity="0.5" /><circle cx="1420" cy="50" r="1.7" opacity="0.8" />
-                <circle cx="1530" cy="130" r="1.2" opacity="0.6" /><circle cx="340" cy="260" r="1" opacity="0.4" />
-                <circle cx="1460" cy="240" r="1" opacity="0.4" /><circle cx="60" cy="230" r="1.2" opacity="0.5" />
-              </g>
-              <g class="nb-sun">
-                <rect width="1600" height="900" fill="url(#hero-glow)" />
-                <circle cx="1060" cy="520" r="64" fill="#ffe7bd" />
-              </g>
-              <path class="nb-far" d="M-40 560 L120 522 L240 546 L380 472 L520 522 L640 482 L760 532 L900 458 L1040 508 L1180 444 L1320 502 L1460 462 L1640 504 V960 H-40 Z" fill="#4a3d7c" opacity="0.85" />
-              <g class="nb-main">
-                <path d="M470 960 L760 520 L850 556 L1000 330 L1060 252 L1122 322 L1202 302 L1342 470 L1462 440 L1640 552 V960 Z" fill="url(#hero-main)" />
-                <path d="M1000 330 L1060 252 L1122 322 L1096 318 L1080 342 L1062 320 L1042 352 L1024 334 Z" fill="#e9e4ff" opacity="0.92" />
-                <path d="M760 520 L850 556 L1000 330 L1060 252 L1122 322 L1202 302 L1342 470 L1462 440 L1640 552" fill="none" stroke="#ffcf9a" stroke-width="3" opacity="0.7" />
-                <path class="nb-trail" d="M880 548 L960 470 L930 430 L1004 360 L1032 300 L1060 254" fill="none" stroke="#ffd9a6" stroke-width="2.5" stroke-dasharray="2 12" stroke-linecap="round" opacity="0.6" />
-                <g class="nb-flag">
-                  <line x1="1062" y1="254" x2="1062" y2="206" stroke="#e9e4ff" stroke-width="3" />
-                  <path d="M1063 207 L1100 218 L1063 230 Z" fill="#e8b563" />
-                </g>
-                <g class="nb-climber" fill="#05060f" transform="translate(1060 254)">
-                  <circle cx="0" cy="-30" r="5" />
-                  <path d="M-4 -24 L4 -24 L5 -10 L8 0 L4 0 L1 -9 L-2 0 L-6 0 L-4 -11 Z" />
-                  <path d="M3 -22 L11 -14 L9 -12 L2 -18 Z" />
-                </g>
-              </g>
-              <path class="nb-left" d="M-40 960 V604 L140 522 L300 612 L420 542 L620 704 L700 960 Z" fill="#17173a" />
-              <path class="nb-near" d="M-40 960 V760 L220 702 L380 742 L560 692 L760 762 L980 702 L1180 762 L1380 712 L1640 772 V960 Z" fill="#0d0f27" />
-              <path class="nb-fore" d="M-40 960 V832 L300 802 L620 842 L900 812 L1240 848 L1640 816 V960 Z" fill="#060817" />
-            </svg>
+        <p class="wall-preset">
+          <span data-i18n="hero.presetLabel">Popup style</span>
+          <b data-hero-preset>AW Next</b>
+          <button class="link-btn" type="button" data-wall-next data-i18n="hero.replay">Next style</button>
+        </p>
 
-            <!-- The game's own HUD, in the game's language like the popup itself. -->
+        <div class="wall" aria-hidden="true">
+            <i style="--x:6;--y:2"></i><i style="--x:0;--y:4"></i><i style="--x:5;--y:2"></i><i style="--x:7;--y:5"></i><i style="--x:1;--y:1"></i><i style="--x:0;--y:6"></i><i style="--x:2;--y:5"></i><i style="--x:5;--y:6"></i>
+            <i style="--x:3;--y:3"></i><i style="--x:3;--y:6"></i><i style="--x:6;--y:1"></i><i style="--x:2;--y:2"></i><i style="--x:2;--y:7"></i><i style="--x:7;--y:2"></i><i style="--x:6;--y:6"></i><i style="--x:0;--y:2"></i>
+            <i style="--x:3;--y:5"></i><i style="--x:4;--y:3"></i><i style="--x:1;--y:2"></i><i style="--x:1;--y:7"></i><i style="--x:3;--y:2"></i><i style="--x:0;--y:3"></i><i style="--x:4;--y:7"></i><i style="--x:7;--y:1"></i>
+            <i style="--x:1;--y:3"></i><i style="--x:1;--y:6"></i><i style="--x:4;--y:5"></i><i style="--x:0;--y:1"></i><i style="--x:5;--y:4"></i><i style="--x:6;--y:5"></i><i style="--x:2;--y:0"></i><i style="--x:4;--y:0"></i>
+            <i style="--x:5;--y:0"></i><i style="--x:2;--y:4"></i><i style="--x:1;--y:0"></i><i style="--x:3;--y:1"></i><i style="--x:5;--y:5"></i><i style="--x:2;--y:3"></i><i style="--x:7;--y:4"></i><i style="--x:3;--y:0"></i>
+            <i style="--x:3;--y:4"></i><i style="--x:6;--y:0"></i><i style="--x:2;--y:1"></i><i style="--x:4;--y:2"></i><i style="--x:5;--y:7"></i><i style="--x:7;--y:0"></i><i style="--x:4;--y:6"></i><i style="--x:0;--y:5"></i>
+            <i style="--x:1;--y:5"></i><i style="--x:7;--y:3"></i><i style="--x:3;--y:7"></i><i style="--x:4;--y:1"></i><i style="--x:5;--y:1"></i><i style="--x:6;--y:4"></i><i style="--x:1;--y:4"></i><i style="--x:6;--y:7"></i>
+            <i style="--x:6;--y:3"></i><i style="--x:2;--y:6"></i><i style="--x:7;--y:6"></i><i style="--x:4;--y:4"></i><i style="--x:0;--y:7"></i><i style="--x:5;--y:3"></i><i style="--x:7;--y:0"></i><i style="--x:0;--y:2"></i>
+            <i style="--x:4;--y:4"></i><i style="--x:3;--y:6"></i><i style="--x:0;--y:7"></i><i style="--x:3;--y:2"></i><i style="--x:1;--y:2"></i><i style="--x:5;--y:6"></i><i style="--x:2;--y:1"></i><i style="--x:1;--y:4"></i>
+            <i style="--x:4;--y:3"></i><i style="--x:6;--y:3"></i><i style="--x:0;--y:6"></i><i style="--x:2;--y:0"></i><i style="--x:1;--y:1"></i><i style="--x:2;--y:3"></i><i style="--x:3;--y:7"></i><i style="--x:3;--y:0"></i>
+            <i style="--x:3;--y:5"></i><i style="--x:7;--y:2"></i><i style="--x:1;--y:0"></i><i style="--x:4;--y:5"></i><i style="--x:1;--y:7"></i><i style="--x:1;--y:6"></i><i style="--x:3;--y:3"></i><i style="--x:6;--y:6"></i>
+            <i style="--x:5;--y:2"></i><i style="--x:0;--y:1"></i><i style="--x:1;--y:3"></i><i style="--x:0;--y:3"></i><i style="--x:0;--y:4"></i><i style="--x:6;--y:1"></i><i style="--x:7;--y:1"></i><i style="--x:4;--y:1"></i>
+        </div>
+
+        <figure class="wall-popup" aria-label="Live preview: the real popup the app shows over your game." data-i18n-attr="aria-label:hero.caption">
+          <iframe
+            class="popup-frame"
+            data-preset-frame
+            data-wall-frame
+            src="assets/preset/aw-next/index.html?hold"
+            width="474"
+            height="136"
+            sandbox="allow-scripts"
+            scrolling="no"
+            tabindex="-1"
+            title="Live preview of the AW Next notification preset"
+            data-i18n-attr="title:hero.popupTitle"
+          ></iframe>
+        </figure>
+      </section>
+
+      <!--
+        Five screens of the app, one at a time and as large as the page allows: the titles on the left
+        pick the picture on the right. On a phone, and without script, they follow each other.
+      -->
+      <section class="section app-section" id="features">
+        <h2 class="section-title" data-i18n="features.title">What it does</h2>
+        <div class="screens" data-screens>
+          <article class="screen is-on" data-screen="library">
+            <div class="screen-text">
+              <h3><i class="ico" style="--x:4;--y:4" aria-hidden="true"></i><span data-i18n="features.libraryTitle">One library</span></h3>
+              <div class="screen-more" id="screen-library"><p data-i18n="features.libraryBody">
+                Every source in one list, with unlock history, rarity, progress and cover art. Six views, from big cards to
+                a dense table, and it opens offline.
+              </p></div>
+            </div>
+            <div class="screen-shot" data-ui data-tilt>
+              <a href="assets/shot/home.webp">
+                <picture>
+                  <source type="image/avif" srcset="assets/shot/home-800.avif 800w, assets/shot/home-1280.avif 1280w, assets/shot/home-1920.avif 1920w, assets/shot/home.avif 2602w" sizes="(max-width: 960px) 100vw, 66vw" />
+                  <img
+                    src="assets/shot/home-1280.webp"
+                    srcset="assets/shot/home-800.webp 800w, assets/shot/home-1280.webp 1280w, assets/shot/home-1920.webp 1920w, assets/shot/home.webp 2602w"
+                    sizes="(max-width: 960px) 100vw, 66vw"
+                    width="1280"
+                    height="788"
+                    loading="lazy"
+                    decoding="async"
+                    alt="The library: game covers, each with its completion bar and platform"
+                  />
+                </picture>
+              </a>
+            </div>
+          </article>
+          <article class="screen" data-screen="page">
+            <div class="screen-text">
+              <h3><i class="ico" style="--x:7;--y:0" aria-hidden="true"></i><span data-i18n="more.pageTitle">A page for every game</span></h3>
+              <div class="screen-more" id="screen-page"><p data-i18n="more.pageBody">
+                Its trailer, your playtime, HowLongToBeat and your captures, one click from its tile.
+              </p></div>
+            </div>
+            <div class="screen-shot" data-ui data-tilt>
+              <a href="assets/shot/game-page.webp">
+                <picture>
+                  <source type="image/avif" srcset="assets/shot/game-page-800.avif 800w, assets/shot/game-page-1280.avif 1280w, assets/shot/game-page-1920.avif 1920w, assets/shot/game-page.avif 2602w" sizes="(max-width: 960px) 100vw, 66vw" />
+                  <img
+                    src="assets/shot/game-page-1280.webp"
+                    srcset="assets/shot/game-page-800.webp 800w, assets/shot/game-page-1280.webp 1280w, assets/shot/game-page-1920.webp 1920w, assets/shot/game-page.webp 2602w"
+                    sizes="(max-width: 960px) 100vw, 66vw"
+                    width="1280"
+                    height="788"
+                    loading="lazy"
+                    decoding="async"
+                    alt="The page of one game: trailers, playtime, HowLongToBeat times and the achievements button"
+                  />
+                </picture>
+              </a>
+            </div>
+          </article>
+          <article class="screen" data-screen="list">
+            <div class="screen-text">
+              <h3><i class="ico" style="--x:0;--y:2" aria-hidden="true"></i><span data-i18n="features.listTitle">Every achievement, up close</span></h3>
+              <div class="screen-more" id="screen-list"><p data-i18n="features.listBody">
+                When you unlocked it, how rare it is and whether it can be missed. Add your own steps under the hard ones.
+              </p></div>
+            </div>
+            <div class="screen-shot" data-ui data-tilt>
+              <a href="assets/shot/achievements.webp">
+                <picture>
+                  <source type="image/avif" srcset="assets/shot/achievements-800.avif 800w, assets/shot/achievements-1280.avif 1280w, assets/shot/achievements-1920.avif 1920w, assets/shot/achievements.avif 2602w" sizes="(max-width: 960px) 100vw, 66vw" />
+                  <img
+                    src="assets/shot/achievements-1280.webp"
+                    srcset="assets/shot/achievements-800.webp 800w, assets/shot/achievements-1280.webp 1280w, assets/shot/achievements-1920.webp 1920w, assets/shot/achievements.webp 2602w"
+                    sizes="(max-width: 960px) 100vw, 66vw"
+                    width="1280"
+                    height="788"
+                    loading="lazy"
+                    decoding="async"
+                    alt="The achievement list of a game, with unlock dates and the share of players who have each one"
+                  />
+                </picture>
+              </a>
+            </div>
+          </article>
+          <article class="screen" data-screen="stats">
+            <div class="screen-text">
+              <h3><i class="ico" style="--x:7;--y:1" aria-hidden="true"></i><span data-i18n="features.statsTitle">Your library, in figures</span></h3>
+              <div class="screen-more" id="screen-stats"><p data-i18n="features.statsBody">
+                Completion, perfect games, trophies by grade and your rarest unlocks, with a row per platform.
+              </p></div>
+            </div>
+            <div class="screen-shot" data-ui data-tilt style="--ratio: 1228 / 788">
+              <a href="assets/shot/stats-overview.webp">
+                <picture>
+                  <source type="image/avif" srcset="assets/shot/stats-overview-800.avif 800w, assets/shot/stats-overview-1280.avif 1280w, assets/shot/stats-overview.avif 1964w" sizes="(max-width: 960px) 100vw, 66vw" />
+                  <img
+                    src="assets/shot/stats-overview-1280.webp"
+                    srcset="assets/shot/stats-overview-800.webp 800w, assets/shot/stats-overview-1280.webp 1280w, assets/shot/stats-overview.webp 1964w"
+                    sizes="(max-width: 960px) 100vw, 66vw"
+                    width="1228"
+                    height="788"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Library stats: overall completion, unlocked and locked counts, trophies by grade"
+                  />
+                </picture>
+              </a>
+            </div>
+          </article>
+          <article class="screen" data-screen="health">
+            <div class="screen-text">
+              <h3><i class="ico" style="--x:7;--y:3" aria-hidden="true"></i><span data-i18n="features.healthTitle">Game Health, built for cracked games</span></h3>
+              <div class="screen-more" id="screen-health"><p data-i18n="features.healthBody">
+              Cracked and emulated games keep their achievements in their own files, and AW Next reads them there. When a
+              game does not show up, Game Health says why in plain words and offers the fix, scene cracks included.
+            </p></div>
+            </div>
+            <div class="screen-shot" data-ui data-tilt style="--ratio: 903 / 814">
+              <a href="assets/shot/game-health.webp">
+                <picture>
+                  <source type="image/avif" srcset="assets/shot/game-health-800.avif 800w, assets/shot/game-health-1280.avif 1280w, assets/shot/game-health.avif 1444w" sizes="(max-width: 960px) 100vw, 46vw" />
+                  <img
+                    src="assets/shot/game-health-1280.webp"
+                    srcset="assets/shot/game-health-800.webp 800w, assets/shot/game-health-1280.webp 1280w, assets/shot/game-health.webp 1444w"
+                    sizes="(max-width: 960px) 100vw, 46vw"
+                    width="903"
+                    height="814"
+                    loading="lazy"
+                    decoding="async"
+                    alt="The Game Health panel explaining why a game is or is not tracked"
+                  />
+                </picture>
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!--
+        Three games being played, from the wall's own list. The player reaches the objective, the popup
+        lands where the app puts it by default, and the clip around that moment is saved.
+        assets/js/home.js runs the sequence; without script the first scene stands with its popup.
+      -->
+      <section class="section ingame-section" id="ingame">
+        <h2 class="section-title" data-i18n="ingame.title">While you play</h2>
+        <figure class="game" data-game data-scene="summit" aria-label="Live preview: the real popup the app shows over your game." data-i18n-attr="aria-label:hero.caption">
+          <div class="game-screen" data-ui>
+            <div class="scene is-ready is-on" data-scene="summit"></div>
+            <div class="scene" data-scene="heist"></div>
+            <div class="scene" data-scene="relic"></div>
+
             <div class="hud" aria-hidden="true">
               <p class="hud-goal"><i class="hud-box"></i><span data-hud-goal>Reach the summit before dawn</span></p>
-              <p class="hud-alt"><b data-hud-alt>4 806</b> <small>m</small></p>
+              <p class="hud-count"><b data-hud-count>4,806</b> <small data-hud-unit>m</small></p>
             </div>
 
             <div class="game-popup" data-preset-slot>
+              <noscript><img class="popup-still" src="assets/shot/notification-popup.webp" width="948" height="272" alt="The popup of an unlock: Hades, Escaped Tartarus." /></noscript>
               <iframe
                 class="popup-frame"
                 data-preset-frame
-                src="assets/preset/aw-next/index.html"
+                src="assets/preset/aw-next/index.html?hold"
                 width="474"
                 height="136"
                 sandbox="allow-scripts"
                 scrolling="no"
+                tabindex="-1"
+                loading="lazy"
                 title="Live preview of the AW Next notification preset"
                 data-i18n-attr="title:hero.popupTitle"
               ></iframe>
             </div>
-          </div>
 
-          <figcaption class="game-steps">
-            <p class="game-preset">
-              <span data-i18n="hero.presetLabel">Preset</span>
-              <b data-hero-preset>AW Next</b>
-              <button class="btn-quiet" type="button" data-replay data-cycle data-i18n="hero.replay">Next preset</button>
-            </p>
-          </figcaption>
+            <!-- The clip saved around the unlock: the diamond is the unlock, the playhead the seconds around it. -->
+            <div class="clip" aria-hidden="true">
+              <p class="clip-file"><i></i><span data-clip-file>Northbound - First Light.mp4</span></p>
+              <p class="clip-shot"><span class="clip-thumb"></span><b>PNG</b></p>
+              <div class="clip-bar"><span class="clip-mark"></span><span class="clip-head"></span></div>
+            </div>
+            <button class="game-pause" type="button" data-game-pause hidden></button>
+          </div>
         </figure>
-      </section>
 
-      <!-- The launchers it reads, in a loop: the band that slides up over the pinned hero. -->
-      <section class="strip" aria-label="At a glance" data-i18n-attr="aria-label:strip.label">
-        <div class="marquee" aria-hidden="true" data-marquee>
-          <ul class="marquee-track">
-            <li><i class="marquee-mark" data-mark="steam"></i>Steam</li>
-            <li><i class="marquee-mark" data-mark="gog"></i>GOG Galaxy</li>
-            <li><i class="marquee-mark" data-mark="epic"></i>Epic Games</li>
-            <li><i class="marquee-mark" data-mark="ubisoft"></i>Ubisoft Connect</li>
-            <li><i class="marquee-mark" data-mark="ea"></i>EA Desktop</li>
-            <li><i class="marquee-mark" data-mark="xbox"></i>Xbox</li>
-            <li><i class="marquee-mark" data-mark="playstation"></i>PlayStation</li>
-            <li><i class="marquee-mark" data-mark="rockstar"></i>Rockstar Games</li>
-            <li><i class="marquee-mark" data-mark="retro"></i>RetroAchievements</li>
-            <li><i class="marquee-mark" data-mark="emulators"></i><span data-i18n="sources.emulatorsTitle">Emulators</span></li>
-            <li><i class="marquee-mark" data-mark="ports"></i><span data-i18n="sources.portsTitle">Console games ported to PC</span></li>
-            <li><i class="marquee-mark" data-mark="saves"></i><span data-i18n="sources.savesTitle">Cracked games (Steam emulators)</span></li>
-          </ul>
-        </div>
-      </section>
-      </div>
-
-      <!--
-        Four features, each beside the screen that proves it. The pictures are shown whole: a
-        screenshot cropped to fill a box hides the very thing it is there to show.
-      -->
-      <section class="section features" id="features">
-        <h2 class="section-title" data-i18n="features.title" data-split>What it does</h2>
-
-        <article class="feature-row">
-          <div class="feature-text" data-reveal>
-            <h3 data-i18n="features.libraryTitle" data-split>One library</h3>
-            <p data-i18n="features.libraryBody">
-              Every source in one list, with unlock history, rarity, progress and cover art. Six views, from big cards to
-              a dense table, and it opens offline.
-            </p>
-          </div>
-          <div class="feature-shot" data-ui data-shutter>
-            <img
-              src="assets/shot/library-views.webp"
-              srcset="assets/shot/library-views-800.webp 800w, assets/shot/library-views.webp 1280w"
-              sizes="(max-width: 960px) 100vw, 60vw"
-              width="1280"
-              height="788"
-              loading="lazy"
-              decoding="async"
-              alt="The Details library view with latest achievement, last session and playtime per game"
-            />
-          </div>
-        </article>
-
-        <article class="feature-row feature-flip">
-          <div class="feature-text" data-reveal>
-            <h3 data-i18n="features.healthTitle" data-split>Game Health, built for cracked games</h3>
-            <p data-i18n="features.healthBody">
-              Cracked and emulated games keep their achievements in their own files, and AW Next reads them there. When one
-              does not show up, Game Health says why in plain words and offers the fix, scene cracks included.
-            </p>
-          </div>
-          <div class="feature-shot" data-ui data-shutter>
-            <img
-              src="assets/shot/game-health.webp"
-              srcset="assets/shot/game-health-800.webp 800w, assets/shot/game-health.webp 874w"
-              sizes="(max-width: 960px) 100vw, 50vw"
-              width="874"
-              height="722"
-              loading="lazy"
-              decoding="async"
-              alt="The Game Health panel explaining why a game is or is not tracked"
-            />
-          </div>
-        </article>
-
-        <!--
-          The clip saved around an unlock, played back: the playhead crosses the unlock at the middle of
-          the clip, the popup is in the picture as it is in the file, and the screenshot is taken.
-        -->
-        <article class="feature-row">
-          <div class="feature-text" data-reveal>
-            <h3 data-i18n="features.clipTitle" data-split>The moment, on video or in a shot</h3>
+        <ul class="moments" data-unlock>
+          <li>
+            <i class="ico" style="--x:2;--y:0" aria-hidden="true"></i>
+            <h3><a href="notifications.html#choose-a-delivery-mode" data-i18n="more.notifyTitle">Overlay or notification</a></h3>
+            <p data-i18n="more.notifyBody">Each unlock goes where you can see it, over the game or as a desktop notification.</p>
+          </li>
+          <li>
+            <i class="ico" style="--x:1;--y:1" aria-hidden="true"></i>
+            <h3><a href="notifications.html#video-clips" data-i18n="features.clipTitle">The moment, on video or in a shot</a></h3>
             <p data-i18n="features.clipBody">
               Like a console trophy video: the seconds around each unlock are saved as an MP4, popup included. Or a clean
               screenshot, even with HDR on.
             </p>
-          </div>
-          <div class="feature-shot feature-game feature-clip" data-ui data-shutter>
-            <span class="feature-scene" aria-hidden="true"></span>
-            <div class="feature-popup mini-pop" role="img" aria-label="An achievement popup over a game, caught in the clip saved for the unlock">
-              <span class="mini-pop-icon"></span>
-              <span class="mini-pop-text"><small>Northbound</small><b>First Light</b><span>Reach the summit before dawn.</span></span>
-            </div>
-            <div class="clip-ui shot-layer" aria-hidden="true">
-              <p class="clip-file"><i></i><span>Northbound - First Light.mp4</span></p>
-              <p class="clip-spec">H.265 · 1440p · 60 fps</p>
-              <p class="clip-shot"><span class="clip-thumb"></span><b>PNG</b><small>HDR</small></p>
-              <div class="clip-bar"><span class="clip-mark"></span><span class="clip-head"></span></div>
-              <p class="clip-times"><span>0:00</span><span>0:20</span></p>
-            </div>
-          </div>
-        </article>
-
-        <article class="feature-row feature-flip">
-          <div class="feature-text" data-reveal>
-            <h3 data-i18n="features.statsTitle" data-split>Your library, in figures</h3>
-            <p data-i18n="features.statsBody">
-              Completion, perfect games, trophies by grade and your rarest unlocks, with a row per platform.
-            </p>
-          </div>
-          <div class="feature-shot" data-ui data-shutter>
-            <img
-              src="assets/shot/stats-overview.webp"
-              srcset="assets/shot/stats-overview-800.webp 800w, assets/shot/stats-overview.webp 1250w"
-              sizes="(max-width: 960px) 100vw, 60vw"
-              width="1250"
-              height="812"
-              loading="lazy"
-              decoding="async"
-              alt="Library stats: overall completion, unlocked and locked counts, trophies by grade"
-            />
-          </div>
-        </article>
+          </li>
+          <li>
+            <i class="ico" style="--x:3;--y:0" aria-hidden="true"></i>
+            <h3><a href="overlay.html" data-i18n="more.overlayTitle">The full list, in game</a></h3>
+            <p data-i18n="more.overlayBody">Ctrl+Shift+K shows the game's achievements over it, with search and filters.</p>
+            <button class="btn btn-ghost try-list" type="button" data-play-open data-i18n="ingame.open">Try it on this page</button>
+          </li>
+        </ul>
       </section>
 
       <!-- Sources ------------------------------------------------------------------------- -->
       <section class="section sources-section" id="sources">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="sources.title" data-split>Where it reads from</h2>
+          <h2 class="section-title" data-i18n="sources.title">Where it reads from</h2>
           <p class="lead" data-i18n="sources.lead">
             Each one is a switch in Settings. No API key to paste, and reading never changes a game file.
           </p>
         </div>
 
-        <!--
-          Each tile carries the platform's own mark, drawn as a mask in one ink rather than as the logo
-          in its own colours: a wall of brand palettes fights itself. The files are the ones the app
-          uses for its library badges - see assets/img/source/README.md. What each one reads is the
-          sources guide's job, linked under the grid.
-        -->
+        <!-- Each platform's own mark, drawn as a mask in one ink: see assets/img/source/README.md. -->
         <ul class="sources">
           <li class="source"><span class="source-mark" data-mark="steam" aria-hidden="true"></span><b>Steam</b></li>
           <li class="source"><span class="source-mark" data-mark="saves" aria-hidden="true"></span><b data-i18n="sources.savesTitle">Cracked games (Steam emulators)</b></li>
@@ -441,7 +467,7 @@
           <li class="source"><span class="source-mark" data-mark="playstation" aria-hidden="true"></span><b>PlayStation</b></li>
           <li class="source"><span class="source-mark" data-mark="rockstar" aria-hidden="true"></span><b>Rockstar Games</b></li>
           <li class="source"><span class="source-mark" data-mark="ports" aria-hidden="true"></span><b data-i18n="sources.portsTitle">Console games ported to PC</b></li>
-          <li class="source"><span class="source-mark" data-mark="retro" aria-hidden="true"></span><b>RetroAchievements</b></li>
+          <li class="source"><span class="source-mark" data-mark="retro" aria-hidden="true"></span><b>Retro<wbr>Achievements</b></li>
         </ul>
 
         <p class="sources-foot">
@@ -451,12 +477,11 @@
 
       <!--
         One idea, two halves: a preset paints the popup, a theme paints the rest of the app. The switch
-        shows one half at a time (assets/js/site.js); without script both are on the page, one above
-        the other.
+        shows one half at a time (assets/js/site.js); without script both are on the page.
       -->
       <section class="section custom-section" id="presets">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="custom.title" data-split>Make it yours</h2>
+          <h2 class="section-title" data-i18n="custom.title">Make it yours</h2>
           <p class="lead" data-i18n="custom.lead">A preset paints the popup, a theme paints the app. Both run live here.</p>
         </div>
 
@@ -465,35 +490,16 @@
           <button class="custom-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="custom-app" data-custom="app" data-i18n="custom.tabApp">The app</button>
         </div>
 
-        <!--
-          Every bundled preset, running. The names on the left pick the preset; the controls under the
-          stage pick the unlock it plays and what it is seen over.
-        -->
-        <div class="custom-panel presets-section" id="custom-popup" role="tabpanel">
-          <div class="presets-index">
-            <div class="preset-names" role="tablist" data-preset-tabs data-i18n-attr="aria-label:presets.pickerLabel" aria-label="Choose a preset">
-              <button class="preset-name" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="preset-panel" data-preset="aw-next">AW Next</button>
-              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="steam-modern">Steam Modern</button>
-              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="steam-original">Steam Original</button>
-              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="epic-games">Epic Games</button>
-              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="playstation">PlayStation</button>
-              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="xbox">Xbox</button>
-              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="cover">Cover</button>
-              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="glass">Glass</button>
-              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="arcade">Arcade</button>
-              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="slim">Slim</button>
-            </div>
-          </div>
-
-          <div class="presets-stage">
-            <div class="preset-stage" id="preset-panel" role="tabpanel" data-stage data-backdrop="art">
+        <div class="custom-panel" id="custom-popup" role="tabpanel">
+          <div class="preset-stage" id="preset-panel" role="tabpanel" data-stage data-backdrop="art">
               <!--
                 Every preset at once, on a turning ring: the chosen one faces the visitor and its
-                neighbours wait either side. assets/js/effects.js turns it; without script it is a row.
+                neighbours wait either side. assets/js/home.js turns it; without script a picture stands in.
               -->
+              <noscript><img class="popup-still" src="assets/shot/notification-popup.webp" width="948" height="272" alt="The popup of an unlock: Hades, Escaped Tartarus." /></noscript>
               <div class="carousel" data-carousel>
                 <div class="slide is-active" data-slide="aw-next">
-                  <iframe class="popup-frame" data-preset-frame data-stage-frame src="assets/preset/aw-next/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" title="Live preset preview" data-i18n-attr="title:presets.frameTitle"></iframe>
+                  <iframe class="popup-frame" data-preset-frame data-stage-frame src="assets/preset/aw-next/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Live preset preview" data-i18n-attr="title:presets.frameTitle"></iframe>
                 </div>
                 <div class="slide" data-slide="steam-modern">
                   <iframe class="popup-frame" data-preset-frame src="assets/preset/steam-modern/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Steam Modern preset preview"></iframe>
@@ -529,8 +535,19 @@
               <button class="carousel-turn carousel-next" type="button" data-turn="1" data-i18n-attr="aria-label:presets.next" aria-label="Next preset">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 0 1-1.4-1.4l5.3-5.3-5.3-5.3a1 1 0 0 1 0-1.4z" /></svg>
               </button>
+          </div>
+            <div class="preset-names" role="tablist" data-preset-tabs data-i18n-attr="aria-label:presets.pickerLabel" aria-label="Choose a preset">
+              <button class="preset-name" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="preset-panel" data-preset="aw-next">AW Next</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="steam-modern">Steam Modern</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="steam-original">Steam Original</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="epic-games">Epic Games</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="playstation">PlayStation</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="xbox">Xbox</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="cover">Cover</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="glass">Glass</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="arcade">Arcade</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="slim">Slim</button>
             </div>
-
             <div class="stage-controls">
               <div class="control-group" data-state-tabs role="group" data-i18n-attr="aria-label:presets.stateLabel" aria-label="State">
                 <span class="control-label" data-i18n="presets.stateLabel">State</span>
@@ -552,7 +569,6 @@
               The default. The app's own palette, an accent rail down the left edge, a ringed icon and the game's name
               above the achievement.
             </p>
-          </div>
 
           <!-- What each preset is, in one line. Read by the picker; hidden because the line above shows it. -->
           <ul class="visually-hidden" data-preset-notes aria-hidden="true">
@@ -591,32 +607,35 @@
           </ul>
         </div>
 
-        <!--
-          A theme is only colours and numbers, so the sample below is painted directly by the page from
-          the palette on the chip that was pressed.
-        -->
-        <div class="custom-panel themes-section" id="custom-app" role="tabpanel">
+        <!-- A theme is only colours and numbers: the sample is painted from the palette on the chip, and so is the page. -->
+        <div class="custom-panel" id="custom-app" role="tabpanel">
           <div class="theme-stage" id="theme-panel" role="tabpanel" data-theme-stage>
-            <!-- A sketch of the app's home screen: every colour in it is a custom property the picker below sets. -->
             <div class="theme-window" aria-hidden="true" data-ui>
               <div class="tw-head"><i></i><i></i><i></i></div>
               <div class="tw-body">
                 <div class="tw-profile">
                   <span class="tw-avatar"></span>
-                  <span class="tw-lines"><b></b><i></i></span>
+                  <span class="tw-lines"><b>Player</b><i>194 / 338</i></span>
                 </div>
                 <div class="tw-grid">
-                  <span class="tw-card" style="--fill: 64%"></span>
-                  <span class="tw-card" style="--fill: 100%"></span>
-                  <span class="tw-card" style="--fill: 22%"></span>
-                  <span class="tw-card" style="--fill: 48%"></span>
-                  <span class="tw-card" style="--fill: 81%"></span>
-                  <span class="tw-card" style="--fill: 35%"></span>
+                  <span class="tw-card" style="--fill:64%;--x:6;--y:2"><b>Saltwind</b><small>64%</small></span>
+                  <span class="tw-card" style="--fill:100%;--x:6;--y:4"><b>Gravemoor</b><small>100%</small></span>
+                  <span class="tw-card" style="--fill:22%;--x:2;--y:5"><b>Viaduct</b><small>22%</small></span>
+                  <span class="tw-card" style="--fill:81%;--x:1;--y:2"><b>Stonebound</b><small>81%</small></span>
+                  <span class="tw-card" style="--fill:47%;--x:3;--y:2"><b>Orbital Shift</b><small>47%</small></span>
+                  <span class="tw-card" style="--fill:9%;--x:3;--y:1"><b>Relics of Tehual</b><small>9%</small></span>
+                  <span class="tw-card" style="--fill:100%;--x:4;--y:3"><b>The Far Rock</b><small>100%</small></span>
+                  <span class="tw-card" style="--fill:36%;--x:0;--y:4"><b>Vixen</b><small>36%</small></span>
                 </div>
               </div>
             </div>
             <p class="theme-swatches" data-theme-swatches data-i18n-attr="aria-label:homeThemes.paletteLabel" aria-label="The colours of this theme" role="img"></p>
           </div>
+
+          <p class="theme-hint">
+            <span data-i18n="homeThemes.repaint">Pick one and this whole page wears it.</span>
+            <button class="link-btn" type="button" data-theme-reset hidden data-i18n="homeThemes.reset">Back to the site's colours</button>
+          </p>
 
           <!--
             The palette travels on the chip that selects it, so the page needs no table of its own and a
@@ -666,7 +685,7 @@
               The Nord palette, ported with its own values: cool slate blues and a pale arctic accent.
             </li>
             <li data-theme="dracula" data-i18n="homeThemes.noteDracula">
-              Dracula, ported the same way. Warm dark purple with a violet accent.
+              Dracula, in its original values. Warm dark purple with a violet accent.
             </li>
             <li data-theme="gruvbox" data-i18n="homeThemes.noteGruvbox">
               Gruvbox: warm browns, cream text and an orange accent.
@@ -701,172 +720,258 @@
       </section>
 
       <!--
-        The features a screenshot of the library does not show, one line each. The heading's link
-        covers the whole row and leads to the guide that explains it.
+        What a screenshot of the library does not show: six more pieces of the wall, grey until they are
+        reached. The link of each title covers its whole column.
       -->
       <section class="section more-section" id="more">
-        <h2 class="section-title" data-i18n="more.title" data-split>What else is in the box</h2>
-
-        <ul class="extras" data-reveal>
+        <h2 class="section-title" data-i18n="more.title">What else is in the box</h2>
+        <ul class="extras" data-unlock>
           <li class="extra">
-            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3.2 4M16 6h3a3 3 0 0 1-3.2 4M12 13v4M9 20h6M10 17h4" /></svg>
+            <picture>
+              <source type="image/avif" srcset="assets/img/extra/trophies.avif" />
+              <img src="assets/img/extra/trophies.webp" width="412" height="412" loading="lazy" decoding="async" alt="" />
+            </picture>
             <h3><a href="notifications.html#trophy-mode" data-i18n="more.trophyTitle">Trophy mode</a></h3>
             <p data-i18n="more.trophyBody">Gold, silver or bronze by rarity, or the real PlayStation trophies when the game came out there.</p>
           </li>
           <li class="extra">
-            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
-            <h3><a href="notifications.html#choose-a-delivery-mode" data-i18n="more.notifyTitle">Overlay or notification</a></h3>
-            <p data-i18n="more.notifyBody">Each unlock goes where you can see it, over the game or as a desktop notification.</p>
-          </li>
-          <li class="extra">
-            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 9h10M7 13h10M7 17h6" /></svg>
-            <h3><a href="overlay.html" data-i18n="more.overlayTitle">The full list, in game</a></h3>
-            <p data-i18n="more.overlayBody">Ctrl+Shift+K shows the game's achievements over it, with search and filters.</p>
-          </li>
-          <li class="extra">
-            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2h7.5a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z" /></svg>
-            <h3><a href="getting-started.html#collections" data-i18n="more.collectionsTitle">Collections</a></h3>
-            <p data-i18n="more.collectionsBody">Your own lists of games, with a colour and an icon.</p>
-          </li>
-          <li class="extra">
-            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" /><path d="M4.5 4v3.5H8M12 8v4l2.8 1.8" /></svg>
-            <h3><a href="advanced.html#profile-backup" data-i18n="more.backupTitle">Profile backup</a></h3>
-            <p data-i18n="more.backupBody">Settings, presets, themes and playtime in one file, for a new PC.</p>
-          </li>
-          <li class="extra">
-            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7.5h9a4 4 0 0 1 3.9 4.9l-.8 3.6a2 2 0 0 1-3.4.9L14.5 15h-5l-1.7 1.9a2 2 0 0 1-3.4-.9l-.8-3.6a4 4 0 0 1 3.9-4.9z" /><path d="M8.5 10v3.5M6.75 11.75h3.5M15.5 11h.01M17 13h.01" /></svg>
+            <picture>
+              <source type="image/avif" srcset="assets/img/extra/controller.avif" />
+              <img src="assets/img/extra/controller.webp" width="412" height="412" loading="lazy" decoding="async" alt="" />
+            </picture>
             <h3><a href="controller.html" data-i18n="more.controllerTitle">Controller</a></h3>
             <p data-i18n="more.controllerBody">Drive the library, the overlay and Settings with an Xbox, PlayStation or Switch pad.</p>
           </li>
           <li class="extra">
-            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>
-            <h3><a href="getting-started.html#the-library" data-i18n="more.pageTitle">A page for every game</a></h3>
-            <p data-i18n="more.pageBody">Its trailer, your playtime, HowLongToBeat and your captures, one click from its tile.</p>
+            <picture>
+              <source type="image/avif" srcset="assets/img/extra/collections.avif" />
+              <img src="assets/img/extra/collections.webp" width="412" height="412" loading="lazy" decoding="async" alt="" />
+            </picture>
+            <h3><a href="getting-started.html#collections" data-i18n="more.collectionsTitle">Collections</a></h3>
+            <p data-i18n="more.collectionsBody">Your own lists of games, with a colour and an icon.</p>
           </li>
           <li class="extra">
-            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0z" /><path d="M12 17v4" /></svg>
+            <picture>
+              <source type="image/avif" srcset="assets/img/extra/plugins.avif" />
+              <img src="assets/img/extra/plugins.webp" width="412" height="412" loading="lazy" decoding="async" alt="" />
+            </picture>
             <h3><a href="notifications.html#achievements-on-steams-library-pages" data-i18n="more.pluginsTitle">Inside Playnite and Steam</a></h3>
             <p data-i18n="more.pluginsBody">A Playnite extension and a Millennium plugin show your achievements in both libraries.</p>
+          </li>
+          <li class="extra">
+            <picture>
+              <source type="image/avif" srcset="assets/img/extra/backup.avif" />
+              <img src="assets/img/extra/backup.webp" width="412" height="412" loading="lazy" decoding="async" alt="" />
+            </picture>
+            <h3><a href="advanced.html#profile-backup" data-i18n="more.backupTitle">Profile backup</a></h3>
+            <p data-i18n="more.backupBody">Settings, presets, themes and playtime in one file, for a new PC.</p>
+          </li>
+          <li class="extra">
+            <picture>
+              <source type="image/avif" srcset="assets/img/extra/stream.avif" />
+              <img src="assets/img/extra/stream.webp" width="412" height="412" loading="lazy" decoding="async" alt="" />
+            </picture>
+            <h3><a href="notifications.html#show-unlocks-on-stream-obs" data-i18n="more.obsTitle">On stream</a></h3>
+            <p data-i18n="more.obsBody">An OBS browser source shows each unlock to your viewers, in the preset you picked.</p>
           </li>
         </ul>
       </section>
 
-      <!-- Install and docs ---------------------------------------------------------------- -->
+      <!-- Install and docs: three achievements, each unlocked when the page reaches it --------- -->
       <section class="section install-section" id="install">
-        <div class="install">
-          <h2 class="section-title" data-i18n="install.title" data-split>Getting it running</h2>
-          <ol class="steps" data-reveal>
-            <li class="step-install">
-              <b data-i18n="install.step1Title">Install it</b>
-              <div class="platforms">
-                <div class="platform platform-windows">
-                  <p class="platform-name">Windows <small>10 · 11</small></p>
-                  <p data-i18n="install.step1Body">
-                    <code>Achievement.Watcher.Setup.&lt;version&gt;.exe</code> from the releases page, or the Portable ZIP
-                    if you would rather have no installer.
-                  </p>
-                  <a class="btn" href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-installer data-i18n="install.downloadWindows">
-                    Download for Windows
-                  </a>
-                </div>
-                <div class="platform platform-linux">
-                  <p class="platform-name">Linux <small>AppImage, beta</small></p>
-                  <p data-i18n="install.linuxBody">
-                    The AppImage from the same page: make it executable and start it. Proton, Wine, Lutris, Heroic and
-                    Bottles games are watched too. See the <a href="linux.html">Linux guide</a>.
-                  </p>
-                  <a class="btn" href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-i18n="install.downloadLinux">
-                    Download for Linux
-                  </a>
-                </div>
-                <button class="platform-switch" type="button" data-platform-switch>
-                  <span class="to-linux" data-i18n="install.showLinux">On Linux? Get the AppImage</span>
-                  <span class="to-windows" data-i18n="install.showWindows">On Windows? Get the installer</span>
-                </button>
+        <h2 class="section-title" data-i18n="install.title">Get it running</h2>
+        <ol class="setup">
+          <li class="setup-install" data-unlock>
+            <i class="ico" style="--x:3;--y:2" aria-hidden="true"></i>
+            <b data-i18n="install.step1Title">Install the app</b>
+            <div class="platforms">
+              <div class="platform platform-windows">
+                <p class="platform-name">Windows <small>10 · 11</small></p>
+                <p data-i18n="install.step1Body">
+                  <code>Achievement.Watcher.Setup.&lt;version&gt;.exe</code> from the releases page, or the Portable ZIP
+                  if you would rather have no installer.
+                </p>
+                <a class="btn" href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-installer data-i18n="install.downloadWindows">Download for Windows</a>
               </div>
-            </li>
-            <li>
-              <b data-i18n="install.step2Title">Run Smart Find</b>
-              <span data-i18n="install.step2Body">Settings, then Folders. Add any game or save folder it could not guess.</span>
-            </li>
-            <li>
-              <b data-i18n="install.step3Title">Leave it in the tray</b>
-              <span data-i18n="install.step3Body">That is the watcher. Live notifications and playtime depend on it running.</span>
-            </li>
-          </ol>
-
-          <div class="install-notes">
-            <p data-i18n="install.virustotal">
-              The current installer on <a href="https://www.virustotal.com/gui/file/337dd0fc3a6ebb95ff89bd58fe1fc5b8a63104636f02da6b678d215389277195" rel="noopener">VirusTotal</a>. A few heuristic
-              detections are the emulator false positive.
-            </p>
-          </div>
-        </div>
+              <div class="platform platform-linux">
+                <p class="platform-name">Linux <small>AppImage, beta</small></p>
+                <p data-i18n="install.linuxBody">
+                  The AppImage from the same page: make it executable and start it. Proton, Wine, Lutris, Heroic and
+                  Bottles games are watched too. See the <a href="linux.html">Linux guide</a>.
+                </p>
+                <a class="btn btn-ghost" href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-i18n="install.downloadLinux">Download for Linux</a>
+              </div>
+            </div>
+          </li>
+          <li data-unlock>
+            <i class="ico" style="--x:4;--y:7" aria-hidden="true"></i>
+            <b data-i18n="install.step2Title">Run Smart Find</b>
+            <span data-i18n="install.step2Body">Settings, then Folders. Add by hand any game or save folder it missed.</span>
+          </li>
+          <li data-unlock>
+            <i class="ico" style="--x:5;--y:1" aria-hidden="true"></i>
+            <b data-i18n="install.step3Title">Leave it in the tray</b>
+            <span data-i18n="install.step3Body">From there it watches your games. Live popups and playtime need it running.</span>
+          </li>
+        </ol>
+        <p class="install-notes" data-i18n="install.virustotal">
+          The current installer on <a href="https://www.virustotal.com/gui/file/337dd0fc3a6ebb95ff89bd58fe1fc5b8a63104636f02da6b678d215389277195" rel="noopener">VirusTotal</a>. The few heuristic
+          detections are false positives caused by the emulator tools.
+        </p>
 
         <div class="docs">
-          <h2 class="section-title" data-i18n="docs.title" data-split>Documentation</h2>
-          <ul class="doc-list" data-reveal>
-            <li><a href="getting-started.html" data-i18n="docs.start">Getting started</a></li>
-            <li><a href="sources.html" data-i18n="docs.sources">Compatible sources</a></li>
-            <li><a href="troubleshooting.html" data-i18n="docs.trouble">Troubleshooting</a></li>
-            <li><a href="faq.html" data-i18n="docs.faq">FAQ</a></li>
-            <li><a href="README.html" data-i18n="docs.all">All guides</a></li>
+          <h2 class="docs-title" data-i18n="docs.title">Documentation</h2>
+          <ul class="doc-list" data-unlock>
+            <li><i class="ico is-locked" style="--x:3;--y:4" aria-hidden="true"></i><a href="getting-started.html" data-i18n="docs.start">Getting started</a></li>
+            <li><i class="ico is-locked" style="--x:4;--y:4" aria-hidden="true"></i><a href="sources.html" data-i18n="docs.sources">Compatible sources</a></li>
+            <li><i class="ico is-locked" style="--x:4;--y:3" aria-hidden="true"></i><a href="troubleshooting.html" data-i18n="docs.trouble">Troubleshooting</a></li>
+            <li><i class="ico is-locked" style="--x:2;--y:4" aria-hidden="true"></i><a href="faq.html" data-i18n="docs.faq">FAQ</a></li>
+            <li><i class="ico is-locked" style="--x:7;--y:0" aria-hidden="true"></i><a href="README.html" data-i18n="docs.all">All guides</a></li>
           </ul>
         </div>
       </section>
     </main>
 
     <footer class="site-foot">
+      <!-- The wall again, with every icon unlocked. -->
+      <div class="foot-wall" aria-hidden="true"><i style="--x:6;--y:7"></i><i style="--x:3;--y:2"></i><i style="--x:1;--y:5"></i><i style="--x:1;--y:0"></i><i style="--x:4;--y:4"></i><i style="--x:0;--y:3"></i><i style="--x:1;--y:6"></i><i style="--x:0;--y:7"></i><i style="--x:1;--y:2"></i><i style="--x:5;--y:5"></i><i style="--x:7;--y:3"></i><i style="--x:4;--y:7"></i><i style="--x:6;--y:2"></i><i style="--x:3;--y:1"></i><i style="--x:6;--y:5"></i><i style="--x:2;--y:4"></i></div>
 
-      <div class="foot-split">
-        <div class="foot-shot" data-ui aria-hidden="true">
-          <span class="feature-scene"></span>
-        </div>
-
-        <div class="foot-menu">
+      <div class="foot-cols">
+        <div class="foot-about">
           <a class="brand" href="./" aria-label="Achievement Watcher Next">
             <span class="brand-mark" aria-hidden="true"></span>
             <span class="brand-word">Achievement Watcher Next</span>
           </a>
-
-          <nav class="foot-big" aria-label="Product">
-            <a href="#features" data-i18n="foot.features">Features</a>
-            <a href="#sources" data-i18n="foot.sources">Sources</a>
-            <a href="gallery/" data-i18n="foot.gallery">Preset gallery</a>
-            <a href="gallery/themes/" data-i18n="foot.themes">Theme gallery</a>
-            <a href="gallery/steps/" data-i18n="foot.steps">Steps gallery</a>
-            <a href="README.html" data-i18n="foot.allDocs">All guides</a>
-          </nav>
-
-          <div class="foot-blocks">
-            <p data-i18n="foot.about">
-              Maintained by Shirowwww and contributors. It continues Xan105's Achievement Watcher and darktakayanagi's 2.x
-              branch. Bug reports and ideas are welcome, and so are translations.
-            </p>
-            <ul>
-              <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next" data-i18n="foot.repo">Repository</a></li>
-              <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/issues/new/choose" data-i18n="foot.issues">Report a problem</a></li>
-              <li><a href="changelog.html" data-i18n="foot.changelog">Changelog</a></li>
-              <li><a href="comparison.html" data-i18n="foot.comparison">Compared to other trackers</a></li>
-              <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md" data-i18n="foot.security">Security policy</a></li>
-              <li><a href="https://cs.rin.ru/forum/viewtopic.php?f=20&amp;t=161187" rel="noopener" data-i18n="foot.forum">Forum thread</a></li>
-              <li><a href="https://discord.gg/DjTMrDsXTh" rel="noopener">Discord</a></li>
-            </ul>
-          </div>
-
-          <p class="foot-legal">
-            <span data-i18n="foot.license">LGPL-3.0. Windows and Linux.</span>
-            <span data-i18n="foot.affiliation">Not affiliated with Valve, Sony, Microsoft, GOG, Epic Games, Electronic Arts, Ubisoft or Rockstar Games.</span>
+          <p data-i18n="foot.about">
+            Maintained by Shirowwww and contributors. It continues Xan105's Achievement Watcher and darktakayanagi's 2.x
+            branch. Bug reports and ideas are welcome, and so are translations.
           </p>
         </div>
+
+        <nav class="foot-links" aria-label="Product">
+          <a href="#features" data-i18n="foot.features">Features</a>
+          <a href="#sources" data-i18n="foot.sources">Sources</a>
+          <a href="gallery/" data-i18n="foot.gallery">Preset gallery</a>
+          <a href="gallery/themes/" data-i18n="foot.themes">Theme gallery</a>
+          <a href="gallery/steps/" data-i18n="foot.steps">Steps gallery</a>
+          <a href="README.html" data-i18n="foot.allDocs">All guides</a>
+        </nav>
+
+        <ul class="foot-links">
+          <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next" data-i18n="foot.repo">Repository</a></li>
+          <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/issues/new/choose" data-i18n="foot.issues">Report a problem</a></li>
+          <li><a href="changelog.html" data-i18n="foot.changelog">Changelog</a></li>
+          <li><a href="comparison.html" data-i18n="foot.comparison">Compared to other trackers</a></li>
+          <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md" data-i18n="foot.security">Security policy</a></li>
+          <li><a href="https://cs.rin.ru/forum/viewtopic.php?f=20&amp;t=161187" rel="noopener" data-i18n="foot.forum">Forum thread</a></li>
+          <li><a href="https://discord.gg/DjTMrDsXTh" rel="noopener">Discord</a></li>
+        </ul>
       </div>
+
+      <p class="foot-legal">
+        <span data-i18n="foot.license">LGPL-3.0. Windows and Linux.</span>
+        <span data-i18n="foot.affiliation">Not affiliated with Valve, Sony, Microsoft, GOG, Epic Games, Electronic Arts, Ubisoft or Rockstar Games.</span>
+      </p>
     </footer>
+
+    <!--
+      The page's own achievements, laid out as the in-game overlay lays out a game's. Kept in this
+      browser only (assets/js/play.js); Ctrl+Shift+K opens it, as it opens the overlay in a game.
+    -->
+    <dialog class="play" id="play" aria-labelledby="play-title" data-lenis-prevent>
+      <div class="play-head">
+        <h2 id="play-title" data-i18n="play.title">Achievements</h2>
+        <button class="icon-btn" type="button" data-play-close aria-label="Close" data-i18n-attr="aria-label:tour.close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z" /></svg>
+        </button>
+        <p data-i18n="play.lead">This page has its own. They stay in your browser.</p>
+        <div class="play-bar"><b data-play-count>0/10</b><span><i data-play-meter></i></span></div>
+        <input class="play-search" type="search" data-play-search autocomplete="off" placeholder="Search achievements" aria-label="Search achievements" data-i18n-attr="placeholder:steps.searchAchievements,aria-label:steps.searchAchievements" />
+        <div class="play-filters" role="group" data-i18n-attr="aria-label:play.filter" aria-label="Show">
+          <button class="chip" type="button" aria-pressed="true" data-play-filter="all" data-i18n="play.filterAll">All</button>
+          <button class="chip" type="button" aria-pressed="false" data-play-filter="unlocked" data-i18n="play.filterUnlocked">Unlocked</button>
+          <button class="chip" type="button" aria-pressed="false" data-play-filter="locked" data-i18n="play.filterLocked">Locked</button>
+        </div>
+      </div>
+      <p class="play-none" data-play-none hidden data-i18n="gallery.noneTitle">Nothing matches that</p>
+      <ul class="play-list">
+        <li data-ach="lights" data-grade="bronze">
+          <i class="ico" style="--x:5;--y:1" aria-hidden="true"></i>
+          <b data-i18n="play.lightsTitle">Lights On</b>
+          <span data-i18n="play.lightsBody">Light up ten icons on the wall.</span>
+          <em data-ach-state data-i18n="play.locked">Locked</em>
+        </li>
+        <li data-ach="screens" data-grade="bronze">
+          <i class="ico" style="--x:2;--y:3" aria-hidden="true"></i>
+          <b data-i18n="play.screensTitle">Window Shopping</b>
+          <span data-i18n="play.screensBody">Look at all five screens of the app.</span>
+          <em data-ach-state data-i18n="play.locked">Locked</em>
+        </li>
+        <li data-ach="list" data-grade="bronze">
+          <i class="ico" style="--x:3;--y:3" aria-hidden="true"></i>
+          <b data-i18n="play.listTitle">Quick Hands</b>
+          <span data-i18n="play.listBody">Open this list.</span>
+          <em data-ach-state data-i18n="play.locked">Locked</em>
+        </li>
+        <li data-ach="tour" data-grade="bronze">
+          <i class="ico" style="--x:1;--y:1" aria-hidden="true"></i>
+          <b data-i18n="play.tourTitle">Director's Cut</b>
+          <span data-i18n="play.tourBody">Start the video tour.</span>
+          <em data-ach-state data-i18n="play.locked">Locked</em>
+        </li>
+        <li data-ach="day" data-grade="bronze">
+          <i class="ico" style="--x:6;--y:6" aria-hidden="true"></i>
+          <b data-i18n="play.dayTitle">Night Shift</b>
+          <span data-i18n="play.dayBody">Switch between light and dark.</span>
+          <em data-ach-state data-i18n="play.locked">Locked</em>
+        </li>
+        <li data-ach="presets" data-grade="silver">
+          <i class="ico" style="--x:0;--y:3" aria-hidden="true"></i>
+          <b data-i18n="play.presetsTitle">Dress Code</b>
+          <span data-i18n="play.presetsBody">Try five popup presets.</span>
+          <em data-ach-state data-i18n="play.locked">Locked</em>
+        </li>
+        <li data-ach="theme" data-grade="silver">
+          <i class="ico" style="--x:4;--y:1" aria-hidden="true"></i>
+          <b data-i18n="play.themeTitle">Interior Design</b>
+          <span data-i18n="play.themeBody">Repaint this page with a theme.</span>
+          <em data-ach-state data-i18n="play.locked">Locked</em>
+        </li>
+        <li data-ach="language" data-grade="silver">
+          <i class="ico" style="--x:6;--y:1" aria-hidden="true"></i>
+          <b data-i18n="play.languageTitle">Globetrotter</b>
+          <span data-i18n="play.languageBody">Read this page in another language.</span>
+          <em data-ach-state data-i18n="play.locked">Locked</em>
+        </li>
+        <li data-ach="end" data-grade="gold">
+          <i class="ico" style="--x:5;--y:6" aria-hidden="true"></i>
+          <b data-i18n="play.endTitle">Rock Bottom</b>
+          <span data-i18n="play.endBody">Reach the end of the page.</span>
+          <em data-ach-state data-i18n="play.locked">Locked</em>
+        </li>
+        <li data-ach="all" data-grade="platinum">
+          <i class="ico" style="--x:7;--y:1" aria-hidden="true"></i>
+          <b data-i18n="play.allTitle">Completionist</b>
+          <span data-i18n="play.allBody">Unlock everything else.</span>
+          <em data-ach-state data-i18n="play.locked">Locked</em>
+        </li>
+      </ul>
+      <div class="play-foot">
+        <label><input type="checkbox" data-play-popups checked /> <span data-i18n="play.popups">Show their popups</span></label>
+        <button class="link-btn" type="button" data-play-reset data-i18n="play.reset">Start over</button>
+      </div>
+    </dialog>
+    <div class="play-toast" data-play-toast popover="manual" aria-hidden="true">
+      <iframe class="popup-frame" data-preset-frame width="474" height="136" sandbox="allow-scripts" scrolling="no" tabindex="-1" title=""></iframe>
+    </div>
+    <p class="visually-hidden" role="status" data-play-live></p>
 
     <script src="assets/js/i18n.js" defer></script>
     <script src="assets/js/vendor/lenis.min.js" defer></script>
     <script src="assets/js/site.js" defer></script>
+    <script src="assets/js/wall.js" defer></script>
     <script src="assets/js/home.js" defer></script>
-    <script src="assets/js/effects.js" defer></script>
+    <script src="assets/js/play.js" defer></script>
     <dialog class="tour" id="tour" aria-label="Achievement Watcher Next, the tour" data-i18n-attr="aria-label:tour.label">
       <video controls playsinline preload="none" poster="assets/img/tour-thumb.webp" width="2520" height="1080">
         <source src="assets/video/aw-next-tour.mp4" type="video/mp4" />
@@ -875,7 +980,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.7 5.3 12 10.6l5.3-5.3a1 1 0 1 1 1.4 1.4L13.4 12l5.3 5.3a1 1 0 0 1-1.4 1.4L12 13.4l-5.3 5.3a1 1 0 0 1-1.4-1.4l5.3-5.3-5.3-5.3a1 1 0 0 1 1.4-1.4z" /></svg>
       </button>
     </dialog>
-    <script src="assets/js/tour.js" defer></script>
     <script src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0f90552e27d745eba9e93f0d31908b25"}' defer></script>
   </body>
 </html>

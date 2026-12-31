@@ -36,7 +36,7 @@ AW Next работает в Windows 10 и 11 и в Linux (x64). В Linux уст�
 Мастер первого запуска задаёт несколько вопросов в шесть шагов.
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="Мастер первого запуска: выбор языка и интерфейса, простого или расширенного"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog-1280.webp 1280w, ../assets/shot/onboarding-dialog-1920.webp 1920w, ../assets/shot/onboarding-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="Мастер первого запуска: выбор языка и интерфейса, простого или расширенного"></picture><br>
 <sub>Первый шаг: язык и интерфейс, простой или расширенный</sub>
 </div>
 
@@ -48,7 +48,7 @@ AW Next работает в Windows 10 и 11 и в Linux (x64). В Linux уст�
 6. **Готово**: итог с кнопкой **Изменить** у каждого выбора.
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="Последний шаг мастера первого запуска с итогом и карточками «Полезно знать»" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog-1280.webp 1280w, ../assets/shot/onboarding-ready-dialog-1920.webp 1920w, ../assets/shot/onboarding-ready-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="Последний шаг мастера первого запуска с итогом и карточками «Полезно знать»" loading="lazy" decoding="async"></picture><br>
 <sub>Последний шаг: каждый выбор с кнопкой «Изменить», затем несколько полезных функций</sub>
 </div>
 
@@ -57,7 +57,7 @@ AW Next работает в Windows 10 и 11 и в Linux (x64). В Linux уст�
 Входы в аккаунты находятся в **Настройки > Аккаунты**. Каждый необязателен и добавляет то, чего этот ПК сам не видит.
 
 <div align="center">
-<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="529" alt="Настройки, Аккаунты: Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games и EA, каждый в своей строке" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel-1280.webp 1280w, ../assets/shot/accounts-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="528" alt="Настройки, Аккаунты: Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games и EA, каждый в своей строке" loading="lazy" decoding="async"></picture><br>
 <sub>Все входы на одной странице, каждый необязателен</sub>
 </div>
 
@@ -66,7 +66,7 @@ AW Next работает в Windows 10 и 11 и в Linux (x64). В Linux уст�
 Переключатель **Интерфейс** вверху **Настроек** переключает режимы в любой момент.
 
 <div align="center">
-<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="529" alt="Настройки AW Next" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel-1280.webp 1280w, ../assets/shot/settings-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="528" alt="Настройки AW Next" loading="lazy" decoding="async"></picture><br>
 <sub>Переключатель «Интерфейс» рядом с заголовком панели; поле поиска ищет по всем вкладкам</sub>
 </div>
 
@@ -82,7 +82,7 @@ AW Next работает в Windows 10 и 11 и в Linux (x64). В Linux уст�
 - **Что нового** рядом показывает заметки к каждой версии.
 
 <div align="center">
-<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="492" alt="Настройки, Что нового: слева список версий, справа заметки выбранной версии, с полем поиска и переключателем «Стабильные» или «С ночными сборками»" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new-1280.webp 1280w, ../assets/shot/whats-new-1920.webp 1920w, ../assets/shot/whats-new.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="493" alt="Настройки, Что нового: слева список версий, справа заметки выбранной версии, с полем поиска и переключателем «Стабильные» или «С ночными сборками»" loading="lazy" decoding="async"></picture><br>
 <sub>Что нового: выберите версию или поищите по заметкам</sub>
 </div>
 
@@ -95,7 +95,7 @@ AW Next работает в Windows 10 и 11 и в Linux (x64). В Linux уст�
 Переключатель между поиском и кнопкой `+` предлагает шесть видов: большие карточки, вертикальные обложки, компактный вариант каждого из них, список и подробную таблицу со временем игры и последним сеансом.
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="492" alt="Вид «Подробно» в библиотеке с последним достижением, последним сеансом и временем игры" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views-1280.webp 1280w, ../assets/shot/library-views-1920.webp 1920w, ../assets/shot/library-views.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="493" alt="Вид «Подробно» в библиотеке с последним достижением, последним сеансом и временем игры" loading="lazy" decoding="async"></picture><br>
 <sub>Вид «Подробно»: последнее достижение, последний сеанс и время игры для каждой игры</sub>
 </div>
 
@@ -113,7 +113,7 @@ AW Next работает в Windows 10 и 11 и в Linux (x64). В Linux уст�
 Если у некоторых игр оранжевая или красная точка состояния, в меню появляется ещё **Требует внимания**. Там только эти игры: откройте [Состояние игры](game-health.md) для каждой и исправьте её. Пункт исчезает, когда все игры исправлены.
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="Меню фильтра библиотеки: Все игры, коллекция «Избранное», Новая коллекция, затем фильтры по прогрессу (Не начаты, В процессе, Почти пройдены, 100%, 100% базовой игры) и фильтры по платформе" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-filter-menu-800.webp 800w, ../assets/shot/library-filter-menu.webp 1080w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="519" alt="Меню фильтра библиотеки: Все игры, коллекция «Избранное», Новая коллекция, затем фильтры по прогрессу (Не начаты, В процессе, Почти пройдены, 100%, 100% базовой игры) и фильтры по платформе" loading="lazy" decoding="async"></picture><br>
 <sub>Меню фильтра: коллекции, прогресс и платформа</sub>
 </div>
 
@@ -122,14 +122,14 @@ AW Next работает в Windows 10 и 11 и в Linux (x64). В Linux уст�
 Щёлкните игру, чтобы открыть её страницу. Обзор показывает сведения об игре, ваше время игры и кнопки **Играть**, её достижений, **Game health** и её настроек.
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="492" alt="Страница игры: кнопки Играть, Достижения 31 / 49, Трейлер, Обложка и Game health, описание игры, трейлеры и скриншоты, карточка времени игры" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page-1280.webp 1280w, ../assets/shot/game-page-1920.webp 1920w, ../assets/shot/game-page.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="493" alt="Страница игры: кнопки Играть, Достижения 31 / 49, Трейлер, Обложка и Game health, описание игры, трейлеры и скриншоты, карточка времени игры" loading="lazy" decoding="async"></picture><br>
 <sub>Обзор игры: сведения, медиа и ваше время игры</sub>
 </div>
 
 Список достижений можно искать и фильтровать: **Все**, **Полученные**, **Закрытые** или **В процессе**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="492" alt="Список достижений игры, отфильтрованный по закрытым, у каждого достижения значок, описание и доля игроков, которые его получили" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements-1280.webp 1280w, ../assets/shot/game-page-achievements-1920.webp 1920w, ../assets/shot/game-page-achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="493" alt="Список достижений игры, отфильтрованный по закрытым, у каждого достижения значок, описание и доля игроков, которые его получили" loading="lazy" decoding="async"></picture><br>
 <sub>Список достижений, здесь только то, что ещё закрыто</sub>
 </div>
 
@@ -152,14 +152,14 @@ AW Next работает в Windows 10 и 11 и в Linux (x64). В Linux уст�
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="278" alt="Библиотека, отфильтрованная по коллекции «Избранное», числа профиля считают только её игры" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel-1280.webp 1280w, ../assets/shot/collections-panel-1920.webp 1920w, ../assets/shot/collections-panel.webp 2568w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="279" alt="Библиотека, отфильтрованная по коллекции «Избранное», числа профиля считают только её игры" loading="lazy" decoding="async"></picture><br>
 <sub>Просмотр одной коллекции: кнопка берёт её значок и цвет, а итоги считают только её игры</sub>
 </div>
 
 **Изменить коллекцию…** в меню кнопки меняет название, цвет, значок или картинку либо удаляет коллекцию. Её игры остаются в библиотеке.
 
 <div align="center">
-<picture><source srcset="../assets/shot/collection-editor.webp 538w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="401" alt="Редактор коллекции с названием, цветом, значком и картинкой" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collection-editor.webp 860w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="403" alt="Редактор коллекции с названием, цветом, значком и картинкой" loading="lazy" decoding="async"></picture><br>
 <sub>Редактор коллекции</sub>
 </div>
 
@@ -168,7 +168,7 @@ AW Next работает в Windows 10 и 11 и в Linux (x64). В Linux уст�
 Круглая кнопка рядом с процентом прохождения в шапке профиля открывает **Статистику библиотеки**. Стрелка рядом сворачивает шапку профиля в одну строку.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="513" alt="Панель «Статистика библиотеки»: общее прохождение, полученные и закрытые достижения, среднее на игру и время игры" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview-1280.webp 1280w, ../assets/shot/stats-overview.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="512" alt="Панель «Статистика библиотеки»: общее прохождение, полученные и закрытые достижения, среднее на игру и время игры" loading="lazy" decoding="async"></picture><br>
 <sub>Обзор: прохождение, счётчики, среднее на игру и время игры</sub>
 </div>
 
@@ -179,14 +179,14 @@ AW Next работает в Windows 10 и 11 и в Linux (x64). В Linux уст�
 - Список **Платформа** вверху, видимый когда в библиотеке больше одной платформы, ограничивает все цифры одной платформой.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="Число трофеев по уровням, игры с платиной и самые редкие достижения" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies-1280.webp 1280w, ../assets/shot/stats-trophies.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="512" alt="Число трофеев по уровням, игры с платиной и самые редкие достижения" loading="lazy" decoding="async"></picture><br>
 <sub>Трофеи, игры с платиной и ваши самые редкие достижения</sub>
 </div>
 
 Внизу **По платформам** даёт одну строку на платформу.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="513" alt="Таблица «По платформам»: игры, игры на 100%, полученные достижения и общее прохождение для каждой платформы" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms-1280.webp 1280w, ../assets/shot/stats-platforms.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="512" alt="Таблица «По платформам»: игры, игры на 100%, полученные достижения и общее прохождение для каждой платформы" loading="lazy" decoding="async"></picture><br>
 <sub>Игры, игры на 100% и прохождение для каждой платформы</sub>
 </div>
 

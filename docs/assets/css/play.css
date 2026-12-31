@@ -1,0 +1,354 @@
+/*
+  The home page's two dialogs and its toast: the list of the page's own achievements, laid out like
+  the overlay the app opens in a game, the popup each unlock drops, and the video tour.
+*/
+
+.play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--control);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.play-btn:hover {
+  background: var(--surface-3);
+}
+
+.play-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.play-btn.is-new svg {
+  animation: cup 0.6s var(--ease);
+}
+
+@keyframes cup {
+  40% {
+    transform: scale(1.4) rotate(-10deg);
+  }
+}
+
+.play {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(480px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.play::backdrop,
+.tour::backdrop {
+  background: rgb(0 0 0 / 0.72);
+}
+
+.play[open] {
+  animation: drawer 0.32s var(--ease);
+}
+
+@keyframes drawer {
+  from {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+}
+
+.play-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 16px;
+  align-items: center;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.play-head h2 {
+  font-family: var(--font-title);
+  font-size: 2rem;
+  font-stretch: 75%;
+  line-height: 1;
+}
+
+.play-head > p,
+.play-bar,
+.play-search,
+.play-filters {
+  grid-column: 1 / -1;
+}
+
+.play-head > p {
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
+.play-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.play-bar span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.play-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(var(--done, 0));
+  transform-origin: 0 50%;
+  transition: transform 0.5s var(--ease);
+}
+
+.play-search {
+  height: var(--control);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step-small);
+}
+
+.play-search::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.play-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.play-list {
+  padding: 8px 20px;
+}
+
+.play-list li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 1px 14px;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.play-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.play-list li[hidden] {
+  display: none;
+}
+
+.play-list .ico {
+  grid-row: 1 / span 3;
+}
+
+.play-list .ico::after {
+  opacity: 0;
+}
+
+.play-list .is-unlocked .ico::after {
+  opacity: 1;
+}
+
+.play-list span {
+  color: var(--muted);
+  font-size: var(--step-small);
+  line-height: 1.35;
+}
+
+/* The grade's metal is a square in its colour; the words beside it stay readable on both themes. */
+.play-list em {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-style: normal;
+}
+
+.play-list em::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--metal);
+}
+
+.play-list [data-grade='bronze'] {
+  --metal: #c77b4a;
+}
+
+.play-list [data-grade='silver'] {
+  --metal: #9aa5b1;
+}
+
+.play-list [data-grade='gold'] {
+  --metal: #e3b341;
+}
+
+.play-list [data-grade='platinum'] {
+  --metal: #8fc7e8;
+}
+
+.play-list .is-unlocked em {
+  color: var(--ink);
+}
+
+.play-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 14px 20px 28px;
+  border-top: 1px solid var(--line);
+  font-size: var(--step-small);
+}
+
+.play-foot label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.play-foot input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+/* The unlock itself, in a corner so it covers no line being read; a click sends it away. A popover, so
+   it also shows over the list. */
+.play-toast {
+  position: fixed;
+  inset: auto 20px 20px auto;
+  display: none;
+  justify-content: flex-end;
+  width: min(430px, calc(100vw - 24px));
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  cursor: pointer;
+  transition: opacity 0.35s ease;
+}
+
+.play-toast .popup-frame {
+  pointer-events: none;
+}
+
+.play-toast.is-open {
+  display: flex;
+}
+
+.play-toast.is-leaving {
+  opacity: 0;
+}
+
+/* --- the video tour --------------------------------------------------------------------------- */
+
+.tour {
+  position: fixed;
+  width: min(92vw, 1440px);
+  max-height: 92vh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #000;
+  overflow: hidden;
+}
+
+.tour video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 21 / 9;
+  background: #000;
+}
+
+.tour-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius);
+  background: #1b1b1e;
+  color: #f1f1f3;
+  cursor: pointer;
+}
+
+.tour-close:hover {
+  background: #333338;
+}
+
+.tour-close svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.tour[open] {
+  animation: tour-in 0.28s var(--ease);
+}
+
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@media (max-width: 480px) {
+  .play-toast {
+    inset: auto 12px 12px;
+  }
+
+  .play-btn {
+    padding: 0 11px;
+  }
+
+  .play-btn [data-play-count] {
+    display: none;
+  }
+}

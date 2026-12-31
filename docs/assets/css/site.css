@@ -30,179 +30,120 @@
 
 /* --- tokens ----------------------------------------------------------------------------------- */
 
+/* Neutral greys on purpose: the achievement icons and the app's own screens carry the colour. */
 :root {
-  --bg: #eef2f8;
-  --surface: #e1e7f1;
-  --surface-2: #d5deeb;
-  --surface-3: #c8d3e4;
-  --ink: #0e1726;
-  --muted: #45546a;
-  --accent: #2f5bd0;
+  --bg: #f4f4f5;
+  --surface: #ffffff;
+  --surface-2: #e6e6e9;
+  --surface-3: #d6d6da;
+  --line: #d6d6da;
+  --ink: #222226;
+  --muted: #5c5c66;
+  --accent: #2f57c8;
   --accent-ink: #ffffff;
-  --accent-field: #d3defa;
+  --accent-field: #dde5fa;
   --gold: #8a5c0a;
-  --gold-fill: #d9a441;
-  --gold-field: #f1e2bf;
-  --stage: #1a2438;
+  --stage: #dcdce0;
+  --locked: grayscale(1) brightness(1.5) contrast(0.5);
+  --ring: #222226;
   color-scheme: light;
 
-  /* The game scene, in daylight: assets/img/northbound-day.svg and the hero's inline copy of it. */
-  --scene: url('../img/northbound-day.svg');
-  --scene-top: #86b6ee;
-  --scene-ink: #0d1830;
-  --scene-sub: #1f2c45;
-  --scene-muted: #3a4a64;
-  --scene-accent: #8a3f0c;
-  --scene-on-accent: #ffffff;
-  --scene-veil: var(--bg);
-  --scene-haze: linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 36%, transparent 64%);
-  --hero-card: transparent;
-  --hero-card-pad: calc(var(--margin) - var(--gap));
-  --hero-screen-top: var(--radius-lg);
-  --hud-glass: rgba(255, 255, 255, 0.58);
-  --hud-ink: #0d1830;
-  --ghost: rgba(255, 255, 255, 0.58);
-  --ghost-hover: rgba(255, 255, 255, 0.78);
-  --nb-sky-0: #86b6ee;
-  --nb-sky-1: #a9cbf2;
-  --nb-sky-2: #cfe2f6;
-  --nb-sky-3: #f8e3cc;
-  --nb-sky-4: #ffe6c7;
-  --nb-glow-0: #fffaf0;
-  --nb-glow-1: #ffe9c8;
-  --nb-far: #a7bad6;
-  --nb-main-0: #7186ad;
-  --nb-main-1: #4a5d82;
-  --nb-snow: #ffffff;
-  --nb-ridge: #ffffff;
-  --nb-left: #5f7499;
-  --nb-near: #4a5e84;
-  --nb-fore: #34456a;
-  --nb-stars: 0;
-
   --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Titles are set narrow; Bahnschrift stands in where Archivo has no Cyrillic. */
+  --font-title: 'Archivo', 'Bahnschrift', 'Arial Narrow', system-ui, sans-serif;
   --step-small: 0.9375rem;
   --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   --step-lead: clamp(1.25rem, 1.12rem + 0.55vw, 1.5rem);
-  --step-head: clamp(2rem, 1.35rem + 2.5vw, 3.5rem);
+  --step-head: clamp(2.375rem, 1.6rem + 2.9vw, 4.25rem);
   --step-display: clamp(2.6rem, 1.2rem + 4.6vw, 5.5rem);
 
-  --radius: 12px;
-  --radius-lg: 22px;
-  --glass: rgba(14, 20, 44, 0.42);
-  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --glass-lift: 0 10px 30px rgba(3, 6, 18, 0.28);
+  --radius: 8px;
+  --radius-lg: 12px;
   --margin: clamp(16px, 4vw, 56px);
   --gap: 12px;
-  --section: clamp(96px, 7vw + 48px, 200px);
+  --section: clamp(88px, 6vw + 48px, 160px);
   --head-h: 64px;
   --control: 40px;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --fast: 160ms;
-  --slow: 900ms;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0a101d;
-    --surface: #111a2c;
-    --surface-2: #18233a;
-    --surface-3: #212e4a;
-    --ink: #e9eff8;
-    --muted: #a6b4c8;
-    --accent: #6c91ff;
-    --accent-ink: #07101f;
-    --accent-field: #1b2b55;
-    --gold: #e8b563;
-    --gold-fill: #e8b563;
-    --gold-field: #3a2d14;
-    --stage: #070c17;
+    --bg: #121214;
+    --surface: #1b1b1e;
+    --surface-2: #26262a;
+    --surface-3: #333338;
+    --line: #333338;
+    --ink: #f1f1f3;
+    --muted: #a9a9b2;
+    --accent: #7c9dff;
+    --accent-ink: #0c1020;
+    --accent-field: #232a42;
+    --gold: #e3b341;
+    --stage: #0b0b0c;
+    --locked: grayscale(1) brightness(0.55) contrast(0.95);
+    --ring: #ffffff;
     color-scheme: dark;
-
-    --scene: url('../img/northbound.svg');
-    --scene-top: #090f26;
-    --scene-ink: #eef2fb;
-    --scene-sub: #d7deee;
-    --scene-muted: #b9c3da;
-    --scene-accent: #ffd59a;
-    --scene-on-accent: #090f26;
-    --scene-veil: #04060f;
-    --scene-haze: none;
-    --hero-card: #090f26;
-    --hero-card-pad: max(20px, calc(var(--margin) - var(--gap)));
-    --hero-screen-top: 0px;
-    --hud-glass: var(--glass);
-    --hud-ink: #eef2fb;
-    --ghost: rgba(255, 255, 255, 0.1);
-    --ghost-hover: rgba(255, 255, 255, 0.18);
-    --nb-sky-0: #090f26;
-    --nb-sky-1: #232560;
-    --nb-sky-2: #6b3f78;
-    --nb-sky-3: #d9836a;
-    --nb-sky-4: #ffc98c;
-    --nb-glow-0: #ffe2b0;
-    --nb-glow-1: #ffb27a;
-    --nb-far: #4a3d7c;
-    --nb-main-0: #2a2550;
-    --nb-main-1: #14132f;
-    --nb-snow: #e9e4ff;
-    --nb-ridge: #ffcf9a;
-    --nb-left: #17173a;
-    --nb-near: #0d0f27;
-    --nb-fore: #060817;
-    --nb-stars: 1;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #0a101d;
-  --surface: #111a2c;
-  --surface-2: #18233a;
-  --surface-3: #212e4a;
-  --ink: #e9eff8;
-  --muted: #a6b4c8;
-  --accent: #6c91ff;
-  --accent-ink: #07101f;
-  --accent-field: #1b2b55;
-  --gold: #e8b563;
-  --gold-fill: #e8b563;
-  --gold-field: #3a2d14;
-  --stage: #070c17;
+  --bg: #121214;
+  --surface: #1b1b1e;
+  --surface-2: #26262a;
+  --surface-3: #333338;
+  --line: #333338;
+  --ink: #f1f1f3;
+  --muted: #a9a9b2;
+  --accent: #7c9dff;
+  --accent-ink: #0c1020;
+  --accent-field: #232a42;
+  --gold: #e3b341;
+  --stage: #0b0b0c;
+  --locked: grayscale(1) brightness(0.55) contrast(0.95);
+  --ring: #ffffff;
   color-scheme: dark;
+}
 
-  --scene: url('../img/northbound.svg');
-  --scene-top: #090f26;
-  --scene-ink: #eef2fb;
-  --scene-sub: #d7deee;
-  --scene-muted: #b9c3da;
-  --scene-accent: #ffd59a;
-  --scene-on-accent: #090f26;
-  --scene-veil: #04060f;
-  --scene-haze: none;
-  --hero-card: #090f26;
-  --hero-card-pad: max(20px, calc(var(--margin) - var(--gap)));
-  --hero-screen-top: 0px;
-  --hud-glass: var(--glass);
-  --hud-ink: #eef2fb;
-  --ghost: rgba(255, 255, 255, 0.1);
-  --ghost-hover: rgba(255, 255, 255, 0.18);
-  --nb-sky-0: #090f26;
-  --nb-sky-1: #232560;
-  --nb-sky-2: #6b3f78;
-  --nb-sky-3: #d9836a;
-  --nb-sky-4: #ffc98c;
-  --nb-glow-0: #ffe2b0;
-  --nb-glow-1: #ffb27a;
-  --nb-far: #4a3d7c;
-  --nb-main-0: #2a2550;
-  --nb-main-1: #14132f;
-  --nb-snow: #e9e4ff;
-  --nb-ridge: #ffcf9a;
-  --nb-left: #17173a;
-  --nb-near: #0d0f27;
-  --nb-fore: #060817;
-  --nb-stars: 1;
+/* --- the icons -------------------------------------------------------------------------------- */
+
+/*
+  The sheet of icons, no larger than the screen can show: 128px a tile, then 256, then 384 for a wide
+  screen at twice the density. wall.js reads --sheet, so that it draws from the file already loaded.
+*/
+:root {
+  --sheet: 'icons.avif';
+  --icons: image-set(url('../img/icons.avif') type('image/avif'), url('../img/icons.webp') type('image/webp'));
+  /* The same for icons drawn at twice the size: one step up. */
+  --icons-large: var(--icons);
+}
+
+@media (min-width: 761px) {
+  :root {
+    --icons-large: image-set(url('../img/icons-2048.avif') type('image/avif'), url('../img/icons.webp') type('image/webp'));
+  }
+}
+
+@media (min-width: 761px) and (min-resolution: 1.2dppx) {
+  :root {
+    --icons-large: image-set(url('../img/icons-3072.avif') type('image/avif'), url('../img/icons.webp') type('image/webp'));
+  }
+}
+
+@media (min-width: 1680px), (min-width: 761px) and (min-resolution: 1.2dppx) {
+  :root {
+    --sheet: 'icons-2048.avif';
+    --icons: image-set(url('../img/icons-2048.avif') type('image/avif'), url('../img/icons.webp') type('image/webp'));
+  }
+}
+
+@media (min-width: 1680px) and (min-resolution: 1.8dppx) {
+  :root {
+    --sheet: 'icons-3072.avif';
+    --icons: image-set(url('../img/icons-3072.avif') type('image/avif'), url('../img/icons.webp') type('image/webp'));
+  }
 }
 
 /* --- smooth scrolling (Lenis, started by site.js) --------------------------------------------- */
@@ -223,6 +164,11 @@ html.lenis {
 /* A frame under the wheel would swallow it; nothing in these frames is clickable anyway. */
 .lenis.lenis-smooth iframe {
   pointer-events: none;
+}
+
+/* Japanese breaks between phrases, not inside a word. */
+:lang(ja) :is(h1, h2, h3, b, button) {
+  word-break: auto-phrase;
 }
 
 /* --- base ------------------------------------------------------------------------------------- */
@@ -387,10 +333,47 @@ html {
 }
 
 .section-title {
+  font-family: var(--font-title);
   font-size: var(--step-head);
-  font-stretch: 112%;
-  line-height: 1;
-  letter-spacing: -0.025em;
+  font-stretch: 75%;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+
+/*
+  One achievement icon, cut from the shared sheet of 8 by 8 by its column and row. Two copies are
+  stacked, grey under colour, so unlocking one is only a change of opacity.
+*/
+.ico,
+.wall i,
+.foot-wall i {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.ico::before,
+.ico::after,
+.wall i::before,
+.wall i::after,
+.foot-wall i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../img/icons.webp') calc(var(--x) * 100% / 7) calc(var(--y) * 100% / 7) / 800% 800%;
+  background-image: var(--icons);
+}
+
+.ico::before,
+.wall i::before {
+  filter: var(--locked);
+}
+
+.ico::after,
+.wall i::after {
+  transition: opacity 0.45s ease;
 }
 
 .lead {
@@ -400,6 +383,11 @@ html {
 }
 
 /* --- controls --------------------------------------------------------------------------------- */
+
+.btn[disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}
 
 .btn {
   display: inline-flex;
@@ -415,7 +403,6 @@ html {
   font: inherit;
   font-size: var(--step-small);
   font-weight: 700;
-  font-stretch: 112%;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -424,11 +411,10 @@ html {
 
 .btn:hover {
   background: color-mix(in srgb, var(--accent) 86%, var(--ink));
-  transform: translateY(-2px);
 }
 
 .btn:active {
-  transform: translateY(0) scale(0.98);
+  transform: scale(0.98);
 }
 
 .btn svg {
@@ -510,8 +496,26 @@ html {
 }
 
 .chip-gold[aria-pressed='true'] {
-  background: var(--gold-fill);
+  background: #e3b341;
   color: #1a1206;
+}
+
+/* A button that reads as a link: it acts on the page rather than leaving it. */
+.link-btn {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  text-decoration-thickness: 2px;
 }
 
 .more-link {
@@ -544,21 +548,11 @@ html {
   z-index: 50;
   background: var(--bg);
   box-shadow: inset 0 -1px 0 transparent;
-  -webkit-backdrop-filter: blur(0);
-  backdrop-filter: blur(0);
-  transition:
-    background-color 0.35s ease,
-    box-shadow 0.35s ease,
-    -webkit-backdrop-filter 0.35s ease,
-    backdrop-filter 0.35s ease;
+  transition: box-shadow 0.25s ease;
 }
 
-/* Stuck to the top, the bar turns to glass so the page shows through as it passes under. */
 .site-head[data-stuck='true'] {
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%); /* taste-skill-ignore: glass header over moving content */
+  box-shadow: inset 0 -1px 0 var(--line);
 }
 
 .head-row {
@@ -569,13 +563,22 @@ html {
   padding: 0 var(--margin);
 }
 
+/* A finger needs more room than an arrow. */
+@media (pointer: coarse) {
+  .brand,
+  .play-foot button,
+  .theme-hint button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   color: var(--ink);
   font-weight: 800;
-  font-stretch: 118%;
   letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
@@ -597,12 +600,12 @@ html {
 
 .site-nav {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   margin-left: auto;
 }
 
 .site-nav a {
-  padding: 8px 12px;
+  padding: 8px clamp(8px, 0.68vw, 12px);
   border-radius: var(--radius);
   white-space: nowrap;
   color: var(--muted);
@@ -658,6 +661,16 @@ html {
   fill: currentColor;
 }
 
+/* Without script the bar cannot measure itself: the links wrap under it, and the switches go. */
+html:not(.js) .head-row {
+  flex-wrap: wrap;
+}
+
+html:not(.js) .site-nav {
+  flex-wrap: wrap;
+}
+
+html:not(.js) [data-theme-toggle],
 .nav-toggle {
   display: none;
 }
@@ -734,93 +747,109 @@ html {
   width: 100%;
 }
 
+.ico.is-locked::after {
+  opacity: 0;
+}
+
+/* --- the head of an inner page ------------------------------------------------------------------ */
+
+/* The galleries, the guides and the 404 open on a few icons of the home page's wall. */
+.page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px clamp(32px, 6vw, 96px);
+  align-items: center;
+  padding-block: clamp(28px, 4vw, 56px);
+}
+
+.page-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, clamp(72px, 7.4vw, 108px));
+  gap: 8px;
+}
+
+.page-tiles .ico.is-locked:hover::after {
+  opacity: 1;
+}
+
+@media (max-width: 960px) {
+  .page-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 16px 28px;
+  }
+
+  .page-tiles {
+    grid-row: 1;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
 /* --- footer ----------------------------------------------------------------------------------- */
 
 .site-foot {
   margin-top: var(--section);
-}
-
-/* The game scene, here beside the links and on the home page behind its feature shots. */
-.feature-scene {
-  position: absolute;
-  inset: 0;
-  display: block;
-  background: var(--scene-top) var(--scene) center / cover no-repeat;
-}
-
-.foot-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  min-height: 92svh;
-}
-
-.foot-shot {
-  position: relative;
-  overflow: hidden;
-  background: var(--stage);
-}
-
-.foot-shot .feature-scene {
-  background-position: 66% 100%;
-}
-
-.foot-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
-  padding: 56px var(--margin) 32px clamp(32px, 6vw, 96px);
   background: var(--surface);
-}
-
-.foot-big {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.foot-big a {
-  font-size: var(--step-head);
-  font-weight: 800;
-  font-stretch: 112%;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  text-decoration: none;
-  transition: transform 0.3s var(--ease), color var(--fast) ease;
-}
-
-.foot-big:hover a {
-  color: var(--muted);
-}
-
-.foot-big a:hover {
-  color: var(--ink);
-  transform: translateX(12px);
-}
-
-.foot-blocks {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 32px;
   font-size: var(--step-small);
 }
 
-.foot-blocks ul {
+/* The wall from the top of the home page, unlocked to the last icon. One row, whatever the width. */
+.foot-wall {
   display: grid;
-  gap: 6px;
+  /* One full row whatever the width: the icons that do not fit fall into rows of no height. */
+  grid-template: auto / repeat(auto-fit, minmax(80px, 1fr));
+  grid-auto-rows: 0;
+  column-gap: 8px;
+  padding-inline: 8px;
+  border-bottom: 8px solid var(--bg);
+  background: var(--bg);
+  overflow: hidden;
 }
 
-.foot-blocks a:hover {
+.foot-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px clamp(32px, 5vw, 80px);
+  padding: 56px var(--margin) 40px;
+}
+
+.foot-about {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  align-content: start;
+}
+
+.foot-about p {
+  max-width: 52ch;
+  color: var(--muted);
+}
+
+.foot-links {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.foot-links a {
+  display: inline-block;
+  padding: 3px 0;
+  text-decoration: none;
+}
+
+.foot-links a:hover {
   color: var(--accent);
+  text-decoration: underline;
 }
 
 .foot-legal {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
-  margin-top: auto;
+  margin: 0;
+  padding: 0 var(--margin) 40px;
   color: var(--muted);
-  font-size: var(--step-small);
 }
 
 /* --- the menu the links fold into ------------------------------------------------------------- */
@@ -842,13 +871,16 @@ html {
   right: var(--margin);
   display: grid;
   width: min(320px, calc(100vw - 2 * var(--margin)));
+  /* A phone on its side is shorter than the menu. */
+  max-height: calc(100dvh - var(--head-h) - 18px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   gap: 2px;
   padding: 8px;
   border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
   background: var(--surface);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent),
-    0 28px 60px -24px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.5);
   transform-origin: calc(100% - 22px) 0;
   transition:
     opacity 0.28s var(--ease),
@@ -902,15 +934,17 @@ html {
 
 /* --- responsive ------------------------------------------------------------------------------- */
 
-@media (max-width: 960px) {
-  .foot-split {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 760px) {
+  .foot-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .foot-shot {
-    min-height: 50svh;
-    margin: 0 var(--margin);
-    border-radius: var(--radius-lg);
+  .foot-about {
+    grid-column: 1 / -1;
+  }
+
+  .foot-links a {
+    padding: 8px 0;
   }
 }
 
@@ -920,7 +954,8 @@ html {
   }
 
   /* It stands in for the header button, so it is drawn like it, under the links. */
-  .site-nav .nav-download {
+  .site-nav .nav-download,
+  .is-compact .site-nav .nav-download {
     display: block;
     margin-top: 6px;
     background: var(--accent);
@@ -959,9 +994,5 @@ html {
   .lang-picker .site-select {
     min-width: 0;
     text-overflow: ellipsis;
-  }
-
-  .foot-blocks {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

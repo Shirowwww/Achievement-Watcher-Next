@@ -11,7 +11,7 @@ description: "ゲームが追跡されている理由、または追跡されて
 **通知**(ゲーム独自のプリセット、位置、サウンド、サイズ。[ゲームごとの動作](notifications.md#per-game-behavior)を参照)。
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health.webp 903w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="557" alt="確認が必要の状態、チェック項目、当てはまる修復を示すゲームの状態パネル"></picture><br>
+<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health-1280.webp 1280w, ../assets/shot/game-health.webp 1444w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="559" alt="確認が必要の状態、チェック項目、当てはまる修復を示すゲームの状態パネル"></picture><br>
 <sub>1 つの状態、その理由、裏付けのチェック、当てはまる修復</sub>
 </div>
 

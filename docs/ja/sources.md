@@ -14,7 +14,7 @@ description: "Achievement Watcher Next が読み取るゲームのソース(Stea
 Steam Web API キーもアカウントも不要です。ソースをオンにしたら、ライブラリを更新してください。
 
 <div align="center">
-<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="529" alt="設定 - ゲームのソース"></picture><br>
+<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel-1280.webp 1280w, ../assets/shot/sources-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="528" alt="設定 - ゲームのソース"></picture><br>
 <sub>ソースごとにスイッチがあり、盾のマークが公式プラットフォームを示します</sub>
 </div>
 
@@ -68,7 +68,7 @@ Steam Web API キーもアカウントも不要です。ソースをオンにし
 AW Next は Steam エミュレーターが書くファイルを読みます: **Goldberg** と **GBE Fork** (AW Next はインストールと修復もできます)、**GreenLuma**、**LumaPlay**、**SmartSteamEmu**、**CreamAPI**、**Nemirtingas** のエミュレーター、**CODEX**、**RUNE**、**CPY** などのシーンリリース。ゲームが変わった場所にセーブする場合は、そのフォルダーを **設定 > フォルダー** に追加します。
 
 <div align="center">
-<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="529" alt="設定 - フォルダー" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel-1280.webp 1280w, ../assets/shot/folders-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="528" alt="設定 - フォルダー" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next が自動で確認するフォルダーと、あなたが追加するフォルダー (一つのゲームのセーブ、またはライブラリ全体)</sub>
 </div>
 
@@ -91,7 +91,7 @@ AW Next は Steam エミュレーターが書くファイルを読みます: **G
 これらのスイッチは **設定 > コンソールとポート** の **エミュレーター** にあります。各行に見つかったゲームの数が表示されます。
 
 <div align="center">
-<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="529" alt="設定、コンソールとポート: RPCS3、shadPS4、KytyPS5、Xenia のスイッチと、それぞれが見つけたゲームの数" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel-1280.webp 1280w, ../assets/shot/consoles-ports-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="528" alt="設定、コンソールとポート: RPCS3、shadPS4、KytyPS5、Xenia のスイッチと、それぞれが見つけたゲームの数" loading="lazy" decoding="async"></picture><br>
 <sub>使うエミュレーターをオンにします。各行に見つかったゲームの数が表示されます</sub>
 </div>
 
@@ -111,7 +111,7 @@ RPCS3 の実行中は、[オーバーレイ](overlay.md)のショートカット
 RetroAchievements に報告するエミュレーターで遊んだゲームはアカウントから取得します。**設定 > コンソールとポート** で **RetroAchievements** のスイッチをオンにし、**設定 > アカウント** でユーザー名と retroachievements.org/settings の **Web API キー** を入力します。
 
 <div align="center">
-<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="529" alt="設定、ソース: アカウントカードの上の RetroAchievements スイッチ" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel-1280.webp 1280w, ../assets/shot/retroachievements-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="528" alt="設定、ソース: アカウントカードの上の RetroAchievements スイッチ" loading="lazy" decoding="async"></picture><br>
 <sub>RetroAchievements のアカウントカード</sub>
 </div>
 

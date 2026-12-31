@@ -12,7 +12,7 @@ AW Next сообщает о получении достижения уведом
 В Linux уведомление показывает рабочий стол (GNOME или KDE), а оверлей работает так же. Режим «Не беспокоить» и приоритетные уведомления там описаны в [Поддерживаемые рабочие столы](linux.md#supported-desktops).
 
 <div align="center">
-<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="529" alt="Настройки - Уведомления"></picture><br>
+<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel-1280.webp 1280w, ../assets/shot/notifications-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="528" alt="Настройки - Уведомления"></picture><br>
 <sub>Один режим доставки, один пресет - «Автоматически» сделает остальное</sub>
 </div>
 
@@ -28,7 +28,7 @@ AW Next сообщает о получении достижения уведом
 Окно библиотеки можно не открывать: уведомления отправляет фоновое отслеживание.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="Всплывающее окно о получении" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-800.webp 800w, ../assets/shot/notification-popup.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="Всплывающее окно о получении" loading="lazy" decoding="async"></picture><br>
 <sub>Окно оверлея, нарисованное выбранным пресетом с изображением игры</sub>
 </div>
 
@@ -170,17 +170,17 @@ Steam показывает своё окно для игр, которые за�
 **Пороги редкости** сдвигают эти границы. Уровни видны на странице игры, в оверлее, в профиле и в уведомлениях.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="Заголовок профиля с числом платиновых, золотых, серебряных, бронзовых и обычных трофеев" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile-1280.webp 1280w, ../assets/shot/trophy-profile.webp 1410w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="95" alt="Заголовок профиля с числом платиновых, золотых, серебряных, бронзовых и обычных трофеев" loading="lazy" decoding="async"></picture><br>
 <sub>Профиль считает каждое получение по уровню, с платиной за пройденные игры</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-game-panel.webp 800w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Страница игры, где у каждого достижения уровень золото, серебро или бронза" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-game-panel-800.webp 800w, ../assets/shot/trophy-game-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Страница игры, где у каждого достижения уровень золото, серебро или бронза" loading="lazy" decoding="async"></picture><br>
 <sub>На странице игры у каждого достижения есть уровень и доля игроков, которые его получили</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup-trophy.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="Всплывающее окно о получении в золотом стиле" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-trophy-800.webp 800w, ../assets/shot/notification-popup-trophy.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="Всплывающее окно о получении в золотом стиле" loading="lazy" decoding="async"></picture><br>
 <sub>Золотое получение в пресете AW Next</sub>
 </div>
 
@@ -297,7 +297,7 @@ Steam не показывает достижения для ярлыка не и
 3. Достижения, полученные подряд, делят один клип, если только **Достижения подряд** не стоит на **Один на достижение**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Настройки, Захват: раздел Видеоклип с переключателем" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel-1280.webp 1280w, ../assets/shot/video-clip-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="528" alt="Настройки, Захват: раздел Видеоклип с переключателем" loading="lazy" decoding="async"></picture><br>
 <sub>Раздел Видеоклип находится на вкладке Захват и выключен, пока вы его не включите</sub>
 </div>
 

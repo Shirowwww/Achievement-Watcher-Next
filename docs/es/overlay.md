@@ -9,7 +9,7 @@ El overlay muestra la lista de logros del juego en curso, encima del juego: nomb
 estado, fechas de desbloqueo y progreso. Arrástralo por su cabecera; se queda por encima.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay.webp 569w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="633" alt="Lista de logros del overlay en el juego"></picture><br>
+<picture><source srcset="../assets/shot/overlay-800.webp 800w, ../assets/shot/overlay.webp 900w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="640" alt="Lista de logros del overlay en el juego"></picture><br>
 <sub>Columnas de estado, rareza y fecha, con búsqueda y filtros</sub>
 </div>
 
@@ -46,7 +46,7 @@ revelar*. Haz clic en ella, o pulsa **A** en el mando, para revelar solo esa. La
 descripciones tapadas.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden.webp 1162w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="482" alt="La lista del overlay dos veces: descripciones ocultas tapadas y luego una revelada" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden-1280.webp 1280w, ../assets/shot/overlay-hidden.webp 1848w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="485" alt="La lista del overlay dos veces: descripciones ocultas tapadas y luego una revelada" loading="lazy" decoding="async"></picture><br>
 <sub>Antes y después de un clic en «We've all been there before...»: solo se revela esa descripción</sub>
 </div>
 

@@ -18,7 +18,7 @@ No Linux, os problemas comuns (o AppImage não abre, o pedido do chaveiro, o ata
 ## Abrir logs e dados locais {#open-logs-and-local-data}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Configurações - Avançado, diagnóstico"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="Configurações - Avançado, diagnóstico"></picture><br>
 <sub>Versões do app e acesso rápido a logs, dados e atualizações</sub>
 </div>
 

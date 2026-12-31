@@ -36,7 +36,7 @@ Seus dados ficam aqui:
 Um guia da primeira execução faz algumas perguntas em seis etapas.
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="Guia da primeira execução: escolha do idioma e da interface Simples ou Avançada"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog-1280.webp 1280w, ../assets/shot/onboarding-dialog-1920.webp 1920w, ../assets/shot/onboarding-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="Guia da primeira execução: escolha do idioma e da interface Simples ou Avançada"></picture><br>
 <sub>A primeira etapa: o idioma e a interface Simples ou Avançada</sub>
 </div>
 
@@ -48,7 +48,7 @@ Um guia da primeira execução faz algumas perguntas em seis etapas.
 6. **Pronto**: um resumo com um botão **Alterar** para cada escolha.
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="A última etapa do guia da primeira execução, com o resumo e os cartões Bom saber" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog-1280.webp 1280w, ../assets/shot/onboarding-ready-dialog-1920.webp 1920w, ../assets/shot/onboarding-ready-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="A última etapa do guia da primeira execução, com o resumo e os cartões Bom saber" loading="lazy" decoding="async"></picture><br>
 <sub>A última etapa: cada escolha com seu botão Alterar e depois alguns recursos que vale conhecer</sub>
 </div>
 
@@ -57,7 +57,7 @@ Um guia da primeira execução faz algumas perguntas em seis etapas.
 Os logins ficam em **Configurações > Contas**. Cada um é opcional e acrescenta o que este PC não consegue ver sozinho.
 
 <div align="center">
-<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="529" alt="Configurações, Contas: Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games e EA, cada um na sua própria linha" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel-1280.webp 1280w, ../assets/shot/accounts-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="528" alt="Configurações, Contas: Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games e EA, cada um na sua própria linha" loading="lazy" decoding="async"></picture><br>
 <sub>Todos os logins em uma página só, cada um opcional</sub>
 </div>
 
@@ -66,7 +66,7 @@ Os logins ficam em **Configurações > Contas**. Cada um é opcional e acrescent
 O controle **Interface**, no topo das **Configurações**, alterna entre os dois quando você quiser.
 
 <div align="center">
-<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="529" alt="Configurações do AW Next" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel-1280.webp 1280w, ../assets/shot/settings-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="528" alt="Configurações do AW Next" loading="lazy" decoding="async"></picture><br>
 <sub>O controle Interface fica ao lado do título do painel; o campo de busca procura em todas as abas</sub>
 </div>
 
@@ -82,7 +82,7 @@ O Simples só esconde controles. O acompanhamento, as verificações e as notifi
 - **Novidades**, ao lado, mostra as notas de cada versão.
 
 <div align="center">
-<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="492" alt="Configurações, Novidades: uma lista de versões à esquerda e as notas da versão escolhida à direita, com um campo de busca e uma chave Estável ou Com nightlies" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new-1280.webp 1280w, ../assets/shot/whats-new-1920.webp 1920w, ../assets/shot/whats-new.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="493" alt="Configurações, Novidades: uma lista de versões à esquerda e as notas da versão escolhida à direita, com um campo de busca e uma chave Estável ou Com nightlies" loading="lazy" decoding="async"></picture><br>
 <sub>Novidades: escolha uma versão ou pesquise nas notas</sub>
 </div>
 
@@ -95,7 +95,7 @@ O Simples só esconde controles. O acompanhamento, as verificações e as notifi
 O seletor entre a busca e o botão `+` oferece seis visualizações: cartões grandes, capas verticais, uma versão compacta de cada, uma lista e uma tabela de detalhes com tempo de jogo e última sessão.
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="492" alt="A visualização Detalhes da biblioteca com última conquista, última sessão e tempo de jogo" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views-1280.webp 1280w, ../assets/shot/library-views-1920.webp 1920w, ../assets/shot/library-views.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="493" alt="A visualização Detalhes da biblioteca com última conquista, última sessão e tempo de jogo" loading="lazy" decoding="async"></picture><br>
 <sub>A visualização Detalhes: última conquista, última sessão e tempo de jogo de cada jogo</sub>
 </div>
 
@@ -113,7 +113,7 @@ O botão de coleções, ao lado do filtro de jogos instalados, abre um menu que 
 Quando alguns jogos têm um ponto de estado laranja ou vermelho, o menu também oferece **Requer atenção**. Ele mostra só esses jogos, para você abrir o [Estado do jogo](game-health.md) de cada um e consertá-lo. A entrada some quando todos os jogos estão corrigidos.
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="O menu de filtro da biblioteca: Todos os jogos, uma coleção Favoritos, Nova coleção, depois os filtros de progresso (Não iniciado, Em andamento, Quase pronto, 100%, 100% jogo base) e os filtros de plataforma" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-filter-menu-800.webp 800w, ../assets/shot/library-filter-menu.webp 1080w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="519" alt="O menu de filtro da biblioteca: Todos os jogos, uma coleção Favoritos, Nova coleção, depois os filtros de progresso (Não iniciado, Em andamento, Quase pronto, 100%, 100% jogo base) e os filtros de plataforma" loading="lazy" decoding="async"></picture><br>
 <sub>O menu de filtro: coleções, progresso e plataforma</sub>
 </div>
 
@@ -122,14 +122,14 @@ Quando alguns jogos têm um ponto de estado laranja ou vermelho, o menu também 
 Clique em um jogo para abrir a página dele. O resumo mostra os detalhes, seu tempo de jogo e botões para **Jogar**, as conquistas, o **Game Health** e as configurações dele.
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="492" alt="A página de um jogo: os botões Jogar, Conquistas 31 / 49, Trailer, Capa e Game Health, a descrição do jogo, trailers e capturas de tela, e o cartão do tempo de jogo" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page-1280.webp 1280w, ../assets/shot/game-page-1920.webp 1920w, ../assets/shot/game-page.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="493" alt="A página de um jogo: os botões Jogar, Conquistas 31 / 49, Trailer, Capa e Game Health, a descrição do jogo, trailers e capturas de tela, e o cartão do tempo de jogo" loading="lazy" decoding="async"></picture><br>
 <sub>O resumo de um jogo: detalhes, mídia e o seu tempo de jogo</sub>
 </div>
 
 A lista de conquistas pode ser pesquisada e filtrada: **Todas**, **Desbloqueadas**, **Bloqueadas** ou **Em andamento**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="492" alt="A lista de conquistas de um jogo filtrada por Bloqueadas, cada conquista com o ícone, a descrição e a parcela de jogadores que a têm" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements-1280.webp 1280w, ../assets/shot/game-page-achievements-1920.webp 1920w, ../assets/shot/game-page-achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="493" alt="A lista de conquistas de um jogo filtrada por Bloqueadas, cada conquista com o ícone, a descrição e a parcela de jogadores que a têm" loading="lazy" decoding="async"></picture><br>
 <sub>A lista de conquistas, aqui só com o que ainda está bloqueado</sub>
 </div>
 
@@ -152,14 +152,14 @@ Coleções são seus próprios grupos de jogos.
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="278" alt="A biblioteca filtrada por uma coleção Favoritos, com os números do perfil contando só os jogos dela" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel-1280.webp 1280w, ../assets/shot/collections-panel-1920.webp 1920w, ../assets/shot/collections-panel.webp 2568w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="279" alt="A biblioteca filtrada por uma coleção Favoritos, com os números do perfil contando só os jogos dela" loading="lazy" decoding="async"></picture><br>
 <sub>Vendo uma coleção: o botão assume o ícone e a cor dela, e os totais contam só os jogos dela</sub>
 </div>
 
 **Editar coleção…**, no menu do botão, muda o nome, a cor, o ícone ou a imagem, ou exclui a coleção. Os jogos dela continuam na biblioteca.
 
 <div align="center">
-<picture><source srcset="../assets/shot/collection-editor.webp 538w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="401" alt="O editor de coleções, com nome, cor, ícone e imagem" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collection-editor.webp 860w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="403" alt="O editor de coleções, com nome, cor, ícone e imagem" loading="lazy" decoding="async"></picture><br>
 <sub>O editor de coleções</sub>
 </div>
 
@@ -168,7 +168,7 @@ Coleções são seus próprios grupos de jogos.
 O botão redondo ao lado da taxa de conclusão, no cabeçalho do perfil, abre as **Estatísticas da biblioteca**. A seta ao lado recolhe o cabeçalho do perfil em uma linha.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="513" alt="O painel Estatísticas da biblioteca: conclusão geral, conquistas desbloqueadas e bloqueadas, média por jogo e tempo de jogo" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview-1280.webp 1280w, ../assets/shot/stats-overview.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="512" alt="O painel Estatísticas da biblioteca: conclusão geral, conquistas desbloqueadas e bloqueadas, média por jogo e tempo de jogo" loading="lazy" decoding="async"></picture><br>
 <sub>O resumo: conclusão, contadores, média por jogo e tempo de jogo</sub>
 </div>
 
@@ -179,14 +179,14 @@ O botão redondo ao lado da taxa de conclusão, no cabeçalho do perfil, abre as
 - A lista **Plataforma** no topo, mostrada quando a biblioteca tem mais de uma, limita todos os números a uma plataforma.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="A contagem de troféus por nível, os jogos platina e as conquistas mais raras" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies-1280.webp 1280w, ../assets/shot/stats-trophies.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="512" alt="A contagem de troféus por nível, os jogos platina e as conquistas mais raras" loading="lazy" decoding="async"></picture><br>
 <sub>Troféus, jogos platina e as suas conquistas mais raras</sub>
 </div>
 
 No fim, **Por plataforma** dá uma linha para cada plataforma.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="513" alt="A tabela Por plataforma: jogos, jogos concluídos, conquistas desbloqueadas e conclusão geral de cada plataforma" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms-1280.webp 1280w, ../assets/shot/stats-platforms.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="512" alt="A tabela Por plataforma: jogos, jogos concluídos, conquistas desbloqueadas e conclusão geral de cada plataforma" loading="lazy" decoding="async"></picture><br>
 <sub>Jogos, jogos concluídos e conclusão de cada plataforma</sub>
 </div>
 

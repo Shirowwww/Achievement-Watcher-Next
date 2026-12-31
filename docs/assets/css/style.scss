@@ -8,8 +8,8 @@
   AW Next documentation skin.
 
   The Primer theme above supplies the markdown rendering (tables, code, lists); everything here is
-  the product's own palette on top of it, taken from app/presets/Default Presets/AW Next/style.css
-  so the site and the app read as one thing.
+  the site's own palette on top of it, the neutral greys of assets/css/site.css: the icons and the
+  screenshots carry the colour.
 
   There are three theme states, and all three have to be covered or the toggle only works one way:
   no attribute means follow the system, data-theme="dark"/"light" is an explicit choice the reader
@@ -18,18 +18,17 @@
 */
 
 @mixin aw-dark-palette {
-  --aw-accent: #6c91ff;
-  --aw-accent-ink: #07101f;
-  --aw-accent-soft: #1b2b55;
-  --aw-bg: #0a101d;
-  --aw-surface: #111a2c;
-  --aw-surface-2: #18233a;
-  --aw-text: #e9eff8;
-  --aw-muted: #a6b4c8;
-  --aw-border: #212e4a;
+  --aw-accent: #7c9dff;
+  --aw-accent-ink: #0c1020;
+  --aw-accent-soft: #232a42;
+  --aw-bg: #121214;
+  --aw-surface: #1b1b1e;
+  --aw-surface-2: #26262a;
+  --aw-text: #f1f1f3;
+  --aw-muted: #a9a9b2;
+  --aw-border: #333338;
   --aw-shadow: rgba(0, 0, 0, 0.45);
-  --aw-scene: #{'url("../img/northbound.svg")'};
-  --aw-scene-top: #090f26;
+  --aw-locked: grayscale(1) brightness(0.55) contrast(0.95);
 
   /* Rouge ships one palette, tuned for a light background. */
   --aw-tok-comment: #8b949e;
@@ -41,20 +40,21 @@
 }
 
 :root {
-  --aw-accent: #2f5bd0;
+  --aw-accent: #2f57c8;
   --aw-accent-ink: #ffffff;
-  --aw-accent-soft: #d3defa;
-  --aw-bg: #eef2f8;
-  --aw-surface: #e1e7f1;
-  --aw-surface-2: #d5deeb;
-  --aw-text: #0e1726;
-  --aw-muted: #45546a;
-  --aw-border: #d0d9e7;
-  --aw-shadow: rgba(20, 34, 54, 0.1);
-  --aw-scene: #{'url("../img/northbound-day.svg")'};
-  --aw-scene-top: #86b6ee;
-  --aw-radius: 12px;
-  --aw-radius-lg: 22px;
+  --aw-accent-soft: #dde5fa;
+  --aw-bg: #f4f4f5;
+  --aw-surface: #ffffff;
+  --aw-surface-2: #e6e6e9;
+  --aw-text: #222226;
+  --aw-muted: #5c5c66;
+  --aw-border: #d6d6da;
+  --aw-shadow: rgba(0, 0, 0, 0.12);
+  --aw-locked: grayscale(1) brightness(1.5) contrast(0.5);
+  --aw-radius: 8px;
+  --aw-radius-lg: 12px;
+  --aw-margin: clamp(16px, 4vw, 56px);
+  --aw-title: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
 
   --aw-tok-comment: #6a737d;
   --aw-tok-keyword: #c3283a;
@@ -82,8 +82,7 @@ body {
 }
 
 /*
-  The home page's type and scene (assets/css/home.css): Archivo at two widths, and the Northbound
-  landscape behind each guide's title, at night in the dark theme and in the morning in the light one.
+  The site's one typeface: Archivo, narrow for titles and at its normal width for reading.
 */
 @font-face {
   font-family: "Archivo";
@@ -112,45 +111,114 @@ body,
   font-family: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-.markdown-body :is(h1, h2, h3, h4),
-.aw-site-brand,
-.aw-guides-all,
-.aw-toc-title,
-.aw-guides-title {
-  font-stretch: 112%;
-}
-
 .markdown-body :is(code, pre, kbd),
 .aw-search-key {
   font-family: "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* The title of a guide stands on the landscape, the way the home page opens on it. */
-.markdown-body h1 {
-  position: relative;
-  isolation: isolate;
-  /* Long compound words (German, Polish) break at a syllable with a hyphen, not mid-letter. */
-  hyphens: auto;
-  overflow: hidden;
-  margin: 0 0 0.7em;
-  padding: clamp(84px, 10vw, 132px) clamp(20px, 3vw, 36px) clamp(20px, 2.6vw, 30px);
-  border: 0;
-  border-radius: var(--aw-radius-lg);
-  background: var(--aw-scene-top) var(--aw-scene) 70% 60% / cover no-repeat;
-  color: #ffffff;
-  font-size: clamp(2rem, calc(1.35rem + 2.4vw), 3.25rem);
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
+// The sheet of icons, no larger than the screen can show, as in site.css.
+:root {
+  --aw-icons: #{'image-set(url("../img/icons.avif") type("image/avif"), url("../img/icons.webp") type("image/webp"))'};
 }
 
-/* A shade over the foreground keeps the title legible on both the night and the morning sky. */
-.markdown-body h1::before {
+@media (min-width: 761px) and (min-resolution: 1.6dppx) {
+  :root {
+    --aw-icons: #{'image-set(url("../img/icons-2048.avif") type("image/avif"), url("../img/icons.webp") type("image/webp"))'};
+  }
+}
+
+@media (min-width: 1680px) and (min-resolution: 1.8dppx) {
+  :root {
+    --aw-icons: #{'image-set(url("../img/icons-3072.avif") type("image/avif"), url("../img/icons.webp") type("image/webp"))'};
+  }
+}
+
+/* One icon of the home page's sheet, 8 by 8: the grey copy under the coloured one. */
+.aw-ico {
+  position: relative;
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: var(--aw-radius);
+  overflow: hidden;
+}
+
+.aw-ico::before,
+.aw-ico::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: linear-gradient(transparent 35%, rgba(6, 10, 24, 0.42));
+  background: url("../img/icons.webp") calc(var(--x) * 100% / 7) calc(var(--y) * 100% / 7) / 800% 800%;
+  background-image: var(--aw-icons);
+}
+
+.aw-ico::before {
+  filter: var(--aw-locked);
+}
+
+.aw-ico::after {
+  transition: opacity 0.3s ease;
+}
+
+.is-unread:not(:hover) .aw-ico::after {
+  opacity: 0;
+}
+
+.aw-title-ico {
+  width: 112px;
+  margin-bottom: 20px;
+}
+
+.markdown-body h1 {
+  /* Long compound words (German, Polish) break at a syllable with a hyphen, not mid-letter. */
+  hyphens: auto;
+  hyphenate-limit-chars: 15 5 5;
+  margin: 0 0 0.35em;
+  padding: 0;
+  border: 0;
+  font-family: var(--aw-title);
+  font-size: clamp(2.5rem, calc(1.6rem + 3.2vw), 4.25rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.96;
+  letter-spacing: -0.015em;
+}
+
+/* The first line under a title says what the guide is for. */
+.markdown-body > h1 + p {
+  font-size: 1.2em;
+  line-height: 1.5;
+}
+
+/* The hub: every guide as a tile, before the tables that describe them. */
+.aw-hub {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 24px 12px;
+  margin: 2.4em 0;
+}
+
+.markdown-body .aw-hub a {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  color: var(--aw-text);
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.markdown-body .aw-hub a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.aw-wall {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(88px, 1fr));
+  gap: 8px;
+  margin-top: 40px;
+  overflow: hidden;
 }
 
 .markdown-body {
@@ -184,10 +252,12 @@ body,
 }
 
 .markdown-body h2 {
-  font-size: 1.55em;
+  font-family: var(--aw-title);
+  font-size: 2em;
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-stretch: 75%;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
   margin-top: 2.4em;
   padding-bottom: 0;
   border-bottom: 0;
@@ -209,11 +279,11 @@ body,
 /* Screenshots carry the app's own frame, so give them an edge instead of letting them
    bleed into the page background. */
 .markdown-body img {
+  box-sizing: border-box;
   max-width: 100%;
   height: auto;
   border-radius: var(--aw-radius);
-  border: 0;
-  box-shadow: 0 18px 40px -18px var(--aw-shadow);
+  border: 1px solid var(--aw-border);
   background: transparent;
 }
 
@@ -297,8 +367,6 @@ body,
   margin: 0 0 0.4em;
   font-size: 0.82em;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   /* Pulled toward the text colour so every variant clears 4.5:1 on the callout surface. */
   color: color-mix(in srgb, var(--aw-alert-color) 55%, var(--aw-text));
 }
@@ -429,7 +497,7 @@ html {
 
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--aw-radius);
   background: var(--aw-border) padding-box;
 }
 
@@ -485,21 +553,16 @@ body.aw-guide {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--aw-bg) 72%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 0;
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--aw-text) 8%, transparent);
+  background: var(--aw-bg);
+  box-shadow: inset 0 -1px 0 var(--aw-border);
 }
 
 .aw-site-bar-inner {
   display: flex;
   align-items: center;
-  gap: 10px;
-  max-width: 1640px;
+  gap: 24px;
   min-height: 64px;
-  margin: 0 auto;
-  padding: 8px 24px;
+  padding: 0 var(--aw-margin);
 }
 
 .aw-site-brand {
@@ -519,12 +582,11 @@ body.aw-guide {
 
 .aw-site-brand em {
   font-style: normal;
-  color: var(--aw-accent);
 }
 
 .aw-site-mark {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   flex: none;
   background-color: var(--aw-accent);
   -webkit-mask: url("../img/brand-mark.png") center / contain no-repeat;
@@ -534,13 +596,13 @@ body.aw-guide {
 .aw-site-links {
   display: flex;
   align-items: center;
-  gap: 2px;
-  margin-left: 12px;
+  gap: 4px;
+  margin-left: auto;
 }
 
 .aw-site-links a {
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--aw-radius);
   color: var(--aw-muted);
   font-size: 0.92rem;
   font-weight: 600;
@@ -560,7 +622,6 @@ body.aw-guide {
   flex: none;
   align-items: center;
   gap: 10px;
-  margin-left: auto;
 }
 
 .aw-site-cta {
@@ -586,8 +647,8 @@ body.aw-guide {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: var(--aw-radius);
@@ -621,6 +682,7 @@ body.aw-guide {
 .aw-lang summary {
   display: flex;
   align-items: center;
+  gap: 8px;
   height: 40px;
   padding: 0 14px;
   border-radius: var(--aw-radius);
@@ -635,6 +697,24 @@ body.aw-guide {
 
 .aw-lang summary::-webkit-details-marker {
   display: none;
+}
+
+/* The globe and the arrow of the picker on the site's own pages. */
+.aw-lang summary::before,
+.aw-lang summary::after {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.aw-lang summary::after {
+  width: 11px;
+  height: 11px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 .aw-lang summary:hover,
@@ -682,9 +762,7 @@ body.aw-guide {
   display: grid;
   grid-template-columns: 252px minmax(0, 1fr);
   column-gap: 56px;
-  max-width: 1640px;
-  margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--aw-margin);
 }
 
 .aw-main {
@@ -698,10 +776,6 @@ body.aw-guide {
 
 .markdown-body {
   max-width: 1000px;
-}
-
-.markdown-body :is(h1, h2, h3, h4) {
-  scroll-margin-top: 84px;
 }
 
 /* The guide list. */
@@ -792,10 +866,13 @@ body.aw-guide {
 }
 
 .aw-guides .aw-search-results {
+  max-height: calc(100vh - 280px);
   margin: 6px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.aw-search-results a {
+.aw-guides .aw-search-results a {
   display: block;
   padding: 8px 10px;
   border-radius: 8px;
@@ -815,8 +892,6 @@ body.aw-guide {
   color: var(--aw-muted);
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .aw-search-heading {
@@ -863,12 +938,10 @@ body.aw-guide {
 
 .aw-guides-title {
   margin: 0 0 6px;
-  padding: 0 12px;
+  padding: 0 8px;
   color: var(--aw-muted);
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .aw-guides ul {
@@ -878,19 +951,25 @@ body.aw-guide {
 }
 
 .aw-guides li a {
-  display: block;
-  min-height: 32px;
-  padding: 6px 12px;
-  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: var(--aw-radius);
   color: var(--aw-muted);
   line-height: 1.35;
   text-decoration: none;
 }
 
+.aw-guides li .aw-ico {
+  width: 28px;
+  border-radius: 5px;
+}
+
 .aw-guides li a:hover,
 .aw-guides-all:hover {
-  background: var(--aw-accent-soft);
-  color: var(--aw-accent);
+  background: var(--aw-surface-2);
+  color: var(--aw-text);
   text-decoration: none;
 }
 
@@ -917,10 +996,8 @@ body.aw-guide {
 .aw-toc-title {
   margin: 0 0 8px;
   color: var(--aw-muted);
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .aw-toc ul,
@@ -1032,7 +1109,7 @@ body.aw-guide {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--aw-radius);
   background: none;
   line-height: 0;
   cursor: zoom-in;
@@ -1053,7 +1130,7 @@ body.aw-guide {
 }
 
 .aw-zoom-dialog::backdrop {
-  background: rgba(5, 10, 20, 0.82);
+  background: rgba(0, 0, 0, 0.82);
 }
 
 .aw-zoom-dialog img {
@@ -1063,8 +1140,7 @@ body.aw-guide {
   max-width: min(96vw, 1700px);
   max-height: 88vh;
   border: 0;
-  border-radius: 10px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  border-radius: var(--aw-radius);
 }
 
 .aw-zoom-close {
@@ -1074,7 +1150,7 @@ body.aw-guide {
   padding: 7px 16px;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 8px;
-  background: rgba(10, 16, 28, 0.9);
+  background: #1b1b1e;
   color: #fff;
   font: inherit;
   font-weight: 700;
@@ -1238,12 +1314,24 @@ body.aw-guide {
   }
 }
 
-/* No room for the guide list beside the text: it becomes a menu under the bar. */
-@media (max-width: 980px) {
-  .aw-site-bar-inner {
-    padding-inline: 14px;
+/* The bar keeps its links down to the guide menu's own width, in every language: the name goes first. */
+@media (min-width: 981px) and (max-width: 1240px) {
+  .aw-site-brand-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
+  .aw-site-links a {
+    padding-inline: 8px;
+  }
+}
+
+/* No room for the guide list beside the text: it becomes a menu under the bar. */
+@media (max-width: 980px) {
   .aw-site-links {
     display: none;
   }
@@ -1252,9 +1340,16 @@ body.aw-guide {
     display: flex;
   }
 
+  .aw-site-bar-inner {
+    gap: 12px;
+  }
+
+  .aw-site-actions {
+    margin-left: auto;
+  }
+
   .aw-shell {
     display: block;
-    padding: 0 18px;
   }
 
   .js .aw-guides {
@@ -1287,7 +1382,7 @@ body.aw-guide {
     position: fixed;
     inset: 64px 0 0;
     z-index: 30;
-    background: rgba(5, 10, 20, 0.5);
+    background: rgba(0, 0, 0, 0.6);
   }
 
   /* Without scripting there is nothing to open, so the list sits above the text. */
@@ -1321,6 +1416,22 @@ body.aw-guide {
 }
 
 @media (max-width: 560px) {
+  /* The globe stands for the language, whose name the button keeps for a screen reader. */
+  .aw-lang summary {
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 0;
+  }
+
+  .aw-site-actions {
+    gap: 6px;
+  }
+
+  .aw-site-cta {
+    padding-inline: 12px;
+    font-size: 0.85rem;
+  }
+
   .markdown-body {
     font-size: 15px;
   }
@@ -1335,8 +1446,19 @@ body.aw-guide {
     white-space: nowrap;
   }
 
-  .markdown-body h1 {
-    font-size: 1.7em;
+  .aw-title-ico {
+    width: 80px;
+    margin-bottom: 14px;
+  }
+
+  .aw-hub {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    font-size: 0.95em;
+  }
+
+  .aw-hub span {
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
 
   .aw-pager {
@@ -1359,11 +1481,28 @@ body.aw-guide {
     justify-self: center;
   }
 
-  /* Wide reference tables scroll on their own instead of stretching the page. */
+  /*
+    Wide reference tables scroll on their own instead of stretching the page. A shade on the side
+    that has more says so: the two covers move with the content, the two shades stay.
+  */
   .markdown-body table {
+    --aw-shade: color-mix(in srgb, var(--aw-text) 22%, transparent);
     display: block;
     overflow-x: auto;
-    white-space: nowrap;
+    background:
+      linear-gradient(90deg, var(--aw-bg) 50%, transparent) 0 0 / 36px 100% no-repeat local,
+      linear-gradient(270deg, var(--aw-bg) 50%, transparent) 100% 0 / 36px 100% no-repeat local,
+      linear-gradient(90deg, var(--aw-shade), transparent) 0 0 / 14px 100% no-repeat scroll,
+      linear-gradient(270deg, var(--aw-shade), transparent) 100% 0 / 14px 100% no-repeat scroll;
+  }
+
+  .markdown-body table th,
+  .markdown-body table tr:nth-child(2n) {
+    background: color-mix(in srgb, var(--aw-text) 5%, transparent);
+  }
+
+  .markdown-body table :is(th, td) {
+    min-width: 150px;
   }
 }
 

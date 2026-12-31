@@ -9,7 +9,7 @@ L'overlay affiche la liste des succès du jeu en cours, par-dessus le jeu : noms
 dates de déblocage et progression. Faites-le glisser par son en-tête ; il reste au premier plan.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay.webp 569w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="633" alt="Liste des succès de l'overlay en jeu"></picture><br>
+<picture><source srcset="../assets/shot/overlay-800.webp 800w, ../assets/shot/overlay.webp 900w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="640" alt="Liste des succès de l'overlay en jeu"></picture><br>
 <sub>Colonnes d'état, de rareté et de date, avec recherche et filtres</sub>
 </div>
 
@@ -46,7 +46,7 @@ révéler*. Cliquez dessus, ou appuyez sur **A** à la manette, pour révéler c
 ignore les descriptions masquées.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden.webp 1162w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="482" alt="La liste de l'overlay deux fois : descriptions cachées masquées, puis une révélée" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden-1280.webp 1280w, ../assets/shot/overlay-hidden.webp 1848w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="485" alt="La liste de l'overlay deux fois : descriptions cachées masquées, puis une révélée" loading="lazy" decoding="async"></picture><br>
 <sub>Avant et après un clic sur « We've all been there before... » : seule cette description est révélée</sub>
 </div>
 

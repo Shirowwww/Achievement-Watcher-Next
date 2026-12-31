@@ -50,7 +50,7 @@ Edytor to karta **Ustawienia > Presety powiadomień**. Wszystko ustawia się zwy
 3. Kliknij **Utwórz ustawienie**. Wcześniej nic nie jest zapisywane.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Presety powiadomień"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel-1280.webp 1280w, ../assets/shot/notification-preset-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Presety powiadomień"></picture><br>
 <sub>Zacznij od gotowego projektu i kształtuj go pod podglądem prawdziwego okienka na żywo, który zostaje na ekranie podczas przewijania kontrolek</sub>
 </div>
 
@@ -105,7 +105,7 @@ Edytować i usuwać można tylko presety zrobione w edytorze; wbudowane nigdy si
 **Edytor** pod podglądem otwiera projekt na pełnym ekranie: karta w środku, jej warstwy po lewej, ustawienia zaznaczonego elementu po prawej.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="492" alt="Edytor układu: u góry narzędzia do dodawania elementów, po lewej warstwy, w środku karta z wyborem stanu i tła pod nią, po prawej ustawienia" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor-1280.webp 1280w, ../assets/shot/preset-editor-1920.webp 1920w, ../assets/shot/preset-editor.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="493" alt="Edytor układu: u góry narzędzia do dodawania elementów, po lewej warstwy, w środku karta z wyborem stanu i tła pod nią, po prawej ustawienia" loading="lazy" decoding="async"></picture><br>
 <sub>Edytor układu: warstwy po lewej, karta w środku, ustawienia po prawej</sub>
 </div>
 
@@ -126,7 +126,7 @@ Edytować i usuwać można tylko presety zrobione w edytorze; wbudowane nigdy si
 **Dostosuj ustawienie** (tryb Zaawansowany) u góry edytora zmienia kilka rzeczy we wbudowanym presecie: **tło**, **kolor tekstu**, **akcent**, **obramowanie**, **poświatę**, **czcionkę** i **logo**. Zaznacz, co chcesz zmienić. Zapisywane są tylko twoje zmiany, na wierzchu wbudowanego presetu, więc gdy aktualizacja go ulepszy, ulepszy też twoją wersję.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Dostosowywanie presetu AW Next własnym plikiem czcionki i logo, z podglądem na żywo" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel-1280.webp 1280w, ../assets/shot/preset-customize-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Dostosowywanie presetu AW Next własnym plikiem czcionki i logo, z podglądem na żywo" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next z własnym plikiem czcionki i logo w prawym górnym rogu: zmieniają się tylko zaznaczone sekcje</sub>
 </div>
 

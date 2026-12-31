@@ -11,7 +11,7 @@ description: "Руководства по установке, настройке
 
 [Главная](../index.html) · [Скачать](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest) · [Галерея пресетов](../gallery/) · [Галерея тем](../gallery/themes/) · [Список изменений](../changelog.md) · [Безопасность](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md) · [Сообщить о проблеме](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) · [Discord](https://discord.gg/DjTMrDsXTh)
 
-<picture><source srcset="../assets/shot/home-800.webp 800w, ../assets/shot/home.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/home.png" width="800" height="492" alt="Библиотека AW Next"></picture>
+<picture><source srcset="../assets/shot/home-800.webp 800w, ../assets/shot/home-1280.webp 1280w, ../assets/shot/home-1920.webp 1920w, ../assets/shot/home.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/home.png" width="800" height="493" alt="Библиотека AW Next"></picture>
 
 </div>
 

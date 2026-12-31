@@ -38,7 +38,28 @@ Epic's mark is a two-tone lockup: a dark shield with the wordmark reversed out o
 mask, which reads alpha, both halves are opaque and the tile shows a plain filled shield. The PNG is
 that lockup with the wordmark turned back into a hole - each pixel's alpha taken against its own
 lightness, so the shield is opaque and the white wordmark is not. It is generated from the shipped
-SVG rather than redrawn, at 512px, and it is the only file here that is not vector.
+SVG rather than redrawn, at 160px, and it is the only file here that is not vector.
+
+## The achievement icons
+
+The whole site draws its icons from one sheet of 8 by 8 tiles, addressed by column and row (`--x`,
+`--y`). They were drawn for this site and stand for games that do not exist, so no real game's artwork
+is on it. The names that go with them are in `assets/js/wall.js`, and their translations in
+`assets/i18n/wall/`.
+
+The sheet comes in three definitions, and the stylesheets pick one by screen: `../icons.avif` has
+tiles of 128px, `../icons-2048.avif` of 256px and `../icons-3072.avif` of 384px. `../icons.webp`, at
+128px, is for the browsers that do not read AVIF. Changing an icon means rebuilding all four.
+
+`../extra/` holds the six icons that `index.html` shows large, one file each at 412px, the size they
+were drawn at.
+
+## The game scenes
+
+`../scene/` holds the three games the home page plays its popups over: `summit`, `heist` and `relic`,
+each at 1440px, at 2688px for large and dense screens (`-2688`) and cropped upright for phones
+(`-tall`), in AVIF with WebP behind it. They were made with an image model for this site, like the
+icons, and show no existing game.
 
 ## Trademarks
 

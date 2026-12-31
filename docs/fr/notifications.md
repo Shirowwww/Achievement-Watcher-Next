@@ -12,7 +12,7 @@ Tout ce qui suit se trouve dans **Paramètres > Notification**, sauf les capture
 Sous Linux, la notification est celle du bureau (GNOME ou KDE) et l'overlay fonctionne de la même façon. Ne pas déranger et les notifications prioritaires y sont traités dans [Bureaux pris en charge](linux.md#supported-desktops).
 
 <div align="center">
-<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="529" alt="Paramètres - Notification"></picture><br>
+<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel-1280.webp 1280w, ../assets/shot/notifications-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="528" alt="Paramètres - Notification"></picture><br>
 <sub>Un mode de diffusion, un preset - Automatique s'occupe du reste</sub>
 </div>
 
@@ -28,7 +28,7 @@ Sous Linux, la notification est celle du bureau (GNOME ou KDE) et l'overlay fonc
 La fenêtre de la bibliothèque peut rester fermée : c'est le suivi en arrière-plan qui envoie les notifications.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="Une popup de déblocage" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-800.webp 800w, ../assets/shot/notification-popup.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="Une popup de déblocage" loading="lazy" decoding="async"></picture><br>
 <sub>La popup de l'overlay, dessinée par le preset choisi avec l'image du jeu</sub>
 </div>
 
@@ -170,17 +170,17 @@ Réglez **Paramètres > Général > Badges de rareté** sur **Tous, façon troph
 **Seuils de rareté** déplace ces limites. Les rangs s'affichent sur la page du jeu, dans l'overlay, le profil et les notifications.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="L'en-tête du profil avec le nombre de trophées platine, or, argent, bronze et communs" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile-1280.webp 1280w, ../assets/shot/trophy-profile.webp 1410w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="95" alt="L'en-tête du profil avec le nombre de trophées platine, or, argent, bronze et communs" loading="lazy" decoding="async"></picture><br>
 <sub>Le profil compte chaque déblocage par rang, avec le platine pour les jeux finis</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-game-panel.webp 800w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Une page de jeu où chaque succès a un rang or, argent ou bronze" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-game-panel-800.webp 800w, ../assets/shot/trophy-game-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Une page de jeu où chaque succès a un rang or, argent ou bronze" loading="lazy" decoding="async"></picture><br>
 <sub>Sur la page d'un jeu, chaque succès porte son rang et la part des joueurs qui l'ont</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup-trophy.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="Une popup de déblocage dans le style or" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-trophy-800.webp 800w, ../assets/shot/notification-popup-trophy.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="Une popup de déblocage dans le style or" loading="lazy" decoding="async"></picture><br>
 <sub>Un déblocage or avec le preset AW Next</sub>
 </div>
 
@@ -298,7 +298,7 @@ aussi la place qu’ils prennent en ce moment. Rien n’est jamais supprimé à 
 3. Des succès débloqués à peu d'intervalle partagent un clip, sauf si **Succès rapprochés** est réglé sur **Un par succès**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Paramètres, Captures : la section Clip vidéo avec son interrupteur" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel-1280.webp 1280w, ../assets/shot/video-clip-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="528" alt="Paramètres, Captures : la section Clip vidéo avec son interrupteur" loading="lazy" decoding="async"></picture><br>
 <sub>La section Clip vidéo se trouve dans l'onglet Captures et reste désactivée tant que vous ne l'activez pas</sub>
 </div>
 

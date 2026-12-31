@@ -11,7 +11,7 @@ On Linux the notification is the desktop's own (GNOME or KDE) and the overlay wo
 Do Not Disturb and priority notifications there are covered in [Supported desktops](linux.md#supported-desktops).
 
 <div align="center">
-<picture><source srcset="assets/shot/notifications-panel-800.webp 800w, assets/shot/notifications-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/notifications-panel.png" width="720" height="529" alt="Settings - Notification"></picture><br>
+<picture><source srcset="assets/shot/notifications-panel-800.webp 800w, assets/shot/notifications-panel-1280.webp 1280w, assets/shot/notifications-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/notifications-panel.png" width="720" height="528" alt="Settings - Notification"></picture><br>
 <sub>One delivery mode, one preset - Automatic handles the rest</sub>
 </div>
 
@@ -27,7 +27,7 @@ Do Not Disturb and priority notifications there are covered in [Supported deskto
 The library window can stay closed: the background tracker sends the notifications.
 
 <div align="center">
-<picture><source srcset="assets/shot/notification-popup.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="screenshot/notification-popup.png" width="440" height="126" alt="An unlock popup" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/notification-popup-800.webp 800w, assets/shot/notification-popup.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="screenshot/notification-popup.png" width="440" height="126" alt="An unlock popup" loading="lazy" decoding="async"></picture><br>
 <sub>The overlay popup, drawn by the selected preset with the game's own artwork</sub>
 </div>
 
@@ -203,17 +203,17 @@ by its unlock rate, as PlayStation trophies are:
 and the notifications.
 
 <div align="center">
-<picture><source srcset="assets/shot/trophy-profile-800.webp 800w, assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="screenshot/trophy-profile.png" width="440" height="96" alt="The profile header with platinum, gold, silver, bronze and common trophy counts" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/trophy-profile-800.webp 800w, assets/shot/trophy-profile-1280.webp 1280w, assets/shot/trophy-profile.webp 1410w" sizes="(max-width: 700px) 100vw, 440px"><img src="screenshot/trophy-profile.png" width="440" height="95" alt="The profile header with platinum, gold, silver, bronze and common trophy counts" loading="lazy" decoding="async"></picture><br>
 <sub>The profile counts every unlock by grade, with platinum for finished games</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="assets/shot/trophy-game-panel.webp 800w" sizes="(max-width: 700px) 100vw, 560px"><img src="screenshot/trophy-game-panel.png" width="560" height="671" alt="A game page where each achievement is graded gold, silver or bronze" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/trophy-game-panel-800.webp 800w, assets/shot/trophy-game-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 560px"><img src="screenshot/trophy-game-panel.png" width="560" height="671" alt="A game page where each achievement is graded gold, silver or bronze" loading="lazy" decoding="async"></picture><br>
 <sub>On a game's page each achievement carries its grade and the share of players who have it</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="assets/shot/notification-popup-trophy.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="screenshot/notification-popup-trophy.png" width="440" height="126" alt="An unlock popup drawn in the gold style" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/notification-popup-trophy-800.webp 800w, assets/shot/notification-popup-trophy.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="screenshot/notification-popup-trophy.png" width="440" height="126" alt="An unlock popup drawn in the gold style" loading="lazy" decoding="async"></picture><br>
 <sub>A gold unlock in the AW Next preset</sub>
 </div>
 
@@ -370,7 +370,7 @@ until you turn it on.
    **One per achievement**.
 
 <div align="center">
-<picture><source srcset="assets/shot/video-clip-panel-800.webp 800w, assets/shot/video-clip-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/video-clip-panel.png" width="720" height="529" alt="Settings, Captures: the Video clip section with its on/off switch" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/video-clip-panel-800.webp 800w, assets/shot/video-clip-panel-1280.webp 1280w, assets/shot/video-clip-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/video-clip-panel.png" width="720" height="528" alt="Settings, Captures: the Video clip section with its on/off switch" loading="lazy" decoding="async"></picture><br>
 <sub>The Video clip section sits in the Captures tab and is off until you turn it on</sub>
 </div>
 

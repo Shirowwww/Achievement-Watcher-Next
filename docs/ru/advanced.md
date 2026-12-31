@@ -10,7 +10,7 @@ description: "Инструменты обслуживания в разделе 
 не видно. При возврате ничего не теряется.
 
 <div align="center">
-<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="529" alt="Настройки - Дополнительно, настройка и обслуживание"></picture><br>
+<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel-1280.webp 1280w, ../assets/shot/advanced-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="528" alt="Настройки - Дополнительно, настройка и обслуживание"></picture><br>
 <sub>Настройка и обслуживание; остальные разделы свёрнуты ниже</sub>
 </div>
 
@@ -31,7 +31,7 @@ description: "Инструменты обслуживания в разделе 
 ## Диагностика {#diagnostics}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Настройки - Дополнительно, диагностика" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="Настройки - Дополнительно, диагностика" loading="lazy" decoding="async"></picture><br>
 <sub>Версии и один щелчок до папок журналов и данных</sub>
 </div>
 
@@ -43,7 +43,7 @@ description: "Инструменты обслуживания в разделе 
 ## Резервная копия профиля {#profile-backup}
 
 <div align="center">
-<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="529" alt="Настройки - Дополнительно, резервная копия профиля" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel-1280.webp 1280w, ../assets/shot/profile-backup-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="528" alt="Настройки - Дополнительно, резервная копия профиля" loading="lazy" decoding="async"></picture><br>
 <sub>Экспорт и восстановление профиля в Настройки → Дополнительно</sub>
 </div>
 
@@ -66,7 +66,7 @@ description: "Инструменты обслуживания в разделе 
 как новые, когда вы их получаете.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Страница игры с шестерёнкой, открывающей её меню" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements-1280.webp 1280w, ../assets/shot/achievements-1920.webp 1920w, ../assets/shot/achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="493" alt="Страница игры с шестерёнкой, открывающей её меню" loading="lazy" decoding="async"></picture><br>
 <sub>Шестерёнка рядом со счётчиком прохождения открывает меню игры</sub>
 </div>
 

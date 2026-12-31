@@ -20,6 +20,23 @@
     return window.awI18n ? window.awI18n.t(key, fallback) : fallback;
   }
 
+  // The font has no narrow no-break space, and what stands in for it leaves no gap.
+  var NBSP = '\u00a0';
+
+  // A file size the way the page's language writes it: 137 MB, 137 Mo, 137 МБ. The K stays a capital,
+  // as in the galleries' own sentences.
+  window.awSize = function (bytes) {
+    var megabytes = bytes >= 1048576;
+    var amount = Math.max(1, Math.round(bytes / (megabytes ? 1048576 : 1024)));
+    try {
+      return new Intl.NumberFormat(root.lang || 'en', { style: 'unit', unit: megabytes ? 'megabyte' : 'kilobyte' }).format(amount).replace(/[kк]/, function (letter) {
+        return letter.toUpperCase();
+      }).replace(/\u202f/g, NBSP);
+    } catch (err) {
+      return amount + (megabytes ? ' MB' : ' KB');
+    }
+  };
+
   // --- theme ----------------------------------------------------------------------------------
 
   var SUN =
@@ -52,8 +69,9 @@
       } catch (err) {
         /* the choice still applies to this page view */
       }
-      render();
     });
+    // A theme tried on the home page changes it too, without a click here.
+    new MutationObserver(render).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
     if (window.matchMedia) {
       var query = window.matchMedia('(prefers-color-scheme: dark)');
@@ -70,12 +88,12 @@
 
   // --- smooth scrolling -----------------------------------------------------------------------
 
-  // Lenis (assets/js/vendor) eases the wheel; a link to a section stops below the fixed header.
+  // Lenis (assets/js/vendor) eases the wheel and the links to a section; where they stop below the
+  // fixed header is scroll-padding and scroll-margin's business, which it reads.
   function setupScroll() {
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || typeof window.Lenis !== 'function') return;
-    var head = document.querySelector('.site-head');
-    new window.Lenis({ autoRaf: true, lerp: 0.1, anchors: { offset: head ? -head.offsetHeight : 0 } });
+    new window.Lenis({ autoRaf: true, lerp: 0.1, anchors: true });
   }
 
   // --- header ---------------------------------------------------------------------------------
@@ -110,7 +128,9 @@
       head.classList.add('is-fitting');
       head.classList.remove('is-compact');
       nav.hidden = false;
-      var tight = window.innerWidth <= COMPACT_BELOW_PX || row.scrollWidth > row.clientWidth + 1;
+      // The right margin counts: scrollWidth would let the last button run over it.
+      var edge = row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight);
+      var tight = window.innerWidth <= COMPACT_BELOW_PX || row.lastElementChild.getBoundingClientRect().right > edge + 1;
       head.classList.toggle('is-compact', tight);
       sync();
       window.requestAnimationFrame(function () {
@@ -181,7 +201,7 @@
   // --- reveal on scroll -----------------------------------------------------------------------
 
   function setupReveal() {
-    var targets = document.querySelectorAll('.section-head, .feature, .card, .source, .preset-card');
+    var targets = document.querySelectorAll('.card, .source, .preset-card');
     if (!('IntersectionObserver' in window) || !targets.length) return;
 
     // In as it comes up from the bottom, out again when it goes back down below the fold.
@@ -263,6 +283,10 @@
     var frames = Array.prototype.slice.call(document.querySelectorAll('[data-preset-frame]'));
     if (!frames.length) return;
 
+    // The home page's wall, game scene and toast play their own frames, when something earns it.
+    var staged = frames.filter(function (frame) {
+      return !frame.closest('[data-wall], [data-game], [data-play-toast]');
+    });
     var sizes = new WeakMap();
     var stage = document.querySelector('[data-stage]');
     var stageFrame = document.querySelector('[data-stage-frame]');
@@ -288,8 +312,15 @@
 
     function post(frame, next) {
       if (!frame.contentWindow) return;
-      frame.contentWindow.postMessage({ type: 'aw-preset-play', state: next }, '*');
+      if (window.awPlayState) window.awPlayState(frame, next);
+      else frame.contentWindow.postMessage({ type: 'aw-preset-play', state: next }, '*');
     }
+
+    document.addEventListener('aw-cards-said', function () {
+      staged.forEach(function (frame) {
+        if (frame.offsetWidth) post(frame, state);
+      });
+    });
 
     window.addEventListener('message', function (event) {
       var data = event && event.data;
@@ -323,6 +354,7 @@
           entries.forEach(function (entry) {
             if (!entry.isIntersecting || played.has(entry.target)) return;
             played.add(entry.target);
+            fit(entry.target);
             post(entry.target, state);
             entry.target.addEventListener('load', function () {
               post(entry.target, state);
@@ -331,9 +363,8 @@
         },
         { threshold: 0.3 }
       );
-      // The hero's frame is played by its scene, at the moment the scene earns it.
-      frames.forEach(function (frame) {
-        if (!frame.closest('[data-game]')) watcher.observe(frame);
+      staged.forEach(function (frame) {
+        watcher.observe(frame);
       });
     }
 
@@ -406,7 +437,7 @@
         stateTabs.querySelectorAll('[data-state]').forEach(function (other) {
           other.setAttribute('aria-pressed', String(other === chip));
         });
-        frames.forEach(function (frame) {
+        staged.forEach(function (frame) {
           post(frame, state);
         });
       });
@@ -427,9 +458,7 @@
 
     document.querySelectorAll('[data-replay]').forEach(function (button) {
       button.addEventListener('click', function () {
-        // The hero scene owns its own Replay (assets/js/home.js).
-        if (button.hasAttribute('data-cycle')) return;
-        var scope = button.closest('.section, .hero') || document;
+        var scope = button.closest('.section') || document;
         scope.querySelectorAll('[data-preset-frame]').forEach(function (frame) {
           post(frame, state);
         });
@@ -495,12 +524,70 @@
       describe(chip.getAttribute('data-theme'));
     }
 
+    /*
+      Picking a theme repaints the page as well as the sample, until the visitor puts the site's own
+      colours back or presses the light and dark button. Nothing is stored: a reload is neutral.
+    */
+    var PAGE = ['--bg', '--stage', '--surface', '--surface-2', '--ink', '--muted', '--line', '--accent'];
+    var reset = document.querySelector('[data-theme-reset]');
+    var worn = null;
+
+    function luminance(hex) {
+      var parts = [1, 3, 5].map(function (at) {
+        var value = parseInt(hex.slice(at, at + 2), 16) / 255;
+        return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2];
+    }
+
+    function wear(chip) {
+      var colors = String(chip.getAttribute('data-colors') || '').split(',');
+      if (colors.length !== PAGE.length || !colors.every(function (color) { return /^#[0-9a-f]{6}$/i.test(color); })) return;
+      if (worn === null) worn = root.getAttribute('data-theme') || '';
+      root.setAttribute('data-theme', luminance(colors[0]) > 0.4 ? 'light' : 'dark');
+      PAGE.forEach(function (name, index) {
+        root.style.setProperty(name, colors[index]);
+      });
+      root.style.setProperty('--surface-3', colors[6]);
+      root.style.setProperty('--accent-ink', luminance(colors[7]) > 0.2 ? '#101014' : '#ffffff');
+      if (reset) reset.hidden = false;
+      document.dispatchEvent(new CustomEvent('aw-theme-worn'));
+    }
+
+    function undress(keepTheme) {
+      if (worn === null) return;
+      PAGE.concat('--surface-3', '--accent-ink').forEach(function (name) {
+        root.style.removeProperty(name);
+      });
+      if (!keepTheme) {
+        if (worn) root.setAttribute('data-theme', worn);
+        else root.removeAttribute('data-theme');
+      }
+      worn = null;
+      if (reset) reset.hidden = true;
+    }
+
+    if (reset) {
+      reset.addEventListener('click', function () {
+        var chip = tabs.querySelector('[aria-selected="true"]');
+        if (chip) chip.focus();
+        undress(false);
+      });
+    }
+    var toggle = document.querySelector('[data-theme-toggle]');
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        undress(true);
+      });
+    }
+
     nameTabs(tabs, stage, 'theme-tab-', 'data-theme');
     tabs.addEventListener('click', function (event) {
-      var chip = event.target.closest('[data-theme]');
+      var chip = event.target.closest('[role="tab"]');
       if (!chip) return;
       selectTab(tabs, chip, stage);
       paint(chip);
+      wear(chip);
     });
 
     tabs.addEventListener('keydown', function (event) {
@@ -588,7 +675,7 @@
       linkInstaller();
       linkScan();
       var parts = [t('release.version', 'Version') + ' ' + release.version];
-      if (release.installerBytes) parts.push(Math.round(release.installerBytes / 1048576) + ' MB');
+      if (release.installerBytes) parts.push(window.awSize(release.installerBytes));
       if (release.published) {
         try {
           parts.push(new Intl.DateTimeFormat(document.documentElement.lang || 'en', { dateStyle: 'medium' }).format(new Date(release.published)));

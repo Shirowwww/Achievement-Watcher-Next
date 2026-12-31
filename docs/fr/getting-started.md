@@ -36,7 +36,7 @@ Vos données sont ici :
 Un guide de premier lancement pose quelques questions en six étapes.
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="Guide de premier lancement : choix de la langue et de l'interface Simple ou Avancée"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog-1280.webp 1280w, ../assets/shot/onboarding-dialog-1920.webp 1920w, ../assets/shot/onboarding-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="Guide de premier lancement : choix de la langue et de l'interface Simple ou Avancée"></picture><br>
 <sub>La première étape : la langue et l'interface Simple ou Avancée</sub>
 </div>
 
@@ -48,7 +48,7 @@ Un guide de premier lancement pose quelques questions en six étapes.
 6. **Prêt** : un récapitulatif avec un bouton **Modifier** pour chaque choix.
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="La dernière étape du guide de premier lancement, avec le récapitulatif et les cartes Bon à savoir" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog-1280.webp 1280w, ../assets/shot/onboarding-ready-dialog-1920.webp 1920w, ../assets/shot/onboarding-ready-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="La dernière étape du guide de premier lancement, avec le récapitulatif et les cartes Bon à savoir" loading="lazy" decoding="async"></picture><br>
 <sub>La dernière étape : chaque choix avec son bouton Modifier, puis quelques fonctions utiles à connaître</sub>
 </div>
 
@@ -57,7 +57,7 @@ Un guide de premier lancement pose quelques questions en six étapes.
 Les connexions se trouvent dans **Paramètres > Comptes**. Chacune est facultative et ajoute ce que ce PC ne voit pas seul.
 
 <div align="center">
-<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="529" alt="Paramètres, Comptes : Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games et EA, chacun sur sa propre ligne" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel-1280.webp 1280w, ../assets/shot/accounts-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="528" alt="Paramètres, Comptes : Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games et EA, chacun sur sa propre ligne" loading="lazy" decoding="async"></picture><br>
 <sub>Toutes les connexions sur une seule page, chacune facultative</sub>
 </div>
 
@@ -66,7 +66,7 @@ Les connexions se trouvent dans **Paramètres > Comptes**. Chacune est facultati
 Le réglage **Interface**, en haut des **Paramètres**, passe de l'un à l'autre à tout moment.
 
 <div align="center">
-<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="529" alt="Paramètres d'AW Next" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel-1280.webp 1280w, ../assets/shot/settings-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="528" alt="Paramètres d'AW Next" loading="lazy" decoding="async"></picture><br>
 <sub>Le réglage Interface est à côté du titre du panneau ; le champ de recherche parcourt tous les onglets</sub>
 </div>
 
@@ -82,7 +82,7 @@ Simple ne fait que masquer des réglages. Le suivi, les analyses et les notifica
 - **Nouveautés**, juste à côté, présente les notes de chaque version.
 
 <div align="center">
-<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="492" alt="Paramètres, Nouveautés : la liste des versions à gauche et les notes de la version choisie à droite, avec un champ de recherche et un interrupteur Stable ou Avec nightlies" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new-1280.webp 1280w, ../assets/shot/whats-new-1920.webp 1920w, ../assets/shot/whats-new.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="493" alt="Paramètres, Nouveautés : la liste des versions à gauche et les notes de la version choisie à droite, avec un champ de recherche et un interrupteur Stable ou Avec nightlies" loading="lazy" decoding="async"></picture><br>
 <sub>Nouveautés : choisissez une version, ou cherchez dans les notes</sub>
 </div>
 
@@ -95,7 +95,7 @@ Simple ne fait que masquer des réglages. Le suivi, les analyses et les notifica
 Le sélecteur entre la recherche et le bouton `+` propose six vues : grandes cartes, jaquettes, une version compacte de chacune, une liste, et un tableau détaillé avec le temps de jeu et la dernière session.
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="492" alt="La vue Détails de la bibliothèque, avec le dernier succès, la dernière session et le temps de jeu" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views-1280.webp 1280w, ../assets/shot/library-views-1920.webp 1920w, ../assets/shot/library-views.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="493" alt="La vue Détails de la bibliothèque, avec le dernier succès, la dernière session et le temps de jeu" loading="lazy" decoding="async"></picture><br>
 <sub>La vue Détails : dernier succès, dernière session et temps de jeu pour chaque jeu</sub>
 </div>
 
@@ -113,7 +113,7 @@ Le bouton des collections, à côté du filtre des jeux installés, ouvre un men
 Quand des jeux ont un point d'état orange ou rouge, le menu propose aussi **À vérifier**. Il n'affiche que ces jeux, pour ouvrir l'[État des jeux](game-health.md) de chacun et le réparer. L'entrée disparaît une fois tous les jeux réparés.
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="Le menu de filtre de la bibliothèque : Tous les jeux, une collection Favoris, Nouvelle collection, puis les filtres de progression (Pas commencé, En cours, Presque fini, 100 %, 100 % jeu de base) et les filtres de plateforme" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-filter-menu-800.webp 800w, ../assets/shot/library-filter-menu.webp 1080w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="519" alt="Le menu de filtre de la bibliothèque : Tous les jeux, une collection Favoris, Nouvelle collection, puis les filtres de progression (Pas commencé, En cours, Presque fini, 100 %, 100 % jeu de base) et les filtres de plateforme" loading="lazy" decoding="async"></picture><br>
 <sub>Le menu de filtre : collections, progression et plateforme</sub>
 </div>
 
@@ -122,14 +122,14 @@ Quand des jeux ont un point d'état orange ou rouge, le menu propose aussi **À 
 Cliquez sur un jeu pour ouvrir sa page. La vue d'ensemble montre ses détails, votre temps de jeu et des boutons pour **Jouer**, ses succès, **Game Health** et ses réglages.
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="492" alt="La page d'un jeu : les boutons Jouer, Succès 31 / 49, Bande-annonce, Jaquette et Game Health, la description du jeu, les bandes-annonces et captures, et la carte du temps de jeu" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page-1280.webp 1280w, ../assets/shot/game-page-1920.webp 1920w, ../assets/shot/game-page.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="493" alt="La page d'un jeu : les boutons Jouer, Succès 31 / 49, Bande-annonce, Jaquette et Game Health, la description du jeu, les bandes-annonces et captures, et la carte du temps de jeu" loading="lazy" decoding="async"></picture><br>
 <sub>La vue d'ensemble d'un jeu : détails, médias et votre temps de jeu</sub>
 </div>
 
 La liste des succès se cherche et se filtre : **Tous**, **Débloqués**, **Verrouillés** ou **En cours**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="492" alt="La liste des succès d'un jeu filtrée sur Verrouillés, chaque succès avec son icône, sa description et la part des joueurs qui l'ont" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements-1280.webp 1280w, ../assets/shot/game-page-achievements-1920.webp 1920w, ../assets/shot/game-page-achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="493" alt="La liste des succès d'un jeu filtrée sur Verrouillés, chaque succès avec son icône, sa description et la part des joueurs qui l'ont" loading="lazy" decoding="async"></picture><br>
 <sub>La liste des succès, ici avec seulement ce qui reste verrouillé</sub>
 </div>
 
@@ -152,14 +152,14 @@ Les collections sont vos propres groupes de jeux.
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="278" alt="La bibliothèque filtrée sur une collection Favoris, les chiffres du profil ne comptant que ses jeux" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel-1280.webp 1280w, ../assets/shot/collections-panel-1920.webp 1920w, ../assets/shot/collections-panel.webp 2568w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="279" alt="La bibliothèque filtrée sur une collection Favoris, les chiffres du profil ne comptant que ses jeux" loading="lazy" decoding="async"></picture><br>
 <sub>Une collection affichée : le bouton prend son icône et sa couleur, et les totaux ne comptent que ses jeux</sub>
 </div>
 
 **Modifier la collection…**, dans le menu du bouton, change le nom, la couleur, l'icône ou l'image, ou supprime la collection. Ses jeux restent dans la bibliothèque.
 
 <div align="center">
-<picture><source srcset="../assets/shot/collection-editor.webp 538w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="401" alt="L'éditeur de collection, avec nom, couleur, icône et image" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collection-editor.webp 860w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="403" alt="L'éditeur de collection, avec nom, couleur, icône et image" loading="lazy" decoding="async"></picture><br>
 <sub>L'éditeur de collection</sub>
 </div>
 
@@ -168,7 +168,7 @@ Les collections sont vos propres groupes de jeux.
 Le bouton rond à côté du taux de complétion, dans l'en-tête du profil, ouvre les **Statistiques de la bibliothèque**. La flèche à côté replie l'en-tête du profil sur une ligne.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="513" alt="Le panneau Statistiques de la bibliothèque : complétion globale, succès débloqués et restants, moyenne par jeu et temps de jeu" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview-1280.webp 1280w, ../assets/shot/stats-overview.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="512" alt="Le panneau Statistiques de la bibliothèque : complétion globale, succès débloqués et restants, moyenne par jeu et temps de jeu" loading="lazy" decoding="async"></picture><br>
 <sub>La vue d'ensemble : complétion, compteurs, moyenne par jeu et temps de jeu</sub>
 </div>
 
@@ -179,14 +179,14 @@ Le bouton rond à côté du taux de complétion, dans l'en-tête du profil, ouvr
 - La liste **Plateforme** en haut, affichée quand la bibliothèque en compte plus d'une, limite tous les chiffres à une plateforme.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="Le nombre de trophées par rang, les jeux platine et les succès les plus rares" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies-1280.webp 1280w, ../assets/shot/stats-trophies.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="512" alt="Le nombre de trophées par rang, les jeux platine et les succès les plus rares" loading="lazy" decoding="async"></picture><br>
 <sub>Trophées, jeux platine et vos succès les plus rares</sub>
 </div>
 
 En bas, **Par plateforme** donne une ligne par plateforme.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="513" alt="Le tableau Par plateforme : jeux, jeux terminés, succès débloqués et complétion globale pour chaque plateforme" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms-1280.webp 1280w, ../assets/shot/stats-platforms.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="512" alt="Le tableau Par plateforme : jeux, jeux terminés, succès débloqués et complétion globale pour chaque plateforme" loading="lazy" decoding="async"></picture><br>
 <sub>Jeux, jeux terminés et complétion pour chaque plateforme</sub>
 </div>
 

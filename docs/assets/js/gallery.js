@@ -161,10 +161,6 @@
     return node;
   }
 
-  function kilobytes(bytes) {
-    return Math.max(1, Math.round(bytes / 1024)) + ' KB';
-  }
-
   function formatDate(value) {
     try {
       return new Intl.DateTimeFormat(document.documentElement.lang || 'en', { dateStyle: 'medium' }).format(new Date(value));
@@ -424,7 +420,7 @@
     footer.appendChild(download);
 
     var meta = element('div', 'file-meta');
-    var size = element('div', null, kilobytes(entry.file.bytes));
+    var size = element('div', null, window.awSize(entry.file.bytes));
     /*
       How many people have taken it, when the listing comes from a server that counts; a listing
       served from the repository carries no figure, and the line is then the size on its own.
@@ -460,6 +456,15 @@
     });
   }
 
+  // One free place after the last card, which leads to the panel that fills it.
+  function slot() {
+    var link = element('a', 'slot-card');
+    link.href = '#submit';
+    link.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>';
+    link.appendChild(element('span', null, t('gallery.submitTitle', 'Add yours')));
+    return link;
+  }
+
   // The placeholder cards and the loading line give way to whatever the listing turned out to be.
   function ready() {
     if (skeleton) skeleton.hidden = true;
@@ -489,6 +494,7 @@
     shown.forEach(function (entry) {
       grid.appendChild(card(entry));
     });
+    if (shown.length) grid.appendChild(slot());
 
     grid.hidden = shown.length === 0;
     if (status) {
@@ -598,8 +604,8 @@
     var list = panel.querySelector('[data-tag-list]');
     var box = panel.querySelector('[data-upload-tags]');
     var tags = [];
-    // The list a package filled in, to tell it from one the sender changed.
-    var filled = '';
+    // The ones the package brought, to tell them from those the sender typed.
+    var filled = [];
 
     if (!shell || !list || !box) {
       return {
@@ -676,17 +682,27 @@
       },
       clear: function () {
         tags = [];
+        filled = [];
         box.value = '';
         draw();
       },
+      // The package's tags, ahead of any typed here; they leave with the file, the typed ones stay.
       fill: function (value) {
-        if (tags.length) return;
+        var typed = tags;
+        tags = [];
         add(value);
-        filled = tags.join(',');
+        filled = tags.filter(function (tag) {
+          return typed.indexOf(tag) < 0;
+        });
+        filled = filled.slice(0, TAG_MAX_COUNT - typed.length);
+        tags = filled.concat(typed);
+        draw();
       },
       unfill: function () {
-        if (tags.join(',') === filled) tags = [];
-        filled = '';
+        tags = tags.filter(function (tag) {
+          return filled.indexOf(tag) < 0;
+        });
+        filled = [];
         draw();
       },
     };
@@ -785,9 +801,12 @@
     // The file waiting to be sent. Held rather than sent, so the form below can be finished first.
     var pending = null;
 
-    function tell(message, kindOfMessage) {
+    // A function is asked for its words again when the language changes.
+    var said = '';
+    function tell(words, kindOfMessage) {
       if (!note) return;
-      note.textContent = message;
+      said = words;
+      note.textContent = typeof words === 'function' ? words() : words;
       note.className = 'small' + (kindOfMessage ? ' ' + kindOfMessage : '');
     }
 
@@ -812,7 +831,7 @@
     // What the panel shows about the file it is holding, and whether Publish can do anything.
     function drawPending() {
       if (chosenLine) {
-        chosenLine.textContent = pending ? pending.name + ' · ' + kilobytes(pending.size) : t('gallery.uploadNoFile', 'No file chosen yet.');
+        chosenLine.textContent = pending ? pending.name + ' · ' + window.awSize(pending.size) : t('gallery.uploadNoFile', 'No file chosen yet.');
         chosenLine.className = pending ? 'small' : 'small muted';
       }
       if (clearButton) clearButton.hidden = !pending;
@@ -869,17 +888,19 @@
       if (!kind.accept.test(file.name)) {
         pending = null;
         drawPending();
-        return tell(kind.wrongFile(), 'bad');
+        return tell(kind.wrongFile, 'bad');
       }
       if (file.size > kind.maxUpload) {
         pending = null;
         drawPending();
-        return tell(kind.tooBig(), 'bad');
+        return tell(kind.tooBig, 'bad');
       }
       pending = file;
       drawPending();
       prefill(file);
-      tell(t('gallery.uploadReady', 'Ready. Check what the card should say, then press Publish.'));
+      tell(function () {
+        return t('gallery.uploadReady', 'Ready. Check what the card should say, then press Publish.');
+      });
     }
 
     // "in 12 minutes", in the reader's language, from the seconds the server asked us to wait. Built
@@ -898,20 +919,26 @@
     function send() {
       if (busy) return;
       var file = pending;
-      if (!file) return tell(t('gallery.uploadNoFileYet', 'Choose a file first.'), 'bad');
+      if (!file) return tell(function () {
+        return t('gallery.uploadNoFileYet', 'Choose a file first.');
+      }, 'bad');
       if (!wantedName()) {
         var nameBox = panel.querySelector('[data-upload-name]');
         if (nameBox) nameBox.focus();
-        return tell(t('gallery.uploadNeedsName', 'It needs a name. That is the heading of the card.'), 'bad');
+        return tell(function () {
+          return t('gallery.uploadNeedsName', 'It needs a name. That is the heading of the card.');
+        }, 'bad');
       }
       // Checked again here: the file has been sitting in the page while a form was filled in.
-      if (!kind.accept.test(file.name)) return tell(kind.wrongFile(), 'bad');
-      if (file.size > kind.maxUpload) return tell(kind.tooBig(), 'bad');
+      if (!kind.accept.test(file.name)) return tell(kind.wrongFile, 'bad');
+      if (file.size > kind.maxUpload) return tell(kind.tooBig, 'bad');
 
       busy = true;
       panel.setAttribute('data-busy', 'true');
       drawPending();
-      tell(t('gallery.uploadSending', 'Sending, and drawing the picture...'));
+      tell(function () {
+        return t('gallery.uploadSending', 'Sending, and drawing the picture...');
+      });
 
       var abort = window.AbortController ? new AbortController() : null;
       var timer = window.setTimeout(function () {
@@ -957,10 +984,10 @@
           if (!result.response.ok) {
             /*
               The server writes these for the person sending, so they are shown as they are rather
-              than replaced by wording of our own that would be vaguer. The one thing added is when
-              to come back, which only the response header knows.
+              than replaced by wording of our own that would be vaguer. They are in English, so the
+              page's own words come first, and when to come back, which only the header knows, last.
             */
-            var message = data.error || t('gallery.uploadFailed', 'It could not be sent:') + ' ' + result.response.status;
+            var message = t('gallery.uploadFailed', 'It could not be sent:') + ' ' + (data.error || result.response.status);
             if (result.response.status === 429) {
               var again = when(result.response.headers.get('retry-after'));
               if (again) message += ' (' + again + ')';
@@ -968,12 +995,18 @@
             return tell(message, 'bad');
           }
 
-          if (data.status === 'published') return tell(kind.alreadyPublished());
-          if (data.status === 'rejected') return tell(t('gallery.uploadRejected', 'That file has already been looked at and was not listed.'));
+          if (data.status === 'published') return tell(kind.alreadyPublished);
+          if (data.status === 'rejected') return tell(function () {
+            return t('gallery.uploadRejected', 'That file has already been looked at and was not listed.');
+          });
           if (data.status === 'pending' && result.response.status === 200) {
-            return tell(t('gallery.uploadPending', 'That one is already waiting to be looked at.'));
+            return tell(function () {
+              return t('gallery.uploadPending', 'That one is already waiting to be looked at.');
+            });
           }
-          tell(t('gallery.uploadQueued', 'Sent. A maintainer looks at it before it appears here.'), 'good');
+          tell(function () {
+            return t('gallery.uploadQueued', 'Sent. A maintainer looks at it before it appears here.');
+          }, 'good');
           // Another file chosen while this one was on its way stays, with its words.
           if (pending !== file) return;
           // Sent: empty the form and let the file go, so a second submission does not inherit the
@@ -1008,6 +1041,8 @@
         unfill();
         drawPending();
         tell('');
+        // The button that was pressed is gone.
+        input.focus();
       });
     }
 
@@ -1038,7 +1073,10 @@
 
     drawPending();
     // The line naming the file is translated markup: a language switch put "No file chosen yet" back.
-    document.addEventListener('aw-i18n-applied', drawPending);
+    document.addEventListener('aw-i18n-applied', function () {
+      drawPending();
+      if (typeof said === 'function') note.textContent = said();
+    });
   }
   // --- where the listing comes from ---------------------------------------------------------
 

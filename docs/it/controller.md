@@ -9,7 +9,7 @@ Un gamepad può guidare la finestra principale e l'overlay di gioco. Entrambi si
 **Impostazioni > Controller**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="Impostazioni - Controller"></picture><br>
+<picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel-1280.webp 1280w, ../assets/shot/controller-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="528" alt="Impostazioni - Controller"></picture><br>
 <sub>Navigazione dell'overlay e dell'app, layout e associazioni dei pulsanti per ogni scorciatoia</sub>
 </div>
 

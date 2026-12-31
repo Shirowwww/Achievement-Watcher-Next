@@ -10,7 +10,7 @@ Tab Erweitert gibt es nur im Modus **Erweitert**: Stellen Sie oben in den Einste
 **Oberfläche** um, wenn Sie ihn nicht sehen. Beim Zurückschalten geht nichts verloren.
 
 <div align="center">
-<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="529" alt="Einstellungen - Erweitert, Einrichtung und Wartung"></picture><br>
+<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel-1280.webp 1280w, ../assets/shot/advanced-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="528" alt="Einstellungen - Erweitert, Einrichtung und Wartung"></picture><br>
 <sub>Einrichtung &amp; Wartung; die übrigen Abschnitte klappen darunter ein</sub>
 </div>
 
@@ -32,7 +32,7 @@ Andere Einstellungen sind aus diesem Tab umgezogen: **Hardwarebeschleunigung dea
 ## Diagnose {#diagnostics}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Einstellungen - Erweitert, Diagnose" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="Einstellungen - Erweitert, Diagnose" loading="lazy" decoding="async"></picture><br>
 <sub>Versionen und ein Klick zu den Protokoll- und Datenordnern</sub>
 </div>
 
@@ -44,7 +44,7 @@ Fehlerbericht an; siehe [Fehlerbehebung](troubleshooting.md#open-logs-and-local-
 ## Profilsicherung {#profile-backup}
 
 <div align="center">
-<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="529" alt="Einstellungen - Erweitert, Profilsicherung" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel-1280.webp 1280w, ../assets/shot/profile-backup-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="528" alt="Einstellungen - Erweitert, Profilsicherung" loading="lazy" decoding="async"></picture><br>
 <sub>Profil exportieren und Profil wiederherstellen, unter Einstellungen → Erweitert</sub>
 </div>
 
@@ -67,7 +67,7 @@ Kopien auf dem PC unberührt.
 können, und als neu gemeldet, wenn Sie ihn holen.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Eine Spielseite mit dem Zahnrad, das ihr Menü öffnet" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements-1280.webp 1280w, ../assets/shot/achievements-1920.webp 1920w, ../assets/shot/achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="493" alt="Eine Spielseite mit dem Zahnrad, das ihr Menü öffnet" loading="lazy" decoding="async"></picture><br>
 <sub>Das Zahnrad neben dem Abschlusszähler öffnet das Menü des Spiels</sub>
 </div>
 

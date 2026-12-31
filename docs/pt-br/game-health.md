@@ -14,7 +14,7 @@ direito. Ele tem três abas: **Estado**, **Executável** (o programa vigiado enq
 [Comportamento por jogo](notifications.md#per-game-behavior)).
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health.webp 903w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="557" alt="O painel Estado do jogo com um estado Requer atenção, suas verificações e os reparos que servem"></picture><br>
+<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health-1280.webp 1280w, ../assets/shot/game-health.webp 1444w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="559" alt="O painel Estado do jogo com um estado Requer atenção, suas verificações e os reparos que servem"></picture><br>
 <sub>Um estado, o motivo, as verificações por trás e os reparos que servem</sub>
 </div>
 

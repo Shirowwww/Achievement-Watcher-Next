@@ -9,7 +9,7 @@ Une manette peut piloter la fenêtre principale et l'overlay en jeu. Les deux se
 **Paramètres > Manette**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="Paramètres - Manette"></picture><br>
+<picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel-1280.webp 1280w, ../assets/shot/controller-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="528" alt="Paramètres - Manette"></picture><br>
 <sub>Navigation dans l'overlay et dans l'application, disposition, et boutons de chaque raccourci</sub>
 </div>
 

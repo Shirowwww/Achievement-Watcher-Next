@@ -6,8 +6,9 @@
   GitHub Pages publishes docs/ and nothing above it, so anything the site shows has to exist under
   that folder. Rather than maintaining a second copy by hand, this script derives it:
 
-    docs/screenshot/*.png            -> docs/assets/shot/<name>.webp (and a narrow one for phones)
-    docs/*.md                        -> each <img src="screenshot/..."> is kept as a <picture> that
+    docs/screenshot/*.png            -> docs/assets/shot/<name>.webp and its narrower copies, plus an
+                                        AVIF of each for the home page's five screens
+    docs/*.md, docs/<lang>/*.md      -> each <img src="screenshot/..."> is kept as a <picture> that
                                         serves those webp files, with its width and height
     docs/screenshot/home.png         -> docs/assets/img/social.png (the link preview card)
     app/build/brandMark.png          -> docs/assets/img/brand-mark.png (tinted through a CSS mask)
@@ -31,11 +32,15 @@ const PRESETS_IN = path.join(root, 'app', 'presets', 'Default Presets');
 const PRESETS_OUT = path.join(root, 'docs', 'assets', 'preset');
 const MANIFEST = path.join(root, 'docs', 'assets', 'generated.json');
 
-// The wide app captures are 1627px; anything above this is downscaled for the page, and the phone
-// variant is what a 400px column actually needs at 2x.
-const SHOT_WIDTH = 1280;
-const SHOT_WIDTH_SMALL = 800;
+// The captures are taken at twice their size on screen. <name>.webp keeps every pixel of them, and
+// each narrower copy serves the screens that show fewer: a phone, then a page at 1x, then at 2x.
+const SHOT_WIDTHS = [800, 1280, 1920];
 const WEBP_QUALITY = 82;
+
+// The screens of the home page are also written as AVIF, about half the size at the same look: it is
+// the one page where they are most of the weight.
+const HOME_SHOTS = new Set(['home', 'game-page', 'achievements', 'stats-overview', 'game-health']);
+const AVIF_QUALITY = 56;
 
 // A preset folder is HTML, CSS and its own assets. Nothing else is copied out of it.
 const PRESET_ASSET_RE = /\.(?:html|css|png|jpe?g|gif|webp|bmp|svg|ttf|otf|woff2?)$/i;
@@ -76,6 +81,11 @@ function slugify(name) {
   return String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+// The narrower copies a capture gets: none that would weigh nearly as much as the capture itself.
+function copyWidths(width) {
+  return SHOT_WIDTHS.filter((w) => w * 1.1 < width);
+}
+
 // Sources
 
 // Every source file the outputs are derived from, with the output paths it produces. The manifest
@@ -87,9 +97,8 @@ function plan() {
     if (!file.endsWith('.png')) continue;
     const stem = path.basename(file, '.png');
     const { width, height } = pngSize(path.join(SHOTS_IN, file));
-    // A capture no wider than the phone size needs no second copy.
-    const outputs = [`docs/assets/shot/${stem}.webp`];
-    if (width > SHOT_WIDTH_SMALL) outputs.push(`docs/assets/shot/${stem}-800.webp`);
+    const outputs = [...copyWidths(width).map((w) => `docs/assets/shot/${stem}-${w}.webp`), `docs/assets/shot/${stem}.webp`];
+    if (HOME_SHOTS.has(stem)) outputs.push(...outputs.map((out) => out.replace(/\.webp$/, '.avif')));
     entries.push({ kind: 'shot', source: `docs/screenshot/${file}`, outputs, stem, width, height });
   }
 
@@ -137,13 +146,13 @@ async function buildShot(entry) {
   const sharp = require(path.join(root, 'app', 'node_modules', 'sharp'));
   const source = path.join(root, entry.source);
   fs.mkdirSync(SHOTS_OUT, { recursive: true });
-  const sizes = [[SHOT_WIDTH, entry.outputs[0]]];
-  if (entry.outputs[1]) sizes.push([SHOT_WIDTH_SMALL, entry.outputs[1]]);
-  for (const [width, out] of sizes) {
-    await sharp(source)
-      .resize({ width, withoutEnlargement: true })
-      .webp({ quality: WEBP_QUALITY, effort: 6 })
-      .toFile(path.join(root, out));
+  for (const out of entry.outputs) {
+    const width = Number((/-(\d+)\.\w+$/.exec(out) || [])[1]) || entry.width;
+    const image = sharp(source).resize({ width });
+    const coded = out.endsWith('.avif')
+      ? image.avif({ quality: AVIF_QUALITY, effort: 6 })
+      : image.webp({ quality: WEBP_QUALITY, effort: 6 });
+    await coded.toFile(path.join(root, out));
   }
 }
 
@@ -280,22 +289,19 @@ const DOCS = path.join(root, 'docs');
 // How the guides carry a screenshot. The Markdown is also what GitHub shows when browsing the
 // repository, so it stays plain HTML with the PNG as the fallback; the <picture> only adds the webp
 // files and the dimensions a browser needs to reserve the space before the image arrives.
-const IMG_RE = /(?:<picture>\s*<source[^>]*>\s*)?<img src="screenshot\/([a-z0-9-]+)\.png"([^>]*)>(?:\s*<\/picture>)?/g;
+const IMG_RE = /(?:<picture>\s*<source[^>]*>\s*)?<img src="(?:\.\.\/)?screenshot\/([a-z0-9-]+)\.png"([^>]*)>(?:\s*<\/picture>)?/g;
 
-function pictureFor(entry, attributes, index) {
+// `up` is the way from the guide to docs/: a translation is one folder deeper.
+function pictureFor(entry, attributes, index, up) {
   const alt = /\balt="([^"]*)"/.exec(attributes);
   const wanted = /\bwidth="(\d+)"/.exec(attributes);
   const shown = Math.min(wanted ? Number(wanted[1]) : entry.width, entry.width);
   const height = Math.round((shown * entry.height) / entry.width);
-  const fullWidth = Math.min(entry.width, SHOT_WIDTH);
-  const srcset =
-    entry.outputs.length > 1
-      ? `assets/shot/${entry.stem}-800.webp ${SHOT_WIDTH_SMALL}w, assets/shot/${entry.stem}.webp ${fullWidth}w`
-      : `assets/shot/${entry.stem}.webp ${fullWidth}w`;
+  const srcset = [...copyWidths(entry.width).map((w) => `${up}assets/shot/${entry.stem}-${w}.webp ${w}w`), `${up}assets/shot/${entry.stem}.webp ${entry.width}w`].join(', ');
   const lazy = index > 0 ? ' loading="lazy" decoding="async"' : '';
   return (
     `<picture><source srcset="${srcset}" sizes="(max-width: 700px) 100vw, ${shown}px">` +
-    `<img src="screenshot/${entry.stem}.png" width="${shown}" height="${height}" alt="${alt ? alt[1] : ''}"${lazy}></picture>`
+    `<img src="${up}screenshot/${entry.stem}.png" width="${shown}" height="${height}" alt="${alt ? alt[1] : ''}"${lazy}></picture>`
   );
 }
 
@@ -303,6 +309,7 @@ function pictureFor(entry, attributes, index) {
 function guideText(file, entries) {
   const text = fs.readFileSync(file, 'utf8');
   const problems = [];
+  const up = path.dirname(file) === DOCS ? '' : '../';
   let index = 0;
   const next = text.replace(IMG_RE, (whole, stem, attributes) => {
     const entry = entries.find((candidate) => candidate.kind === 'shot' && candidate.stem === stem);
@@ -310,16 +317,22 @@ function guideText(file, entries) {
       problems.push(`${path.relative(root, file)} shows screenshot/${stem}.png, which does not exist`);
       return whole;
     }
-    return pictureFor(entry, attributes.replace(/\bheight="\d+"\s*/, '').replace(/\s*loading="[^"]*"|\s*decoding="[^"]*"/g, ''), index++);
+    return pictureFor(entry, attributes.replace(/\bheight="\d+"\s*/, '').replace(/\s*loading="[^"]*"|\s*decoding="[^"]*"/g, ''), index++, up);
   });
   return { text, next, problems };
 }
 
+// The guides in English and in every folder that holds a translation of them.
 function guideFiles() {
-  return fs
-    .readdirSync(DOCS)
-    .filter((name) => name.endsWith('.md'))
-    .map((name) => path.join(DOCS, name));
+  const inside = fs.readdirSync(DOCS, { withFileTypes: true }).filter((entry) => entry.isDirectory());
+  const translated = inside.map((entry) => path.join(DOCS, entry.name)).filter((folder) => fs.existsSync(path.join(folder, 'README.md')));
+  const folders = [DOCS, ...translated];
+  return folders.flatMap((folder) =>
+    fs
+      .readdirSync(folder)
+      .filter((name) => name.endsWith('.md'))
+      .map((name) => path.join(folder, name))
+  );
 }
 
 function syncGuides(entries, { write }) {

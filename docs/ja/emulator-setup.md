@@ -36,7 +36,7 @@ Goldberg と GBE Fork は Steam エミュレーターです。Steam の代わり
 ゲームを右クリックし、**エミュレーターとツール** を選びます。
 
 <div align="center">
-<picture><source srcset="../assets/shot/emulator-tools-800.webp 800w, ../assets/shot/emulator-tools.webp 1049w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/emulator-tools.png" width="560" height="336" alt="エミュレーターとツールのコンテキストメニュー" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/emulator-tools-800.webp 800w, ../assets/shot/emulator-tools.webp 1049w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/emulator-tools.png" width="560" height="336" alt="エミュレーターとツールのコンテキストメニュー"></picture><br>
 <sub>ゲームを右クリック → エミュレーターとツール</sub>
 </div>
 
@@ -53,7 +53,7 @@ Steam のファイルが `Engine\Binaries\ThirdParty\Steamworks` にある Unrea
 **設定 > Steam / GBE Fork** (詳細モード) にオプションがあります。既定ではすべてオフです。
 
 <div align="center">
-<picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="設定 - Steam / GBE Fork"></picture><br>
+<picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel-1280.webp 1280w, ../assets/shot/steam-gbe-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="528" alt="設定 - Steam / GBE Fork" loading="lazy" decoding="async"></picture><br>
 <sub>自動修復、DLC と ID のスイッチ、SteamStub の解除</sub>
 </div>
 

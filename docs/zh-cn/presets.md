@@ -50,7 +50,7 @@ description: "解锁弹窗的外观：十个内置预设、通知预设标签页
 3. 按 **创建预设**。在此之前不会保存任何内容。
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="通知预设"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel-1280.webp 1280w, ../assets/shot/notification-preset-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="通知预设"></picture><br>
 <sub>从完整的设计开始，在真实弹窗的实时预览下调整它，滚动控件时预览一直留在屏幕上</sub>
 </div>
 
@@ -105,7 +105,7 @@ description: "解锁弹窗的外观：十个内置预设、通知预设标签页
 预览下方的 **编辑器** 以全屏打开设计：卡片在中间，图层在左侧，所选对象的设置在右侧。
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="492" alt="布局编辑器：顶部是添加元素的工具，左侧是图层，中间是卡片，下方是状态和背景的选择，右侧是设置" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor-1280.webp 1280w, ../assets/shot/preset-editor-1920.webp 1920w, ../assets/shot/preset-editor.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="493" alt="布局编辑器：顶部是添加元素的工具，左侧是图层，中间是卡片，下方是状态和背景的选择，右侧是设置" loading="lazy" decoding="async"></picture><br>
 <sub>布局编辑器：图层在左，卡片在中，设置在右</sub>
 </div>
 
@@ -126,7 +126,7 @@ description: "解锁弹窗的外观：十个内置预设、通知预设标签页
 设计器顶部的 **自定义预设** (高级模式) 可以修改内置预设的几个部分：**背景**、**文字颜色**、**强调色**、**边框**、**光晕**、**字体** 和 **标志**。勾选你想修改的部分。只保存你的修改，叠加在内置预设之上，所以更新改进该预设时，你的版本也会一起改进。
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="用字体文件和标志自定义 AW Next 预设，并实时预览" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel-1280.webp 1280w, ../assets/shot/preset-customize-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="用字体文件和标志自定义 AW Next 预设，并实时预览" loading="lazy" decoding="async"></picture><br>
 <sub>带有自己字体文件和右上角标志的 AW Next：只有勾选的部分会改变</sub>
 </div>
 

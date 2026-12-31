@@ -14,7 +14,7 @@ description: "Все источники игр, которые читает Achi
 Не нужны ни ключ Steam Web API, ни аккаунт. После включения источника обновите библиотеку.
 
 <div align="center">
-<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="529" alt="Настройки - Источники игр"></picture><br>
+<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel-1280.webp 1280w, ../assets/shot/sources-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="528" alt="Настройки - Источники игр"></picture><br>
 <sub>У каждого источника свой переключатель; щит отмечает официальные платформы</sub>
 </div>
 
@@ -68,7 +68,7 @@ description: "Все источники игр, которые читает Achi
 AW Next читает файлы, которые пишут эмуляторы Steam: **Goldberg** и **GBE Fork** (их AW Next умеет ещё и устанавливать и исправлять), **GreenLuma**, **LumaPlay**, **SmartSteamEmu**, **CreamAPI**, эмуляторы **Nemirtingas** и релизы сцены, например **CODEX**, **RUNE** и **CPY**. Если игра сохраняется в необычном месте, добавьте её папку в **Настройки > Папки**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="529" alt="Настройки - Папки" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel-1280.webp 1280w, ../assets/shot/folders-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="528" alt="Настройки - Папки" loading="lazy" decoding="async"></picture><br>
 <sub>Папки, которые AW Next проверяет сам, и те, что добавляете вы: сохранения одной игры или целая библиотека</sub>
 </div>
 
@@ -91,7 +91,7 @@ AW Next читает файлы, которые пишут эмуляторы St
 Эти переключатели находятся в **Настройки > Консоли и порты**, в разделе **Эмуляторы**. Каждая строка показывает, сколько игр она нашла.
 
 <div align="center">
-<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="529" alt="Настройки, Консоли и порты: переключатели RPCS3, shadPS4, KytyPS5 и Xenia, у каждого число найденных игр" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel-1280.webp 1280w, ../assets/shot/consoles-ports-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="528" alt="Настройки, Консоли и порты: переключатели RPCS3, shadPS4, KytyPS5 и Xenia, у каждого число найденных игр" loading="lazy" decoding="async"></picture><br>
 <sub>Включите эмуляторы, которыми пользуетесь; каждая строка считает найденные игры</sub>
 </div>
 
@@ -111,7 +111,7 @@ AW Next читает файлы, которые пишут эмуляторы St
 Игры на эмуляторе, который отправляет данные в RetroAchievements, приходят из вашего аккаунта. Включите переключатель **RetroAchievements** в **Настройки > Консоли и порты**, затем введите имя пользователя и **Ключ Web API** со страницы retroachievements.org/settings в **Настройки > Аккаунты**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="529" alt="Настройки, Источники: переключатель RetroAchievements над карточками аккаунтов" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel-1280.webp 1280w, ../assets/shot/retroachievements-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="528" alt="Настройки, Источники: переключатель RetroAchievements над карточками аккаунтов" loading="lazy" decoding="async"></picture><br>
 <sub>Карточка аккаунта RetroAchievements</sub>
 </div>
 

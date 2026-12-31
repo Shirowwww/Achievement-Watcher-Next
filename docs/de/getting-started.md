@@ -36,7 +36,7 @@ Deine Daten liegen hier:
 Die Einrichtung beim ersten Start stellt in sechs Schritten ein paar Fragen.
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="Einrichtung beim ersten Start: Sprache und Oberfläche Einfach oder Erweitert wählen"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog-1280.webp 1280w, ../assets/shot/onboarding-dialog-1920.webp 1920w, ../assets/shot/onboarding-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="Einrichtung beim ersten Start: Sprache und Oberfläche Einfach oder Erweitert wählen"></picture><br>
 <sub>Der erste Schritt: die Sprache und die Oberfläche Einfach oder Erweitert</sub>
 </div>
 
@@ -48,7 +48,7 @@ Die Einrichtung beim ersten Start stellt in sechs Schritten ein paar Fragen.
 6. **Fertig**: eine Übersicht mit einer Schaltfläche **Ändern** für jede Wahl.
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="Der letzte Schritt der Einrichtung, mit der Übersicht und den Karten Gut zu wissen" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog-1280.webp 1280w, ../assets/shot/onboarding-ready-dialog-1920.webp 1920w, ../assets/shot/onboarding-ready-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="Der letzte Schritt der Einrichtung, mit der Übersicht und den Karten Gut zu wissen" loading="lazy" decoding="async"></picture><br>
 <sub>Der letzte Schritt: jede Wahl mit ihrer Schaltfläche Ändern, dann ein paar nützliche Funktionen</sub>
 </div>
 
@@ -57,7 +57,7 @@ Die Einrichtung beim ersten Start stellt in sechs Schritten ein paar Fragen.
 Die Anmeldungen liegen unter **Einstellungen > Konten**. Jede ist optional und ergänzt, was dieser PC allein nicht sehen kann.
 
 <div align="center">
-<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="529" alt="Einstellungen, Konten: Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games und EA, jedes in einer eigenen Zeile" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel-1280.webp 1280w, ../assets/shot/accounts-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="528" alt="Einstellungen, Konten: Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games und EA, jedes in einer eigenen Zeile" loading="lazy" decoding="async"></picture><br>
 <sub>Alle Anmeldungen auf einer Seite, jede optional</sub>
 </div>
 
@@ -66,7 +66,7 @@ Die Anmeldungen liegen unter **Einstellungen > Konten**. Jede ist optional und e
 Der Schalter **Oberfläche** oben in den **Einstellungen** wechselt jederzeit zwischen beiden.
 
 <div align="center">
-<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="529" alt="Einstellungen von AW Next" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel-1280.webp 1280w, ../assets/shot/settings-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="528" alt="Einstellungen von AW Next" loading="lazy" decoding="async"></picture><br>
 <sub>Der Schalter Oberfläche sitzt neben dem Titel des Panels; das Suchfeld durchsucht alle Reiter</sub>
 </div>
 
@@ -82,7 +82,7 @@ Einfach blendet nur Bedienelemente aus. Erfassung, Scans und Benachrichtigungen 
 - **Neuigkeiten** daneben zeigt die Notizen jeder Version.
 
 <div align="center">
-<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="492" alt="Einstellungen, Neuigkeiten: links eine Liste der Versionen, rechts die Notizen der gewählten Version, mit Suchfeld und einem Schalter Stabil oder Mit Nightlies" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new-1280.webp 1280w, ../assets/shot/whats-new-1920.webp 1920w, ../assets/shot/whats-new.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="493" alt="Einstellungen, Neuigkeiten: links eine Liste der Versionen, rechts die Notizen der gewählten Version, mit Suchfeld und einem Schalter Stabil oder Mit Nightlies" loading="lazy" decoding="async"></picture><br>
 <sub>Neuigkeiten: wähle eine Version oder durchsuche die Notizen</sub>
 </div>
 
@@ -95,7 +95,7 @@ Einfach blendet nur Bedienelemente aus. Erfassung, Scans und Benachrichtigungen 
 Der Wähler zwischen der Suche und der Schaltfläche `+` bietet sechs Ansichten: große Karten, Hochformat-Cover, je eine kompakte Variante, eine Liste und eine Detailtabelle mit Spielzeit und letzter Sitzung.
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="492" alt="Die Detailansicht der Bibliothek mit letztem Erfolg, letzter Sitzung und Spielzeit" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views-1280.webp 1280w, ../assets/shot/library-views-1920.webp 1920w, ../assets/shot/library-views.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="493" alt="Die Detailansicht der Bibliothek mit letztem Erfolg, letzter Sitzung und Spielzeit" loading="lazy" decoding="async"></picture><br>
 <sub>Die Detailansicht: letzter Erfolg, letzte Sitzung und Spielzeit für jedes Spiel</sub>
 </div>
 
@@ -113,7 +113,7 @@ Die Sammlungs-Schaltfläche neben dem Filter für installierte Spiele öffnet ei
 Haben einige Spiele einen orangen oder roten Statuspunkt, bietet das Menü außerdem **Zu prüfen** an. Dort stehen nur diese Spiele, sodass du bei jedem den [Spielzustand](game-health.md) öffnen und es reparieren kannst. Der Eintrag verschwindet, sobald alle Spiele repariert sind.
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="Das Filtermenü der Bibliothek: Alle Spiele, eine Sammlung Favoriten, Neue Sammlung, dann die Fortschrittsfilter (Nicht begonnen, In Bearbeitung, Fast fertig, 100 %, 100 % Basisspiel) und die Plattformfilter" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-filter-menu-800.webp 800w, ../assets/shot/library-filter-menu.webp 1080w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="519" alt="Das Filtermenü der Bibliothek: Alle Spiele, eine Sammlung Favoriten, Neue Sammlung, dann die Fortschrittsfilter (Nicht begonnen, In Bearbeitung, Fast fertig, 100 %, 100 % Basisspiel) und die Plattformfilter" loading="lazy" decoding="async"></picture><br>
 <sub>Das Filtermenü: Sammlungen, Fortschritt und Plattform</sub>
 </div>
 
@@ -122,14 +122,14 @@ Haben einige Spiele einen orangen oder roten Statuspunkt, bietet das Menü auße
 Klicke auf ein Spiel, um seine Seite zu öffnen. Die Übersicht zeigt seine Details, deine Spielzeit und Schaltflächen für **Spielen**, seine Erfolge, **Game Health** und seine Einstellungen.
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="492" alt="Die Seite eines Spiels: die Schaltflächen Spielen, Erfolge 31 / 49, Trailer, Cover und Game Health, die Beschreibung des Spiels, Trailer und Screenshots und die Karte mit der Spielzeit" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page-1280.webp 1280w, ../assets/shot/game-page-1920.webp 1920w, ../assets/shot/game-page.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="493" alt="Die Seite eines Spiels: die Schaltflächen Spielen, Erfolge 31 / 49, Trailer, Cover und Game Health, die Beschreibung des Spiels, Trailer und Screenshots und die Karte mit der Spielzeit" loading="lazy" decoding="async"></picture><br>
 <sub>Die Übersicht eines Spiels: Details, Medien und deine Spielzeit</sub>
 </div>
 
 Die Erfolgsliste lässt sich durchsuchen und filtern: **Alle**, **Freigeschaltet**, **Gesperrt** oder **In Arbeit**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="492" alt="Die Erfolgsliste eines Spiels, gefiltert auf Gesperrt, jeder Erfolg mit Symbol, Beschreibung und dem Anteil der Spieler, die ihn haben" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements-1280.webp 1280w, ../assets/shot/game-page-achievements-1920.webp 1920w, ../assets/shot/game-page-achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="493" alt="Die Erfolgsliste eines Spiels, gefiltert auf Gesperrt, jeder Erfolg mit Symbol, Beschreibung und dem Anteil der Spieler, die ihn haben" loading="lazy" decoding="async"></picture><br>
 <sub>Die Erfolgsliste, hier nur mit dem, was noch gesperrt ist</sub>
 </div>
 
@@ -152,14 +152,14 @@ Sammlungen sind deine eigenen Spielgruppen.
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="278" alt="Die Bibliothek gefiltert auf eine Sammlung Favoriten, die Profilzahlen zählen nur ihre Spiele" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel-1280.webp 1280w, ../assets/shot/collections-panel-1920.webp 1920w, ../assets/shot/collections-panel.webp 2568w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="279" alt="Die Bibliothek gefiltert auf eine Sammlung Favoriten, die Profilzahlen zählen nur ihre Spiele" loading="lazy" decoding="async"></picture><br>
 <sub>Eine Sammlung ansehen: Die Schaltfläche übernimmt Symbol und Farbe, die Summen zählen nur ihre Spiele</sub>
 </div>
 
 **Sammlung bearbeiten…** im Menü der Schaltfläche ändert Name, Farbe, Symbol oder Bild, oder löscht die Sammlung. Ihre Spiele bleiben in der Bibliothek.
 
 <div align="center">
-<picture><source srcset="../assets/shot/collection-editor.webp 538w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="401" alt="Der Sammlungseditor mit Name, Farbe, Symbol und Bild" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collection-editor.webp 860w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="403" alt="Der Sammlungseditor mit Name, Farbe, Symbol und Bild" loading="lazy" decoding="async"></picture><br>
 <sub>Der Sammlungseditor</sub>
 </div>
 
@@ -168,7 +168,7 @@ Sammlungen sind deine eigenen Spielgruppen.
 Die runde Schaltfläche neben der Abschlussquote im Profilkopf öffnet die **Bibliotheksstatistik**. Der Pfeil daneben klappt den Profilkopf auf eine Zeile zusammen.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="513" alt="Die Bibliotheksstatistik: Gesamtabschluss, freigeschaltete und gesperrte Erfolge, Durchschnitt pro Spiel und Spielzeit" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview-1280.webp 1280w, ../assets/shot/stats-overview.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="512" alt="Die Bibliotheksstatistik: Gesamtabschluss, freigeschaltete und gesperrte Erfolge, Durchschnitt pro Spiel und Spielzeit" loading="lazy" decoding="async"></picture><br>
 <sub>Die Übersicht: Abschluss, Zähler, Durchschnitt pro Spiel und Spielzeit</sub>
 </div>
 
@@ -179,14 +179,14 @@ Die runde Schaltfläche neben der Abschlussquote im Profilkopf öffnet die **Bib
 - Die Liste **Plattform** oben, sichtbar wenn die Bibliothek mehr als eine hat, beschränkt alle Zahlen auf eine Plattform.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="Die Trophäenzahlen nach Stufe, die Platin-Spiele und die seltensten Erfolge" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies-1280.webp 1280w, ../assets/shot/stats-trophies.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="512" alt="Die Trophäenzahlen nach Stufe, die Platin-Spiele und die seltensten Erfolge" loading="lazy" decoding="async"></picture><br>
 <sub>Trophäen, Platin-Spiele und deine seltensten Freischaltungen</sub>
 </div>
 
 Ganz unten gibt **Nach Plattform** eine Zeile pro Plattform.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="513" alt="Die Tabelle Nach Plattform: Spiele, abgeschlossene Spiele, freigeschaltete Erfolge und Gesamtabschluss für jede Plattform" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms-1280.webp 1280w, ../assets/shot/stats-platforms.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="512" alt="Die Tabelle Nach Plattform: Spiele, abgeschlossene Spiele, freigeschaltete Erfolge und Gesamtabschluss für jede Plattform" loading="lazy" decoding="async"></picture><br>
 <sub>Spiele, abgeschlossene Spiele und Abschluss für jede Plattform</sub>
 </div>
 

@@ -9,7 +9,7 @@ description: "Внутриигровой список достижений, ко
 получения и прогресс. Перетаскивайте его за заголовок; он остаётся поверх игры.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay.webp 569w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="633" alt="Список достижений во внутриигровом оверлее"></picture><br>
+<picture><source srcset="../assets/shot/overlay-800.webp 800w, ../assets/shot/overlay.webp 900w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="640" alt="Список достижений во внутриигровом оверлее"></picture><br>
 <sub>Столбцы состояния, редкости и даты, с поиском и фильтрами</sub>
 </div>
 
@@ -46,7 +46,7 @@ description: "Внутриигровой список достижений, ко
 пропускает закрытые описания.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden.webp 1162w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="482" alt="Список оверлея дважды: скрытые описания закрыты, затем одно открыто" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden-1280.webp 1280w, ../assets/shot/overlay-hidden.webp 1848w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="485" alt="Список оверлея дважды: скрытые описания закрыты, затем одно открыто" loading="lazy" decoding="async"></picture><br>
 <sub>До и после нажатия на «We've all been there before...»: открывается только это описание</sub>
 </div>
 

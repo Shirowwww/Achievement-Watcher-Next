@@ -14,7 +14,7 @@ Una **fuente** es un sitio donde AW Next lee logros: un lanzador, el archivo de 
 No hace falta clave de Steam Web API ni cuenta. Después de activar una fuente, actualiza la biblioteca.
 
 <div align="center">
-<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="529" alt="Ajustes - Fuentes de juegos"></picture><br>
+<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel-1280.webp 1280w, ../assets/shot/sources-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="528" alt="Ajustes - Fuentes de juegos"></picture><br>
 <sub>Cada fuente tiene su interruptor; el escudo marca las plataformas oficiales</sub>
 </div>
 
@@ -68,7 +68,7 @@ Un recuadro lleva una pequeña insignia con lo que la cuenta le dijo a AW Next: 
 AW Next lee los archivos que escriben los emuladores de Steam: **Goldberg** y **GBE Fork** (que AW Next también sabe instalar y reparar), **GreenLuma**, **LumaPlay**, **SmartSteamEmu**, **CreamAPI**, los emuladores de **Nemirtingas** y versiones de la scene como **CODEX**, **RUNE** y **CPY**. Si un juego guarda en un sitio poco habitual, añade su carpeta en **Ajustes > Carpetas**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="529" alt="Ajustes - Carpetas" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel-1280.webp 1280w, ../assets/shot/folders-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="528" alt="Ajustes - Carpetas" loading="lazy" decoding="async"></picture><br>
 <sub>Las carpetas que AW Next revisa por su cuenta y las que añades tú: las partidas de un juego o toda una biblioteca</sub>
 </div>
 
@@ -91,7 +91,7 @@ Si uno de estos juegos no muestra logros, su panel **Game Health** nombra la pie
 Estos interruptores están en **Ajustes > Consolas y ports**, en **Emuladores**. Cada línea indica cuántos juegos ha encontrado.
 
 <div align="center">
-<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="529" alt="Ajustes, Consolas y ports: los interruptores de RPCS3, shadPS4, KytyPS5 y Xenia, cada uno con el número de juegos que ha encontrado" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel-1280.webp 1280w, ../assets/shot/consoles-ports-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="528" alt="Ajustes, Consolas y ports: los interruptores de RPCS3, shadPS4, KytyPS5 y Xenia, cada uno con el número de juegos que ha encontrado" loading="lazy" decoding="async"></picture><br>
 <sub>Activa los emuladores que uses; cada línea cuenta los juegos que ha encontrado</sub>
 </div>
 
@@ -111,7 +111,7 @@ Mientras RPCS3 está abierto, el atajo del [overlay](overlay.md) abre el juego e
 Los juegos de un emulador conectado a RetroAchievements llegan desde tu cuenta. Activa el interruptor **RetroAchievements** en **Ajustes > Consolas y ports** y después escribe tu nombre de usuario y la **Clave Web API** de retroachievements.org/settings en **Ajustes > Cuentas**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="529" alt="Ajustes, Fuentes: el interruptor de RetroAchievements sobre las tarjetas de cuenta" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel-1280.webp 1280w, ../assets/shot/retroachievements-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="528" alt="Ajustes, Fuentes: el interruptor de RetroAchievements sobre las tarjetas de cuenta" loading="lazy" decoding="async"></picture><br>
 <sub>La tarjeta de la cuenta de RetroAchievements</sub>
 </div>
 

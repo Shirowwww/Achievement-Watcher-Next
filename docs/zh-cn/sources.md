@@ -14,7 +14,7 @@ description: "Achievement Watcher Next 读取的所有游戏来源：Steam、GOG
 不需要 Steam Web API 密钥，也不需要账号。开启某个来源后，请刷新游戏库。
 
 <div align="center">
-<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="529" alt="设置 - 游戏来源"></picture><br>
+<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel-1280.webp 1280w, ../assets/shot/sources-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="528" alt="设置 - 游戏来源"></picture><br>
 <sub>每个来源都有自己的开关；盾牌标记表示官方平台</sub>
 </div>
 
@@ -68,7 +68,7 @@ description: "Achievement Watcher Next 读取的所有游戏来源：Steam、GOG
 AW Next 读取 Steam 模拟器写入的文件：**Goldberg** 和 **GBE Fork** (AW Next 也能安装和修复它们)、**GreenLuma**、**LumaPlay**、**SmartSteamEmu**、**CreamAPI**、**Nemirtingas** 的模拟器，以及 **CODEX**、**RUNE**、**CPY** 等 scene 版本。如果某个游戏把存档放在不常见的位置，请在 **设置 > 文件夹** 中添加它的文件夹。
 
 <div align="center">
-<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="529" alt="设置 - 文件夹" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel-1280.webp 1280w, ../assets/shot/folders-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="528" alt="设置 - 文件夹" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next 自动检查的文件夹，以及你添加的文件夹：单个游戏的存档或整个游戏库</sub>
 </div>
 
@@ -91,7 +91,7 @@ AW Next 读取 Steam 模拟器写入的文件：**Goldberg** 和 **GBE Fork** (A
 这些开关位于 **设置 > 主机与移植版** 的 **模拟器** 下。每一行都会显示它找到了多少个游戏。
 
 <div align="center">
-<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="529" alt="设置，主机与移植版：RPCS3、shadPS4、KytyPS5 和 Xenia 的开关，每个都显示找到的游戏数量" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel-1280.webp 1280w, ../assets/shot/consoles-ports-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="528" alt="设置，主机与移植版：RPCS3、shadPS4、KytyPS5 和 Xenia 的开关，每个都显示找到的游戏数量" loading="lazy" decoding="async"></picture><br>
 <sub>开启你使用的模拟器；每一行会统计它找到的游戏</sub>
 </div>
 
@@ -111,7 +111,7 @@ RPCS3 运行时，[叠加层](overlay.md)快捷键会打开正在运行的游戏
 在向 RetroAchievements 上报的模拟器上玩的游戏来自你的账号。在 **设置 > 主机与移植版** 中开启 **RetroAchievements** 开关，然后在 **设置 > 账号** 中输入用户名和 retroachievements.org/settings 上的 **Web API 密钥**。
 
 <div align="center">
-<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="529" alt="设置，来源：账号卡片上方的 RetroAchievements 开关" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel-1280.webp 1280w, ../assets/shot/retroachievements-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="528" alt="设置，来源：账号卡片上方的 RetroAchievements 开关" loading="lazy" decoding="async"></picture><br>
 <sub>RetroAchievements 账号卡片</sub>
 </div>
 

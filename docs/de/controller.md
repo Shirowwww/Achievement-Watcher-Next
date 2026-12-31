@@ -9,7 +9,7 @@ Ein Gamepad kann das Hauptfenster und das Overlay im Spiel steuern. Beides wird 
 **Einstellungen > Controller** eingerichtet.
 
 <div align="center">
-<picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="Einstellungen - Controller"></picture><br>
+<picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel-1280.webp 1280w, ../assets/shot/controller-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="528" alt="Einstellungen - Controller"></picture><br>
 <sub>Navigation im Overlay und in der App, Layout und Tastenbelegung pro Tastenkürzel</sub>
 </div>
 

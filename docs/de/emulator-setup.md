@@ -36,7 +36,7 @@ Eine Schema-Datei allein bedeutet nicht, dass etwas freigeschaltet ist, und ein 
 Klicke mit rechts auf ein Spiel, dann **Emulator & Tools**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/emulator-tools-800.webp 800w, ../assets/shot/emulator-tools.webp 1049w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/emulator-tools.png" width="560" height="336" alt="Kontextmenü Emulator & Tools" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/emulator-tools-800.webp 800w, ../assets/shot/emulator-tools.webp 1049w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/emulator-tools.png" width="560" height="336" alt="Kontextmenü Emulator & Tools"></picture><br>
 <sub>Rechtsklick auf ein Spiel → Emulator &amp; Tools</sub>
 </div>
 
@@ -53,7 +53,7 @@ Unreal-Engine-Spiele, deren Steam-Dateien unter `Engine\Binaries\ThirdParty\Stea
 **Einstellungen > Steam / GBE Fork** (Modus Erweitert) enthält die Optionen. Alle sind standardmäßig aus.
 
 <div align="center">
-<picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="Einstellungen - Steam / GBE Fork"></picture><br>
+<picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel-1280.webp 1280w, ../assets/shot/steam-gbe-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="528" alt="Einstellungen - Steam / GBE Fork" loading="lazy" decoding="async"></picture><br>
 <sub>Automatische Reparatur, die Schalter für DLC und Identität und das Entpacken von SteamStub</sub>
 </div>
 

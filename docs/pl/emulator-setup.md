@@ -36,7 +36,7 @@ Sam plik schematu nie oznacza, że coś jest odblokowane, a zapis bez osiągnię
 Kliknij grę prawym przyciskiem, potem **Emulator i narzędzia**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/emulator-tools-800.webp 800w, ../assets/shot/emulator-tools.webp 1049w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/emulator-tools.png" width="560" height="336" alt="Menu kontekstowe Emulator i narzędzia" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/emulator-tools-800.webp 800w, ../assets/shot/emulator-tools.webp 1049w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/emulator-tools.png" width="560" height="336" alt="Menu kontekstowe Emulator i narzędzia"></picture><br>
 <sub>Prawy przycisk na grze → Emulator i narzędzia</sub>
 </div>
 
@@ -53,7 +53,7 @@ Gry na Unreal Engine, których pliki Steam są w `Engine\Binaries\ThirdParty\Ste
 **Ustawienia > Steam / GBE Fork** (tryb Zaawansowany) zbiera opcje. Wszystkie są domyślnie wyłączone.
 
 <div align="center">
-<picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="Ustawienia - Steam / GBE Fork"></picture><br>
+<picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel-1280.webp 1280w, ../assets/shot/steam-gbe-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="528" alt="Ustawienia - Steam / GBE Fork" loading="lazy" decoding="async"></picture><br>
 <sub>Automatyczna naprawa, przełączniki DLC i tożsamości oraz usuwanie SteamStub</sub>
 </div>
 

@@ -58,7 +58,7 @@ controls: no code or file to edit.
 3. Press **Create preset**. Nothing is saved before that.
 
 <div align="center">
-<picture><source srcset="assets/shot/notification-preset-panel-800.webp 800w, assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/notification-preset-panel.png" width="720" height="529" alt="Notification presets"></picture><br>
+<picture><source srcset="assets/shot/notification-preset-panel-800.webp 800w, assets/shot/notification-preset-panel-1280.webp 1280w, assets/shot/notification-preset-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/notification-preset-panel.png" width="720" height="529" alt="Notification presets"></picture><br>
 <sub>Start from a complete design, then shape it under a live preview of the real popup, which stays on screen while the controls scroll</sub>
 </div>
 
@@ -119,7 +119,7 @@ presets are kept in `%APPDATA%\Achievement Watcher Next\presets\Users Presets` a
 left, the settings of what you select on the right.
 
 <div align="center">
-<picture><source srcset="assets/shot/preset-editor-800.webp 800w, assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/preset-editor.png" width="800" height="492" alt="The layout editor: the tools to add elements along the top, the layers on the left, the card in the middle with the state and backdrop choices under it, and the settings on the right" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/preset-editor-800.webp 800w, assets/shot/preset-editor-1280.webp 1280w, assets/shot/preset-editor-1920.webp 1920w, assets/shot/preset-editor.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/preset-editor.png" width="800" height="493" alt="The layout editor: the tools to add elements along the top, the layers on the left, the card in the middle with the state and backdrop choices under it, and the settings on the right" loading="lazy" decoding="async"></picture><br>
 <sub>The layout editor: layers on the left, the card in the middle, settings on the right</sub>
 </div>
 
@@ -143,7 +143,7 @@ that comes with the app: **background**, **text colour**, **accent**, **border**
 when an update improves that preset, your version improves with it.
 
 <div align="center">
-<picture><source srcset="assets/shot/preset-customize-panel-800.webp 800w, assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/preset-customize-panel.png" width="720" height="529" alt="Customizing the AW Next preset with a font file and a logo, previewed live" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/preset-customize-panel-800.webp 800w, assets/shot/preset-customize-panel-1280.webp 1280w, assets/shot/preset-customize-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/preset-customize-panel.png" width="720" height="529" alt="Customizing the AW Next preset with a font file and a logo, previewed live" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next with a font file of its own and a logo in the top-right corner: only ticked sections change</sub>
 </div>
 

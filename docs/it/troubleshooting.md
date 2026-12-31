@@ -18,7 +18,7 @@ Su Linux, i problemi tipici (l'AppImage non parte, la richiesta del portachiavi,
 ## Aprire i log e i dati locali {#open-logs-and-local-data}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Impostazioni - Avanzate, diagnostica"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="Impostazioni - Avanzate, diagnostica"></picture><br>
 <sub>Versioni dell'app e accesso rapido a log, dati e aggiornamenti</sub>
 </div>
 

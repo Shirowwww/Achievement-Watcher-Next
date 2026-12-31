@@ -9,27 +9,14 @@
   --open: 220ms;
 }
 
-/* --- page head ------------------------------------------------------------------------------- */
-
-.sg-intro {
-  padding-block: clamp(40px, 5vw, 72px) 0;
-}
-
-.sg-intro h1 {
-  margin: 0 0 10px;
-}
-
-.sg-intro .lead {
-  margin: 0;
-  max-width: 64ch;
-}
+/* --- toolbar ------------------------------------------------------------------------------ */
 
 .sg-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 16px;
-  margin: 28px 0 22px;
+  margin: 0 0 22px;
 }
 
 .sg-toolbar .field {
@@ -83,8 +70,7 @@ main a.cover-card:hover {
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--panel-2);
-  box-shadow: var(--shadow-sm);
-  transition: transform 200ms var(--ease), box-shadow 200ms ease, border-color 200ms ease;
+  transition: transform 200ms var(--ease), border-color 200ms ease;
 }
 
 .cover-art img {
@@ -98,7 +84,6 @@ main a.cover-card:hover {
 .cover-card:focus-visible .cover-art {
   transform: translateY(-4px);
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-md);
 }
 
 .cover-card:focus-visible {
@@ -114,7 +99,6 @@ main a.cover-card:hover {
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
-  font-stretch: 106%;
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
@@ -241,6 +225,19 @@ main a.cover-card:hover {
   display: block;
 }
 
+/* On a phone the button goes under the text, which would be left a few words wide beside it. */
+@media (max-width: 640px) {
+  .sg-notice {
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .sg-notice > button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
 /* --- game page: hero ------------------------------------------------------------------------- */
 
 .game-hero {
@@ -310,13 +307,14 @@ main a.cover-card:hover {
 }
 
 .game-head .cover-art {
-  box-shadow: var(--shadow-md);
 }
 
-.game-head h1 {
+.game-name {
+  width: fit-content;
   margin: 0 0 6px;
   font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
   line-height: 1.05;
+  text-wrap: balance;
 }
 
 .game-sub {
@@ -340,7 +338,6 @@ main a.cover-card:hover {
   color: var(--ink);
   font-size: 1.15rem;
   font-weight: 700;
-  font-stretch: 108%;
   font-variant-numeric: tabular-nums;
   margin-right: 6px;
 }
@@ -471,7 +468,6 @@ main a.cover-card:hover {
   margin: 0 0 2px;
   font-size: 1.08rem;
   font-weight: 700;
-  font-stretch: 106%;
   line-height: 1.3;
 }
 
@@ -504,7 +500,7 @@ main a.cover-card:hover {
 
 .rarity-bar {
   display: block;
-  width: 96px;
+  width: 100%;
   height: 4px;
   border-radius: 2px;
   background: var(--surface-2);
@@ -519,7 +515,7 @@ main a.cover-card:hover {
 }
 
 .ach-rarity.is-rare .rarity-bar i {
-  background: var(--gold-fill);
+  background: #e3b341;
 }
 
 .ach-steps {
@@ -537,7 +533,7 @@ main a.cover-card:hover {
   align-items: center;
   gap: 7px;
   padding: 6px 11px;
-  border-radius: 999px;
+  border-radius: 5px;
   background: var(--surface-2);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -583,7 +579,6 @@ main a.cover-card:hover {
 
 .ach.is-open {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-  box-shadow: var(--shadow-sm);
 }
 
 .ach.is-open .chev {
@@ -659,7 +654,7 @@ main a.cover-card:hover {
   min-height: 38px;
   padding: 7px 14px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 5px;
   background: var(--panel-2);
   color: var(--ink);
   font: inherit;
@@ -728,7 +723,6 @@ main a.cover-card:hover {
   background: var(--panel-2);
   font-size: 0.85rem;
   font-weight: 700;
-  font-stretch: 112%;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
@@ -833,7 +827,6 @@ main a.cover-card:hover {
   border-radius: var(--radius-lg);
   background: var(--panel);
   color: var(--ink);
-  box-shadow: var(--shadow-md);
   overflow: hidden;
 }
 
@@ -843,7 +836,7 @@ main a.cover-card:hover {
 }
 
 .up-dialog::backdrop {
-  background: rgba(4, 7, 14, 0.72);
+  background: rgb(0 0 0 / 0.72);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1034,7 +1027,6 @@ main a.cover-card:hover {
   object-fit: cover;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-sm);
 }
 
 .preview-game h3 {
@@ -1054,7 +1046,7 @@ main a.cover-card:hover {
   gap: 6px;
   margin-top: 10px;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 5px;
   background: var(--accent-soft);
   color: var(--accent);
   font-size: 0.82rem;
@@ -1171,15 +1163,15 @@ main a.cover-card:hover {
   grid-template-columns: 22px minmax(0, 1fr);
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid color-mix(in srgb, #ff8f8f 45%, var(--border));
+  border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--border));
   border-radius: var(--radius);
-  background: color-mix(in srgb, #ff8f8f 8%, var(--panel));
+  background: color-mix(in srgb, var(--bad) 8%, var(--panel));
 }
 
 .up-error svg {
   width: 20px;
   height: 20px;
-  fill: #ff8f8f;
+  fill: var(--bad);
   margin-top: 2px;
 }
 
@@ -1194,11 +1186,6 @@ main a.cover-card:hover {
   font-size: 0.9rem;
 }
 
-.up-foot .btn[disabled] {
-  opacity: 0.5;
-  pointer-events: none;
-}
-
 /* --- what a file may lack ------------------------------------------------------------------- */
 
 /* A version 1 file brings no pictures: the game's name on a plain card, a quiet square for an icon. */
@@ -1208,7 +1195,6 @@ main a.cover-card:hover {
   padding: 14px;
   text-align: center;
   font-weight: 700;
-  font-stretch: 106%;
   color: var(--muted);
   background: linear-gradient(var(--panel-2), var(--panel-2));
 }
@@ -1266,16 +1252,16 @@ main a.cover-card:hover {
 }
 
 .up-body .small.bad {
-  color: #b3261e;
+  color: var(--bad);
 }
 
 :root[data-theme='dark'] .up-body .small.bad {
-  color: #ff8f8f;
+  color: var(--bad);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .up-body .small.bad {
-    color: #ff8f8f;
+    color: var(--bad);
   }
 }
 
@@ -1410,7 +1396,7 @@ main a.cover-card:hover {
     align-items: end;
   }
 
-  .game-head h1 {
+  .game-name {
     font-size: 1.7rem;
   }
 

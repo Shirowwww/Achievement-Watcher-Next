@@ -12,7 +12,7 @@ Guide per la configurazione, l'uso quotidiano e la manutenzione.
 
 [Home](../index.html) · [Scarica](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest) · [Galleria dei preset](../gallery/) · [Galleria dei temi](../gallery/themes/) · [Registro delle modifiche](../changelog.md) · [Sicurezza](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md) · [Segnala un problema](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) · [Discord](https://discord.gg/DjTMrDsXTh)
 
-<picture><source srcset="../assets/shot/home-800.webp 800w, ../assets/shot/home.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/home.png" width="800" height="492" alt="La libreria di AW Next"></picture>
+<picture><source srcset="../assets/shot/home-800.webp 800w, ../assets/shot/home-1280.webp 1280w, ../assets/shot/home-1920.webp 1920w, ../assets/shot/home.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/home.png" width="800" height="493" alt="La libreria di AW Next"></picture>
 
 </div>
 

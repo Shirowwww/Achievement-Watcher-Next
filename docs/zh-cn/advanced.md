@@ -8,7 +8,7 @@ description: "设置 高级 下的维护工具：清除缓存、诊断、配置�
 这些工具位于 **设置 > 高级** 或游戏的右键菜单中。高级标签页只在 **高级** 模式下出现：如果看不到，请切换设置顶部的 **界面** 控件。切换回去不会丢失任何东西。
 
 <div align="center">
-<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="529" alt="设置 - 高级，设置与维护"></picture><br>
+<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel-1280.webp 1280w, ../assets/shot/advanced-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="528" alt="设置 - 高级，设置与维护"></picture><br>
 <sub>设置与维护；其他部分折叠在下方</sub>
 </div>
 
@@ -28,7 +28,7 @@ description: "设置 高级 下的维护工具：清除缓存、诊断、配置�
 ## 诊断 {#diagnostics}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="设置 - 高级，诊断" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="设置 - 高级，诊断" loading="lazy" decoding="async"></picture><br>
 <sub>版本信息，以及一键打开日志和数据文件夹</sub>
 </div>
 
@@ -38,7 +38,7 @@ description: "设置 高级 下的维护工具：清除缓存、诊断、配置�
 ## 配置文件备份 {#profile-backup}
 
 <div align="center">
-<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="529" alt="设置 - 高级，配置文件备份" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel-1280.webp 1280w, ../assets/shot/profile-backup-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="528" alt="设置 - 高级，配置文件备份" loading="lazy" decoding="async"></picture><br>
 <sub>设置 → 高级 中的导出和恢复配置文件</sub>
 </div>
 
@@ -54,7 +54,7 @@ description: "设置 高级 下的维护工具：清除缓存、诊断、配置�
 用游戏页面上的齿轮或右键单击打开游戏菜单，然后选择 **重置成就…**。所有成就都会恢复为锁定，以便重新游玩，再次获得时会作为新成就通知。
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="带有打开菜单的齿轮的游戏页面" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements-1280.webp 1280w, ../assets/shot/achievements-1920.webp 1920w, ../assets/shot/achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="493" alt="带有打开菜单的齿轮的游戏页面" loading="lazy" decoding="async"></picture><br>
 <sub>完成度计数旁边的齿轮会打开游戏菜单</sub>
 </div>
 

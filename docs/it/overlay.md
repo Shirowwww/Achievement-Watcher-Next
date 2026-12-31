@@ -9,7 +9,7 @@ L'overlay mostra l'elenco degli obiettivi del gioco in corso, sopra il gioco: no
 stato, date di sblocco e avanzamento. Trascinalo dall'intestazione; resta in primo piano.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay.webp 569w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="633" alt="Elenco degli obiettivi dell'overlay in gioco"></picture><br>
+<picture><source srcset="../assets/shot/overlay-800.webp 800w, ../assets/shot/overlay.webp 900w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="640" alt="Elenco degli obiettivi dell'overlay in gioco"></picture><br>
 <sub>Colonne di stato, rarità e data, con ricerca e filtri</sub>
 </div>
 
@@ -46,7 +46,7 @@ rivelare*. Cliccaci sopra, o premi **A** sul controller, per rivelare solo quell
 le descrizioni coperte.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden.webp 1162w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="482" alt="L'elenco dell'overlay due volte: descrizioni nascoste coperte, poi una rivelata" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden-1280.webp 1280w, ../assets/shot/overlay-hidden.webp 1848w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="485" alt="L'elenco dell'overlay due volte: descrizioni nascoste coperte, poi una rivelata" loading="lazy" decoding="async"></picture><br>
 <sub>Prima e dopo un clic su «We've all been there before...»: viene rivelata solo quella descrizione</sub>
 </div>
 

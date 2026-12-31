@@ -9,7 +9,7 @@ O overlay mostra a lista de conquistas do jogo em andamento, por cima do jogo: n
 estado, datas de desbloqueio e progresso. Arraste-o pelo cabeçalho; ele fica por cima.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay.webp 569w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="633" alt="Lista de conquistas do overlay dentro do jogo"></picture><br>
+<picture><source srcset="../assets/shot/overlay-800.webp 800w, ../assets/shot/overlay.webp 900w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="640" alt="Lista de conquistas do overlay dentro do jogo"></picture><br>
 <sub>Colunas de estado, raridade e data, com busca e filtros</sub>
 </div>
 
@@ -46,7 +46,7 @@ revelar*. Clique nela, ou aperte **A** no controle, para revelar só essa. A bus
 cobertas.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden.webp 1162w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="482" alt="A lista do overlay duas vezes: descrições ocultas cobertas, depois uma revelada" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden-1280.webp 1280w, ../assets/shot/overlay-hidden.webp 1848w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="485" alt="A lista do overlay duas vezes: descrições ocultas cobertas, depois uma revelada" loading="lazy" decoding="async"></picture><br>
 <sub>Antes e depois de um clique em "We've all been there before...": só essa descrição é revelada</sub>
 </div>
 

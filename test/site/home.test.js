@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
+const vm = require('node:vm');
 
 const root = path.join(__dirname, '..', '..');
 const DOCS = path.join(root, 'docs');
@@ -30,10 +31,23 @@ test('the theme chips are what the app says', () => {
   assert.deepEqual([...chips].sort(), Object.keys(BUILTIN_COLORS).sort(), 'a built-in theme has no chip, or a chip has no theme');
 });
 
-// The launchers are named once in the grid; the band under the hero is the same list in a loop.
-test('the launcher band and the sources grid name the same launchers', () => {
-  const marks = (selector) => page.querySelectorAll(selector).map((node) => node.getAttribute('data-mark')).sort();
-  assert.deepEqual(marks('.marquee [data-mark]'), marks('.source [data-mark]'));
+// The wall plays a popup per icon, written in assets/js/wall.js and translated in one array per
+// language: a card added on one side only would put the wrong words on every popup after it.
+test('every popup of the wall is translated in every language', () => {
+  const source = fs.readFileSync(path.join(DOCS, 'assets', 'js', 'wall.js'), 'utf8');
+  const cards = vm.runInNewContext(source.match(/var CARDS = (\[[\s\S]*?\n  \]);/)[1]);
+  const folder = path.join(DOCS, 'assets', 'i18n', 'wall');
+  const languages = (dir) => fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
+  assert.deepEqual(languages(folder), languages(path.dirname(folder)).filter((name) => name !== 'languages.json'));
+
+  for (const file of languages(folder)) {
+    const said = JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8'));
+    assert.equal(said.length, cards.length, `${file} does not have one entry per card`);
+    said.forEach((entry, index) => {
+      assert.equal(entry.length, 2, `${file}, entry ${index}`);
+      for (const text of entry) assert.ok(typeof text === 'string' && text.trim(), `${file}, entry ${index} ("${cards[index][0]}") is empty`);
+    });
+  }
 });
 
 test('every theme has a line saying what it is, and a translation of it', () => {
@@ -136,12 +150,12 @@ test('the home page has one h1 and every image is sized', () => {
 
 test('each extra is one link, to a section that exists', () => {
   const extras = page.querySelectorAll('.extra');
-  assert.ok(extras.length >= 8, 'the list lost an entry');
+  assert.ok(extras.length >= 6, 'the list lost an entry');
 
   for (const extra of extras) {
     const links = extra.querySelectorAll('a');
     assert.equal(links.length, 1, 'an entry has more than one link, or none');
-    assert.equal(extra.querySelector('svg').getAttribute('aria-hidden'), 'true', 'the icon is described by the heading beside it');
+    assert.equal(extra.querySelector('img').getAttribute('alt'), '', 'the icon is described by the heading under it');
 
     const [file, anchor] = links[0].getAttribute('href').split('#');
     const target = path.join(DOCS, file.replace(/\.html$/, '.md'));

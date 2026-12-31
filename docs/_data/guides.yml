@@ -1,5 +1,6 @@
 # The guide list in the sidebar of every guide, in reading order.
 # `file` is the Markdown file without its extension; `label` is the short name shown in the list.
+# `x` and `y` are the column and row of its icon on assets/img/icons.webp.
 # test/site/guides.test.js fails when a guide is missing from here or listed twice.
 # `translated: false` (on a group or a guide) keeps it English only: the translated sidebars link to the
 # English page. Every other guide has a copy in each docs/<code>/ folder (docs/_data/ui/ lists them).
@@ -7,45 +8,45 @@
 - title: Start
   ui: group_start
   items:
-    - { file: getting-started, label: Getting started }
-    - { file: linux, label: Linux and Steam Deck }
+    - { file: getting-started, x: 3, y: 4, label: Getting started }
+    - { file: linux, x: 2, y: 3, label: Linux and Steam Deck }
 
 - title: Sources and emulators
   ui: group_sources
   items:
-    - { file: sources, label: Compatible sources }
-    - { file: game-health, label: Game Health }
-    - { file: emulator-setup, label: Goldberg and GBE setup }
-    - { file: uplay-r2, label: Uplay setup }
+    - { file: sources, x: 4, y: 4, label: Compatible sources }
+    - { file: game-health, x: 3, y: 7, label: Game Health }
+    - { file: emulator-setup, x: 2, y: 6, label: Goldberg and GBE setup }
+    - { file: uplay-r2, x: 0, y: 1, label: Uplay setup }
 
 - title: Notifications and overlay
   ui: group_notify
   items:
-    - { file: notifications, label: Notifications }
-    - { file: presets, label: Notification presets }
-    - { file: overlay, label: In-game overlay }
-    - { file: controller, label: Controller }
-    - { file: store-achievement-popups, label: "GOG, Ubisoft, EA and Xbox popups", translated: false }
-    - { file: playnite, label: Playnite extension, translated: false }
-    - { file: community-galleries, label: Community galleries }
+    - { file: notifications, x: 2, y: 0, label: Notifications }
+    - { file: presets, x: 4, y: 1, label: Notification presets }
+    - { file: overlay, x: 3, y: 2, label: In-game overlay }
+    - { file: controller, x: 6, y: 0, label: Controller }
+    - { file: store-achievement-popups, x: 7, y: 1, label: "GOG, Ubisoft, EA and Xbox popups", translated: false }
+    - { file: playnite, x: 7, y: 0, label: Playnite extension, translated: false }
+    - { file: community-galleries, x: 5, y: 7, label: Community galleries }
 
 - title: Help
   ui: group_help
   items:
-    - { file: faq, label: FAQ }
-    - { file: troubleshooting, label: Troubleshooting }
-    - { file: advanced, label: Advanced tools }
-    - { file: comparison, label: Compared to other trackers }
-    - { file: changelog, label: Changelog, translated: false }
+    - { file: faq, x: 2, y: 4, label: FAQ }
+    - { file: troubleshooting, x: 4, y: 3, label: Troubleshooting }
+    - { file: advanced, x: 1, y: 4, label: Advanced tools }
+    - { file: comparison, x: 5, y: 3, label: Compared to other trackers }
+    - { file: changelog, x: 3, y: 0, label: Changelog, translated: false }
 
 - title: For contributors
   ui: group_contrib
   translated: false
   items:
-    - { file: architecture, label: Architecture }
-    - { file: goldberg-gbe, label: Goldberg and GBE reference }
-    - { file: uplay-reference, label: Uplay reference }
-    - { file: awtheme-format, label: The .awtheme format }
-    - { file: localization, label: Localization }
-    - { file: RELEASE_WORKFLOW, label: Release workflow }
-    - { file: INSTALLER_AND_UPDATES, label: Installer and updates }
+    - { file: architecture, x: 2, y: 7, label: Architecture }
+    - { file: goldberg-gbe, x: 7, y: 4, label: Goldberg and GBE reference }
+    - { file: uplay-reference, x: 6, y: 2, label: Uplay reference }
+    - { file: awtheme-format, x: 0, y: 5, label: The .awtheme format }
+    - { file: localization, x: 6, y: 1, label: Localization }
+    - { file: RELEASE_WORKFLOW, x: 2, y: 5, label: Release workflow }
+    - { file: INSTALLER_AND_UPDATES, x: 2, y: 1, label: Installer and updates }
