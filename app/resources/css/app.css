@@ -2748,8 +2748,8 @@ body.is-resizing #game-list {
   display: none;
 }
 
-/* With the title and the progress bar both gone the head row is only badges, and once those are
-   hidden too it is an empty band under the artwork. Collapse it rather than leave the gap. */
+/* With the title and the progress bar both gone the head row is only badges; with the title and the
+   badges gone it is an empty band above the bar. Tighten the first, collapse the second. */
 #game-list.hide-tile-title.hide-tile-progress:not(.view-list):not(.view-details) .game-box .info {
   padding-top: 0;
   padding-bottom: 0;
@@ -2759,7 +2759,8 @@ body.is-resizing #game-list {
   margin-bottom: 0;
 }
 
-#game-list.hide-tile-title.hide-tile-progress.hide-tile-source.hide-tile-health.hide-tile-ownership:not(.view-list):not(.view-details)
+/* One rule for the whole grid, so its cards keep one height: any ownership mark left keeps the row. */
+#game-list.hide-tile-title.hide-tile-source.hide-tile-health:is(.hide-tile-ownership, :not(:has(.ownership-badge))):not(.view-list):not(.view-details)
   .game-box
   .info
   .info-head {
