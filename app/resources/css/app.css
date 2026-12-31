@@ -9944,6 +9944,16 @@ body {
   cursor: help;
 }
 
+/* Without the name the marks start the line: the bell goes to its end, so it never shifts the others. */
+#game-list.hide-tile-title:not(.view-list, .view-details, .tile-icons-on-cover) .game-box .info .game-meta {
+  flex: 1 1 auto;
+  margin-left: 0;
+}
+#game-list.hide-tile-title:not(.view-list, .view-details, .tile-icons-on-cover) .game-box .info .muted-badge {
+  order: 1;
+  margin-left: auto;
+}
+
 #game-list .game-box .info .source-icon {
   display: block;
   width: 14px;

@@ -131,7 +131,7 @@ When some games have an orange or red health dot, the menu also offers **Needs a
 lists only those games, so you can open [Game Health](game-health.md) on each one and repair it. The
 entry goes away once every game is fixed.
 
-**Notifications off** lists the games whose notifications you turned off (right-click >
+**Muted** lists the games whose notifications you turned off (right-click >
 **Game settings > Show notifications**). Their tile carries a crossed-out bell.
 
 <div align="center">

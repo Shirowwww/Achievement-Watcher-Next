@@ -19,9 +19,9 @@ renamed in 3.9.0 and the history is kept under one file.
   icon, the health dot and the ownership mark can sit in the corner of the cover, always or only on the tile
   under the mouse, which leaves the whole line to the game name. Off by default.
 - **See which games have their notifications off.** A game you muted (right-click > Game settings > Show
-  notifications, or Game Health > Notification) shows a crossed-out bell beside its platform icon, and the
-  Collections menu lists these games under Notifications off. The bell can be hidden in Settings > Appearance >
-  Library tiles, with the Advanced interface.
+  notifications, or Game Health > Notification) shows a crossed-out bell on its tile, and the Collections menu
+  lists these games under Muted. The bell can be hidden in Settings > Appearance > Library tiles, with the
+  Advanced interface.
 
 ### Fixed
 

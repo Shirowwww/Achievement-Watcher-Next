@@ -107,7 +107,7 @@
 
   // The games whose own notifications are off, under the same bell as their tile.
   function mutedView() {
-    return { id: collections.MUTED_ID, name: t('collection-muted', 'Notifications off', 'Notifications coupées'), color: '#a4b0be', icon: 'bell-slash', image: '' };
+    return { id: collections.MUTED_ID, name: t('collection-muted', 'Muted', 'En sourdine'), color: '#a4b0be', icon: 'bell-slash', image: '' };
   }
 
   function activeView() {

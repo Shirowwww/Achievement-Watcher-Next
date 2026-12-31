@@ -113,7 +113,7 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 
 当有游戏的状态圆点为橙色或红色时，菜单还会提供 **需要检查**。它只列出这些游戏，方便你逐个打开 [游戏状态](game-health.md) 进行修复。所有游戏修好后，这一项就会消失。
 
-**通知已关闭** 列出您已关闭通知的游戏 (右键 > **游戏设置 > 显示通知**)。它们的磁贴上有一个带斜线的铃铛。
+**已静音** 列出您已关闭通知的游戏 (右键 > **游戏设置 > 显示通知**)。它们的磁贴上有一个带斜线的铃铛。
 
 <div align="center">
 <picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="游戏库筛选菜单：所有游戏、收藏夹收藏集、新建收藏集，然后是进度筛选 (未开始、进行中、快完成、100%、基础游戏 100%) 和平台筛选" loading="lazy" decoding="async"></picture><br>

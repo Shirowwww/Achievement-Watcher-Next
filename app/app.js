@@ -5054,7 +5054,7 @@ function gameNeedsAttention(game) {
   return status.kind === 'health' && gameHealth.isAttentionState(status.state);
 }
 
-// oxlint-disable-next-line no-unused-vars -- also read by ui/collections.js, for the Notifications off view.
+// oxlint-disable-next-line no-unused-vars -- also read by ui/collections.js, for the Muted view.
 function gameIsMuted(game) {
   return !gameNotificationPreset.notificationsEnabled(game && game.appid);
 }
@@ -5062,7 +5062,7 @@ function gameIsMuted(game) {
 // The marks before the platform icon: a crossed-out bell, then the health dot or the ownership mark.
 function tileMarksHtml(game) {
   if (!gameIsMuted(game)) return statusBadgeHtml(game);
-  const label = escapeHtml(t('collection-muted', 'Notifications off', 'Notifications coupées'));
+  const label = escapeHtml(t('tile-muted', 'Notifications off', 'Notifications coupées'));
   return `<span class="muted-badge" title="${label}" role="img" aria-label="${label}"><i class="fas fa-bell-slash" aria-hidden="true"></i></span>${statusBadgeHtml(game)}`;
 }
 

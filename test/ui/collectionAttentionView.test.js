@@ -1,7 +1,7 @@
 'use strict';
 
 /*
-  The Needs attention and Notifications off views in the real ui/collections.js, run in a vm with the
+  The Needs attention and Muted views in the real ui/collections.js, run in a vm with the
   DOM and jQuery stubbed: the tiles they keep, the menu entry that exists only while a game is in
   them, and the list following a change of a game's marks.
 */
@@ -140,7 +140,7 @@ test('a scan that finds nothing yet keeps the remembered choice, and a later rep
   assert.deepEqual(view.shown(), ['11']);
 });
 
-test('the Notifications off view follows a game muted or unmuted while it is open', () => {
+test('the Muted view follows a game muted or unmuted while it is open', () => {
   const muted = new Set(['10']);
   const view = load({ games: library(), broken: new Set(['12']), muted });
   view.storage.set('collectionFilter', collections.MUTED_ID);

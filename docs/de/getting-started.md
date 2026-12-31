@@ -113,7 +113,7 @@ Die Sammlungs-Schaltfläche neben dem Filter für installierte Spiele öffnet ei
 
 Haben einige Spiele einen orangen oder roten Statuspunkt, bietet das Menü außerdem **Zu prüfen** an. Dort stehen nur diese Spiele, sodass du bei jedem den [Spielzustand](game-health.md) öffnen und es reparieren kannst. Der Eintrag verschwindet, sobald alle Spiele repariert sind.
 
-**Benachrichtigungen aus** zeigt die Spiele, deren Benachrichtigungen du ausgeschaltet hast (Rechtsklick > **Spieleinstellungen > Benachrichtigungen anzeigen**). Ihre Kachel trägt eine durchgestrichene Glocke.
+**Stumm** zeigt die Spiele, deren Benachrichtigungen du ausgeschaltet hast (Rechtsklick > **Spieleinstellungen > Benachrichtigungen anzeigen**). Ihre Kachel trägt eine durchgestrichene Glocke.
 
 <div align="center">
 <picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="Das Filtermenü der Bibliothek: Alle Spiele, eine Sammlung Favoriten, Neue Sammlung, dann die Fortschrittsfilter (Nicht begonnen, In Bearbeitung, Fast fertig, 100 %, 100 % Basisspiel) und die Plattformfilter" loading="lazy" decoding="async"></picture><br>
