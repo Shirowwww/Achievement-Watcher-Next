@@ -157,6 +157,20 @@
     set(false);
   }
 
+  // The language list opens without script; with it, Escape or a click elsewhere closes it too.
+  function setupLanguages() {
+    var box = document.querySelector('.aw-lang');
+    if (!box) return;
+    document.addEventListener('click', function (event) {
+      if (box.open && !box.contains(event.target)) box.open = false;
+    });
+    box.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || !box.open) return;
+      box.open = false;
+      box.querySelector('summary').focus();
+    });
+  }
+
   // --- callouts ----------------------------------------------------------------------------------
 
   /*
@@ -531,7 +545,11 @@
       all.forEach(function (link, i) {
         link.setAttribute('aria-selected', String(i === selected));
       });
-      all[selected].scrollIntoView({ block: 'nearest' });
+      // Only the list moves: scrolling the page as well would carry the field out of sight.
+      var link = all[selected].getBoundingClientRect();
+      var frame = list.getBoundingClientRect();
+      if (link.top < frame.top) list.scrollTop -= frame.top - link.top;
+      else if (link.bottom > frame.bottom) list.scrollTop += link.bottom - frame.bottom;
     }
 
     function render() {
@@ -636,7 +654,35 @@
     });
   }
 
+  // A guide's icon is grey in the list until it has been opened once, like the app's achievements.
+  function setupRead() {
+    var STORE = 'aw-read';
+    var links = document.querySelectorAll('[data-guide]');
+    var read = [];
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(STORE) || '[]');
+      if (Array.isArray(saved)) read = saved.map(String);
+    } catch (err) {
+      /* private mode: only this page counts as read */
+    }
+    var current = document.querySelector('.aw-guides [data-guide][aria-current="page"]');
+    var here = current && current.getAttribute('data-guide');
+    if (here && read.indexOf(here) === -1) {
+      read.push(here);
+      try {
+        window.localStorage.setItem(STORE, JSON.stringify(read));
+      } catch (err) {
+        /* the icon still lights up on this page */
+      }
+    }
+    Array.prototype.forEach.call(links, function (link) {
+      link.classList.toggle('is-unread', read.indexOf(link.getAttribute('data-guide')) === -1);
+    });
+  }
+
   setupTheme();
+  setupRead();
+  setupLanguages();
   setupMenu();
   setupSearch();
   setupAlerts();

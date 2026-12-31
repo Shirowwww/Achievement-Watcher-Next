@@ -36,7 +36,7 @@ Um arquivo de esquema sozinho não quer dizer que algo foi desbloqueado, e um sa
 Clique com o botão direito em um jogo e depois em **Emulador e ferramentas**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/emulator-tools-800.webp 800w, ../assets/shot/emulator-tools.webp 1049w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/emulator-tools.png" width="560" height="336" alt="Menu de contexto Emulador e ferramentas" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/emulator-tools-800.webp 800w, ../assets/shot/emulator-tools.webp 1049w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/emulator-tools.png" width="560" height="336" alt="Menu de contexto Emulador e ferramentas"></picture><br>
 <sub>Botão direito em um jogo → Emulador e ferramentas</sub>
 </div>
 
@@ -53,7 +53,7 @@ Jogos da Unreal Engine, cujos arquivos da Steam ficam em `Engine\Binaries\ThirdP
 **Configurações > Steam / GBE Fork** (modo Avançado) reúne as opções. Todas vêm desligadas.
 
 <div align="center">
-<picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="Configurações - Steam / GBE Fork"></picture><br>
+<picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel-1280.webp 1280w, ../assets/shot/steam-gbe-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="528" alt="Configurações - Steam / GBE Fork" loading="lazy" decoding="async"></picture><br>
 <sub>O reparo automático, os interruptores de DLC e identidade e a remoção do SteamStub</sub>
 </div>
 

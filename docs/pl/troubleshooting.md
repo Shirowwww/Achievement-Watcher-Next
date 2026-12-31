@@ -18,7 +18,7 @@ W Linuksie typowe problemy (AppImage się nie uruchamia, prośba o pęk kluczy, 
 ## Otwieranie dzienników i danych lokalnych {#open-logs-and-local-data}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Ustawienia - Zaawansowane, diagnostyka"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="Ustawienia - Zaawansowane, diagnostyka"></picture><br>
 <sub>Wersje aplikacji i szybki dostęp do dzienników, danych i aktualizacji</sub>
 </div>
 

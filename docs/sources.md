@@ -11,7 +11,7 @@ a console emulator or a PC port. Each has its own switch:
 No Steam Web API key and no account are needed. After turning a source on, refresh the library.
 
 <div align="center">
-<picture><source srcset="assets/shot/sources-panel-800.webp 800w, assets/shot/sources-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/sources-panel.png" width="720" height="529" alt="Settings - Game sources"></picture><br>
+<picture><source srcset="assets/shot/sources-panel-800.webp 800w, assets/shot/sources-panel-1280.webp 1280w, assets/shot/sources-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/sources-panel.png" width="720" height="528" alt="Settings - Game sources"></picture><br>
 <sub>Each source is a separate switch; the shield marks the official platforms</sub>
 </div>
 
@@ -84,7 +84,7 @@ install and repair), **GreenLuma**, **LumaPlay**, **SmartSteamEmu**, **CreamAPI*
 somewhere unusual, add its folder under **Settings > Folders**.
 
 <div align="center">
-<picture><source srcset="assets/shot/folders-panel-800.webp 800w, assets/shot/folders-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/folders-panel.png" width="720" height="529" alt="Settings - Folders" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/folders-panel-800.webp 800w, assets/shot/folders-panel-1280.webp 1280w, assets/shot/folders-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/folders-panel.png" width="720" height="528" alt="Settings - Folders" loading="lazy" decoding="async"></picture><br>
 <sub>The folders AW Next checks on its own, and the ones you add: one game's saves or a whole library</sub>
 </div>
 
@@ -120,7 +120,7 @@ These switches are in **Settings > Consoles & ports**, under **Emulators**. Each
 games it found.
 
 <div align="center">
-<picture><source srcset="assets/shot/consoles-ports-panel-800.webp 800w, assets/shot/consoles-ports-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/consoles-ports-panel.png" width="720" height="529" alt="Settings, Consoles & ports: the RPCS3, shadPS4, KytyPS5 and Xenia switches, each with how many games it found" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/consoles-ports-panel-800.webp 800w, assets/shot/consoles-ports-panel-1280.webp 1280w, assets/shot/consoles-ports-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/consoles-ports-panel.png" width="720" height="528" alt="Settings, Consoles & ports: the RPCS3, shadPS4, KytyPS5 and Xenia switches, each with how many games it found" loading="lazy" decoding="async"></picture><br>
 <sub>Turn on the emulators you use; each line counts the games it found</sub>
 </div>
 
@@ -145,7 +145,7 @@ Games played on an emulator that reports to RetroAchievements come from your acc
 **Web API key** from retroachievements.org/settings in **Settings > Accounts**.
 
 <div align="center">
-<picture><source srcset="assets/shot/retroachievements-panel-800.webp 800w, assets/shot/retroachievements-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/retroachievements-panel.png" width="720" height="529" alt="Settings, Sources: the RetroAchievements switch above the account cards" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/retroachievements-panel-800.webp 800w, assets/shot/retroachievements-panel-1280.webp 1280w, assets/shot/retroachievements-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/retroachievements-panel.png" width="720" height="528" alt="Settings, Sources: the RetroAchievements switch above the account cards" loading="lazy" decoding="async"></picture><br>
 <sub>The RetroAchievements account card</sub>
 </div>
 

@@ -28,10 +28,6 @@
   // mode 'plus' (game read from the file) or 'game' (locked to `locked`, a game summary).
   var current = { mode: 'plus', locked: null, file: null, set: null, busy: false, expanded: false, coverage: null };
 
-  function kilobytes(bytes) {
-    return Math.max(1, Math.round(bytes / 1024)) + ' KB';
-  }
-
   function tell(message, kind) {
     var status = $('[data-up-status]');
     status.textContent = message || '';
@@ -81,7 +77,7 @@
     if (!ok) mark.style.fill = 'var(--muted)';
     slot.appendChild(mark);
     $('[data-up-file-name]').textContent = current.file.name;
-    $('[data-up-file-size]').textContent = kilobytes(current.file.size);
+    $('[data-up-file-size]').textContent = window.awSize(current.file.size);
   }
 
   function miniList(set) {
@@ -112,6 +108,10 @@
       button.addEventListener('click', function () {
         current.expanded = true;
         drawPreview();
+        // The button has gone; the first of the rows it revealed takes its place.
+        var shown = $('[data-up-preview]').querySelectorAll('li')[SHOWN];
+        shown.setAttribute('tabindex', '-1');
+        shown.focus();
       });
       more.appendChild(button);
       list.appendChild(more);
@@ -152,7 +152,11 @@
     }, 0);
     var section = element('div', 'up-section');
     var title = element('h4', null, t('steps.willPublish', 'What will be published'));
-    title.appendChild(element('span', null, ' · ' + steps.text(t('steps.willPublishCount', '{a} achievements, {s} steps'), { a: steps.number(rows.length), s: steps.number(stepCount) })));
+    var counted = [
+      steps.text(steps.plural(rows.length, t('steps.achievementsOne', '{n} achievement'), t('steps.achievementsMany', '{n} achievements')), { n: steps.number(rows.length) }),
+      steps.text(steps.plural(stepCount, t('steps.stepsOne', '{n} step'), t('steps.stepsMany', '{n} steps')), { n: steps.number(stepCount) }),
+    ];
+    title.appendChild(element('span', null, ' · ' + counted.join(' · ')));
     section.appendChild(title);
     section.appendChild(miniList(set));
     host.appendChild(section);
@@ -184,6 +188,7 @@
         drawHead();
         loadCoverage();
         drawState();
+        $('[data-up-title]').focus();
       });
       again.appendChild(instead);
       words.appendChild(again);
@@ -325,7 +330,8 @@
       .then(function (result) {
         var data = result.data;
         if (!result.response.ok) {
-          var message = data.error || t('gallery.uploadFailed', 'It could not be sent:') + ' ' + result.response.status;
+          // What the service says is in English: the page's own words come first.
+          var message = t('gallery.uploadFailed', 'It could not be sent:') + ' ' + (data.error || result.response.status);
           if (result.response.status === 429) {
             var later = when(result.response.headers.get('retry-after'));
             if (later) message += ' (' + later + ')';

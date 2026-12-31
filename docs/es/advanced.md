@@ -10,7 +10,7 @@ pestaña Avanzado solo aparece en modo **Avanzado**: cambia el control **Interfa
 Ajustes si no la ves. Volver atrás no hace perder nada.
 
 <div align="center">
-<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="529" alt="Ajustes - Avanzado, configuración y mantenimiento"></picture><br>
+<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel-1280.webp 1280w, ../assets/shot/advanced-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="528" alt="Ajustes - Avanzado, configuración y mantenimiento"></picture><br>
 <sub>Configuración y mantenimiento; las demás secciones se pliegan debajo</sub>
 </div>
 
@@ -32,7 +32,7 @@ Cuentas**. Las reparaciones de emuladores tienen sus propias pestañas, **Steam 
 ## Diagnóstico {#diagnostics}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Ajustes - Avanzado, diagnóstico" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="Ajustes - Avanzado, diagnóstico" loading="lazy" decoding="async"></picture><br>
 <sub>Las versiones y un clic hasta las carpetas de registros y de datos</sub>
 </div>
 
@@ -44,7 +44,7 @@ cualquier clave, token o contraseña ocultos. Adjúntalo a un informe de error; 
 ## Copia de seguridad del perfil {#profile-backup}
 
 <div align="center">
-<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="529" alt="Ajustes - Avanzado, copia de seguridad del perfil" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel-1280.webp 1280w, ../assets/shot/profile-backup-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="528" alt="Ajustes - Avanzado, copia de seguridad del perfil" loading="lazy" decoding="async"></picture><br>
 <sub>Exportar perfil y Restaurar perfil, en Ajustes → Avanzado</sub>
 </div>
 
@@ -74,7 +74,7 @@ logros…**. Todos los logros vuelven a bloquearse para que puedas jugarlo otra 
 nuevos cuando los consigues.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Una página de juego con el engranaje que abre su menú" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements-1280.webp 1280w, ../assets/shot/achievements-1920.webp 1920w, ../assets/shot/achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="493" alt="Una página de juego con el engranaje que abre su menú" loading="lazy" decoding="async"></picture><br>
 <sub>El engranaje junto al contador de progreso abre el menú del juego</sub>
 </div>
 

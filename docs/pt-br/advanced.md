@@ -10,7 +10,7 @@ Avançado só aparece no modo **Avançado**: troque o controle **Interface** no 
 não a vir. Voltar não faz perder nada.
 
 <div align="center">
-<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="529" alt="Configurações - Avançado, configuração e manutenção"></picture><br>
+<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel-1280.webp 1280w, ../assets/shot/advanced-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="528" alt="Configurações - Avançado, configuração e manutenção"></picture><br>
 <sub>Configuração e manutenção; as outras seções se recolhem abaixo</sub>
 </div>
 
@@ -32,7 +32,7 @@ Avançado).
 ## Diagnóstico {#diagnostics}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Configurações - Avançado, diagnóstico" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="Configurações - Avançado, diagnóstico" loading="lazy" decoding="async"></picture><br>
 <sub>As versões e um clique até as pastas de logs e de dados</sub>
 </div>
 
@@ -44,7 +44,7 @@ ocultos. Anexe-o a um relato de bug; veja
 ## Backup do perfil {#profile-backup}
 
 <div align="center">
-<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="529" alt="Configurações - Avançado, backup do perfil" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel-1280.webp 1280w, ../assets/shot/profile-backup-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="528" alt="Configurações - Avançado, backup do perfil" loading="lazy" decoding="async"></picture><br>
 <sub>Exportar perfil e Restaurar perfil, em Configurações → Avançado</sub>
 </div>
 
@@ -73,7 +73,7 @@ conquistas…**. Todas as conquistas voltam a ficar bloqueadas para você jogar 
 anunciadas como novas quando você as consegue.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Uma página de jogo com a engrenagem que abre o menu dele" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements-1280.webp 1280w, ../assets/shot/achievements-1920.webp 1920w, ../assets/shot/achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="493" alt="Uma página de jogo com a engrenagem que abre o menu dele" loading="lazy" decoding="async"></picture><br>
 <sub>A engrenagem ao lado do contador de conclusão abre o menu do jogo</sub>
 </div>
 

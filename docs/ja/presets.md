@@ -50,7 +50,7 @@ description: "解除ポップアップの見た目：10 種類の内蔵プリセ
 3. **プリセットを作成** を押します。それまでは何も保存されません。
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="通知プリセット"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel-1280.webp 1280w, ../assets/shot/notification-preset-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="通知プリセット"></picture><br>
 <sub>完成したデザインから始め、実際のポップアップのライブプレビューを見ながら形を整えます。プレビューは操作部分をスクロールしても表示されたままです</sub>
 </div>
 
@@ -105,7 +105,7 @@ description: "解除ポップアップの見た目：10 種類の内蔵プリセ
 プレビューの下の **エディター** でデザインを全画面で開きます。中央にカード、左にレイヤー、右に選んだものの設定があります。
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="492" alt="レイアウトエディター: 上に要素を追加するツール、左にレイヤー、中央にカードとその下の状態と背景の選択、右に設定" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor-1280.webp 1280w, ../assets/shot/preset-editor-1920.webp 1920w, ../assets/shot/preset-editor.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="493" alt="レイアウトエディター: 上に要素を追加するツール、左にレイヤー、中央にカードとその下の状態と背景の選択、右に設定" loading="lazy" decoding="async"></picture><br>
 <sub>レイアウトエディター: 左にレイヤー、中央にカード、右に設定</sub>
 </div>
 
@@ -126,7 +126,7 @@ description: "解除ポップアップの見た目：10 種類の内蔵プリセ
 デザイナー上部の **プリセットをカスタマイズ** (詳細モード) で、内蔵プリセットの一部を変えられます: **背景**、**文字色**、**アクセント**、**枠**、**グロー**、**フォント**、**ロゴ**。変えたいものにチェックを入れます。保存されるのは変更点だけで、内蔵プリセットの上に重ねるので、アップデートでそのプリセットが良くなれば自分の版も良くなります。
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="フォントファイルとロゴで AW Next プリセットをカスタマイズし、ライブでプレビューしている様子" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel-1280.webp 1280w, ../assets/shot/preset-customize-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="フォントファイルとロゴで AW Next プリセットをカスタマイズし、ライブでプレビューしている様子" loading="lazy" decoding="async"></picture><br>
 <sub>独自のフォントファイルと右上のロゴを付けた AW Next：チェックした部分だけが変わります</sub>
 </div>
 

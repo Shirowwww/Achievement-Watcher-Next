@@ -10,7 +10,7 @@ Status, Freischaltdaten und Fortschritt. Ziehen Sie es an seiner Kopfzeile; es b
 Vordergrund.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay.webp 569w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="633" alt="Erfolgsliste des Overlays im Spiel"></picture><br>
+<picture><source srcset="../assets/shot/overlay-800.webp 800w, ../assets/shot/overlay.webp 900w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="640" alt="Erfolgsliste des Overlays im Spiel"></picture><br>
 <sub>Spalten für Status, Seltenheit und Datum, mit Suche und Filtern</sub>
 </div>
 
@@ -48,7 +48,7 @@ zum Anzeigen klicken*. Klicken Sie darauf, oder drücken Sie **A** am Controller
 aufzudecken. Die Suche überspringt verdeckte Beschreibungen.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden.webp 1162w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="482" alt="Die Overlay-Liste zweimal: versteckte Beschreibungen verdeckt, dann eine aufgedeckt" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden-1280.webp 1280w, ../assets/shot/overlay-hidden.webp 1848w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="485" alt="Die Overlay-Liste zweimal: versteckte Beschreibungen verdeckt, dann eine aufgedeckt" loading="lazy" decoding="async"></picture><br>
 <sub>Vor und nach einem Klick auf „We've all been there before...“: nur diese Beschreibung wird aufgedeckt</sub>
 </div>
 

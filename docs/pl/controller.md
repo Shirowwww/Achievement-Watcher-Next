@@ -8,7 +8,7 @@ description: "Steruj Achievement Watcher Next i jego nakładką w grze za pomoc�
 Gamepad może sterować głównym oknem i nakładką w grze. Oba ustawia się w **Ustawienia > Kontroler**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="Ustawienia - Kontroler"></picture><br>
+<picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel-1280.webp 1280w, ../assets/shot/controller-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="528" alt="Ustawienia - Kontroler"></picture><br>
 <sub>Nawigacja po nakładce i aplikacji, układ oraz przypisania przycisków dla poszczególnych skrótów</sub>
 </div>
 

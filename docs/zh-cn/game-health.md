@@ -11,7 +11,7 @@ description: "按游戏生成的报告，说明某款游戏为何被或未被跟
 **通知**（该游戏自己的弹窗预设、位置、声音和缩放，参见[单游戏行为](notifications.md#per-game-behavior)）。
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health.webp 903w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="557" alt="显示需要注意状态、各项检查和适用修复的游戏状态面板"></picture><br>
+<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health-1280.webp 1280w, ../assets/shot/game-health.webp 1444w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="559" alt="显示需要注意状态、各项检查和适用修复的游戏状态面板"></picture><br>
 <sub>一个状态、它的原因、背后的检查以及适用的修复</sub>
 </div>
 

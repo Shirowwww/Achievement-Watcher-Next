@@ -27,8 +27,8 @@
     <meta property="og:url" content="https://shirowwww.github.io/Achievement-Watcher-Next/gallery/steps/" />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f2f5fa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c1322" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" />
 
     <link rel="icon" href="../../assets/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="../../assets/favicon.png" sizes="256x256" />
@@ -104,7 +104,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" /></svg>
         </button>
 
-        <nav class="site-nav" id="site-nav" data-i18n-attr="aria-label:nav.primary" aria-label="Primary">
+        <nav class="site-nav" id="site-nav" data-lenis-prevent data-i18n-attr="aria-label:nav.primary" aria-label="Primary">
           <a href="../../#features" data-i18n="nav.features">Features</a>
           <a href="../../#sources" data-i18n="nav.sources">Sources</a>
           <a href="../../gallery/" data-i18n="nav.presets">Presets</a>
@@ -132,17 +132,18 @@
     -->
     <main id="main" data-steps-gallery data-gallery-api="https://aw-gallery.shirow.dedyn.io">
       <div data-view="grid">
-        <section class="sg-intro">
-          <div class="wrap">
+        <section class="wrap page-head">
+          <div>
             <h1 data-i18n="steps.title">Steps gallery</h1>
             <p class="lead" data-i18n="steps.leadGames">
               Checklists players wrote under long achievements, game by game. Open a game, read the steps under an
               achievement, then import them in AW Next.
             </p>
           </div>
+          <div class="page-tiles" aria-hidden="true"><i class="ico" style="--x:3;--y:0"></i><i class="ico is-locked" style="--x:5;--y:2"></i><i class="ico" style="--x:4;--y:7"></i><i class="ico is-locked" style="--x:2;--y:5"></i><i class="ico is-locked" style="--x:0;--y:3"></i><i class="ico is-locked" style="--x:7;--y:0"></i><i class="ico is-locked" style="--x:2;--y:4"></i><i class="ico" style="--x:1;--y:2"></i></div>
         </section>
 
-        <section class="section" style="padding-top: 0">
+        <section class="section section-first">
           <div class="wrap">
             <div class="sg-toolbar">
               <label class="field">
@@ -233,7 +234,7 @@
           <div class="game-head">
             <span class="cover-art gh-cover" data-game-cover></span>
             <div class="gh-title">
-              <h1 data-game-name></h1>
+              <div class="game-name" role="heading" aria-level="1" data-game-name></div>
               <p class="game-sub" data-game-sub></p>
             </div>
             <div class="gh-stats"><ul class="game-stats" data-game-stats></ul></div>
@@ -246,7 +247,7 @@
           </div>
         </div>
 
-        <section class="section" style="padding-top: 0">
+        <section class="section section-first">
           <div class="wrap">
             <div class="game-body">
               <div>
@@ -354,49 +355,46 @@
     </main>
 
     <footer class="site-foot">
+      <!-- The wall again, with every icon unlocked. -->
+      <div class="foot-wall" aria-hidden="true"><i style="--x:6;--y:7"></i><i style="--x:3;--y:2"></i><i style="--x:1;--y:5"></i><i style="--x:1;--y:0"></i><i style="--x:4;--y:4"></i><i style="--x:0;--y:3"></i><i style="--x:1;--y:6"></i><i style="--x:0;--y:7"></i><i style="--x:1;--y:2"></i><i style="--x:5;--y:5"></i><i style="--x:7;--y:3"></i><i style="--x:4;--y:7"></i><i style="--x:6;--y:2"></i><i style="--x:3;--y:1"></i><i style="--x:6;--y:5"></i><i style="--x:2;--y:4"></i></div>
 
-      <div class="foot-split">
-        <div class="foot-shot" data-ui aria-hidden="true">
-          <span class="feature-scene"></span>
-        </div>
-
-        <div class="foot-menu">
+      <div class="foot-cols">
+        <div class="foot-about">
           <a class="brand" href="../../" aria-label="Achievement Watcher Next">
             <span class="brand-mark" aria-hidden="true"></span>
             <span class="brand-word">Achievement Watcher Next</span>
           </a>
-
-          <nav class="foot-big" aria-label="Product">
-            <a href="../../#features" data-i18n="foot.features">Features</a>
-            <a href="../../#sources" data-i18n="foot.sources">Sources</a>
-            <a href="../../gallery/" data-i18n="foot.gallery">Preset gallery</a>
-            <a href="../../gallery/themes/" data-i18n="foot.themes">Theme gallery</a>
-            <a href="../../gallery/steps/" data-i18n="foot.steps">Steps gallery</a>
-            <a href="../../README.html" data-i18n="foot.allDocs">All guides</a>
-          </nav>
-
-          <div class="foot-blocks">
-            <p data-i18n="foot.about">
-              Maintained by Shirowwww and contributors. It continues Xan105's Achievement Watcher and darktakayanagi's 2.x
-              branch. Bug reports and ideas are welcome, and so are translations.
-            </p>
-            <ul>
-              <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next" data-i18n="foot.repo">Repository</a></li>
-              <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/issues/new/choose" data-i18n="foot.issues">Report a problem</a></li>
-              <li><a href="../../changelog.html" data-i18n="foot.changelog">Changelog</a></li>
-              <li><a href="../../comparison.html" data-i18n="foot.comparison">Compared to other trackers</a></li>
-              <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md" data-i18n="foot.security">Security policy</a></li>
-              <li><a href="https://cs.rin.ru/forum/viewtopic.php?f=20&amp;t=161187" rel="noopener" data-i18n="foot.forum">Forum thread</a></li>
-            </ul>
-          </div>
-
-          <p class="foot-legal">
-            <span data-i18n="foot.license">LGPL-3.0. Windows and Linux.</span>
-            <span data-i18n="foot.affiliation">Not affiliated with Valve, Sony, Microsoft, GOG, Epic Games, Electronic Arts, Ubisoft or Rockstar Games.</span>
-            <span data-i18n="steps.footNote">Each set belongs to whoever wrote it.</span>
+          <p data-i18n="foot.about">
+            Maintained by Shirowwww and contributors. It continues Xan105's Achievement Watcher and darktakayanagi's 2.x
+            branch. Bug reports and ideas are welcome, and so are translations.
           </p>
         </div>
+
+        <nav class="foot-links" aria-label="Product">
+          <a href="../../#features" data-i18n="foot.features">Features</a>
+          <a href="../../#sources" data-i18n="foot.sources">Sources</a>
+          <a href="../../gallery/" data-i18n="foot.gallery">Preset gallery</a>
+          <a href="../../gallery/themes/" data-i18n="foot.themes">Theme gallery</a>
+          <a href="../../gallery/steps/" data-i18n="foot.steps">Steps gallery</a>
+          <a href="../../README.html" data-i18n="foot.allDocs">All guides</a>
+        </nav>
+
+        <ul class="foot-links">
+          <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next" data-i18n="foot.repo">Repository</a></li>
+          <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/issues/new/choose" data-i18n="foot.issues">Report a problem</a></li>
+          <li><a href="../../changelog.html" data-i18n="foot.changelog">Changelog</a></li>
+          <li><a href="../../comparison.html" data-i18n="foot.comparison">Compared to other trackers</a></li>
+          <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md" data-i18n="foot.security">Security policy</a></li>
+          <li><a href="https://cs.rin.ru/forum/viewtopic.php?f=20&amp;t=161187" rel="noopener" data-i18n="foot.forum">Forum thread</a></li>
+          <li><a href="https://discord.gg/DjTMrDsXTh" rel="noopener">Discord</a></li>
+        </ul>
       </div>
+
+      <p class="foot-legal">
+        <span data-i18n="foot.license">LGPL-3.0. Windows and Linux.</span>
+        <span data-i18n="foot.affiliation">Not affiliated with Valve, Sony, Microsoft, GOG, Epic Games, Electronic Arts, Ubisoft or Rockstar Games.</span>
+        <span data-i18n="steps.footNote">Each set belongs to whoever wrote it.</span>
+      </p>
     </footer>
 
     <script src="../../assets/js/i18n.js" defer></script>

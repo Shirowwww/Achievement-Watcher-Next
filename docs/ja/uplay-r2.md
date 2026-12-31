@@ -23,7 +23,7 @@ description: "対応する Ubisoft のゲームで Uplay R1 と R2 のローダ�
 **設定 > Ubisoft / Uplay R1/R2** (詳細モード) には、多数のゲームをまとめて扱う同じツールがあります。
 
 <div align="center">
-<picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="設定 - Ubisoft / Uplay R2"></picture><br>
+<picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel-1280.webp 1280w, ../assets/shot/uplay-r2-panel.webp 1484w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="535" alt="設定 - Ubisoft / Uplay R2"></picture><br>
 <sub>ゲームに触れる前にローダーのファイルを確認します</sub>
 </div>
 

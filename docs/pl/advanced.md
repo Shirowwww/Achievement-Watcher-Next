@@ -10,7 +10,7 @@ istnieje tylko w trybie **Zaawansowany**: przełącz **Interfejs** na górze Ust
 widzisz. Powrót niczego nie usuwa.
 
 <div align="center">
-<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="529" alt="Ustawienia - Zaawansowane, konfiguracja i konserwacja"></picture><br>
+<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel-1280.webp 1280w, ../assets/shot/advanced-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="528" alt="Ustawienia - Zaawansowane, konfiguracja i konserwacja"></picture><br>
 <sub>Konfiguracja i konserwacja; pozostałe sekcje zwijają się poniżej</sub>
 </div>
 
@@ -31,7 +31,7 @@ własne karty, **Steam / GBE Fork** i **Ubisoft / Uplay R1/R2** (tryb Zaawansowa
 ## Diagnostyka {#diagnostics}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Ustawienia - Zaawansowane, diagnostyka" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="Ustawienia - Zaawansowane, diagnostyka" loading="lazy" decoding="async"></picture><br>
 <sub>Wersje i jedno kliknięcie do folderów dzienników i danych</sub>
 </div>
 
@@ -43,7 +43,7 @@ każdym kluczem, tokenem czy hasłem. Dołącz go do zgłoszenia błędu; zobacz
 ## Kopia zapasowa profilu {#profile-backup}
 
 <div align="center">
-<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="529" alt="Ustawienia - Zaawansowane, kopia zapasowa profilu" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel-1280.webp 1280w, ../assets/shot/profile-backup-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="528" alt="Ustawienia - Zaawansowane, kopia zapasowa profilu" loading="lazy" decoding="async"></picture><br>
 <sub>Eksportuj profil i Przywróć profil, w Ustawienia → Zaawansowane</sub>
 </div>
 
@@ -72,7 +72,7 @@ osiągnięcia…**. Wszystkie osiągnięcia znów są zablokowane, żebyś móg�
 zdobyciu są ogłaszane jako nowe.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Strona gry z kołem zębatym, które otwiera jej menu" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements-1280.webp 1280w, ../assets/shot/achievements-1920.webp 1920w, ../assets/shot/achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="493" alt="Strona gry z kołem zębatym, które otwiera jej menu" loading="lazy" decoding="async"></picture><br>
 <sub>Koło zębate obok licznika ukończenia otwiera menu gry</sub>
 </div>
 

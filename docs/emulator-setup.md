@@ -62,7 +62,7 @@ repaired the same way.
 **Settings > Steam / GBE Fork** (Advanced mode) holds the options. All are off by default.
 
 <div align="center">
-<picture><source srcset="assets/shot/steam-gbe-panel-800.webp 800w, assets/shot/steam-gbe-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/steam-gbe-panel.png" width="720" height="529" alt="Settings - Steam / GBE Fork" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/steam-gbe-panel-800.webp 800w, assets/shot/steam-gbe-panel-1280.webp 1280w, assets/shot/steam-gbe-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/steam-gbe-panel.png" width="720" height="528" alt="Settings - Steam / GBE Fork" loading="lazy" decoding="async"></picture><br>
 <sub>Automatic repair, the DLC and identity switches, and the SteamStub unpacker</sub>
 </div>
 

@@ -14,7 +14,7 @@ destro del gioco. Ha tre schede: **Stato**, **Eseguibile** (il programma osserva
 [Comportamento per gioco](notifications.md#per-game-behavior)).
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health.webp 903w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="557" alt="Il pannello Stato dei giochi con uno stato Richiede attenzione, i suoi controlli e le riparazioni adatte"></picture><br>
+<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health-1280.webp 1280w, ../assets/shot/game-health.webp 1444w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="559" alt="Il pannello Stato dei giochi con uno stato Richiede attenzione, i suoi controlli e le riparazioni adatte"></picture><br>
 <sub>Uno stato, il suo motivo, i controlli dietro e le riparazioni adatte</sub>
 </div>
 

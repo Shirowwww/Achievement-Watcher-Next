@@ -36,7 +36,7 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 首次启动向导分六个步骤，会问几个问题。
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="首次启动向导：选择语言以及简易或高级界面"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog-1280.webp 1280w, ../assets/shot/onboarding-dialog-1920.webp 1920w, ../assets/shot/onboarding-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="首次启动向导：选择语言以及简易或高级界面"></picture><br>
 <sub>第一步：语言以及简易或高级界面</sub>
 </div>
 
@@ -48,7 +48,7 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 6. **完成**：一份总结，每项选择都有 **更改** 按钮。
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="首次启动向导的最后一步，包含总结和“值得了解”卡片" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog-1280.webp 1280w, ../assets/shot/onboarding-ready-dialog-1920.webp 1920w, ../assets/shot/onboarding-ready-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="首次启动向导的最后一步，包含总结和“值得了解”卡片" loading="lazy" decoding="async"></picture><br>
 <sub>最后一步：每项选择及其更改按钮，然后是几个值得了解的功能</sub>
 </div>
 
@@ -57,7 +57,7 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 登录都在 **设置 > 账号** 中。每一项都是可选的，并会补充这台电脑自己看不到的内容。
 
 <div align="center">
-<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="529" alt="设置，账号：Steam、Epic Games、Xbox PC、RetroAchievements、PlayStation、Rockstar Games 和 EA，各占一行" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel-1280.webp 1280w, ../assets/shot/accounts-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="528" alt="设置，账号：Steam、Epic Games、Xbox PC、RetroAchievements、PlayStation、Rockstar Games 和 EA，各占一行" loading="lazy" decoding="async"></picture><br>
 <sub>所有登录集中在一页，每一项都是可选的</sub>
 </div>
 
@@ -66,7 +66,7 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 随时可以用 **设置** 顶部的 **界面** 切换。
 
 <div align="center">
-<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="529" alt="AW Next 设置" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel-1280.webp 1280w, ../assets/shot/settings-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="528" alt="AW Next 设置" loading="lazy" decoding="async"></picture><br>
 <sub>界面切换位于面板标题旁边；搜索框会查找所有选项卡</sub>
 </div>
 
@@ -82,7 +82,7 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 - 旁边的 **新功能** 显示每个版本的更新说明。
 
 <div align="center">
-<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="492" alt="设置，新功能：左侧是版本列表，右侧是所选版本的说明，带有搜索框以及“稳定版”或“含 Nightly”的切换" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new-1280.webp 1280w, ../assets/shot/whats-new-1920.webp 1920w, ../assets/shot/whats-new.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="493" alt="设置，新功能：左侧是版本列表，右侧是所选版本的说明，带有搜索框以及“稳定版”或“含 Nightly”的切换" loading="lazy" decoding="async"></picture><br>
 <sub>新功能：选择一个版本，或搜索说明</sub>
 </div>
 
@@ -95,7 +95,7 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 搜索框和 `+` 按钮之间的切换器提供六种视图：大卡片、竖版封面、两者各自的紧凑版本、列表，以及包含游戏时长和上次游玩的详细表格。
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="492" alt="游戏库的详细视图，显示最新成就、上次游玩和游戏时长" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views-1280.webp 1280w, ../assets/shot/library-views-1920.webp 1920w, ../assets/shot/library-views.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="493" alt="游戏库的详细视图，显示最新成就、上次游玩和游戏时长" loading="lazy" decoding="async"></picture><br>
 <sub>详细视图：每个游戏的最新成就、上次游玩和游戏时长</sub>
 </div>
 
@@ -116,7 +116,7 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 **已静音** 列出您已关闭通知的游戏 (右键 > **游戏设置 > 显示通知**)。它们的磁贴上有一个带斜线的铃铛。
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="游戏库筛选菜单：所有游戏、收藏夹收藏集、新建收藏集，然后是进度筛选 (未开始、进行中、快完成、100%、基础游戏 100%) 和平台筛选" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-filter-menu-800.webp 800w, ../assets/shot/library-filter-menu.webp 1080w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="519" alt="游戏库筛选菜单：所有游戏、收藏夹收藏集、新建收藏集，然后是进度筛选 (未开始、进行中、快完成、100%、基础游戏 100%) 和平台筛选" loading="lazy" decoding="async"></picture><br>
 <sub>筛选菜单：收藏集、进度和平台</sub>
 </div>
 
@@ -125,14 +125,14 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 单击游戏即可打开它的页面。概览显示游戏详情、你的游戏时长，以及 **开始游戏**、成就、**Game health** 和游戏设置的按钮。
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="492" alt="游戏页面：开始游戏、成就 31 / 49、预告片、封面和 Game health 按钮，游戏简介、预告片和截图，以及游戏时长卡片" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page-1280.webp 1280w, ../assets/shot/game-page-1920.webp 1920w, ../assets/shot/game-page.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="493" alt="游戏页面：开始游戏、成就 31 / 49、预告片、封面和 Game health 按钮，游戏简介、预告片和截图，以及游戏时长卡片" loading="lazy" decoding="async"></picture><br>
 <sub>游戏概览：详情、媒体和你的游戏时长</sub>
 </div>
 
 成就列表可以搜索和筛选：**全部**、**已解锁**、**未解锁** 或 **进行中**。
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="492" alt="筛选为未解锁的游戏成就列表，每个成就带有图标、描述和拥有它的玩家比例" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements-1280.webp 1280w, ../assets/shot/game-page-achievements-1920.webp 1920w, ../assets/shot/game-page-achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="493" alt="筛选为未解锁的游戏成就列表，每个成就带有图标、描述和拥有它的玩家比例" loading="lazy" decoding="async"></picture><br>
 <sub>成就列表，这里只显示仍未解锁的</sub>
 </div>
 
@@ -155,14 +155,14 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="278" alt="按收藏夹收藏集筛选的游戏库，个人资料的数字只计算其中的游戏" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel-1280.webp 1280w, ../assets/shot/collections-panel-1920.webp 1920w, ../assets/shot/collections-panel.webp 2568w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="279" alt="按收藏夹收藏集筛选的游戏库，个人资料的数字只计算其中的游戏" loading="lazy" decoding="async"></picture><br>
 <sub>查看一个收藏集：按钮使用它的图标和颜色，总数只计算其中的游戏</sub>
 </div>
 
 按钮菜单中的 **编辑收藏集…** 可以修改名称、颜色、图标或图片，或删除收藏集。其中的游戏仍留在游戏库中。
 
 <div align="center">
-<picture><source srcset="../assets/shot/collection-editor.webp 538w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="401" alt="收藏集编辑器，包含名称、颜色、图标和图片" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collection-editor.webp 860w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="403" alt="收藏集编辑器，包含名称、颜色、图标和图片" loading="lazy" decoding="async"></picture><br>
 <sub>收藏集编辑器</sub>
 </div>
 
@@ -171,7 +171,7 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 个人资料标题栏中完成率旁边的圆形按钮会打开 **库统计**。旁边的箭头可以把个人资料标题栏折叠成一行。
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="513" alt="库统计面板：总完成率、已解锁和未解锁数、每个游戏的平均值和游戏时长" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview-1280.webp 1280w, ../assets/shot/stats-overview.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="512" alt="库统计面板：总完成率、已解锁和未解锁数、每个游戏的平均值和游戏时长" loading="lazy" decoding="async"></picture><br>
 <sub>概览：完成率、计数、每个游戏的平均值和游戏时长</sub>
 </div>
 
@@ -182,14 +182,14 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 - 顶部的 **平台** 列表（库中有多个平台时显示）可把所有数字限定在一个平台。
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="按等级统计的奖杯数、白金游戏和最稀有的成就" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies-1280.webp 1280w, ../assets/shot/stats-trophies.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="512" alt="按等级统计的奖杯数、白金游戏和最稀有的成就" loading="lazy" decoding="async"></picture><br>
 <sub>奖杯、白金游戏和你最稀有的解锁</sub>
 </div>
 
 底部的 **按平台** 为每个平台给出一行。
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="513" alt="“按平台”表格：每个平台的游戏数、100% 游戏数、已解锁成就和总完成率" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms-1280.webp 1280w, ../assets/shot/stats-platforms.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="512" alt="“按平台”表格：每个平台的游戏数、100% 游戏数、已解锁成就和总完成率" loading="lazy" decoding="async"></picture><br>
 <sub>每个平台的游戏数、100% 游戏数和完成率</sub>
 </div>
 

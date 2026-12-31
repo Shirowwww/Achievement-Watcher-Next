@@ -90,20 +90,33 @@
     },
   };
 
-  function payloadFor(state) {
+  // The home page may name the achievement and hand over its picture, as an inline image only.
+  var TEXTS = ['displayName', 'description', 'gameName'];
+
+  function dress(payload, card) {
+    if (!card || typeof card !== 'object') return payload;
+    TEXTS.forEach(function (key) {
+      if (typeof card[key] === 'string') payload[key] = card[key].slice(0, 200);
+    });
+    if ('rarityPercent' in card) payload.rarityPercent = Number(card.rarityPercent) || null;
+    if (typeof card.iconPath === 'string' && card.iconPath.indexOf('data:image/png;base64,') === 0) payload.iconPath = card.iconPath;
+    return payload;
+  }
+
+  function payloadFor(state, card) {
     var base = STATES[state] || STATES.normal;
     var payload = {};
     for (var key in base) if (Object.prototype.hasOwnProperty.call(base, key)) payload[key] = base[key];
     payload.iconPath = ICON;
     payload.imagePath = ARTWORK;
     payload.scale = 1;
-    return payload;
+    return dress(payload, card);
   }
 
-  function play(state) {
+  function play(state, card) {
     if (!listener) return;
     played = true;
-    listener(payloadFor(state));
+    listener(payloadFor(state, card));
   }
 
   // The popup declares its own size; the page needs it to give the frame the right box.
@@ -141,7 +154,7 @@
   window.addEventListener('message', function (event) {
     var data = event && event.data;
     if (!data || data.type !== 'aw-preset-play') return;
-    play(String(data.state || 'normal'));
+    play(String(data.state || 'normal'), data.card);
   });
 
   window.addEventListener('DOMContentLoaded', onReady);

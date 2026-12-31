@@ -36,7 +36,7 @@ Twoje dane są tutaj:
 Przewodnik pierwszego uruchomienia zadaje kilka pytań w sześciu krokach.
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="Przewodnik pierwszego uruchomienia: wybór języka i interfejsu Prostego lub Zaawansowanego"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog-1280.webp 1280w, ../assets/shot/onboarding-dialog-1920.webp 1920w, ../assets/shot/onboarding-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="Przewodnik pierwszego uruchomienia: wybór języka i interfejsu Prostego lub Zaawansowanego"></picture><br>
 <sub>Pierwszy krok: język i interfejs Prosty lub Zaawansowany</sub>
 </div>
 
@@ -48,7 +48,7 @@ Przewodnik pierwszego uruchomienia zadaje kilka pytań w sześciu krokach.
 6. **Gotowe**: podsumowanie z przyciskiem **Zmień** przy każdym wyborze.
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="Ostatni krok przewodnika pierwszego uruchomienia, z podsumowaniem i kartami Warto wiedzieć" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog-1280.webp 1280w, ../assets/shot/onboarding-ready-dialog-1920.webp 1920w, ../assets/shot/onboarding-ready-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="Ostatni krok przewodnika pierwszego uruchomienia, z podsumowaniem i kartami Warto wiedzieć" loading="lazy" decoding="async"></picture><br>
 <sub>Ostatni krok: każdy wybór z przyciskiem Zmień, a potem kilka funkcji, które warto znać</sub>
 </div>
 
@@ -57,7 +57,7 @@ Przewodnik pierwszego uruchomienia zadaje kilka pytań w sześciu krokach.
 Logowania są w **Ustawienia > Konta**. Każde jest opcjonalne i dodaje to, czego ten komputer sam nie widzi.
 
 <div align="center">
-<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="529" alt="Ustawienia, Konta: Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games i EA, każde w osobnym wierszu" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel-1280.webp 1280w, ../assets/shot/accounts-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="528" alt="Ustawienia, Konta: Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games i EA, każde w osobnym wierszu" loading="lazy" decoding="async"></picture><br>
 <sub>Wszystkie logowania na jednej stronie, każde opcjonalne</sub>
 </div>
 
@@ -66,7 +66,7 @@ Logowania są w **Ustawienia > Konta**. Każde jest opcjonalne i dodaje to, czeg
 Przełącznik **Interfejs** u góry **Ustawień** przełącza między nimi w dowolnej chwili.
 
 <div align="center">
-<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="529" alt="Ustawienia AW Next" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel-1280.webp 1280w, ../assets/shot/settings-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="528" alt="Ustawienia AW Next" loading="lazy" decoding="async"></picture><br>
 <sub>Przełącznik Interfejs jest obok tytułu panelu; pole wyszukiwania przeszukuje wszystkie karty</sub>
 </div>
 
@@ -82,7 +82,7 @@ Tryb Prosty tylko ukrywa elementy. Śledzenie, skanowanie i powiadomienia dział
 - **Co nowego** obok pokazuje notatki każdej wersji.
 
 <div align="center">
-<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="492" alt="Ustawienia, Co nowego: po lewej lista wersji, po prawej notatki wybranej wersji, z polem wyszukiwania i przełącznikiem Stabilne lub Z nightly" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new-1280.webp 1280w, ../assets/shot/whats-new-1920.webp 1920w, ../assets/shot/whats-new.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="493" alt="Ustawienia, Co nowego: po lewej lista wersji, po prawej notatki wybranej wersji, z polem wyszukiwania i przełącznikiem Stabilne lub Z nightly" loading="lazy" decoding="async"></picture><br>
 <sub>Co nowego: wybierz wersję albo przeszukaj notatki</sub>
 </div>
 
@@ -95,7 +95,7 @@ Tryb Prosty tylko ukrywa elementy. Śledzenie, skanowanie i powiadomienia dział
 Przełącznik między wyszukiwaniem a przyciskiem `+` oferuje sześć widoków: duże karty, pionowe okładki, kompaktową wersję każdego z nich, listę i tabelę szczegółów z czasem gry i ostatnią sesją.
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="492" alt="Widok Szczegóły biblioteki z ostatnim osiągnięciem, ostatnią sesją i czasem gry" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views-1280.webp 1280w, ../assets/shot/library-views-1920.webp 1920w, ../assets/shot/library-views.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="493" alt="Widok Szczegóły biblioteki z ostatnim osiągnięciem, ostatnią sesją i czasem gry" loading="lazy" decoding="async"></picture><br>
 <sub>Widok Szczegóły: ostatnie osiągnięcie, ostatnia sesja i czas gry dla każdej gry</sub>
 </div>
 
@@ -116,7 +116,7 @@ Gdy niektóre gry mają pomarańczową lub czerwoną kropkę stanu, menu pokazuj
 **Wyciszone** wyświetla gry, których powiadomienia są wyłączone (prawy przycisk myszy > **Ustawienia gry > Pokazuj powiadomienia**). Ich kafelek ma przekreślony dzwonek.
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="Menu filtra biblioteki: Wszystkie gry, kolekcja Ulubione, Nowa kolekcja, potem filtry Postęp (Nierozpoczęte, W trakcie, Prawie ukończone, 100%, 100% gry podstawowej) i filtry Platforma" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-filter-menu-800.webp 800w, ../assets/shot/library-filter-menu.webp 1080w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="519" alt="Menu filtra biblioteki: Wszystkie gry, kolekcja Ulubione, Nowa kolekcja, potem filtry Postęp (Nierozpoczęte, W trakcie, Prawie ukończone, 100%, 100% gry podstawowej) i filtry Platforma" loading="lazy" decoding="async"></picture><br>
 <sub>Menu filtra: kolekcje, postęp i platforma</sub>
 </div>
 
@@ -125,14 +125,14 @@ Gdy niektóre gry mają pomarańczową lub czerwoną kropkę stanu, menu pokazuj
 Kliknij grę, aby otworzyć jej stronę. Przegląd pokazuje jej szczegóły, twój czas gry i przyciski **Graj**, jej osiągnięć, **Game health** oraz jej ustawień.
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="492" alt="Strona gry: przyciski Graj, Osiągnięcia 31 / 49, Zwiastun, Okładka i Game health, opis gry, zwiastuny i zrzuty ekranu oraz karta czasu gry" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page-1280.webp 1280w, ../assets/shot/game-page-1920.webp 1920w, ../assets/shot/game-page.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="493" alt="Strona gry: przyciski Graj, Osiągnięcia 31 / 49, Zwiastun, Okładka i Game health, opis gry, zwiastuny i zrzuty ekranu oraz karta czasu gry" loading="lazy" decoding="async"></picture><br>
 <sub>Przegląd gry: szczegóły, multimedia i twój czas gry</sub>
 </div>
 
 Listę osiągnięć można przeszukiwać i filtrować: **Wszystkie**, **Odblokowane**, **Zablokowane** albo **W toku**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="492" alt="Lista osiągnięć gry przefiltrowana do Zablokowanych, każde osiągnięcie z ikoną, opisem i odsetkiem graczy, którzy je mają" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements-1280.webp 1280w, ../assets/shot/game-page-achievements-1920.webp 1920w, ../assets/shot/game-page-achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="493" alt="Lista osiągnięć gry przefiltrowana do Zablokowanych, każde osiągnięcie z ikoną, opisem i odsetkiem graczy, którzy je mają" loading="lazy" decoding="async"></picture><br>
 <sub>Lista osiągnięć, tu tylko to, co jest jeszcze zablokowane</sub>
 </div>
 
@@ -155,14 +155,14 @@ Kolekcje to twoje własne grupy gier.
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="278" alt="Biblioteka przefiltrowana do kolekcji Ulubione, a liczby profilu liczą tylko jej gry" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel-1280.webp 1280w, ../assets/shot/collections-panel-1920.webp 1920w, ../assets/shot/collections-panel.webp 2568w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="279" alt="Biblioteka przefiltrowana do kolekcji Ulubione, a liczby profilu liczą tylko jej gry" loading="lazy" decoding="async"></picture><br>
 <sub>Przeglądanie jednej kolekcji: przycisk przyjmuje jej ikonę i kolor, a sumy liczą tylko jej gry</sub>
 </div>
 
 **Edytuj kolekcję…** w menu przycisku zmienia nazwę, kolor, ikonę lub obraz albo usuwa kolekcję. Jej gry zostają w bibliotece.
 
 <div align="center">
-<picture><source srcset="../assets/shot/collection-editor.webp 538w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="401" alt="Edytor kolekcji z nazwą, kolorem, ikoną i obrazem" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collection-editor.webp 860w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="403" alt="Edytor kolekcji z nazwą, kolorem, ikoną i obrazem" loading="lazy" decoding="async"></picture><br>
 <sub>Edytor kolekcji</sub>
 </div>
 
@@ -171,7 +171,7 @@ Kolekcje to twoje własne grupy gier.
 Okrągły przycisk obok wskaźnika ukończenia w nagłówku profilu otwiera **Statystyki biblioteki**. Strzałka obok zwija nagłówek profilu do jednego wiersza.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="513" alt="Panel Statystyki biblioteki: ogólne ukończenie, odblokowane i zablokowane osiągnięcia, średnia na grę i czas gry" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview-1280.webp 1280w, ../assets/shot/stats-overview.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="512" alt="Panel Statystyki biblioteki: ogólne ukończenie, odblokowane i zablokowane osiągnięcia, średnia na grę i czas gry" loading="lazy" decoding="async"></picture><br>
 <sub>Przegląd: ukończenie, liczniki, średnia na grę i czas gry</sub>
 </div>
 
@@ -182,14 +182,14 @@ Okrągły przycisk obok wskaźnika ukończenia w nagłówku profilu otwiera **St
 - Lista **Platforma** u góry, widoczna gdy biblioteka ma więcej niż jedną, zawęża wszystkie liczby do jednej platformy.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="Liczba trofeów według stopnia, gry z platyną i najrzadsze osiągnięcia" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies-1280.webp 1280w, ../assets/shot/stats-trophies.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="512" alt="Liczba trofeów według stopnia, gry z platyną i najrzadsze osiągnięcia" loading="lazy" decoding="async"></picture><br>
 <sub>Trofea, gry z platyną i twoje najrzadsze odblokowania</sub>
 </div>
 
 Na dole **Według platformy** daje jeden wiersz na platformę.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="513" alt="Tabela Według platformy: gry, gry ukończone w 100%, odblokowane osiągnięcia i ogólne ukończenie dla każdej platformy" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms-1280.webp 1280w, ../assets/shot/stats-platforms.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="512" alt="Tabela Według platformy: gry, gry ukończone w 100%, odblokowane osiągnięcia i ogólne ukończenie dla każdej platformy" loading="lazy" decoding="async"></picture><br>
 <sub>Gry, gry ukończone w 100% i ukończenie dla każdej platformy</sub>
 </div>
 

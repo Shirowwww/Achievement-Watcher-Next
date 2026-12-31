@@ -23,7 +23,7 @@ Ogni file modificato dalla riparazione viene prima salvato in `<game>\.aw-backup
 **Impostazioni > Ubisoft / Uplay R1/R2** (modalità Avanzata) offre gli stessi strumenti per molti giochi insieme:
 
 <div align="center">
-<picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="Impostazioni - Ubisoft / Uplay R2"></picture><br>
+<picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel-1280.webp 1280w, ../assets/shot/uplay-r2-panel.webp 1484w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="535" alt="Impostazioni - Ubisoft / Uplay R2"></picture><br>
 <sub>I file del loader vengono controllati prima di toccare qualsiasi gioco</sub>
 </div>
 

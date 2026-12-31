@@ -18,7 +18,7 @@ description: "Решения для пропавших игр, неверног�
 ## Открыть журналы и локальные данные {#open-logs-and-local-data}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Настройки - Дополнительно, диагностика"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="Настройки - Дополнительно, диагностика"></picture><br>
 <sub>Версии приложения и быстрый доступ к журналам, данным и обновлениям</sub>
 </div>
 

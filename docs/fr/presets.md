@@ -65,7 +65,7 @@ ordinaires : aucun code ni fichier à modifier.
 3. Appuyez sur **Créer le preset**. Rien n'est enregistré avant cela.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Presets de notification"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel-1280.webp 1280w, ../assets/shot/notification-preset-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Presets de notification"></picture><br>
 <sub>Partez d'un design complet, puis façonnez-le sous un aperçu en direct de la vraie popup, qui reste à l'écran pendant que les contrôles défilent</sub>
 </div>
 
@@ -128,7 +128,7 @@ aux mises à jour.
 gauche, les réglages de l'élément choisi à droite.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="492" alt="L'éditeur de mise en page : les outils pour ajouter des éléments en haut, les calques à gauche, la carte au milieu avec le choix de l'état et de l'arrière-plan en dessous, et les réglages à droite" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor-1280.webp 1280w, ../assets/shot/preset-editor-1920.webp 1920w, ../assets/shot/preset-editor.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="493" alt="L'éditeur de mise en page : les outils pour ajouter des éléments en haut, les calques à gauche, la carte au milieu avec le choix de l'état et de l'arrière-plan en dessous, et les réglages à droite" loading="lazy" decoding="async"></picture><br>
 <sub>L'éditeur de mise en page : calques à gauche, carte au milieu, réglages à droite</sub>
 </div>
 
@@ -152,7 +152,7 @@ fourni avec l'application : **fond**, **couleur du texte**, **accent**, **bordur
 par-dessus le preset fourni, donc quand une mise à jour améliore ce preset, votre version en profite.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Personnalisation du preset AW Next avec un fichier de police et un logo, en aperçu direct" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel-1280.webp 1280w, ../assets/shot/preset-customize-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Personnalisation du preset AW Next avec un fichier de police et un logo, en aperçu direct" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next avec son propre fichier de police et un logo en haut à droite : seules les sections cochées changent</sub>
 </div>
 

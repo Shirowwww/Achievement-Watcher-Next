@@ -14,7 +14,7 @@ description: "Wszystkie źródła gier, które czyta Achievement Watcher Next - 
 Nie potrzeba ani klucza Steam Web API, ani konta. Po włączeniu źródła odśwież bibliotekę.
 
 <div align="center">
-<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="529" alt="Ustawienia - Źródła gier"></picture><br>
+<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel-1280.webp 1280w, ../assets/shot/sources-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="528" alt="Ustawienia - Źródła gier"></picture><br>
 <sub>Każde źródło ma własny przełącznik; tarcza oznacza oficjalne platformy</sub>
 </div>
 
@@ -68,7 +68,7 @@ Kafelek ma małą plakietkę z tym, co konto przekazało AW Next: kupione w tym 
 AW Next odczytuje pliki zapisywane przez emulatory Steam: **Goldberg** i **GBE Fork** (które AW Next potrafi też zainstalować i naprawić), **GreenLuma**, **LumaPlay**, **SmartSteamEmu**, **CreamAPI**, emulatory **Nemirtingas** oraz wydania sceny, takie jak **CODEX**, **RUNE** i **CPY**. Jeśli gra zapisuje w nietypowym miejscu, dodaj jej folder w **Ustawienia > Foldery**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="529" alt="Ustawienia - Foldery" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel-1280.webp 1280w, ../assets/shot/folders-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="528" alt="Ustawienia - Foldery" loading="lazy" decoding="async"></picture><br>
 <sub>Foldery, które AW Next sprawdza sam, i te, które dodajesz: zapisy jednej gry albo cała biblioteka</sub>
 </div>
 
@@ -91,7 +91,7 @@ Jeśli któraś z tych gier nie pokazuje osiągnięć, jej panel **Game Health**
 Te przełączniki są w **Ustawienia > Konsole i porty**, w sekcji **Emulatory**. Każdy wiersz mówi, ile gier znalazł.
 
 <div align="center">
-<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="529" alt="Ustawienia, Konsole i porty: przełączniki RPCS3, shadPS4, KytyPS5 i Xenia, każdy z liczbą znalezionych gier" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel-1280.webp 1280w, ../assets/shot/consoles-ports-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="528" alt="Ustawienia, Konsole i porty: przełączniki RPCS3, shadPS4, KytyPS5 i Xenia, każdy z liczbą znalezionych gier" loading="lazy" decoding="async"></picture><br>
 <sub>Włącz emulatory, których używasz; każdy wiersz liczy znalezione gry</sub>
 </div>
 
@@ -111,7 +111,7 @@ Gdy działa RPCS3, skrót [nakładki](overlay.md) otwiera uruchomioną grę.
 Gry z emulatora zgłaszającego do RetroAchievements pochodzą z twojego konta. Włącz przełącznik **RetroAchievements** w **Ustawienia > Konsole i porty**, a potem wpisz nazwę użytkownika i **Klucz Web API** z retroachievements.org/settings w **Ustawienia > Konta**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="529" alt="Ustawienia, Źródła: przełącznik RetroAchievements nad kartami kont" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel-1280.webp 1280w, ../assets/shot/retroachievements-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="528" alt="Ustawienia, Źródła: przełącznik RetroAchievements nad kartami kont" loading="lazy" decoding="async"></picture><br>
 <sub>Karta konta RetroAchievements</sub>
 </div>
 

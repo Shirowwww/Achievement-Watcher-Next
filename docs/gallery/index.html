@@ -27,8 +27,8 @@
     <meta property="og:url" content="https://shirowwww.github.io/Achievement-Watcher-Next/gallery/" />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f2f5fa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c1322" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" />
 
     <link rel="icon" href="../assets/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="../assets/favicon.png" sizes="256x256" />
@@ -109,7 +109,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" /></svg>
         </button>
 
-        <nav class="site-nav" id="site-nav" data-i18n-attr="aria-label:nav.primary" aria-label="Primary">
+        <nav class="site-nav" id="site-nav" data-lenis-prevent data-i18n-attr="aria-label:nav.primary" aria-label="Primary">
           <a href="../#features" data-i18n="nav.features">Features</a>
           <a href="../#sources" data-i18n="nav.sources">Sources</a>
           <a href="../gallery/" aria-current="page" data-i18n="nav.presets">Presets</a>
@@ -132,19 +132,18 @@
     </header>
 
     <main id="main">
-      <section class="section" style="padding-bottom: clamp(28px, 4vw, 44px)">
-        <div class="wrap">
-          <div class="section-head narrow">
-            <h1 data-i18n="gallery.title">Preset gallery</h1>
-            <p class="lead" data-i18n="gallery.lead">
-              Notification designs made by people using AW Next. Download the file, open Settings, Notification presets, Import, and
-              it is installed. Nothing runs in your browser here: each card shows the picture the submission carries.
-            </p>
-          </div>
+      <section class="wrap page-head">
+        <div>
+          <h1 data-i18n="gallery.title">Preset gallery</h1>
+        <p class="lead" data-i18n="gallery.lead">
+          Notification designs made by people using AW Next. Download the file, open Settings, Notification presets, Import, and
+          it is installed. Nothing runs in your browser here: each card shows the picture the submission carries.
+        </p>
         </div>
+        <div class="page-tiles" aria-hidden="true"><i class="ico" style="--x:2;--y:0"></i><i class="ico is-locked" style="--x:6;--y:6"></i><i class="ico is-locked" style="--x:5;--y:5"></i><i class="ico is-locked" style="--x:7;--y:2"></i><i class="ico" style="--x:5;--y:7"></i><i class="ico is-locked" style="--x:0;--y:1"></i><i class="ico" style="--x:3;--y:6"></i><i class="ico is-locked" style="--x:3;--y:3"></i></div>
       </section>
 
-      <section class="section" style="padding-top: 0">
+      <section class="section section-first">
         <div class="wrap">
           <div class="gallery-toolbar">
             <label class="field">
@@ -163,7 +162,7 @@
 
             <div class="chip-row" data-gallery-tags data-i18n-attr="aria-label:gallery.tagsLabel" aria-label="Filter by tag"></div>
 
-            <label class="small muted" style="margin-left: auto; display: inline-flex; align-items: center; gap: 8px">
+            <label class="small muted gallery-sort">
               <span data-i18n="gallery.sortLabel">Sort</span>
               <span class="select-shell">
                 <select class="site-select" data-gallery-sort>
@@ -175,7 +174,7 @@
             </label>
           </div>
 
-          <p class="small muted" style="margin-bottom: 18px">
+          <p class="small muted gallery-count">
             <b data-gallery-count>0</b>
             <span data-i18n="gallery.countLabel">presets, each read by the same code the app runs on import.</span>
           </p>
@@ -192,12 +191,39 @@
           <!-- Holds the place of the grid while the listing loads, so what is below does not jump when it arrives. -->
           <div class="gallery-grid gallery-skeleton" data-gallery-skeleton aria-hidden="true">
             <span class="skeleton-card"></span><span class="skeleton-card"></span><span class="skeleton-card"></span>
-            <span class="skeleton-card"></span><span class="skeleton-card"></span><span class="skeleton-card"></span>
           </div>
 
           <div class="empty" data-gallery-status data-loading role="status">
             <h3 data-i18n="gallery.loadingTitle">Loading</h3>
             <p data-i18n="gallery.loadingBody">One moment.</p>
+          </div>
+
+          <noscript>
+            <div class="note" style="margin-top: 20px">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4Zm0 5a1 1 0 0 1 1 1v5a1 1 0 1 1-2 0V8a1 1 0 0 1 1-1Zm0 9.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z" />
+              </svg>
+              <p>
+                The listing is drawn by a small script. With scripting off, the same files are one folder on GitHub:
+                <a href="https://github.com/Shirowwww/Achievement-Watcher-Next/tree/main/docs/gallery/community">
+                  docs/gallery/community
+                </a>
+                .
+              </p>
+            </div>
+          </noscript>
+        </div>
+      </section>
+
+      <!-- Submit -------------------------------------------------------------------------- -->
+      <section class="section section-alt" id="submit">
+        <div class="wrap">
+          <div class="side-head">
+            <h2 data-i18n="gallery.submitTitle">Add yours</h2>
+            <p data-i18n="gallery.submitLeadFile">
+              A submission is one file. Everything a listing needs is already inside it and the picture is drawn from
+              the preset itself, so the form starts from what the package says and asks you only to confirm it.
+            </p>
           </div>
 
           <div class="submit-panel" data-gallery-upload data-has-file="false" hidden>
@@ -301,68 +327,38 @@
             </div>
           </div>
 
-          <noscript>
-            <div class="note" style="margin-top: 20px">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4Zm0 5a1 1 0 0 1 1 1v5a1 1 0 1 1-2 0V8a1 1 0 0 1 1-1Zm0 9.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z" />
-              </svg>
-              <p>
-                The listing is drawn by a small script. With scripting off, the same files are one folder on GitHub:
-                <a href="https://github.com/Shirowwww/Achievement-Watcher-Next/tree/main/docs/gallery/community">
-                  docs/gallery/community
-                </a>
-                .
-              </p>
-            </div>
-          </noscript>
-        </div>
-      </section>
+          <ol class="steps">
+            <li>
+              <b data-i18n="gallery.submitExportTitle">Export your preset</b>
+              <span class="muted" data-i18n="gallery.submitExportBody">
+                Settings, Notification presets, Export. The file already carries the preset's name, version and preview.
+              </span>
+            </li>
+            <li>
+              <b data-i18n="gallery.submitChooseTitle">Choose it in the panel above</b>
+              <span class="muted" data-i18n="gallery.submitChooseBody">
+                Dropping it on the panel does the same thing. Choosing a file sends nothing: it waits while you fill
+                in the rest.
+              </span>
+            </li>
+            <li>
+              <b data-i18n="gallery.submitFillTitle">Check what the card will say</b>
+              <span class="muted" data-i18n="gallery.submitFillBody">
+                All four boxes are filled in from the package the moment you choose it, credit included: that is the
+                name the app recorded when you exported. Correct anything you want to read differently on the card.
+                Only the name has to end up filled in.
+              </span>
+            </li>
+            <li>
+              <b data-i18n="gallery.submitSendTitle">Press Publish</b>
+              <span class="muted" data-i18n="gallery.submitSendBody">
+                The popup is rendered, and the preset waits for a maintainer to look at it. Nothing appears in the
+                gallery until it is approved.
+              </span>
+            </li>
+          </ol>
 
-      <!-- Submit -------------------------------------------------------------------------- -->
-      <section class="section section-alt" id="submit">
-        <div class="wrap">
-          <div class="split">
-            <div>
-              <h2 data-i18n="gallery.submitTitle">Add yours</h2>
-              <p data-i18n="gallery.submitLeadFile">
-                A submission is one file. Everything a listing needs is already inside it and the picture is drawn from
-                the preset itself, so the form above starts from what the package says and asks you only to confirm it.
-              </p>
-              <ol class="steps" style="margin-top: 22px">
-                <li>
-                  <b data-i18n="gallery.submitExportTitle">Export your preset</b>
-                  <span class="muted" data-i18n="gallery.submitExportBody">
-                    Settings, Notification presets, Export. The file already carries the preset's name, version and preview.
-                  </span>
-                </li>
-                <li>
-                  <b data-i18n="gallery.submitChooseTitle">Choose it in the panel above</b>
-                  <span class="muted" data-i18n="gallery.submitChooseBody">
-                    Dropping it on the panel does the same thing. Choosing a file sends nothing: it waits while you fill
-                    in the rest.
-                  </span>
-                </li>
-                <li>
-                  <b data-i18n="gallery.submitFillTitle">Check what the card will say</b>
-                  <span class="muted" data-i18n="gallery.submitFillBody">
-                    All four boxes are filled in from the package the moment you choose it, credit included: that is the
-                    name the app recorded when you exported. Correct anything you want to read differently on the card.
-                    Only the name has to end up filled in.
-                  </span>
-                </li>
-                <li>
-                  <b data-i18n="gallery.submitSendTitle">Press Publish</b>
-                  <span class="muted" data-i18n="gallery.submitSendBody">
-                    The popup is rendered, and the preset waits for a maintainer to look at it. Nothing appears in the
-                    gallery until it is approved.
-                  </span>
-                </li>
-              </ol>
-              <div class="hero-cta">
-                <a class="btn btn-ghost" href="../community-galleries.html" data-i18n="gallery.submitGuide">The details</a>
-              </div>
-            </div>
-
+          <div class="split split-three">
             <div>
               <h3 data-i18n="gallery.rulesTitle">The short rules</h3>
               <ul class="feature-points">
@@ -371,14 +367,16 @@
                 <li data-i18n="gallery.rule3File">4 MB at most, and five submissions an hour.</li>
                 <li data-i18n="gallery.rule4">A popup, not an advert, a system dialog or a link to somewhere.</li>
               </ul>
-
-              <h3 style="margin-top: 28px" data-i18n="gallery.creditTitle">Credit</h3>
+            </div>
+            <div>
+              <h3 data-i18n="gallery.creditTitle">Credit</h3>
               <p class="muted" data-i18n="gallery.creditBodyFile">
                 The name on a card is the one you typed in the Credit box when you sent it, or the author the package
                 carries. Leave both empty and the card simply carries none.
               </p>
-
-              <h3 style="margin-top: 28px" data-i18n="gallery.pausedTitle">No panel above?</h3>
+            </div>
+            <div data-paused>
+              <h3 data-i18n="gallery.pausedTitle">No panel above?</h3>
               <p class="muted" data-i18n="gallery.pausedBody">
                 Then submissions are paused for the moment: the service that takes them is not answering. Everything
                 already listed is still here, read from a copy published with this page, so only sending something new
@@ -386,14 +384,18 @@
               </p>
             </div>
           </div>
+          <div class="hero-cta">
+            <a class="btn btn-ghost" href="../community-galleries.html" data-i18n="gallery.submitGuide">The details</a>
+          </div>
         </div>
       </section>
 
       <!-- SAN ----------------------------------------------------------------------------- -->
       <section class="section" id="san">
         <div class="wrap">
-          <div class="narrow">
+          <div class="split split-side">
             <h2 data-i18n="gallery.sanTitle">Steam Achievement Notifier themes</h2>
+            <div>
             <p data-i18n="gallery.sanBody1">
               They are not listed here. SAN themes are <code>.san</code> files passed between users: there is no folder in
               the SAN repository, no wiki list and no feed to index, and the files belong to the people who made them, who
@@ -417,54 +419,52 @@
               credited to you.
             </p>
           </div>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="site-foot">
+      <!-- The wall again, with every icon unlocked. -->
+      <div class="foot-wall" aria-hidden="true"><i style="--x:6;--y:7"></i><i style="--x:3;--y:2"></i><i style="--x:1;--y:5"></i><i style="--x:1;--y:0"></i><i style="--x:4;--y:4"></i><i style="--x:0;--y:3"></i><i style="--x:1;--y:6"></i><i style="--x:0;--y:7"></i><i style="--x:1;--y:2"></i><i style="--x:5;--y:5"></i><i style="--x:7;--y:3"></i><i style="--x:4;--y:7"></i><i style="--x:6;--y:2"></i><i style="--x:3;--y:1"></i><i style="--x:6;--y:5"></i><i style="--x:2;--y:4"></i></div>
 
-      <div class="foot-split">
-        <div class="foot-shot" data-ui aria-hidden="true">
-          <span class="feature-scene"></span>
-        </div>
-
-        <div class="foot-menu">
+      <div class="foot-cols">
+        <div class="foot-about">
           <a class="brand" href="../" aria-label="Achievement Watcher Next">
             <span class="brand-mark" aria-hidden="true"></span>
             <span class="brand-word">Achievement Watcher Next</span>
           </a>
-
-          <nav class="foot-big" aria-label="Product">
-            <a href="../#features" data-i18n="foot.features">Features</a>
-            <a href="../#sources" data-i18n="foot.sources">Sources</a>
-            <a href="../gallery/" data-i18n="foot.gallery">Preset gallery</a>
-            <a href="../gallery/themes/" data-i18n="foot.themes">Theme gallery</a>
-            <a href="../gallery/steps/" data-i18n="foot.steps">Steps gallery</a>
-            <a href="../README.html" data-i18n="foot.allDocs">All guides</a>
-          </nav>
-
-          <div class="foot-blocks">
-            <p data-i18n="foot.about">
-              Maintained by Shirowwww and contributors. It continues Xan105's Achievement Watcher and darktakayanagi's 2.x
-              branch. Bug reports and ideas are welcome, and so are translations.
-            </p>
-            <ul>
-              <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next" data-i18n="foot.repo">Repository</a></li>
-              <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/issues/new/choose" data-i18n="foot.issues">Report a problem</a></li>
-              <li><a href="../changelog.html" data-i18n="foot.changelog">Changelog</a></li>
-              <li><a href="../comparison.html" data-i18n="foot.comparison">Compared to other trackers</a></li>
-              <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md" data-i18n="foot.security">Security policy</a></li>
-              <li><a href="https://cs.rin.ru/forum/viewtopic.php?f=20&amp;t=161187" rel="noopener" data-i18n="foot.forum">Forum thread</a></li>
-            </ul>
-          </div>
-
-          <p class="foot-legal">
-            <span data-i18n="foot.license">LGPL-3.0. Windows and Linux.</span>
-            <span data-i18n="foot.affiliation">Not affiliated with Valve, Sony, Microsoft, GOG, Epic Games, Electronic Arts, Ubisoft or Rockstar Games.</span>
-            <span data-i18n="gallery.footNote">Each preset belongs to whoever made it.</span>
+          <p data-i18n="foot.about">
+            Maintained by Shirowwww and contributors. It continues Xan105's Achievement Watcher and darktakayanagi's 2.x
+            branch. Bug reports and ideas are welcome, and so are translations.
           </p>
         </div>
+
+        <nav class="foot-links" aria-label="Product">
+          <a href="../#features" data-i18n="foot.features">Features</a>
+          <a href="../#sources" data-i18n="foot.sources">Sources</a>
+          <a href="../gallery/" data-i18n="foot.gallery">Preset gallery</a>
+          <a href="../gallery/themes/" data-i18n="foot.themes">Theme gallery</a>
+          <a href="../gallery/steps/" data-i18n="foot.steps">Steps gallery</a>
+          <a href="../README.html" data-i18n="foot.allDocs">All guides</a>
+        </nav>
+
+        <ul class="foot-links">
+          <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next" data-i18n="foot.repo">Repository</a></li>
+          <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/issues/new/choose" data-i18n="foot.issues">Report a problem</a></li>
+          <li><a href="../changelog.html" data-i18n="foot.changelog">Changelog</a></li>
+          <li><a href="../comparison.html" data-i18n="foot.comparison">Compared to other trackers</a></li>
+          <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md" data-i18n="foot.security">Security policy</a></li>
+          <li><a href="https://cs.rin.ru/forum/viewtopic.php?f=20&amp;t=161187" rel="noopener" data-i18n="foot.forum">Forum thread</a></li>
+          <li><a href="https://discord.gg/DjTMrDsXTh" rel="noopener">Discord</a></li>
+        </ul>
       </div>
+
+      <p class="foot-legal">
+        <span data-i18n="foot.license">LGPL-3.0. Windows and Linux.</span>
+        <span data-i18n="foot.affiliation">Not affiliated with Valve, Sony, Microsoft, GOG, Epic Games, Electronic Arts, Ubisoft or Rockstar Games.</span>
+        <span data-i18n="gallery.footNote">Each preset belongs to whoever made it.</span>
+      </p>
     </footer>
 
     <script src="../assets/js/i18n.js" defer></script>

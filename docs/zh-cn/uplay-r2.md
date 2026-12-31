@@ -23,7 +23,7 @@ description: "使用 Uplay R1 和 R2 加载器为兼容的 Ubisoft 游戏设置�
 **设置 > Ubisoft / Uplay R1/R2** (高级模式) 提供同样的工具，可一次处理多个游戏：
 
 <div align="center">
-<picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="设置 - Ubisoft / Uplay R2"></picture><br>
+<picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel-1280.webp 1280w, ../assets/shot/uplay-r2-panel.webp 1484w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="535" alt="设置 - Ubisoft / Uplay R2"></picture><br>
 <sub>在修改任何游戏之前，会先检查加载器文件</sub>
 </div>
 

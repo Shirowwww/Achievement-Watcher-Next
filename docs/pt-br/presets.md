@@ -63,7 +63,7 @@ código nem arquivo para editar.
 3. Aperte **Criar predefinição**. Nada é salvo antes disso.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Presets de notificação"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel-1280.webp 1280w, ../assets/shot/notification-preset-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Presets de notificação"></picture><br>
 <sub>Comece de um design completo e ajuste-o sob uma prévia ao vivo do popup real, que fica na tela enquanto os controles rolam</sub>
 </div>
 
@@ -125,7 +125,7 @@ ficam em `%APPDATA%\Achievement Watcher Next\presets\Users Presets` e sobrevivem
 as configurações do que estiver selecionado à direita.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="492" alt="O editor de layout: as ferramentas para adicionar elementos no alto, as camadas à esquerda, o cartão no meio com a escolha de estado e fundo embaixo, e as configurações à direita" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor-1280.webp 1280w, ../assets/shot/preset-editor-1920.webp 1920w, ../assets/shot/preset-editor.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="493" alt="O editor de layout: as ferramentas para adicionar elementos no alto, as camadas à esquerda, o cartão no meio com a escolha de estado e fundo embaixo, e as configurações à direita" loading="lazy" decoding="async"></picture><br>
 <sub>O editor de layout: camadas à esquerda, cartão no meio, configurações à direita</sub>
 </div>
 
@@ -149,7 +149,7 @@ Marque o que quer mudar. Só suas mudanças são salvas, por cima do preset incl
 atualização o melhora, sua versão melhora junto.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Personalizando o preset AW Next com um arquivo de fonte e um logo, com prévia ao vivo" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel-1280.webp 1280w, ../assets/shot/preset-customize-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Personalizando o preset AW Next com um arquivo de fonte e um logo, com prévia ao vivo" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next com um arquivo de fonte próprio e um logo no canto superior direito: só as seções marcadas mudam</sub>
 </div>
 

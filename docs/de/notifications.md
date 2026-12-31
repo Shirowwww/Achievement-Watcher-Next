@@ -12,7 +12,7 @@ Alles hier steht unter **Einstellungen > Benachrichtigung**, außer Screenshots,
 Unter Linux ist die Benachrichtigung die des Desktops (GNOME oder KDE), und das Overlay funktioniert genauso. Nicht stören und Prioritätsbenachrichtigungen dort behandelt [Unterstützte Desktops](linux.md#supported-desktops).
 
 <div align="center">
-<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="529" alt="Einstellungen - Benachrichtigung"></picture><br>
+<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel-1280.webp 1280w, ../assets/shot/notifications-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="528" alt="Einstellungen - Benachrichtigung"></picture><br>
 <sub>Ein Zustellmodus, ein Preset - Automatisch erledigt den Rest</sub>
 </div>
 
@@ -28,7 +28,7 @@ Unter Linux ist die Benachrichtigung die des Desktops (GNOME oder KDE), und das 
 Das Bibliotheksfenster kann geschlossen bleiben: Die Hintergrundverfolgung verschickt die Benachrichtigungen.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="Ein Freischalt-Popup" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-800.webp 800w, ../assets/shot/notification-popup.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="Ein Freischalt-Popup" loading="lazy" decoding="async"></picture><br>
 <sub>Das Overlay-Popup, gezeichnet vom gewählten Preset mit dem Bild des Spiels</sub>
 </div>
 
@@ -170,17 +170,17 @@ Stellen Sie **Einstellungen > Allgemein > Seltenheitsabzeichen** auf **Alle, im 
 **Seltenheitsschwellen** verschiebt diese Grenzen. Die Stufen erscheinen auf der Spielseite, im Overlay, im Profil und in den Benachrichtigungen.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="Die Profilkopfzeile mit der Zahl der Platin-, Gold-, Silber-, Bronze- und gewöhnlichen Trophäen" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile-1280.webp 1280w, ../assets/shot/trophy-profile.webp 1410w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="95" alt="Die Profilkopfzeile mit der Zahl der Platin-, Gold-, Silber-, Bronze- und gewöhnlichen Trophäen" loading="lazy" decoding="async"></picture><br>
 <sub>Das Profil zählt jede Freischaltung nach Stufe, mit Platin für abgeschlossene Spiele</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-game-panel.webp 800w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Eine Spielseite, auf der jeder Erfolg Gold, Silber oder Bronze ist" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-game-panel-800.webp 800w, ../assets/shot/trophy-game-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Eine Spielseite, auf der jeder Erfolg Gold, Silber oder Bronze ist" loading="lazy" decoding="async"></picture><br>
 <sub>Auf der Seite eines Spiels trägt jeder Erfolg seine Stufe und den Anteil der Spieler, die ihn haben</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup-trophy.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="Ein Freischalt-Popup im Gold-Stil" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-trophy-800.webp 800w, ../assets/shot/notification-popup-trophy.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="Ein Freischalt-Popup im Gold-Stil" loading="lazy" decoding="async"></picture><br>
 <sub>Eine Gold-Freischaltung im Preset AW Next</sub>
 </div>
 
@@ -298,7 +298,7 @@ belegen. Gelöscht wird nie etwas für dich.
 3. Kurz nacheinander freigeschaltete Erfolge teilen sich einen Clip, außer **Kurz nacheinander freigeschaltet** steht auf **Einer pro Erfolg**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Einstellungen, Aufnahmen: der Abschnitt Videoclip mit seinem Schalter" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel-1280.webp 1280w, ../assets/shot/video-clip-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="528" alt="Einstellungen, Aufnahmen: der Abschnitt Videoclip mit seinem Schalter" loading="lazy" decoding="async"></picture><br>
 <sub>Der Abschnitt Videoclip liegt im Tab Aufnahmen und ist aus, bis Sie ihn einschalten</sub>
 </div>
 

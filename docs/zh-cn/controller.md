@@ -8,7 +8,7 @@ description: "用 Xbox、PlayStation 或 Switch 手柄操作 Achievement Watcher
 手柄可以操作主窗口和游戏内叠加层，两者都在 **设置 > 手柄** 中设置。
 
 <div align="center">
-<picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="设置 - 手柄"></picture><br>
+<picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel-1280.webp 1280w, ../assets/shot/controller-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="528" alt="设置 - 手柄"></picture><br>
 <sub>叠加层和应用导航、布局，以及每个快捷键的按钮绑定</sub>
 </div>
 

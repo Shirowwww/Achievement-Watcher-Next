@@ -15,7 +15,7 @@ AW Next игру, читает ли её достижения и сообщае�
 [Поведение для отдельной игры](notifications.md#per-game-behavior)).
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health.webp 903w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="557" alt="Панель Состояние игры с состоянием Требует внимания, её проверками и подходящими исправлениями"></picture><br>
+<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health-1280.webp 1280w, ../assets/shot/game-health.webp 1444w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="559" alt="Панель Состояние игры с состоянием Требует внимания, её проверками и подходящими исправлениями"></picture><br>
 <sub>Одно состояние, его причина, проверки за ним и подходящие исправления</sub>
 </div>
 

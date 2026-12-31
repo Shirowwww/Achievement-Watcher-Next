@@ -1,189 +1,134 @@
 /*
-  The home page's sections, on top of site.css. Archivo is expanded for titles and figures, normal
-  for reading. Surfaces differ by a step in tone, not lines or shadows; the app's screenshots carry
-  their own borders and are marked data-ui.
+  The home page's sections, on top of site.css. The page is grey on purpose: colour comes from the
+  achievement icons as they unlock, and from the app's own screens and popups.
 */
 
-/* --- hero ------------------------------------------------------------------------------------- */
-
-/*
-  A game's screen, edge to edge inside the page margin. It is a game whatever the site's theme, so
-  its colours are the scene's own and not the page tokens.
-*/
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 0 var(--gap);
-}
-
-/* The copy sits on the scene's night sky, top left, where the game leaves room. */
-.hero-copy,
-.game {
-  grid-area: 1 / 1;
-}
-
-.game {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-}
-
-.game-screen {
-  position: relative;
-  display: grid;
-  flex: 1;
-  min-height: max(560px, calc(100svh - var(--head-h) - 76px));
-  border-radius: var(--radius-lg);
-  background: var(--scene-top);
-  color: var(--scene-ink);
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.scene {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-}
-
-.scene g,
-.scene path {
-  transform-box: view-box;
-}
-
-/* The inline scene takes its colours from the theme, and changes them the way a sky would. */
-#hero-sky stop:nth-child(1) {
-  stop-color: var(--nb-sky-0);
-}
-
-#hero-sky stop:nth-child(2) {
-  stop-color: var(--nb-sky-1);
-}
-
-#hero-sky stop:nth-child(3) {
-  stop-color: var(--nb-sky-2);
-}
-
-#hero-sky stop:nth-child(4) {
-  stop-color: var(--nb-sky-3);
-}
-
-#hero-sky stop:nth-child(5) {
-  stop-color: var(--nb-sky-4);
-}
-
-#hero-glow stop:nth-child(1) {
-  stop-color: var(--nb-glow-0);
-}
-
-#hero-glow stop:nth-child(n + 2) {
-  stop-color: var(--nb-glow-1);
-}
-
-#hero-main stop:nth-child(1) {
-  stop-color: var(--nb-main-0);
-}
-
-#hero-main stop:nth-child(2) {
-  stop-color: var(--nb-main-1);
-}
-
-.scene .nb-stars {
-  opacity: var(--nb-stars);
-}
-
-.scene .nb-far {
-  fill: var(--nb-far);
-}
-
-.scene .nb-main > path:nth-of-type(2) {
-  fill: var(--nb-snow);
-}
-
-.scene .nb-main > path:nth-of-type(3),
-.scene .nb-trail {
-  stroke: var(--nb-ridge);
-}
-
-.scene .nb-left {
-  fill: var(--nb-left);
-}
-
-.scene .nb-near {
-  fill: var(--nb-near);
-}
-
-.scene .nb-fore {
-  fill: var(--nb-fore);
-}
-
-.scene stop,
-.scene path {
-  transition:
-    stop-color 0.6s ease,
-    fill 0.6s ease,
-    stroke 0.6s ease;
-}
-
-/* In daylight the copy's side of the scene is misted with the page's own colour, so the text reads. */
-.game-screen::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--scene-haze);
-  pointer-events: none;
-}
-
-.hero-copy {
-  position: relative;
-  z-index: 1;
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 24px;
-  width: min(100%, 720px);
-  color: var(--scene-ink);
-  padding: clamp(32px, 5vw, 72px) max(20px, calc(var(--margin) - var(--gap))) 0;
+main {
   container-type: inline-size;
 }
 
-/* Sized from the column's width, so each of the two lines stays on one line in every language. */
-.hero h1 {
-  font-size: min(10.4cqi, 6.25rem);
-  font-stretch: 100%;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+/* --- the wall --------------------------------------------------------------------------------- */
+
+/*
+  One grid of square icons, edge to edge. The copy, the preset line and the popup take their own
+  cells and the icons flow around them, so every column count below is only a few numbers.
+*/
+.hero {
+  --cols: 6;
+  --gap-wall: 6px;
+  --tile: calc((100cqw - 16px - (var(--cols) - 1) * var(--gap-wall)) / var(--cols));
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(3, var(--tile)) auto auto repeat(3, var(--tile));
+  gap: var(--gap-wall);
+  padding: 8px;
 }
 
-.hero h1 .line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.06em;
+.wall {
+  display: contents;
 }
 
-.hero h1 .line > span {
-  display: block;
+.wall i {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.hero h1 .line + .line {
-  color: var(--scene-accent);
+.wall i:nth-of-type(n + 37) {
+  display: none;
 }
 
-.hero-side {
+.js .wall i::after {
+  opacity: 0;
+}
+
+.js .wall i.is-lit::after {
+  opacity: 1;
+}
+
+.js .wall i.is-swept::after {
+  animation: sweep 0.7s ease var(--wave, 0ms) both;
+}
+
+@keyframes sweep {
+  40% {
+    opacity: 1;
+  }
+}
+
+/* The ring an unlock opens around its icon. Inside the tile, which clips what leaves it. */
+.wall i > b {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 3px solid var(--ring);
+  border-radius: inherit;
+  opacity: 0;
+}
+
+.wall i.is-unlocking > b {
+  animation: ring 5s var(--ease) both;
+}
+
+@keyframes ring {
+  from {
+    inset: 50%;
+    opacity: 1;
+  }
+  10%,
+  90% {
+    inset: 0;
+    opacity: 1;
+  }
+  to {
+    inset: 0;
+    opacity: 0;
+  }
+}
+
+.hero-copy {
+  grid-column: 1 / -1;
+  grid-row: 5;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 22px;
+  align-self: center;
+  gap: 20px;
+  padding: 14px calc(var(--margin) - 8px) 28px;
+  container-type: inline-size;
+  width: 100%;
+}
+
+/* Sized from its own column, so a longer language takes another line rather than leaving it. */
+.hero h1 {
+  font-family: var(--font-title);
+  font-size: clamp(3rem, 15.2cqi, 7.25rem);
+  font-weight: 800;
+  font-stretch: 72%;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Longer words, or square letters: a size that keeps each half of the title on its line. */
+.hero h1:lang(pl) {
+  font-size: clamp(2.75rem, 12.8cqi, 6.5rem);
+}
+
+.hero h1:lang(ja) {
+  font-size: clamp(2.25rem, 11.4cqi, 5.5rem);
+  line-height: 1.05;
+}
+
+.hero h1:lang(zh) {
+  font-size: clamp(2.5rem, 13.2cqi, 6.25rem);
+  line-height: 1;
 }
 
 .hero-sub {
-  max-width: 46ch;
-  font-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem);
+  max-width: 54ch;
+  font-size: clamp(1.0625rem, 0.98rem + 0.3vw, 1.25rem);
   line-height: 1.45;
-  color: var(--scene-sub);
 }
 
 .hero-cta {
@@ -192,136 +137,220 @@
   gap: 10px;
 }
 
-.hero .btn-ghost {
-  background: var(--ghost);
-  box-shadow: var(--glass-edge); /* taste-skill-ignore: liquid glass over the game */
-  color: var(--scene-ink);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
-  backdrop-filter: blur(16px) saturate(170%); /* taste-skill-ignore: liquid glass over the game */
-}
-
-.hero .btn-ghost:hover {
-  background: var(--ghost-hover);
+.hero-cta small {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .hero-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
-  max-width: 60ch;
+  gap: 4px 18px;
+  max-width: 66ch;
+  color: var(--muted);
   font-size: var(--step-small);
 }
 
-.hero-facts li {
-  color: var(--scene-muted);
-}
-
-.hero-facts li + li::before {
-  content: '·';
-  margin-right: 8px;
-}
-
 .hero-facts a {
-  color: var(--scene-accent);
-  font-weight: 600;
+  display: inline-block;
+  padding-block: 4px;
+  color: var(--ink);
 }
 
-/* The game's HUD: what the player is doing, top right, where a game puts its objective. */
-.hud {
-  position: absolute;
-  top: clamp(16px, 2.4vw, 32px);
-  right: max(16px, calc(var(--margin) - var(--gap)));
+.wall-preset {
+  grid-column: 1 / -1;
+  grid-row: 4;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  font-size: 0.875rem;
-  font-weight: 700;
-  font-stretch: 112%;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.hud p {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: var(--hud-glass);
-  color: var(--hud-ink);
-  box-shadow: var(--glass-edge), var(--glass-lift); /* taste-skill-ignore: liquid glass over the game */
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  backdrop-filter: blur(18px) saturate(170%); /* taste-skill-ignore: liquid glass over the game */
+  align-content: center;
+  justify-content: center;
+  gap: 2px 10px;
+  color: var(--muted);
+  font-size: var(--step-small);
 }
 
-.hud-box {
-  position: relative;
-  flex: none;
-  width: 16px;
-  height: 16px;
-  border: 2px solid color-mix(in srgb, var(--hud-ink) 75%, transparent);
-  border-radius: 3px;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+.wall-preset b {
+  color: var(--ink);
 }
 
-.hud-box::after {
-  content: '';
+html:not(.js) .wall-preset .link-btn {
+  display: none;
+}
+
+/* Absolute inside the grid: it lies over the icons instead of pushing them around. */
+.wall-popup {
   position: absolute;
-  left: 3px;
-  top: -1px;
-  width: 5px;
-  height: 10px;
-  border: solid var(--scene-on-accent);
-  border-width: 0 2.5px 2.5px 0;
-  transform: rotate(45deg) scale(0);
-  transition: transform 0.3s var(--ease);
-}
-
-.game.is-goal .hud-box {
-  border-color: var(--scene-accent);
-  background: var(--scene-accent);
-}
-
-.game.is-goal .hud-box::after {
-  transform: rotate(45deg) scale(1);
-}
-
-.game.is-goal .hud-goal span {
-  color: var(--scene-accent);
-}
-
-.hud-alt b {
-  font-size: 1.125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.hud-alt small {
-  font-size: 0.875rem;
-  text-transform: none;
-}
-
-/*
-  Where the app puts the popup by default: centred, at the bottom of the screen. The frame keeps
-  the size its preset declares and is scaled as a whole to this box.
-*/
-.game-popup {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(20px, 6%, 64px);
-  width: min(500px, 46%);
+  grid-column: 1 / -1;
+  grid-row: 2 / 4;
+  place-self: center;
+  z-index: 2;
   display: flex;
   justify-content: center;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)); /* taste-skill-ignore: a floating notification */
+  width: min(490px, calc(100% - 16px));
+  margin: 0;
+  pointer-events: none;
 }
 
-.game-popup .popup-frame {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+.wall-popup .popup-frame {
+  transition: opacity 0.2s ease;
 }
 
-.game-popup .popup-frame.is-switching {
+.wall-popup .popup-frame.is-switching,
+.is-toasting .wall-popup .popup-frame {
   opacity: 0;
+}
+
+@media (min-width: 600px) {
+  .hero {
+    --cols: 8;
+    --gap-wall: 8px;
+    grid-template-rows: var(--tile) auto repeat(3, var(--tile)) auto;
+  }
+
+  .hero-copy {
+    grid-row: 2;
+    padding-top: 24px;
+  }
+
+  .wall i:nth-of-type(n + 33) {
+    display: none;
+  }
+
+  .wall-popup {
+    grid-row: 3 / 6;
+  }
+
+  .wall-preset {
+    grid-row: 6;
+  }
+}
+
+@media (min-width: 1000px) {
+  .hero {
+    --cols: 10;
+    grid-template-rows: repeat(7, minmax(var(--tile), auto));
+  }
+
+  .hero-copy {
+    grid-column: 1 / span 6;
+    grid-row: 2 / span 6;
+    padding-block: 12px;
+  }
+
+  .wall-preset {
+    grid-column: -3 / -1;
+    grid-row: -2;
+    flex-flow: column nowrap;
+    align-items: flex-start;
+    padding-left: 8px;
+  }
+
+  .wall-popup {
+    grid-column: 7 / -1;
+    grid-row: 5 / 7;
+  }
+}
+
+@media (min-width: 1200px) {
+  .hero {
+    --cols: 12;
+  }
+
+  .wall i:nth-of-type(n) {
+    display: block;
+  }
+
+  .wall i:nth-of-type(n + 47) {
+    display: none;
+  }
+}
+
+@media (min-width: 1400px) {
+  .hero-copy {
+    grid-row: 2 / span 5;
+  }
+
+  .wall i:nth-of-type(n) {
+    display: block;
+  }
+
+  .wall i:nth-of-type(n + 53) {
+    display: none;
+  }
+}
+
+/* A low window: the copy starts at the top, so both buttons are on the first screen. */
+@media (min-width: 1000px) and (max-height: 800px) {
+  .hero-copy {
+    grid-row-start: 1;
+  }
+
+  .wall-popup {
+    grid-row: 4 / 6;
+  }
+}
+
+@media (min-width: 1800px) {
+  .hero {
+    --cols: 14;
+  }
+
+  .wall i:nth-of-type(n) {
+    display: block;
+  }
+
+  .wall i:nth-of-type(n + 67) {
+    display: none;
+  }
+}
+
+@media (min-width: 2400px) {
+  .hero {
+    --cols: 18;
+  }
+
+  .hero-copy {
+    grid-column: 1 / span 7;
+  }
+
+  .wall i:nth-of-type(n) {
+    display: block;
+  }
+
+  .wall i:nth-of-type(n + 90) {
+    display: none;
+  }
+
+  .wall-popup {
+    grid-column: 8 / -1;
+  }
+}
+
+/* The wall steps back as the page slides over it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero {
+      animation: recede linear both;
+      animation-timeline: view();
+      animation-range: exit 30% exit 100%;
+      transform-origin: 50% 100%;
+    }
+  }
+}
+
+@keyframes recede {
+  to {
+    opacity: 0.35;
+    transform: scale(0.94);
+  }
+}
+
+html[data-os='linux'] .for-windows,
+html:not([data-os='linux']) .for-linux {
+  display: none;
 }
 
 /*
@@ -342,316 +371,494 @@
   margin-block: calc((var(--popup-scale, 1) - 1) * var(--popup-h, 136px) / 2);
 }
 
-/* The three beats of the demo, lit in turn while the scene plays them. */
-.game-steps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  padding: 16px calc(var(--margin) - var(--gap)) 0;
+/* The small line height of the title is cut for Latin capitals, and its two halves join without a space. */
+.hero h1:lang(ja),
+.hero h1:lang(zh) {
+  line-height: 1.14;
 }
 
-.game-preset {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted);
-  font-size: var(--step-small);
-}
-
-.game-preset b {
-  color: var(--ink);
-}
-
-/* The scene's own life: the climb, the flag, the sun. Driven by classes from assets/js/home.js. */
-.nb-flag {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-
-.js .game .nb-flag {
-  transform: scaleY(0);
-}
-
-.js .game.is-goal .nb-flag {
-  transform: none;
-  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* assets/js/home.js shortens --climb when the visitor asks for the next preset, so it lands at once. */
-.js .game.is-climbing .nb-climber {
-  animation: climb var(--climb, 1.7s) cubic-bezier(0.45, 0, 0.3, 1) both;
-}
-
-@keyframes climb {
-  0% {
-    transform: translate(880px, 548px);
-  }
-  22% {
-    transform: translate(960px, 470px);
-  }
-  40% {
-    transform: translate(930px, 430px);
-  }
-  62% {
-    transform: translate(1004px, 360px);
-  }
-  82% {
-    transform: translate(1032px, 300px);
-  }
-  100% {
-    transform: translate(1060px, 254px);
-  }
-}
-
-.js .nb-sun {
-  animation: dawn 3.2s var(--ease) both;
-}
-
-@keyframes dawn {
-  from {
-    transform: translateY(90px);
-    opacity: 0.4;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-/* As the page scrolls away, the far layers fall behind the near ones. */
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .nb-stars,
-    .nb-far,
-    .nb-main {
-      animation: depth linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
-
-    .nb-stars {
-      --depth: 160px;
-    }
-
-    .nb-far {
-      --depth: 90px;
-    }
-
-    .nb-main {
-      --depth: 45px;
-    }
-  }
-}
-
-@keyframes depth {
-  to {
-    transform: translateY(var(--depth, 0));
-  }
-}
-
-/* --- launcher band ---------------------------------------------------------------------------- */
-
-.strip {
-  padding: clamp(56px, 6vw, 96px) var(--margin) 0;
+.hero h1:lang(ja) span,
+.hero h1:lang(zh) span {
+  display: block;
 }
 
 /* --- sections --------------------------------------------------------------------------------- */
 
 .section {
   padding: var(--section) var(--margin) 0;
+  /* The section's own space above its title is room enough under the header. */
+  scroll-margin-top: -16px;
+}
+
+.section > .section-title {
+  margin-bottom: clamp(28px, 3vw, 48px);
 }
 
 .section-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px 48px;
-  align-items: end;
-  margin-bottom: 48px;
+  gap: 12px;
+  margin-bottom: clamp(28px, 3vw, 48px);
 }
 
-/* --- features: each one beside its screen ----------------------------------------------------- */
-
-.features > .section-title {
-  margin-bottom: 8px;
+.section-head .lead {
+  max-width: 62ch;
 }
 
-.feature-row {
+/* --- the app's screens ------------------------------------------------------------------------ */
+
+.screens {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(32px, 5vw, 96px);
+  gap: 56px;
+}
+
+.screen-text {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.screen h3,
+.moments h3,
+.setup b {
+  font-family: var(--font-title);
+  font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.25rem);
+  font-weight: 750;
+  font-stretch: 78%;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+
+.screen-more p,
+.moments p {
+  max-width: 48ch;
+  color: var(--muted);
+}
+
+/* Its achievement, grey until the screen has been looked at. */
+.screen-text .ico {
+  width: 52px;
+}
+
+.screen-text h3 {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 0 16px;
   align-items: center;
-  padding: clamp(28px, 3.5vw, 56px) 0;
 }
 
-.feature-flip {
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+.js .screen .ico::after {
+  opacity: 0;
+  transition: opacity 0.6s ease;
 }
 
-.feature-flip .feature-text {
-  order: 2;
+.js .screen.is-seen .ico::after {
+  opacity: 1;
 }
 
-.feature-text {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  max-width: 44ch;
+/* The picture element only offers the AVIF; the image inside is what the frame lays out. */
+.screen-shot picture {
+  display: contents;
 }
 
-.feature-text h3 {
-  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem);
-  font-stretch: 112%;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
+.screen-shot a {
+  display: block;
+  cursor: zoom-in;
 }
 
-/* The whole screenshot on a plate of its own: never cropped, never zoomed. */
-.feature-shot {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: clamp(16px, 2.6vw, 40px);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  overflow: hidden;
+.screen-shot source {
+  display: none;
 }
 
-.feature-shot > img {
+.screen-shot img {
+  display: block;
   width: 100%;
   height: auto;
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
-/* What happens in a game is shown over the scene the page opens on. */
-.feature-game {
-  aspect-ratio: 16 / 10;
-  padding: 0;
-  background: var(--scene-top);
-}
-
-.feature-popup {
-  position: absolute;
-  left: 50%;
-  bottom: 7%;
-  translate: -50% 0;
-}
-
-/* The AW Next popup drawn in markup, so it stays sharp at any size. Sized in em from one font size. */
-.mini-pop {
-  display: flex;
-  align-items: center;
-  gap: 0.9em;
-  width: min(74%, 27em);
-  padding: 0.75em 1.2em 0.75em 0.75em;
-  border-radius: 0.9em;
-  background: linear-gradient(100deg, rgba(22, 30, 56, 0.94), rgba(11, 16, 32, 0.9)); /* taste-skill-ignore: the popup's own glass */
-  box-shadow:
-    inset 0.2em 0 0 #6c91ff,
-    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
-    0 1.2em 2.6em -0.8em rgba(0, 0, 0, 0.65);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px); /* taste-skill-ignore: the popup's own glass */
-  color: #eef2fb;
-  font-size: clamp(11px, 1.05vw, 15px);
-  line-height: 1.25;
-  text-align: left;
-}
-
-.mini-pop-icon {
-  flex: none;
-  width: 3.4em;
-  aspect-ratio: 1;
-  border-radius: 0.7em;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v4H8v-4h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z'/%3E%3C/svg%3E") center / 58% no-repeat,
-    linear-gradient(135deg, #6c91ff, #2f4d9c);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-}
-
-.mini-pop-text {
-  display: grid;
-  gap: 0.15em;
-  min-width: 0;
-}
-
-.mini-pop small {
-  color: rgba(238, 242, 251, 0.62);
-  font-size: 0.68em;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.mini-pop b {
-  font-size: 1.06em;
-  font-weight: 700;
-}
-
-.mini-pop-text > span {
-  overflow: hidden;
-  color: rgba(238, 242, 251, 0.74);
-  font-size: 0.84em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* This one is a rounded window with its own border: it is cut along it. */
+.screen-shot img[src*='game-health'] {
+  border: 0;
+  border-radius: 2.4% / 2.7%;
 }
 
 /*
-  A saved clip played back. The playhead runs the length of the clip, the diamond is the unlock at
-  its middle, and the popup is on screen from the unlock on, as it is in the file.
+  "Lazy" pictures and frames still load from several screens away. These wait, out of the layout,
+  until home.js sees their section coming.
 */
-.feature-clip {
-  --clip-loop: 7s;
+@media (max-width: 960px) {
+  .js .screen-shot:not(.is-near) {
+    aspect-ratio: var(--ratio, 1280 / 788);
+  }
+
+  .js .screen-shot:not(.is-near) picture {
+    display: none;
+  }
 }
 
-.feature-clip .feature-popup {
-  bottom: auto;
-  top: 50%;
-  translate: -50% -50%;
+@media (min-width: 961px) {
+  .js .screens:not(.is-near) .screen:not(.is-on) .screen-shot {
+    display: none;
+  }
 }
 
-.clip-ui {
+.js .carousel:not(.is-near) [data-slide],
+.js .game:not(.is-near) .popup-frame {
+  display: none;
+}
+
+/* The picker: assets/js/home.js makes each title a button once there is room for both columns. */
+.screens.is-picker {
+  grid-template-columns: minmax(280px, 4fr) minmax(0, 9fr);
+  grid-template-rows: repeat(5, auto) 1fr;
+  gap: 0 clamp(32px, 4vw, 72px);
+}
+
+.is-picker .screen {
+  display: contents;
+}
+
+.is-picker .screen-text {
+  grid-column: 1;
+  gap: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.is-picker .screen:last-child .screen-text {
+  border-bottom: 1px solid var(--line);
+}
+
+.is-picker .screen-text h3 {
+  display: block;
+}
+
+.is-picker h3 button {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 0 16px;
+  align-items: center;
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--fast) ease;
+}
+
+.is-picker h3 button:hover,
+.is-picker .is-on h3 button {
+  color: var(--ink);
+}
+
+.is-picker .screen-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.4s var(--ease),
+    visibility 0s 0.4s;
+}
+
+.is-picker .is-on .screen-more {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.is-picker .screen-more p {
+  overflow: hidden;
+}
+
+.is-picker .is-on .screen-more p {
+  padding-bottom: 20px;
+}
+
+.is-picker .screen-more p {
+  padding-left: 68px;
+}
+
+.is-picker .screen-shot {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: start;
+  position: sticky;
+  top: calc(var(--head-h) + 20px);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1280 / 788;
+  opacity: 0;
+  visibility: hidden;
+  transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    opacity 0.35s ease,
+    transform 0.6s var(--ease),
+    visibility 0s 0.35s;
+}
+
+.is-picker .is-on .screen-shot {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.is-picker .screen-shot.is-tilting {
+  transition:
+    opacity 0.35s ease,
+    transform 0.12s linear;
+}
+
+.is-picker .screen-shot img {
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+}
+
+/* --- in a game -------------------------------------------------------------------------------- */
+
+.game {
+  margin: 0;
+}
+
+/* A game whatever the site's theme, so its colours are its own and not the page tokens. */
+.game,
+.preset-stage {
+  --shot-summit: image-set(url('../img/scene/summit.avif') type('image/avif'), url('../img/scene/summit.webp') type('image/webp'));
+  --shot-heist: image-set(url('../img/scene/heist.avif') type('image/avif'), url('../img/scene/heist.webp') type('image/webp'));
+  --shot-relic: image-set(url('../img/scene/relic.avif') type('image/avif'), url('../img/scene/relic.webp') type('image/webp'));
+}
+
+/* Wide or dense screens get the full pictures; phones, a portrait cut of the same place. */
+@media (min-width: 1520px), (min-width: 761px) and (min-resolution: 1.1dppx) {
+  .game,
+  .preset-stage {
+    --shot-summit: image-set(url('../img/scene/summit-2688.avif') type('image/avif'), url('../img/scene/summit-2688.webp') type('image/webp'));
+    --shot-heist: image-set(url('../img/scene/heist-2688.avif') type('image/avif'), url('../img/scene/heist-2688.webp') type('image/webp'));
+    --shot-relic: image-set(url('../img/scene/relic-2688.avif') type('image/avif'), url('../img/scene/relic-2688.webp') type('image/webp'));
+  }
+}
+
+@media (max-width: 760px) {
+  .game,
+  .preset-stage {
+    --shot-summit: image-set(url('../img/scene/summit-tall.avif') type('image/avif'), url('../img/scene/summit-tall.webp') type('image/webp'));
+    --shot-heist: image-set(url('../img/scene/heist-tall.avif') type('image/avif'), url('../img/scene/heist-tall.webp') type('image/webp'));
+    --shot-relic: image-set(url('../img/scene/relic-tall.avif') type('image/avif'), url('../img/scene/relic-tall.webp') type('image/webp'));
+  }
+}
+
+[data-scene='summit'] {
+  --shot: var(--shot-summit);
+  --focus: 46% 44%;
+}
+
+[data-scene='heist'] {
+  --shot: var(--shot-heist);
+  --focus: 50% 56%;
+}
+
+[data-scene='relic'] {
+  --shot: var(--shot-relic);
+  --focus: 50% 66%;
+}
+
+.game-screen {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  border-radius: var(--radius-lg);
+  background: #14152a;
+  color: #f1f1f3;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Only the scenes on their way are in the layout: the others would load their picture for nothing. */
+.scene {
   position: absolute;
   inset: 0;
+  z-index: -1;
+  display: none;
+  background: var(--shot) var(--focus) / cover no-repeat;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.scene.is-ready {
+  display: block;
+}
+
+.js .game:not(.is-near) :is(.scene, .clip-shot) {
+  display: none;
+}
+
+.scene.is-on {
+  opacity: 1;
+}
+
+/* The camera moves in while the player gets there. */
+.js .game.is-climbing .scene.is-on {
+  animation: approach 8.5s cubic-bezier(0.3, 0, 0.5, 1) both;
+}
+
+@keyframes approach {
+  to {
+    transform: scale(1.07);
+  }
+}
+
+.hud {
+  position: absolute;
+  top: clamp(12px, 2vw, 28px);
+  left: clamp(12px, 2vw, 28px);
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  max-width: calc(100% - 24px);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.hud p,
+.clip-file,
+.clip-shot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #15151a;
+  color: #f1f1f3;
+}
+
+.hud .hud-count {
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-box {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #b9b9c2;
+  border-radius: 3px;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.hud-box::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: -1px;
+  width: 5px;
+  height: 10px;
+  border: solid #15151a;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.3s var(--ease);
+}
+
+.game.is-goal .hud-box {
+  border-color: #ffd59a;
+  background: #ffd59a;
+}
+
+.game.is-goal .hud-box::after {
+  transform: rotate(45deg) scale(1);
+}
+
+.game-pause {
+  position: absolute;
+  top: clamp(12px, 2vw, 28px);
+  right: clamp(12px, 2vw, 28px);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius);
+  background: #15151a;
+  color: #f1f1f3;
+  cursor: pointer;
+}
+
+.game-pause[hidden] {
+  display: none;
+}
+
+.game-pause:hover {
+  background: #333338;
+}
+
+.game-pause svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.game.is-paused :is(.scene, .clip-head) {
+  animation-play-state: paused !important;
+}
+
+/* A picture stands for the popups where no script can play them. */
+.popup-still {
+  width: min(474px, 60%);
+  margin: auto;
+}
+
+html:not(.js) :is(.game-popup, .carousel) .popup-frame,
+html:not(.js) .carousel {
+  display: none;
+}
+
+/* Where the app puts the popup by default: centred, at the bottom of the screen. */
+.game-popup {
+  position: absolute;
+  left: 50%;
+  bottom: 11%;
+  display: flex;
+  justify-content: center;
+  width: min(490px, 44%);
+  transform: translateX(-50%);
+}
+
+.game-popup .popup-frame {
+  transition: opacity 0.2s ease;
+}
+
+.game-popup .popup-frame.is-switching {
+  opacity: 0;
+}
+
+/* The clip saved around the unlock: the diamond is the unlock, halfway along the bar. */
+.clip {
+  position: absolute;
+  inset: auto clamp(12px, 2vw, 28px) clamp(12px, 2vw, 28px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr auto auto;
-  gap: 0 10px;
-  padding: clamp(14px, 3.4%, 26px);
-  background: linear-gradient(transparent 62%, rgba(4, 6, 15, 0.6)); /* taste-skill-ignore: the player's scrim under its controls */
-  color: #eef2fb;
+  gap: 14px;
+  align-items: end;
   font-size: 0.8125rem;
+  font-weight: 600;
   pointer-events: none;
 }
 
-.clip-file,
-.clip-spec {
-  align-self: start;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--glass);
-  box-shadow: var(--glass-edge); /* taste-skill-ignore: liquid glass over the game */
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
-  backdrop-filter: blur(16px) saturate(170%); /* taste-skill-ignore: liquid glass over the game */
-  white-space: nowrap;
-}
-
 .clip-file {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   justify-self: start;
-  min-width: 0;
   max-width: 100%;
-  overflow: hidden;
-  font-weight: 700;
-  text-overflow: ellipsis;
 }
 
 .clip-file span {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .clip-file i {
@@ -662,28 +869,26 @@
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-.clip-spec {
-  color: #c9d1e6;
-  font-variant-numeric: tabular-nums;
+.clip-shot {
+  position: absolute;
+  right: 0;
+  bottom: 74px;
+  padding: 6px 12px 6px 6px;
+}
+
+.clip-thumb {
+  width: 64px;
+  aspect-ratio: 16 / 9;
+  border-radius: 3px;
+  background: var(--shot) var(--focus) / cover no-repeat;
 }
 
 .clip-bar {
   position: relative;
   grid-column: 1 / -1;
-  grid-row: 3;
   height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.24);
-}
-
-.clip-bar::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: #ffd59a;
-  transform: scaleX(0.5);
-  transform-origin: 0 50%;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.35);
 }
 
 .clip-mark {
@@ -692,11 +897,10 @@
   top: 50%;
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: 2px;
   background: #ffd59a;
   box-shadow: 0 0 0 3px rgba(4, 6, 15, 0.55);
-  translate: -50% -50%;
-  rotate: 45deg;
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 
 /* As wide as the bar and moved along it, so its right edge is the playhead. */
@@ -710,59 +914,18 @@
   content: '';
   position: absolute;
   right: -7px;
-  top: 50%;
+  top: -5px;
   width: 14px;
   height: 14px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-  translate: 0 -50%;
 }
 
-.clip-times {
-  display: flex;
-  grid-column: 1 / -1;
-  grid-row: 4;
-  justify-content: space-between;
-  margin-top: 8px;
-  color: #c9d1e6;
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
+.js .game.is-climbing .clip-head {
+  animation: playhead var(--clip, 4.3s) linear both;
 }
 
-.js .feature-clip.is-in .clip-bar::before {
-  animation: clip-fill var(--clip-loop) linear 1.2s infinite both;
-}
-
-.js .feature-clip.is-in .clip-head {
-  animation: clip-run var(--clip-loop) linear 1.2s infinite both;
-}
-
-.js .feature-clip.is-in .feature-popup {
-  animation: clip-popup var(--clip-loop) linear 1.2s infinite both;
-}
-
-/* The picture drifts a little while it plays, so it reads as video rather than a still. */
-.js .feature-clip.is-in .feature-scene {
-  animation: clip-drift var(--clip-loop) linear 1.2s infinite both;
-}
-
-/* Off screen the clip stops playing (home.js sets is-idle), and picks up where it was. */
-.feature-clip.is-idle *,
-.feature-clip.is-idle .clip-ui::before {
-  animation-play-state: paused;
-}
-
-@keyframes clip-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes clip-run {
+@keyframes playhead {
   from {
     transform: translateX(-100%);
   }
@@ -771,138 +934,82 @@
   }
 }
 
-@keyframes clip-popup {
-  0%,
-  47% {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  52%,
-  86% {
-    opacity: 1;
-    transform: none;
-  }
-  92%,
-  100% {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-@keyframes clip-drift {
-  from {
-    scale: 1;
-  }
-  to {
-    scale: 1.06;
-  }
-}
-
-/* The screenshot taken a moment after the unlock: a flash, then the file it left behind. */
-.clip-shot {
-  display: flex;
-  grid-column: 2;
-  grid-row: 2;
-  align-self: end;
-  justify-self: end;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-  padding: 6px 10px 6px 6px;
-  border-radius: 12px;
-  background: var(--glass);
-  box-shadow: var(--glass-edge), var(--glass-lift); /* taste-skill-ignore: liquid glass over the game */
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
-  backdrop-filter: blur(16px) saturate(170%); /* taste-skill-ignore: liquid glass over the game */
-  font-weight: 700;
-}
-
-.clip-thumb {
-  width: 56px;
-  aspect-ratio: 16 / 9;
-  border-radius: 6px;
-  background: var(--scene-top) var(--scene) 66% 40% / cover no-repeat;
-}
-
-.clip-shot small {
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: #ffd59a;
-  color: #1b1405;
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-
-.clip-ui::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #fff;
+/* The screenshot taken a moment after the unlock. */
+.js .game .clip-shot {
   opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s var(--ease);
 }
 
-.js .feature-clip.is-in .clip-ui::before {
-  animation: clip-flash var(--clip-loop) linear 1.2s infinite both;
+.js .game.is-shot .clip-shot {
+  opacity: 1;
+  transform: none;
 }
 
-.js .feature-clip.is-in .clip-shot {
-  animation: clip-shot var(--clip-loop) linear 1.2s infinite both;
+.moments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px clamp(32px, 5vw, 80px);
+  margin-top: 36px;
 }
 
-@keyframes clip-flash {
-  0%,
-  55% {
-    opacity: 0;
-  }
-  56% {
-    opacity: 0.5;
-  }
-  60%,
-  100% {
-    opacity: 0;
-  }
+.moments li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+  justify-items: start;
 }
 
-@keyframes clip-shot {
-  0%,
-  57% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.96);
-  }
-  61%,
-  88% {
-    opacity: 1;
-    transform: none;
-  }
-  93%,
-  100% {
-    opacity: 0;
-    transform: translateY(6px);
-  }
+.moments .ico {
+  width: 64px;
+  margin-bottom: 4px;
+}
+
+/* A Japanese title keeps its phrases whole until one is wider than the column. */
+.moments h3 {
+  overflow-wrap: anywhere;
+}
+
+.moments h3 a {
+  text-decoration: none;
+}
+
+.moments h3 a:hover {
+  color: var(--accent);
+}
+
+.try-list {
+  margin-top: 6px;
+  white-space: normal;
+}
+
+html:not(.js) .try-list,
+html:not(.js) .play-btn,
+html:not(.js) [data-tour] {
+  display: none;
 }
 
 /* --- sources ---------------------------------------------------------------------------------- */
 
-/* One row per launcher, its mark beside its name: what each reads is the sources guide's job. */
+/* Each platform's mark beside its name. */
 .sources {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
 .source {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 16px;
   min-height: 84px;
-  padding: 16px 22px;
+  padding: 14px clamp(14px, 1.4vw, 22px);
   border-radius: var(--radius);
   background: var(--surface);
-  transition: transform 0.3s var(--ease), background-color 0.3s ease;
 }
-
 
 .source:hover .source-mark {
   background-color: var(--accent);
@@ -912,7 +1019,7 @@
   display: block;
   flex: none;
   width: 40px;
-  height: 40px;
+  aspect-ratio: 1;
   background-color: var(--ink);
   -webkit-mask: var(--mark) left center / contain no-repeat;
   mask: var(--mark) left center / contain no-repeat;
@@ -969,179 +1076,41 @@
 }
 
 .source b {
-  font-size: var(--step-lead);
-  font-stretch: 112%;
-  line-height: 1.15;
+  font-size: clamp(0.9375rem, 0.8rem + 0.35vw, 1.1875rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* It breaks between its two words. */
+.source-mark[data-mark='retro'] + b {
+  hyphens: manual;
 }
 
 .sources-foot {
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
-/* --- presets ---------------------------------------------------------------------------------- */
-
-.presets-section {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 48px clamp(32px, 4vw, 72px);
-}
-
-.presets-index {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.preset-names {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-top: 16px;
-}
-
-.preset-name {
-  position: relative;
-  padding: 2px 0 2px 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: clamp(1.625rem, 1.1rem + 1.6vw, 2.625rem);
-  font-weight: 800;
-  font-stretch: 112%;
-  line-height: 1.18;
-  letter-spacing: -0.02em;
-  text-align: left;
-  cursor: pointer;
-  transition: color var(--fast) ease, transform 0.3s var(--ease);
-}
-
-.preset-name::before {
-  content: '';
-  position: absolute;
-  left: -28px;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  background: var(--accent);
-  transform: translateY(-50%) scale(0);
-  transition: transform 0.3s var(--ease);
-}
-
-.preset-name:hover {
-  color: var(--ink);
-  transform: translateX(10px);
-}
-
-.preset-name[aria-selected='true'] {
-  color: var(--ink);
-  transform: translateX(28px);
-}
-
-.preset-name[aria-selected='true']::before {
-  transform: translateY(-50%) scale(1);
-}
-
-.presets-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-
-/*
-  The stage is sized from the popup standing in it (assets/js/site.js sets --popup-height), so a
-  short preset does not float in a field of backdrop and a tall one is not cropped.
-*/
-.preset-stage {
-  --stage-pad: clamp(40px, 6vw, 96px);
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: max(440px, calc(var(--popup-height, 140px) + 2 * var(--stage-pad)));
-  padding: var(--stage-pad) 16px;
-  border-radius: var(--radius-lg);
-  background-color: var(--stage);
-  overflow: hidden;
-  transition: background-color 0.4s ease;
-}
-
-/* The game from the top of the page behind the popup, as it would be in play. */
-.preset-stage[data-backdrop='art'] {
-  background: var(--scene-top) var(--scene) 66% 100% / cover no-repeat;
-}
-
-.preset-stage[data-backdrop='light'] {
-  background: #dfe6f2;
-}
-
-.preset-stage[data-backdrop='dark'] {
-  background: #04070d;
-}
-
-.stage-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-}
-
-/* Replay ends the row it lands on, and reads as a button rather than a stray word. */
-.stage-controls .btn-quiet {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.stage-controls .btn-quiet::before {
-  content: '';
-  width: 16px;
-  height: 16px;
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-.control-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.control-label {
-  margin-right: 4px;
-  color: var(--muted);
-  font-size: var(--step-small);
-  font-weight: 700;
-}
-
-.stage-note {
-  max-width: 60ch;
-  min-height: 3.2em;
-  margin-bottom: 24px;
-  color: var(--muted);
-}
-
-/* --- make it yours: the popup or the app ------------------------------------------------------ */
+/* --- make it yours ---------------------------------------------------------------------------- */
 
 .custom-switch {
   display: inline-flex;
   gap: 4px;
-  margin-bottom: 32px;
+  margin-bottom: 16px;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--surface);
+}
+
+html:not(.js) .custom-switch {
+  display: none;
 }
 
 .custom-tab {
   min-height: 44px;
-  padding: 0 24px;
+  padding: 0 22px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 7px;
   background: none;
   color: var(--muted);
   font: inherit;
@@ -1155,35 +1124,212 @@
 }
 
 .custom-tab[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.custom-panel[hidden] {
+  display: none;
+}
+
+/* The stage is sized from the popup standing in it (assets/js/site.js sets --popup-height). */
+.preset-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  contain: paint;
+  min-height: clamp(320px, 34vw, 520px);
+  padding: 40px 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--stage);
+  overflow: hidden;
+  transition: background-color 0.4s ease;
+}
+
+/* The game behind the popup, as it would be in play; asked for when the ring is. */
+.preset-stage[data-backdrop='art'] {
+  background: #14152a var(--shot-summit) 50% 40% / cover no-repeat;
+}
+
+.js .preset-stage[data-backdrop='art']:has(.carousel:not(.is-near)) {
+  background-image: none;
+}
+
+.preset-stage[data-backdrop='light'] {
+  background: #dfe3ea;
+}
+
+.preset-stage[data-backdrop='dark'] {
+  background: #08080a;
+}
+
+.carousel {
+  position: relative;
+  display: grid;
+  /* The frames are laid out at full size and scaled: an automatic column would grow to hold them. */
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-height: calc(var(--popup-height, 140px) + 40px);
+  place-items: center;
+  perspective: 1400px;
+  touch-action: pan-y;
+}
+
+.slide {
+  grid-area: 1 / 1;
+  display: flex;
+  justify-content: center;
+  width: min(480px, 33%);
+  cursor: pointer;
+  transform: translateX(calc(var(--d, 0) * 106%)) translateZ(calc(var(--a, 0) * -200px)) rotateY(calc(var(--d, 0) * -22deg));
+  opacity: calc(1 - var(--a, 0) * 0.1);
+  transition:
+    transform 0.7s var(--ease),
+    opacity 0.5s ease;
+}
+
+.slide.is-active {
+  z-index: 2;
+  cursor: default;
+}
+
+/*
+  WebKit paints a frame inside a 3D transform as a stretched, empty card, and a phone has no room
+  for the neighbours anyway: there the ring lies flat (home.js sets is-flat) and slides sideways.
+*/
+.carousel.is-flat {
+  perspective: none;
+}
+
+.carousel.is-flat .slide {
+  width: min(520px, 90%);
+  transform: translateX(calc(var(--d, 0) * 112%));
+  opacity: calc(1 - var(--a, 0));
+}
+
+.slide.is-far {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Out of the layout, so a frame nobody is near never loads. */
+.js .slide.is-parked {
+  display: none;
+}
+
+.carousel .popup-frame {
+  pointer-events: none;
+}
+
+.carousel-turn {
+  position: absolute;
+  top: calc(50% - 22px);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius);
+  background: #1b1b1e;
+  color: #f1f1f3;
+  cursor: pointer;
+}
+
+.carousel-turn:hover {
+  background: #333338;
+}
+
+.carousel-turn svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.carousel-prev {
+  left: 16px;
+}
+
+.carousel-next {
+  right: 16px;
+}
+
+html:not(.js) .carousel-turn,
+html:not(.js) .preset-names,
+html:not(.js) .stage-controls {
+  display: none;
+}
+
+.preset-names,
+.theme-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.preset-name {
+  min-height: var(--control);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--fast) ease, color var(--fast) ease;
+}
+
+.preset-name:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.preset-name[aria-selected='true'] {
   background: var(--accent);
   color: var(--accent-ink);
 }
 
-.custom-tab:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 20px;
 }
 
-/* The grid of the preset half would otherwise outrank the hidden attribute. */
-.custom-panel[hidden] {
-  display: none;
+.control-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.control-label {
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
+.stage-note {
+  max-width: 68ch;
+  min-height: 3.2em;
+  margin-top: 20px;
 }
 
 .custom-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 28px;
-  margin-top: 8px;
+  gap: 8px 24px;
+  margin-top: 16px;
   color: var(--muted);
 }
 
-/* --- themes ----------------------------------------------------------------------------------- */
-
-/*
-  The built-in themes, on a schematic of the home screen. Every colour inside the window is a
-  custom property assets/js/site.js sets from the chip that was pressed.
-*/
+/* Every colour inside the window is a property assets/js/site.js sets from the chip pressed. */
 .theme-stage {
   --th-bg: #142236;
   --th-header: #26384c;
@@ -1193,8 +1339,7 @@
   --th-muted: #94a5ba;
   --th-border: #3e5065;
   --th-accent: #6c91ff;
-
-  padding: clamp(28px, 5vw, 80px) clamp(16px, 4vw, 64px) clamp(20px, 3vw, 40px);
+  padding: clamp(24px, 4vw, 56px) clamp(16px, 4vw, 64px) 24px;
   border-radius: var(--radius-lg);
   background: var(--stage);
 }
@@ -1203,9 +1348,8 @@
   max-width: 980px;
   margin: 0 auto;
   border: 1px solid var(--th-border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--th-bg);
-  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.6);
   overflow: hidden;
 }
 
@@ -1216,7 +1360,6 @@
     border-color 0.35s ease;
 }
 
-/* Only the regions a theme paints: a title bar, the profile, the game tiles and their progress. */
 .tw-head {
   display: flex;
   justify-content: flex-end;
@@ -1230,13 +1373,12 @@
   height: 10px;
   border-radius: 50%;
   background: var(--th-muted);
-  opacity: 0.6;
 }
 
 .tw-body {
   display: grid;
   gap: 18px;
-  padding: clamp(16px, 3vw, 24px);
+  padding: clamp(14px, 2vw, 24px);
 }
 
 .tw-profile {
@@ -1259,29 +1401,24 @@
   gap: 8px;
 }
 
-.tw-lines b,
-.tw-lines i {
-  height: 10px;
-  border-radius: 5px;
-}
-
 .tw-lines b {
-  width: 34%;
-  background: var(--th-text);
+  color: var(--th-text);
+  font-size: 1.125rem;
+  line-height: 1.2;
 }
 
 .tw-lines i {
-  width: 56%;
-  background: var(--th-muted);
-  opacity: 0.6;
+  color: var(--th-muted);
+  font-size: 0.875rem;
+  font-style: normal;
 }
 
 .tw-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   padding: 12px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--th-panel);
 }
 
@@ -1290,15 +1427,44 @@
   gap: 8px;
   padding: 8px;
   border: 1px solid var(--th-border);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--th-card);
+}
+
+/* The band of its icon a wide cover would show. */
+.tw-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+  color: var(--th-text);
+  font-size: 0.8125rem;
+}
+
+.tw-card b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tw-card small {
+  color: var(--th-muted);
+  font-size: inherit;
+}
+
+.tw-card::before,
+.tw-card::after {
+  grid-column: 1 / -1;
 }
 
 .tw-card::before {
   content: '';
   aspect-ratio: 16 / 9;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--th-accent) 22%, var(--th-panel));
+  border-radius: 3px;
+  background: url('../img/icons.webp') calc(var(--x) * 100% / 7) calc((var(--y) * 16 + 3.5) * 100% / 119) / 800% auto;
+  background-image: var(--icons);
+}
+
+/* The finer sheet is fetched when the app is what is shown, not before. */
+#presets:has([data-custom='app'][aria-selected='true']) .tw-card::before {
+  background-image: var(--icons-large);
 }
 
 .tw-card::after {
@@ -1312,67 +1478,85 @@
   display: flex;
   justify-content: center;
   gap: 6px;
-  margin: 20px 0 0;
+  min-height: 24px;
+  margin: 18px 0 0;
 }
 
 .theme-swatch {
   width: 24px;
   height: 24px;
+  border: 1px solid var(--line);
   border-radius: 4px;
 }
 
-.theme-names {
+.theme-hint {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin: 16px 0;
-  scroll-padding-inline: var(--margin);
+  align-items: center;
+  gap: 0 20px;
+  min-height: 40px;
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+html:not(.js) .theme-hint,
+html:not(.js) .theme-names {
+  display: none;
+}
+
+.theme-names {
+  margin-top: 4px;
 }
 
 /* --- more in the box -------------------------------------------------------------------------- */
 
-.more-section > .section-title {
-  margin-bottom: 40px;
-}
-
+/* Six tiles of the wall again, with its gutters, large enough to be looked at. */
 .extras {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 32px 8px;
 }
 
-/* The heading's link covers the whole row, so the row is one link to its guide. */
 .extra {
   position: relative;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 4px 18px;
-  align-items: start;
-  padding: 22px 24px;
-  border-radius: var(--radius);
-  background: var(--surface);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 6px;
 }
 
-.extra-icon {
-  grid-row: 1 / span 2;
-  width: 44px;
-  height: 44px;
-  padding: 10px;
-  border-radius: 12px;
-  background: var(--surface-2);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: color var(--fast) ease;
+.extra picture {
+  margin-bottom: 10px;
+}
+
+.extra img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  transition: filter 0.45s ease;
+}
+
+/* Locked until it is reached, then unlocked for good: the page's one motion, again. */
+.js [data-unlock]:not(.is-in) .ico::after {
+  opacity: 0;
+}
+
+.js [data-unlock]:not(.is-in) img {
+  filter: var(--locked);
+}
+
+.js [data-unlock] img,
+.js [data-unlock] .ico::after {
+  transition-delay: calc(var(--i, 0) * 110ms);
 }
 
 .extra h3 {
-  font-size: var(--step-lead);
-  font-stretch: 112%;
-  line-height: 1.2;
+  padding-right: 12px;
+  font-size: clamp(1.25rem, 1.66cqi, var(--step-lead));
+  hyphens: auto;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 .extra h3 a {
@@ -1385,8 +1569,7 @@
   inset: 0;
 }
 
-.extra:hover h3 a,
-.extra:hover .extra-icon {
+.extra:hover h3 a {
   color: var(--accent);
 }
 
@@ -1397,328 +1580,284 @@
 .extra:has(a:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+  border-radius: var(--radius);
 }
 
 .extra p {
+  padding-right: 16px;
   color: var(--muted);
   font-size: 1rem;
 }
 
 /* --- install and docs ------------------------------------------------------------------------- */
 
-.install-section {
+/* The rows of the app's own list: the icon, what to do, and the state in the title. */
+.setup {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 48px clamp(32px, 5vw, 96px);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
 }
 
-.install {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-.steps {
+.setup > li {
   display: grid;
-  gap: 6px;
-}
-
-.steps li {
-  display: grid;
-  gap: 6px;
-  padding: 22px 26px;
-  border-radius: var(--radius);
+  grid-template-columns: clamp(96px, 9vw, 152px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 8px clamp(20px, 2.4vw, 40px);
+  padding: clamp(18px, 2vw, 32px);
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 
-.steps li:nth-child(2) {
-  background: var(--surface-2);
+.setup .ico {
+  grid-row: 1 / span 2;
+  align-self: start;
 }
 
-.steps li:nth-child(3) {
-  background: var(--accent-field);
+.setup > li > b {
+  align-self: end;
+  transition: color 0.45s ease;
 }
 
-.steps b {
-  font-size: var(--step-lead);
-  font-stretch: 112%;
-  line-height: 1.2;
+.js .setup > li:not(.is-in) > b {
+  color: var(--muted);
 }
 
-/*
-  Windows and Linux as two cards of the same weight, each with its file, its data folder and its own
-  button facing its name. Stacked rather than side by side, so a file name stays on one line.
-*/
+.setup > li > span {
+  max-width: 52ch;
+  color: var(--muted);
+}
+
+.setup .setup-install {
+  grid-column: 1 / -1;
+}
+
+/* Windows and Linux side by side, their buttons on one line. */
 .platforms {
   display: grid;
-  gap: 10px;
-  margin-top: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px clamp(28px, 4vw, 64px);
+  margin-top: 10px;
 }
 
 .platform {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'name button'
-    'body body'
-    'data data';
-  align-items: center;
-  gap: 12px 24px;
-  padding: 20px 22px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  justify-items: start;
+}
+
+/* One button stands out: the one of the system this page is read on. */
+html[data-os='linux'] .platform-linux .btn:not(:hover) {
+  background: var(--accent);
+}
+
+html[data-os='linux'] .platform-linux .btn {
+  background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  color: var(--accent-ink);
+}
+
+html[data-os='linux'] .platform-windows .btn:not(:hover) {
+  background: var(--surface-2);
+}
+
+html[data-os='linux'] .platform-windows .btn {
+  background: var(--surface-3);
+  color: var(--ink);
 }
 
 .platform > p:nth-child(2) {
-  grid-area: body;
+  max-width: 58ch;
+  color: var(--muted);
 }
 
 .platform-name {
-  grid-area: name;
   display: flex;
   align-items: baseline;
   gap: 10px;
   font-size: var(--step-lead);
   font-weight: 800;
-  font-stretch: 112%;
-  line-height: 1.1;
 }
 
 .platform-name small {
   color: var(--muted);
   font-size: var(--step-small);
-  font-weight: 600;
-  font-stretch: 100%;
-}
-
-.platform-data {
-  grid-area: data;
-  color: var(--muted);
-  font-size: var(--step-small);
+  font-weight: 500;
 }
 
 .platform .btn {
-  grid-area: button;
-}
-
-/*
-  Only the visitor's own system is shown; the switch under it brings up the other one (is-other,
-  set by assets/js/home.js). Without script both cards stay and the switch is hidden.
-*/
-html.js:not([data-os='linux']) .platforms:not(.is-other) .platform-linux,
-html.js:not([data-os='linux']) .platforms.is-other .platform-windows,
-html.js[data-os='linux'] .platforms:not(.is-other) .platform-windows,
-html.js[data-os='linux'] .platforms.is-other .platform-linux {
-  display: none;
-}
-
-html:not(.js) .platform-switch,
-html:not([data-os='linux']) .platforms:not(.is-other) .to-windows,
-html:not([data-os='linux']) .platforms.is-other .to-linux,
-html[data-os='linux'] .platforms:not(.is-other) .to-linux,
-html[data-os='linux'] .platforms.is-other .to-windows {
-  display: none;
-}
-
-.platform-switch {
-  justify-self: start;
-  padding: 6px 2px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--step-small);
-  font-weight: 600;
-  cursor: pointer;
-  transition: color var(--fast) ease;
-}
-
-.platform-switch:hover {
-  color: var(--ink);
-}
-
-.platform-switch span::after {
-  content: ' →';
-}
-
-html[data-os='linux'] .for-windows,
-html:not([data-os='linux']) .for-linux {
-  display: none;
-}
-
-@media (max-width: 640px) {
-  .platform {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'name' 'body' 'data' 'button';
-  }
-
-  .platform .btn {
-    justify-self: stretch;
-  }
+  margin-top: 8px;
 }
 
 .install-notes {
-  display: grid;
-  gap: 14px;
+  margin-top: 20px;
   color: var(--muted);
   font-size: 1rem;
 }
 
 .docs {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  position: sticky;
-  top: calc(var(--head-h) + 32px);
+  margin-top: clamp(48px, 5vw, 80px);
+}
+
+.docs-title {
+  margin-bottom: 20px;
+  font-size: var(--step-lead);
 }
 
 .doc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px clamp(24px, 3.4vw, 56px);
+}
+
+.doc-list li {
+  position: relative;
   display: grid;
-  gap: 4px;
-  margin-top: 8px;
+  grid-template-columns: 64px auto;
+  gap: 14px;
+  align-items: center;
 }
 
 .doc-list a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 18px;
-  border-radius: var(--radius);
-  background: var(--surface);
   font-weight: 700;
+  line-height: 1.25;
   text-decoration: none;
-  transition: background-color var(--fast) ease, padding var(--fast) var(--ease);
 }
 
 .doc-list a::after {
-  content: '\2192';
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.doc-list a:focus-visible {
+  outline: none;
+}
+
+.doc-list a:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.doc-list li:hover a {
   color: var(--accent);
-  transition: transform var(--fast) var(--ease);
 }
 
-.doc-list a:hover {
-  background: var(--surface-2);
+.doc-list li:is(:hover, :focus-within) .ico::after {
+  opacity: 1;
 }
 
-.doc-list a:hover::after {
-  transform: translateX(6px);
+/* No pointer to light them with: they unlock as the list comes into view. */
+@media (hover: none) {
+  .doc-list .ico.is-locked::after {
+    opacity: 1;
+  }
 }
 
 /* --- motion ----------------------------------------------------------------------------------- */
 
-/* The headline comes up out of its own line, one line after the other, as the page opens. */
-.hero h1 .line > span {
-  animation: line-up 1s var(--ease) both;
-}
-
-.hero h1 .line + .line > span {
-  animation-delay: 110ms;
-}
-
-@keyframes line-up {
-  from {
-    transform: translateY(105%);
-  }
-}
-
-.hero-side {
-  animation: settle 0.9s var(--ease) 260ms both;
-}
-
-@keyframes settle {
-  from {
-    opacity: 0;
-    filter: blur(10px);
-    transform: translateY(20px);
-  }
-}
-
 /*
-  Set by assets/js/home.js; without script nothing is ever hidden. Every entrance below also runs
-  backwards when its block drops back below the fold: the rules on the hidden state carry the way
-  out (quicker, last in first out), the rules on .is-in the way in.
+  Set by assets/js/home.js and site.js; without script nothing is ever hidden. An entrance runs
+  backwards when its block drops back below the fold.
 */
-.js [data-reveal] > *,
 .js .reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(16px);
   transition:
     opacity 0.3s ease,
     transform 0.4s var(--ease);
-  transition-delay: calc((var(--n, 1) - 1 - var(--i, 0)) * 40ms);
 }
 
-.js [data-reveal].is-in > *,
 .js .reveal.is-in {
   opacity: 1;
   transform: none;
-  transition-duration: 0.6s, 0.7s;
-  transition-delay: calc(var(--i, 0) * 70ms + 120ms);
+  transition-duration: 0.5s, 0.6s;
+  transition-delay: calc(var(--i, 0) * 40ms);
 }
 
-/* A screenshot opens like a shutter, bottom to top, and settles from slightly closer. */
-.js [data-shutter] {
-  clip-path: inset(100% 0 0 0 round var(--radius));
-  transition: clip-path 0.6s var(--ease) 0.15s;
-}
-
-.js [data-shutter] > img,
-.js [data-shutter] > .feature-scene {
-  transform: scale(1.08);
-  transition: transform 0.6s var(--ease);
-}
-
-.js [data-shutter].is-in {
-  clip-path: inset(0 round var(--radius));
-  transition: clip-path 1s var(--ease);
-}
-
-.js [data-shutter].is-in > img,
-.js [data-shutter].is-in > .feature-scene {
-  transform: none;
-  transition-duration: 1.4s;
-}
-
-/* Inside a game shot the popup and the notification arrive after the scene, and leave first. */
-.js [data-shutter] .shot-layer {
+/* A heading comes up word by word. */
+.js [data-split] .w {
+  display: inline-block;
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(0.35em);
   transition:
-    opacity 0.25s ease,
-    transform 0.3s var(--ease);
+    opacity 0.4s ease,
+    transform 0.6s var(--ease);
+  transition-delay: calc(var(--w, 0) * 45ms);
 }
 
-.js [data-shutter].is-in .shot-layer {
+.js [data-split].is-in .w {
   opacity: 1;
   transform: none;
-  transition:
-    opacity 0.5s ease 0.9s,
-    transform 0.6s var(--ease) 0.9s;
 }
 
-.js [data-shutter] .feature-popup {
-  transform: translateY(40px);
+/* The edge of a card catches the light of the pointer. */
+[data-glow]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(220px circle at var(--gx, 50%) var(--gy, 50%), var(--muted), transparent 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
   opacity: 0;
-  transition:
-    transform 0.3s var(--ease),
-    opacity 0.25s ease;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
 }
 
-.js [data-shutter].is-in .feature-popup {
-  transform: none;
-  opacity: 1;
-  transition:
-    transform 0.8s var(--ease) 0.6s,
-    opacity 0.5s ease 0.6s;
+.btn-lg {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-lg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.3) 50%, transparent 75%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /*
+    The one under the pointer is the only one lit, as if it had just been unlocked. Only once the
+    pointer has moved (home.js): one that merely rests there must not put out the row lighting up.
+  */
+  .extras.is-pointed:has(.extra:hover) img {
+    filter: var(--locked);
+    transition-delay: 0s;
+  }
+
+  .extras.is-pointed .extra:hover img {
+    filter: none;
+  }
+
+  /* Leaving puts them all back at once: the wave was for the arrival. */
+  .extras.is-pointed img,
+  .doc-list .ico::after {
+    transition-delay: 0s;
+  }
+
+  [data-glow]:hover::after {
+    opacity: 1;
+  }
+
+  .btn-lg:hover::after {
+    transform: translateX(110%);
+    transition: transform 0.7s var(--ease);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {
@@ -1727,141 +1866,139 @@ html:not([data-os='linux']) .for-linux {
     transition-delay: 0s !important;
   }
 
-  .js [data-reveal] > *,
   .js .reveal,
-  .js [data-shutter] > img,
-  .js [data-shutter] .shot-layer {
+  .js [data-split] .w {
     opacity: 1;
     transform: none;
   }
 
-  .js [data-shutter] {
-    clip-path: none;
-  }
-
-  .js .game .nb-flag {
-    transform: none;
+  .js .wall i.is-unlocking > b {
+    opacity: 1;
   }
 }
 
 /* --- responsive ------------------------------------------------------------------------------- */
 
-@media (max-width: 960px) {
-  /* On a narrow screen the copy sits above the scene, on the same night sky. */
-  .hero-copy {
-    width: 100%;
-    padding-bottom: 32px;
-    padding-inline: var(--hero-card-pad);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    background: var(--hero-card);
+/* Room for the first step beside the two others, rather than three wide and empty rows. */
+@media (min-width: 1800px) {
+  .setup {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
 
-  .game-screen::before {
-    display: none;
+  .setup .setup-install {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (max-width: 1200px) {
+  .extras {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .game {
-    grid-area: 2 / 1;
+  .extra h3 {
+    font-size: var(--step-lead);
+  }
+}
+
+@media (max-width: 1000px) {
+  .sources {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .game-screen {
-    min-height: 0;
-    aspect-ratio: 4 / 5;
-    border-radius: var(--hero-screen-top) var(--hero-screen-top) var(--radius-lg) var(--radius-lg);
+  .doc-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
   }
 
-  .game-popup {
-    width: 92%;
-    bottom: 5%;
+  .doc-list li {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sources {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 
-  .hud {
-    font-size: 0.75rem;
-  }
-
-  .section-head {
+  .extras,
+  .moments,
+  .setup,
+  .platforms {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .feature-row {
-    grid-template-columns: minmax(0, 1fr);
+  .extras {
     gap: 24px;
   }
 
-  .feature-flip .feature-text {
-    order: 0;
+  .extra {
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 4px 16px;
   }
 
-  .presets-section,
-  .install-section,
-  .extras {
-    grid-template-columns: minmax(0, 1fr);
+  .extra picture {
+    grid-row: 1 / span 2;
+    margin: 0;
   }
 
-  .preset-names {
-    flex-direction: row;
-    gap: 8px;
-    margin: 0 calc(-1 * var(--margin));
-    padding: 4px var(--margin) 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+  .extra h3,
+  .extra p {
+    grid-column: 2;
+    padding-right: 0;
   }
 
-  .preset-name {
-    flex: none;
-    min-height: var(--control);
-    padding: 8px 14px;
-    border-radius: var(--radius);
-    background: var(--surface);
-    font-size: var(--step-lead);
-    scroll-snap-align: start;
+  .setup > li {
+    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 8px 16px;
   }
 
-  .preset-name::before {
-    display: none;
+  .setup .ico {
+    grid-row: 1;
   }
 
-  .preset-name:hover,
-  .preset-name[aria-selected='true'] {
-    transform: none;
+  .setup > li > b {
+    align-self: center;
   }
 
-  .preset-name[aria-selected='true'] {
-    background: var(--accent);
-    color: var(--accent-ink);
+  .setup > li > :is(span, .platforms) {
+    grid-column: 1 / -1;
   }
 
-  .docs {
-    position: static;
+  .doc-list {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px 16px;
   }
 
-  .preset-names {
-    scroll-padding-inline: var(--margin);
+  .doc-list li {
+    grid-template-columns: 48px minmax(0, 1fr);
   }
 
-  .game {
-    margin-top: -1px;
+  .game-screen {
+    aspect-ratio: 4 / 5;
   }
-}
 
-/* Where the hero is not tall enough for the copy and the popup, it grows to hold both. */
-@media (min-width: 961px) and (max-width: 1279px), (min-width: 961px) and (max-height: 759px) {
-  .hero-copy {
-    padding-bottom: 240px;
+  .game-popup {
+    bottom: 35%;
+    width: 94%;
   }
-}
 
-@media (max-width: 640px) {
-  /* The label goes above its buttons, which share one row instead of leaving one alone on a second. */
-  .stage-controls {
-    display: grid;
-    gap: 14px;
+  .hud {
+    font-size: 0.8125rem;
+  }
+
+  /* The label goes above its buttons, which share one row. */
+  .control-group {
+    width: 100%;
   }
 
   .control-label {
     flex-basis: 100%;
-    margin: 0;
   }
 
   .control-group .chip {
@@ -1869,110 +2006,67 @@ html:not([data-os='linux']) .for-linux {
     padding-inline: 10px;
   }
 
+  .preset-names,
   .theme-names {
     flex-wrap: nowrap;
-    justify-content: flex-start;
     margin-inline: calc(-1 * var(--margin));
-    padding: 4px var(--margin) 12px;
+    padding: 4px var(--margin) 8px;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--margin);
     scrollbar-width: none;
   }
 
-  .preset-names::-webkit-scrollbar,
-  .theme-names::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* The cut-off chip fades out at the edge, which says the row scrolls on. */
-  .preset-names,
-  .theme-names {
-    -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
-    mask-image: linear-gradient(90deg, #000 82%, transparent); /* taste-skill-ignore: a scrolling row's edge */
-  }
-
+  .preset-names > *,
   .theme-names > * {
     flex: none;
     scroll-snap-align: start;
   }
 
-  .hud p {
-    padding: 7px 12px;
+  .carousel-turn {
+    top: auto;
+    bottom: 14px;
   }
 
-  .hero-copy {
-    padding-block: 32px;
+  .carousel-prev {
+    left: calc(50% - 50px);
   }
 
-  .hero h1 {
-    font-size: 11.6cqi;
+  .carousel-next {
+    right: calc(50% - 50px);
   }
 
-  .feature-game {
-    aspect-ratio: 4 / 5;
-  }
-
-  .hero-side {
-    max-width: 100%;
-  }
-
-  /* A label longer than a narrow phone wraps instead of pushing the page sideways. */
-  .hero-cta .btn {
-    flex: 1 1 100%;
-    min-width: 0;
-    padding-block: 8px;
-    white-space: normal;
-    text-align: center;
-  }
-
-  .hero-cta .btn svg {
-    flex: none;
-  }
-
-  .sources {
+  .tw-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .tw-card:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-cta,
+  .hero-cta .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
   .source {
-    gap: 10px;
-    min-height: 64px;
-    padding: 12px 14px;
+    gap: 12px;
+    min-height: 68px;
+    padding: 12px;
   }
 
   .source-mark {
-    width: 26px;
-    height: 26px;
+    width: 28px;
   }
 
   .source b {
-    font-size: 1rem;
-    overflow-wrap: anywhere;
-  }
-
-  .extra {
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 2px 14px;
-    padding: 16px;
-  }
-
-  .extra-icon {
-    width: 36px;
-    height: 36px;
-    padding: 7px;
-  }
-
-  /* Two columns of nine: the last one takes the whole row instead of sitting alone. */
-  .source:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
-  .custom-switch {
-    display: flex;
+    font-size: 0.9375rem;
   }
 
   .custom-tab {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 6px 12px;
+    padding: 0 12px;
   }
 }

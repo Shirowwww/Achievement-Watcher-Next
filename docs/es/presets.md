@@ -63,7 +63,7 @@ normales: no hay código ni archivo que editar.
 3. Pulsa **Crear preajuste**. No se guarda nada antes de eso.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Presets de notificación"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel-1280.webp 1280w, ../assets/shot/notification-preset-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Presets de notificación"></picture><br>
 <sub>Parte de un diseño completo y dale forma bajo una vista previa en vivo del popup real, que sigue en pantalla mientras los controles se desplazan</sub>
 </div>
 
@@ -126,7 +126,7 @@ actualizaciones.
 capas a la izquierda y los ajustes de lo seleccionado a la derecha.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="492" alt="El editor de diseño: las herramientas para añadir elementos arriba, las capas a la izquierda, la tarjeta en el centro con la elección de estado y fondo debajo, y los ajustes a la derecha" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor-1280.webp 1280w, ../assets/shot/preset-editor-1920.webp 1920w, ../assets/shot/preset-editor.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="493" alt="El editor de diseño: las herramientas para añadir elementos arriba, las capas a la izquierda, la tarjeta en el centro con la elección de estado y fondo debajo, y los ajustes a la derecha" loading="lazy" decoding="async"></picture><br>
 <sub>El editor de diseño: capas a la izquierda, tarjeta en el centro, ajustes a la derecha</sub>
 </div>
 
@@ -150,7 +150,7 @@ Marca lo que quieras cambiar. Solo se guardan tus cambios, encima del preset inc
 una actualización lo mejora, tu versión también mejora.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Personalizando el preset AW Next con un archivo de fuente y un logo, en vista previa en vivo" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel-1280.webp 1280w, ../assets/shot/preset-customize-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Personalizando el preset AW Next con un archivo de fuente y un logo, en vista previa en vivo" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next con su propio archivo de fuente y un logo arriba a la derecha: solo cambian las secciones marcadas</sub>
 </div>
 

@@ -6,44 +6,29 @@
 /* --- tokens ----------------------------------------------------------------------------------- */
 
 :root {
-  --bg-deep: #e1e7f1;
-  --panel: #f7f9fc;
-  --panel-2: #e1e7f1;
-  --border: #d5deeb;
-  --border-strong: #c8d3e4;
-  --accent-soft: rgba(47, 91, 208, 0.12);
-  --good: #14804a;
-  --shadow-sm: 0 1px 2px rgba(16, 30, 54, 0.06), 0 4px 12px rgba(16, 30, 54, 0.06);
-  --shadow-md: 0 10px 30px rgba(16, 30, 54, 0.1);
-  --radius-sm: 8px;
-  --backdrop: linear-gradient(135deg, #223055, #3d3363 55%, #6d3b58);
+  --bg-deep: var(--surface);
+  --panel: var(--surface);
+  --panel-2: var(--surface-2);
+  --border: var(--line);
+  --border-strong: color-mix(in srgb, var(--ink) 28%, var(--line));
+  --accent-soft: var(--accent-field);
+  --good: #14784a;
+  --bad: #b3261e;
+  --radius-sm: 6px;
+  /* What a preview stands on: dark in both themes, as the popups are drawn for a game. */
+  --backdrop: #0b0b0c;
 }
 
-/* System preference, unless the reader explicitly asked for light. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg-deep: #070c17;
-    --panel: #111a2c;
-    --panel-2: #18233a;
-    --border: #212e4a;
-    --border-strong: #2c3b5c;
-    --accent-soft: rgba(108, 145, 255, 0.16);
     --good: #5fd49a;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.42);
+    --bad: #ff8f8f;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg-deep: #070c17;
-  --panel: #111a2c;
-  --panel-2: #18233a;
-  --border: #212e4a;
-  --border-strong: #2c3b5c;
-  --accent-soft: rgba(108, 145, 255, 0.16);
   --good: #5fd49a;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.42);
+  --bad: #ff8f8f;
 }
 
 /* --- base ------------------------------------------------------------------------------------- */
@@ -65,7 +50,6 @@ h1,
 h2,
 h3,
 h4 {
-  font-stretch: 112%;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -73,12 +57,22 @@ h4 {
   text-wrap: balance;
 }
 
+h1,
+h2,
+.game-name {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+
 h1 {
-  font-size: clamp(2.4rem, 1.4rem + 3.4vw, 4rem);
+  font-size: clamp(2.75rem, 1.6rem + 4vw, 5rem);
 }
 
 h2 {
-  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+  font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
 }
 
 h3 {
@@ -144,7 +138,7 @@ kbd {
 }
 
 .wrap {
-  width: min(1180px, 100% - 48px);
+  width: calc(100% - 2 * var(--margin));
   margin-inline: auto;
 }
 
@@ -153,7 +147,11 @@ kbd {
 }
 
 .section {
-  padding-block: clamp(64px, 8vw, 116px);
+  padding-block: clamp(56px, 6vw, 96px);
+}
+
+.section-first {
+  padding-top: 0;
 }
 
 /* The footer brings its own space above it. */
@@ -161,15 +159,8 @@ main > .section:last-child {
   padding-bottom: 0;
 }
 
-/* The header is sticky, so an in-page link would otherwise land with its heading underneath it. */
-.section[id],
-#main {
-  scroll-margin-top: 84px;
-}
-
 .section-alt {
   background: var(--bg-deep);
-  border-block: 1px solid var(--border);
 }
 
 .lead {
@@ -198,13 +189,6 @@ main > .section:last-child {
   align-items: center;
   gap: 14px;
   margin-top: 30px;
-}
-
-/* A wide window gets a wider page, so the product beside the words is not a small picture. */
-@media (min-width: 1500px) {
-  .wrap {
-    width: min(1320px, 100% - 96px);
-  }
 }
 
 /* --- points and columns ------------------------------------------------------------------------ */
@@ -242,8 +226,53 @@ main > .section:last-child {
   align-items: start;
 }
 
+/* A title and what it means, side by side: the text starts on the same line as its heading. */
+.side-head,
+.split-side {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 12px clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+
+.side-head p,
+.split-side p {
+  max-width: 68ch;
+}
+
+.hero-cta + p {
+  margin-top: 16px;
+}
+
+.split-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: clamp(36px, 4vw, 56px);
+}
+
+/* "No panel above?" has nothing to answer when there is one. */
+.submit-panel:not([hidden]) ~ .split-three {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.submit-panel:not([hidden]) ~ .split-three > [data-paused] {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .side-head,
+  .split-side,
+  .split-three,
+  .submit-panel:not([hidden]) ~ .split-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .split h3 {
   margin-bottom: 10px;
+}
+
+.split * + h3 {
+  margin-top: 28px;
 }
 
 .split p {
@@ -275,6 +304,17 @@ main > .section:last-child {
   max-width: 400px;
 }
 
+.gallery-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.gallery-count {
+  margin-bottom: 18px;
+}
+
 .field input {
   width: 100%;
   padding: 12px 14px 12px 40px;
@@ -303,7 +343,7 @@ main > .section:last-child {
 
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -343,6 +383,30 @@ main > .section:last-child {
   }
 }
 
+/* The free place after the last card, dashed like a slot that is still locked. */
+.slot-card {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 260px;
+  padding: 24px;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+  font-weight: 700;
+}
+
+main a.slot-card:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.slot-card svg {
+  width: 40px;
+  height: 40px;
+  fill: currentColor;
+}
+
 .preset-card {
   display: flex;
   flex-direction: column;
@@ -350,14 +414,11 @@ main > .section:last-child {
   border-radius: var(--radius);
   background: var(--panel);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.18s ease;
 }
 
 .preset-card:hover {
   border-color: var(--border-strong);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
 }
 
 .preset-card figure {
@@ -370,6 +431,12 @@ main > .section:last-child {
   display: grid;
   place-items: center;
   overflow: hidden;
+}
+
+/* A card with several states keeps a strip under the picture for the name of the one shown. */
+.preset-card figure:has(.state-label) {
+  aspect-ratio: 5 / 2.4;
+  padding-bottom: 34px;
 }
 
 .preset-card figure img {
@@ -402,13 +469,13 @@ main > .section:last-child {
 }
 
 /*
-  A card that pages through the popup's states: two round buttons on the picture and the name of the
-  state being shown. They stay drawn all the time, since a touch screen has no hover, and sit on the
-  backdrop gradient, which is dark in both themes, so they are light on dark in both.
+  A card that pages through the popup's states: two buttons on the picture and the name of the state
+  being shown. They stay drawn all the time, since a touch screen has no hover, and sit on the
+  backdrop, which is dark in both themes, so they are light on dark in both.
 */
 .preset-card figure .state-step {
   position: absolute;
-  top: 50%;
+  top: calc(50% - 17px);
   display: grid;
   place-items: center;
   width: 36px;
@@ -416,9 +483,9 @@ main > .section:last-child {
   margin: 0;
   padding: 0;
   transform: translateY(-50%);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  background: rgba(8, 12, 22, 0.62);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: #1b1b1e;
   color: #fff;
   cursor: pointer;
 }
@@ -432,8 +499,7 @@ main > .section:last-child {
 }
 
 .preset-card figure .state-step:hover {
-  border-color: rgba(255, 255, 255, 0.6);
-  background: rgba(8, 12, 22, 0.86);
+  background: #333338;
 }
 
 .preset-card figure .state-step:focus-visible {
@@ -456,11 +522,8 @@ main > .section:last-child {
   bottom: 8px;
   left: 50%;
   max-width: calc(100% - 96px);
-  padding: 2px 10px;
   transform: translateX(-50%);
-  border-radius: 999px;
-  background: rgba(8, 12, 22, 0.62);
-  color: #fff;
+  color: #d0d0d6;
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -487,12 +550,11 @@ main > .section:last-child {
   border-radius: var(--radius);
   background: var(--panel);
   color: var(--ink);
-  box-shadow: var(--shadow-md);
   overflow: hidden;
 }
 
 .lightbox::backdrop {
-  background: rgba(8, 12, 22, 0.72);
+  background: rgb(0 0 0 / 0.72);
 }
 
 .lightbox img {
@@ -583,7 +645,7 @@ main > .section:last-child {
 .tag {
   padding: 3px 9px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 5px;
   background: var(--panel-2);
   font-size: 0.76rem;
   font-weight: 600;
@@ -605,7 +667,7 @@ main > .section:last-child {
   gap: 4px;
   padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 5px;
   background: var(--panel-2);
 }
 
@@ -673,11 +735,11 @@ main > .section:last-child {
 .submit-panel {
   display: grid;
   gap: 18px;
-  margin-top: 26px;
-  padding: 22px 24px;
+  margin: 24px 0 clamp(36px, 4vw, 56px);
+  padding: clamp(18px, 2.4vw, 32px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--panel);
+  background: var(--bg);
 }
 
 .submit-panel h3 {
@@ -711,18 +773,9 @@ main > .section:last-child {
 }
 
 .submit-panel .bad {
-  color: #b3261e;
+  color: var(--bad);
 }
 
-:root[data-theme='dark'] .submit-panel .bad {
-  color: #ff8f8f;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .submit-panel .bad {
-    color: #ff8f8f;
-  }
-}
 
 /* The three optional fields beside the file button. */
 .submit-fields {
@@ -823,7 +876,7 @@ main > .section:last-child {
   gap: 6px;
   padding: 4px 8px 4px 10px;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: 5px;
   background: var(--accent-soft);
   color: var(--accent);
   font: inherit;
@@ -862,12 +915,6 @@ main > .section:last-child {
 
 .tag-input input:disabled::placeholder {
   opacity: 0;
-}
-
-/* Publish is inert until there is something to publish, and says so rather than failing on click. */
-.submit-panel .btn[disabled] {
-  opacity: 0.5;
-  pointer-events: none;
 }
 
 /* The download count on a card: a figure, so it should not wrap away from its arrow. */
@@ -939,16 +986,30 @@ main > .section:last-child {
 
 .steps {
   counter-reset: step;
-  margin: 0;
+  margin: 22px 0 0;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px clamp(20px, 3vw, 44px);
+}
+
+@media (max-width: 1100px) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
 }
 
 .steps li {
   position: relative;
-  padding-left: 46px;
+  padding-top: 42px;
 }
 
 .steps li::before {
@@ -956,16 +1017,13 @@ main > .section:last-child {
   content: counter(step);
   position: absolute;
   left: 0;
-  top: -1px;
+  top: 0;
   display: grid;
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background: var(--panel);
-  font-family: var(--font);
-  font-stretch: 112%;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
   font-weight: 700;
   font-size: 0.92rem;
   color: var(--accent);
@@ -975,152 +1033,7 @@ main > .section:last-child {
   display: block;
 }
 
-/* --- steps gallery ---------------------------------------------------------------------------- */
-
-/* A set has no picture: the game it belongs to heads the card instead, with its id beside it. */
-.steps-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-}
-
-.steps-grid .skeleton-card {
-  min-height: 230px;
-}
-
-.steps-card {
-  border-top: 3px solid var(--accent);
-}
-
-.steps-game {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-  margin: 0;
-  color: var(--accent);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-}
-
-.steps-appid {
-  padding: 1px 7px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.steps-card h3,
-.steps-card .desc {
-  overflow-wrap: anywhere;
-}
-
-.steps-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  font-size: 0.86rem;
-}
-
-/* Two buttons and the file size do not fit a third of the page: the size drops to its own line. */
-.steps-card footer {
-  flex-wrap: wrap;
-}
-
-.steps-card footer .btn-ghost {
-  padding: 10px 14px;
-}
-
-/* Reading a set: a heading, the lists scrolling between it and the download, never the page. */
-.steps-viewer {
-  width: min(720px, 94vw);
-}
-
-.steps-viewer[open] {
-  display: flex;
-  flex-direction: column;
-}
-
-.steps-viewer-head {
-  display: grid;
-  gap: 6px;
-  padding: 20px 56px 14px 22px;
-  border-bottom: 1px solid var(--border);
-}
-
-.steps-viewer-title {
-  margin: 0;
-  font-size: 1.3rem;
-  overflow-wrap: anywhere;
-}
-
-.steps-viewer-body {
-  flex: 1;
-  min-height: 0;
-  max-height: 60vh;
-  overflow-y: auto;
-  padding: 6px 22px 16px;
-}
-
-.steps-achievement h3 {
-  margin: 14px 0 2px;
-  font-size: 1rem;
-  overflow-wrap: anywhere;
-}
-
-.steps-api {
-  margin: 0;
-  font-family: ui-monospace, Consolas, monospace;
-  overflow-wrap: anywhere;
-}
-
-.steps-achievement ol {
-  margin: 6px 0 0;
-  padding-left: 26px;
-  list-style: decimal;
-}
-
-.steps-achievement li::marker {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.steps-achievement li {
-  padding: 2px 0;
-  overflow-wrap: anywhere;
-}
-
-.steps-viewer-body .bad {
-  color: #c62828;
-}
-
-.steps-viewer-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  padding: 14px 22px;
-  border-top: 1px solid var(--border);
-  background: var(--panel-2);
-}
-
-.steps-viewer-foot p {
-  flex: 1 1 260px;
-  margin: 0;
-}
-
 /* --- responsive ------------------------------------------------------------------------------- */
-
-@media (max-width: 940px) {
-  .wrap {
-    width: min(1180px, 100% - 32px);
-  }
-}
 
 @media (max-width: 560px) {
   body {

@@ -62,7 +62,7 @@ function stripMarkup(text) {
 // What a reader sees of a Markdown run: link text without the address, no emphasis, no code ticks.
 // A heading is one inline run, so list and quote markers are only stripped from a body.
 function plain(markdown, { inline = false } = {}) {
-  let text = inline ? markdown : markdown.replace(/^\s*(?:[-*+]|\d+\.|>|\|)\s*/gm, '');
+  let text = inline ? markdown : markdown.replace(/^\s*\|?(?:\s*:?-{3,}:?\s*\|)+.*$/gm, '').replace(/^\s*(?:[-*+]|\d+\.|>|\|)\s*/gm, '');
   text = text.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
   return stripMarkup(text)
     .replace(/\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/g, '')

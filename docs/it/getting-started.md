@@ -36,7 +36,7 @@ I tuoi dati sono qui:
 Una guida al primo avvio fa poche domande in sei passi.
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="Guida al primo avvio: scelta della lingua e dell'interfaccia Semplice o Avanzata"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog-1280.webp 1280w, ../assets/shot/onboarding-dialog-1920.webp 1920w, ../assets/shot/onboarding-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="Guida al primo avvio: scelta della lingua e dell'interfaccia Semplice o Avanzata"></picture><br>
 <sub>Il primo passo: la lingua e l'interfaccia Semplice o Avanzata</sub>
 </div>
 
@@ -48,7 +48,7 @@ Una guida al primo avvio fa poche domande in sei passi.
 6. **Pronto**: un riepilogo con un pulsante **Modifica** per ogni scelta.
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="L'ultimo passo della guida al primo avvio, con il riepilogo e le schede Buono a sapersi" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog-1280.webp 1280w, ../assets/shot/onboarding-ready-dialog-1920.webp 1920w, ../assets/shot/onboarding-ready-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="L'ultimo passo della guida al primo avvio, con il riepilogo e le schede Buono a sapersi" loading="lazy" decoding="async"></picture><br>
 <sub>L'ultimo passo: ogni scelta con il suo pulsante Modifica, poi alcune funzioni utili da conoscere</sub>
 </div>
 
@@ -57,7 +57,7 @@ Una guida al primo avvio fa poche domande in sei passi.
 Gli accessi si trovano in **Impostazioni > Account**. Ognuno è facoltativo e aggiunge ciò che questo PC non può vedere da solo.
 
 <div align="center">
-<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="529" alt="Impostazioni, Account: Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games ed EA, ciascuno nella sua riga" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel-1280.webp 1280w, ../assets/shot/accounts-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="528" alt="Impostazioni, Account: Steam, Epic Games, Xbox PC, RetroAchievements, PlayStation, Rockstar Games ed EA, ciascuno nella sua riga" loading="lazy" decoding="async"></picture><br>
 <sub>Tutti gli accessi in una sola pagina, ciascuno facoltativo</sub>
 </div>
 
@@ -66,7 +66,7 @@ Gli accessi si trovano in **Impostazioni > Account**. Ognuno è facoltativo e ag
 Il controllo **Interfaccia** in cima alle **Impostazioni** passa dall'uno all'altro quando vuoi.
 
 <div align="center">
-<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="529" alt="Impostazioni di AW Next" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel-1280.webp 1280w, ../assets/shot/settings-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="528" alt="Impostazioni di AW Next" loading="lazy" decoding="async"></picture><br>
 <sub>Il controllo Interfaccia è accanto al titolo del pannello; il campo di ricerca cerca in tutte le schede</sub>
 </div>
 
@@ -82,7 +82,7 @@ Semplice nasconde solo dei controlli. Monitoraggio, scansioni e notifiche funzio
 - **Novità**, lì accanto, mostra le note di ogni versione.
 
 <div align="center">
-<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="492" alt="Impostazioni, Novità: un elenco di versioni a sinistra e le note della versione scelta a destra, con un campo di ricerca e un interruttore Stabile o Con nightly" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new-1280.webp 1280w, ../assets/shot/whats-new-1920.webp 1920w, ../assets/shot/whats-new.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="493" alt="Impostazioni, Novità: un elenco di versioni a sinistra e le note della versione scelta a destra, con un campo di ricerca e un interruttore Stabile o Con nightly" loading="lazy" decoding="async"></picture><br>
 <sub>Novità: scegli una versione, oppure cerca nelle note</sub>
 </div>
 
@@ -95,7 +95,7 @@ Semplice nasconde solo dei controlli. Monitoraggio, scansioni e notifiche funzio
 Il selettore tra la ricerca e il pulsante `+` offre sei viste: schede grandi, copertine verticali, una versione compatta di ciascuna, un elenco e una tabella dettagliata con tempo di gioco e ultima sessione.
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="492" alt="La vista Dettagli della libreria con ultimo obiettivo, ultima sessione e tempo di gioco" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views-1280.webp 1280w, ../assets/shot/library-views-1920.webp 1920w, ../assets/shot/library-views.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="493" alt="La vista Dettagli della libreria con ultimo obiettivo, ultima sessione e tempo di gioco" loading="lazy" decoding="async"></picture><br>
 <sub>La vista Dettagli: ultimo obiettivo, ultima sessione e tempo di gioco di ogni gioco</sub>
 </div>
 
@@ -116,7 +116,7 @@ Quando alcuni giochi hanno un punto di stato arancione o rosso, il menu offre an
 **Silenziati** mostra i giochi di cui hai disattivato le notifiche (clic destro > **Impostazioni di gioco > Mostra le notifiche**). Il loro riquadro porta una campanella barrata.
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="Il menu del filtro della libreria: Tutti i giochi, una raccolta Preferiti, Nuova raccolta, poi i filtri di avanzamento (Non iniziato, In corso, Quasi finito, 100%, 100% gioco base) e i filtri di piattaforma" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-filter-menu-800.webp 800w, ../assets/shot/library-filter-menu.webp 1080w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="519" alt="Il menu del filtro della libreria: Tutti i giochi, una raccolta Preferiti, Nuova raccolta, poi i filtri di avanzamento (Non iniziato, In corso, Quasi finito, 100%, 100% gioco base) e i filtri di piattaforma" loading="lazy" decoding="async"></picture><br>
 <sub>Il menu del filtro: raccolte, avanzamento e piattaforma</sub>
 </div>
 
@@ -125,14 +125,14 @@ Quando alcuni giochi hanno un punto di stato arancione o rosso, il menu offre an
 Fai clic su un gioco per aprire la sua pagina. Il riepilogo mostra i suoi dettagli, il tuo tempo di gioco e i pulsanti per **Gioca**, i suoi obiettivi, **Game Health** e le sue impostazioni.
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="492" alt="La pagina di un gioco: i pulsanti Gioca, Obiettivi 31 / 49, Trailer, Copertina e Game Health, la descrizione del gioco, trailer e screenshot, e la scheda del tempo di gioco" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page-1280.webp 1280w, ../assets/shot/game-page-1920.webp 1920w, ../assets/shot/game-page.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="493" alt="La pagina di un gioco: i pulsanti Gioca, Obiettivi 31 / 49, Trailer, Copertina e Game Health, la descrizione del gioco, trailer e screenshot, e la scheda del tempo di gioco" loading="lazy" decoding="async"></picture><br>
 <sub>Il riepilogo di un gioco: dettagli, contenuti multimediali e il tuo tempo di gioco</sub>
 </div>
 
 L'elenco degli obiettivi si può cercare e filtrare: **Tutti**, **Sbloccati**, **Bloccati** o **In corso**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="492" alt="L'elenco degli obiettivi di un gioco filtrato su Bloccati, ogni obiettivo con la sua icona, la descrizione e la quota di giocatori che lo hanno" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements-1280.webp 1280w, ../assets/shot/game-page-achievements-1920.webp 1920w, ../assets/shot/game-page-achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="493" alt="L'elenco degli obiettivi di un gioco filtrato su Bloccati, ogni obiettivo con la sua icona, la descrizione e la quota di giocatori che lo hanno" loading="lazy" decoding="async"></picture><br>
 <sub>L'elenco degli obiettivi, qui con solo ciò che resta bloccato</sub>
 </div>
 
@@ -155,14 +155,14 @@ Le raccolte sono i tuoi gruppi di giochi.
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="278" alt="La libreria filtrata su una raccolta Preferiti, con i numeri del profilo che contano solo i suoi giochi" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel-1280.webp 1280w, ../assets/shot/collections-panel-1920.webp 1920w, ../assets/shot/collections-panel.webp 2568w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="279" alt="La libreria filtrata su una raccolta Preferiti, con i numeri del profilo che contano solo i suoi giochi" loading="lazy" decoding="async"></picture><br>
 <sub>Una raccolta aperta: il pulsante prende la sua icona e il suo colore, e i totali contano solo i suoi giochi</sub>
 </div>
 
 **Modifica raccolta…**, nel menu del pulsante, cambia nome, colore, icona o immagine, oppure elimina la raccolta. I suoi giochi restano nella libreria.
 
 <div align="center">
-<picture><source srcset="../assets/shot/collection-editor.webp 538w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="401" alt="L'editor delle raccolte, con nome, colore, icona e immagine" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collection-editor.webp 860w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="403" alt="L'editor delle raccolte, con nome, colore, icona e immagine" loading="lazy" decoding="async"></picture><br>
 <sub>L'editor delle raccolte</sub>
 </div>
 
@@ -171,7 +171,7 @@ Le raccolte sono i tuoi gruppi di giochi.
 Il pulsante rotondo accanto alla percentuale di completamento, nell'intestazione del profilo, apre le **Statistiche della libreria**. La freccia accanto riduce l'intestazione del profilo a una riga.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="513" alt="Il pannello Statistiche della libreria: completamento totale, obiettivi sbloccati e bloccati, media per gioco e tempo di gioco" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview-1280.webp 1280w, ../assets/shot/stats-overview.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="512" alt="Il pannello Statistiche della libreria: completamento totale, obiettivi sbloccati e bloccati, media per gioco e tempo di gioco" loading="lazy" decoding="async"></picture><br>
 <sub>Il riepilogo: completamento, contatori, media per gioco e tempo di gioco</sub>
 </div>
 
@@ -182,14 +182,14 @@ Il pulsante rotondo accanto alla percentuale di completamento, nell'intestazione
 - L'elenco **Piattaforma** in alto, visibile quando la libreria ne ha più di una, limita tutti i numeri a una piattaforma.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="Il numero di trofei per grado, i giochi platino e gli obiettivi più rari" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies-1280.webp 1280w, ../assets/shot/stats-trophies.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="512" alt="Il numero di trofei per grado, i giochi platino e gli obiettivi più rari" loading="lazy" decoding="async"></picture><br>
 <sub>Trofei, giochi platino e i tuoi sblocchi più rari</sub>
 </div>
 
 In fondo, **Per piattaforma** dà una riga per ogni piattaforma.
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="513" alt="La tabella Per piattaforma: giochi, giochi completati, obiettivi sbloccati e completamento totale per ogni piattaforma" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms-1280.webp 1280w, ../assets/shot/stats-platforms.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="512" alt="La tabella Per piattaforma: giochi, giochi completati, obiettivi sbloccati e completamento totale per ogni piattaforma" loading="lazy" decoding="async"></picture><br>
 <sub>Giochi, giochi completati e completamento per ogni piattaforma</sub>
 </div>
 

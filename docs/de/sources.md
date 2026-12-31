@@ -14,7 +14,7 @@ Eine **Quelle** ist ein Ort, an dem AW Next Erfolge liest: ein Launcher, die Spe
 Weder ein Steam-Web-API-Schlüssel noch ein Konto ist nötig. Aktualisiere die Bibliothek, nachdem du eine Quelle eingeschaltet hast.
 
 <div align="center">
-<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="529" alt="Einstellungen - Spielquellen"></picture><br>
+<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel-1280.webp 1280w, ../assets/shot/sources-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="528" alt="Einstellungen - Spielquellen"></picture><br>
 <sub>Jede Quelle hat ihren eigenen Schalter; das Schild markiert die offiziellen Plattformen</sub>
 </div>
 
@@ -68,7 +68,7 @@ Eine Kachel trägt ein kleines Abzeichen für das, was das Konto AW Next mitgete
 AW Next liest die Dateien, die Steam-Emulatoren schreiben: **Goldberg** und **GBE Fork** (die AW Next auch installieren und reparieren kann), **GreenLuma**, **LumaPlay**, **SmartSteamEmu**, **CreamAPI**, die Emulatoren von **Nemirtingas** und Scene-Releases wie **CODEX**, **RUNE** und **CPY**. Speichert ein Spiel an einem ungewöhnlichen Ort, füge seinen Ordner unter **Einstellungen > Ordner** hinzu.
 
 <div align="center">
-<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="529" alt="Einstellungen - Ordner" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel-1280.webp 1280w, ../assets/shot/folders-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="528" alt="Einstellungen - Ordner" loading="lazy" decoding="async"></picture><br>
 <sub>Die Ordner, die AW Next selbst prüft, und die, die du hinzufügst: die Spielstände eines Spiels oder eine ganze Bibliothek</sub>
 </div>
 
@@ -91,7 +91,7 @@ Zeigt eines dieser Spiele keine Erfolge, nennt sein **Game-Health**-Bereich das 
 Diese Schalter liegen unter **Einstellungen > Konsolen und Ports**, im Bereich **Emulatoren**. Jede Zeile nennt, wie viele Spiele sie gefunden hat.
 
 <div align="center">
-<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="529" alt="Einstellungen, Konsolen und Ports: die Schalter für RPCS3, shadPS4, KytyPS5 und Xenia, jeder mit der Zahl der gefundenen Spiele" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel-1280.webp 1280w, ../assets/shot/consoles-ports-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="528" alt="Einstellungen, Konsolen und Ports: die Schalter für RPCS3, shadPS4, KytyPS5 und Xenia, jeder mit der Zahl der gefundenen Spiele" loading="lazy" decoding="async"></picture><br>
 <sub>Schalte die Emulatoren ein, die du nutzt; jede Zeile zählt die Spiele, die sie gefunden hat</sub>
 </div>
 
@@ -111,7 +111,7 @@ Während RPCS3 läuft, öffnet das Tastenkürzel des [Overlays](overlay.md) das 
 Spiele auf einem Emulator, der an RetroAchievements meldet, kommen aus deinem Konto. Schalte **RetroAchievements** unter **Einstellungen > Konsolen und Ports** ein und gib dann unter **Einstellungen > Konten** deinen Benutzernamen und den **Web-API-Schlüssel** von retroachievements.org/settings ein.
 
 <div align="center">
-<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="529" alt="Einstellungen, Quellen: der Schalter RetroAchievements über den Kontokarten" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel-1280.webp 1280w, ../assets/shot/retroachievements-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="528" alt="Einstellungen, Quellen: der Schalter RetroAchievements über den Kontokarten" loading="lazy" decoding="async"></picture><br>
 <sub>Die Kontokarte von RetroAchievements</sub>
 </div>
 

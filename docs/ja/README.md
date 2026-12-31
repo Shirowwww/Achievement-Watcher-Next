@@ -11,7 +11,7 @@ description: "Achievement Watcher Next のインストール、設定、トラ�
 
 [ホーム](../index.html) · [ダウンロード](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest) · [プリセットギャラリー](../gallery/) · [テーマギャラリー](../gallery/themes/) · [変更履歴](../changelog.md) · [セキュリティ](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md) · [問題を報告](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) · [Discord](https://discord.gg/DjTMrDsXTh)
 
-<picture><source srcset="../assets/shot/home-800.webp 800w, ../assets/shot/home.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/home.png" width="800" height="492" alt="AW Next のライブラリ"></picture>
+<picture><source srcset="../assets/shot/home-800.webp 800w, ../assets/shot/home-1280.webp 1280w, ../assets/shot/home-1920.webp 1920w, ../assets/shot/home.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/home.png" width="800" height="493" alt="AW Next のライブラリ"></picture>
 
 </div>
 

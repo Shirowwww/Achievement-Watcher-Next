@@ -34,7 +34,7 @@ labels:
   presets: "Preset notifiche"
   overlay: "Overlay in gioco"
   controller: "Controller"
-  game-health: "Stato del gioco"
+  game-health: "Stato dei giochi"
   troubleshooting: "Risoluzione dei problemi"
   faq: "FAQ"
   linux: "Linux e Steam Deck"

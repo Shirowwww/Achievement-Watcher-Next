@@ -36,7 +36,7 @@ Linux の場合 (x64、ベータ):
 初回起動ガイドは 6 つのステップでいくつか質問をします。
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="初回起動ガイド。言語とシンプルまたは詳細のインターフェースを選びます"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-dialog-800.webp 800w, ../assets/shot/onboarding-dialog-1280.webp 1280w, ../assets/shot/onboarding-dialog-1920.webp 1920w, ../assets/shot/onboarding-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-dialog.png" width="720" height="474" alt="初回起動ガイド。言語とシンプルまたは詳細のインターフェースを選びます"></picture><br>
 <sub>最初のステップ: 言語と、シンプルまたは詳細のインターフェース</sub>
 </div>
 
@@ -48,7 +48,7 @@ Linux の場合 (x64、ベータ):
 6. **完了**: 各選択に **変更** ボタンが付いたまとめ。
 
 <div align="center">
-<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog.webp 1280w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="初回起動ガイドの最後のステップ。まとめと「知っておくと便利」のカード" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/onboarding-ready-dialog-800.webp 800w, ../assets/shot/onboarding-ready-dialog-1280.webp 1280w, ../assets/shot/onboarding-ready-dialog-1920.webp 1920w, ../assets/shot/onboarding-ready-dialog.webp 2204w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/onboarding-ready-dialog.png" width="720" height="474" alt="初回起動ガイドの最後のステップ。まとめと「知っておくと便利」のカード" loading="lazy" decoding="async"></picture><br>
 <sub>最後のステップ: 各選択と変更ボタン、そして知っておくと便利な機能</sub>
 </div>
 
@@ -57,7 +57,7 @@ Linux の場合 (x64、ベータ):
 サインインは **設定 > アカウント** にあります。どれも任意で、この PC だけでは見えないものを追加します。
 
 <div align="center">
-<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="529" alt="設定、アカウント: Steam、Epic Games、Xbox PC、RetroAchievements、PlayStation、Rockstar Games、EA がそれぞれ別の行に並んでいます" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/accounts-panel-800.webp 800w, ../assets/shot/accounts-panel-1280.webp 1280w, ../assets/shot/accounts-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/accounts-panel.png" width="720" height="528" alt="設定、アカウント: Steam、Epic Games、Xbox PC、RetroAchievements、PlayStation、Rockstar Games、EA がそれぞれ別の行に並んでいます" loading="lazy" decoding="async"></picture><br>
 <sub>すべてのサインインを 1 ページに表示。どれも任意です</sub>
 </div>
 
@@ -66,7 +66,7 @@ Linux の場合 (x64、ベータ):
 **設定** 上部の **インターフェース** でいつでも切り替えられます。
 
 <div align="center">
-<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="529" alt="AW Next の設定" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/settings-panel-800.webp 800w, ../assets/shot/settings-panel-1280.webp 1280w, ../assets/shot/settings-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/settings-panel.png" width="720" height="528" alt="AW Next の設定" loading="lazy" decoding="async"></picture><br>
 <sub>インターフェースの切り替えはパネルのタイトルの横にあり、検索欄はすべてのタブを探します</sub>
 </div>
 
@@ -82,7 +82,7 @@ Linux の場合 (x64、ベータ):
 - 隣の **新機能** は各バージョンのノートを表示します。
 
 <div align="center">
-<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="492" alt="設定、新機能: 左にバージョンの一覧、右に選んだバージョンのノート、検索欄と「安定版」または「Nightly 含む」の切り替え" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/whats-new-800.webp 800w, ../assets/shot/whats-new-1280.webp 1280w, ../assets/shot/whats-new-1920.webp 1920w, ../assets/shot/whats-new.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/whats-new.png" width="800" height="493" alt="設定、新機能: 左にバージョンの一覧、右に選んだバージョンのノート、検索欄と「安定版」または「Nightly 含む」の切り替え" loading="lazy" decoding="async"></picture><br>
 <sub>新機能: バージョンを選ぶか、ノートを検索します</sub>
 </div>
 
@@ -95,7 +95,7 @@ Linux の場合 (x64、ベータ):
 検索と `+` ボタンの間の切り替えで 6 つの表示を選べます: 大きいカード、縦長のカバー、それぞれのコンパクト版、リスト、プレイ時間と最後のセッションを含む詳細表。
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="492" alt="ライブラリの詳細表示。最新の実績、最後のセッション、プレイ時間" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-views-800.webp 800w, ../assets/shot/library-views-1280.webp 1280w, ../assets/shot/library-views-1920.webp 1920w, ../assets/shot/library-views.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/library-views.png" width="800" height="493" alt="ライブラリの詳細表示。最新の実績、最後のセッション、プレイ時間" loading="lazy" decoding="async"></picture><br>
 <sub>詳細表示: 各ゲームの最新の実績、最後のセッション、プレイ時間</sub>
 </div>
 
@@ -116,7 +116,7 @@ Linux の場合 (x64、ベータ):
 **通知オフ** には、通知をオフにしたゲーム (右クリック > **ゲーム設定 > 通知を表示**) が並びます。タイルには斜線の入ったベルが付きます。
 
 <div align="center">
-<picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="ライブラリのフィルターメニュー: すべてのゲーム、お気に入りコレクション、新しいコレクション、続いて進捗のフィルター (未開始、進行中、もう少し、100%、ベースゲーム 100%) とプラットフォームのフィルター" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/library-filter-menu-800.webp 800w, ../assets/shot/library-filter-menu.webp 1080w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="519" alt="ライブラリのフィルターメニュー: すべてのゲーム、お気に入りコレクション、新しいコレクション、続いて進捗のフィルター (未開始、進行中、もう少し、100%、ベースゲーム 100%) とプラットフォームのフィルター" loading="lazy" decoding="async"></picture><br>
 <sub>フィルターメニュー: コレクション、進捗、プラットフォーム</sub>
 </div>
 
@@ -125,14 +125,14 @@ Linux の場合 (x64、ベータ):
 ゲームをクリックするとそのページが開きます。概要にはゲームの詳細、プレイ時間、そして **プレイ**、実績、**Game health**、ゲームの設定のボタンが表示されます。
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="492" alt="ゲームのページ: プレイ、実績 31 / 49、トレーラー、カバー、Game health のボタン、ゲームの説明、トレーラーとスクリーンショット、プレイ時間のカード" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-800.webp 800w, ../assets/shot/game-page-1280.webp 1280w, ../assets/shot/game-page-1920.webp 1920w, ../assets/shot/game-page.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page.png" width="800" height="493" alt="ゲームのページ: プレイ、実績 31 / 49、トレーラー、カバー、Game health のボタン、ゲームの説明、トレーラーとスクリーンショット、プレイ時間のカード" loading="lazy" decoding="async"></picture><br>
 <sub>ゲームの概要: 詳細、メディア、プレイ時間</sub>
 </div>
 
 実績リストは検索と絞り込みができます: **すべて**、**解除済み**、**未解除**、**進行中**。
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="492" alt="未解除に絞り込んだゲームの実績リスト。各実績にアイコン、説明、獲得プレイヤーの割合が付いています" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/game-page-achievements-800.webp 800w, ../assets/shot/game-page-achievements-1280.webp 1280w, ../assets/shot/game-page-achievements-1920.webp 1920w, ../assets/shot/game-page-achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/game-page-achievements.png" width="800" height="493" alt="未解除に絞り込んだゲームの実績リスト。各実績にアイコン、説明、獲得プレイヤーの割合が付いています" loading="lazy" decoding="async"></picture><br>
 <sub>実績リスト。ここでは未解除のものだけを表示しています</sub>
 </div>
 
@@ -155,14 +155,14 @@ Linux の場合 (x64、ベータ):
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="278" alt="お気に入りコレクションで絞り込んだライブラリ。プロフィールの数字はそのゲームだけを数えます" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collections-panel-800.webp 800w, ../assets/shot/collections-panel-1280.webp 1280w, ../assets/shot/collections-panel-1920.webp 1920w, ../assets/shot/collections-panel.webp 2568w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/collections-panel.png" width="800" height="279" alt="お気に入りコレクションで絞り込んだライブラリ。プロフィールの数字はそのゲームだけを数えます" loading="lazy" decoding="async"></picture><br>
 <sub>コレクションの表示中: ボタンがそのアイコンと色になり、合計はそのゲームだけを数えます</sub>
 </div>
 
 ボタンのメニューの **コレクションを編集…** で名前、色、アイコン、画像を変えたり、コレクションを削除したりできます。ゲームはライブラリに残ります。
 
 <div align="center">
-<picture><source srcset="../assets/shot/collection-editor.webp 538w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="401" alt="名前、色、アイコン、画像を設定するコレクションエディター" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/collection-editor.webp 860w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/collection-editor.png" width="360" height="403" alt="名前、色、アイコン、画像を設定するコレクションエディター" loading="lazy" decoding="async"></picture><br>
 <sub>コレクションエディター</sub>
 </div>
 
@@ -171,7 +171,7 @@ Linux の場合 (x64、ベータ):
 プロフィールのヘッダーにある達成率の横の丸いボタンで **ライブラリの統計** を開きます。その横の矢印でプロフィールのヘッダーを 1 行にたためます。
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="513" alt="ライブラリの統計: 全体の達成率、解除済みと未解除の数、ゲームごとの平均、プレイ時間" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-overview-800.webp 800w, ../assets/shot/stats-overview-1280.webp 1280w, ../assets/shot/stats-overview.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-overview.png" width="800" height="512" alt="ライブラリの統計: 全体の達成率、解除済みと未解除の数、ゲームごとの平均、プレイ時間" loading="lazy" decoding="async"></picture><br>
 <sub>概要: 達成率、数、ゲームごとの平均、プレイ時間</sub>
 </div>
 
@@ -182,14 +182,14 @@ Linux の場合 (x64、ベータ):
 - 上の **プラットフォーム** の一覧 (ライブラリに複数あるときに表示) で、すべての数値を一つのプラットフォームに絞れます。
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="グレード別のトロフィー数、プラチナ達成ゲーム、最もレアな実績" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies-1280.webp 1280w, ../assets/shot/stats-trophies.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="512" alt="グレード別のトロフィー数、プラチナ達成ゲーム、最もレアな実績" loading="lazy" decoding="async"></picture><br>
 <sub>トロフィー、プラチナ達成ゲーム、最もレアな解除</sub>
 </div>
 
 一番下の **プラットフォーム別** は、プラットフォームごとに 1 行を表示します。
 
 <div align="center">
-<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="513" alt="「プラットフォーム別」の表: 各プラットフォームのゲーム数、100% のゲーム数、解除済みの実績、全体の達成率" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/stats-platforms-800.webp 800w, ../assets/shot/stats-platforms-1280.webp 1280w, ../assets/shot/stats-platforms.webp 1964w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-platforms.png" width="800" height="512" alt="「プラットフォーム別」の表: 各プラットフォームのゲーム数、100% のゲーム数、解除済みの実績、全体の達成率" loading="lazy" decoding="async"></picture><br>
 <sub>各プラットフォームのゲーム数、100% のゲーム数、達成率</sub>
 </div>
 

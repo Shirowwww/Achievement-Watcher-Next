@@ -9,7 +9,7 @@ description: "Ctrl+Shift+K で開くゲーム内の実績リスト：検索、�
 ヘッダーをドラッグして動かせます。常に最前面に表示されます。
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay.webp 569w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="633" alt="ゲーム内オーバーレイの実績リスト"></picture><br>
+<picture><source srcset="../assets/shot/overlay-800.webp 800w, ../assets/shot/overlay.webp 900w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="640" alt="ゲーム内オーバーレイの実績リスト"></picture><br>
 <sub>状態・レア度・日付の列と、検索とフィルター</sub>
 </div>
 
@@ -41,7 +41,7 @@ Linux の Wayland では、ネイティブの Wayland ウィンドウで動く�
 コントローラーで **A** を押すと、その説明だけが表示されます。伏せられた説明は検索の対象になりません。
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden.webp 1162w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="482" alt="オーバーレイのリスト 2 枚: 隠し実績の説明が伏せられた状態と、1 つを表示した状態" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden-1280.webp 1280w, ../assets/shot/overlay-hidden.webp 1848w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="485" alt="オーバーレイのリスト 2 枚: 隠し実績の説明が伏せられた状態と、1 つを表示した状態" loading="lazy" decoding="async"></picture><br>
 <sub>「We've all been there before...」をクリックする前と後: その説明だけが表示されます</sub>
 </div>
 

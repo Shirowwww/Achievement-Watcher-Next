@@ -12,7 +12,7 @@ AW Next は、Windows 通知 (トースト)、ゲームの上のポップアッ�
 Linux では通知はデスクトップ (GNOME または KDE) のもので、オーバーレイは同じように動きます。そこでのおやすみモードと優先度の高い通知については[対応デスクトップ](linux.md#supported-desktops)を参照してください。
 
 <div align="center">
-<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="529" alt="設定 - 通知"></picture><br>
+<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel-1280.webp 1280w, ../assets/shot/notifications-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="528" alt="設定 - 通知"></picture><br>
 <sub>配信モードを 1 つ、プリセットを 1 つ - あとは自動にお任せ</sub>
 </div>
 
@@ -28,7 +28,7 @@ Linux では通知はデスクトップ (GNOME または KDE) のもので、オ
 ライブラリのウィンドウは閉じたままで構いません。通知はバックグラウンドの追跡が送ります。
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="解除のポップアップ" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-800.webp 800w, ../assets/shot/notification-popup.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="解除のポップアップ" loading="lazy" decoding="async"></picture><br>
 <sub>選んだプリセットがゲームの画像を使って描くオーバーレイのポップアップ</sub>
 </div>
 
@@ -170,17 +170,17 @@ Steam は自分が起動したゲームに独自のポップアップを出す�
 **レア度のしきい値** で区切りを動かせます。グレードはゲームのページ、オーバーレイ、プロフィール、通知に表示されます。
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="プラチナ、金、銀、銅、コモンのトロフィー数を表示したプロフィールのヘッダー" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile-1280.webp 1280w, ../assets/shot/trophy-profile.webp 1410w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="95" alt="プラチナ、金、銀、銅、コモンのトロフィー数を表示したプロフィールのヘッダー" loading="lazy" decoding="async"></picture><br>
 <sub>プロフィールはすべての解除をグレードごとに数え、クリアしたゲームにはプラチナを付けます</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-game-panel.webp 800w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="各実績が金、銀、銅に分類されたゲームのページ" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-game-panel-800.webp 800w, ../assets/shot/trophy-game-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="各実績が金、銀、銅に分類されたゲームのページ" loading="lazy" decoding="async"></picture><br>
 <sub>ゲームのページでは、各実績にグレードと獲得プレイヤーの割合が付きます</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup-trophy.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="金のスタイルで描かれた解除のポップアップ" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-trophy-800.webp 800w, ../assets/shot/notification-popup-trophy.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="金のスタイルで描かれた解除のポップアップ" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next プリセットでの金の解除</sub>
 </div>
 
@@ -293,7 +293,7 @@ Linux では、Decky プラグインが AW Next の通知をゲームモード�
 3. 近いタイミングで解除した実績は 1 つのクリップにまとめられますが、**近いタイミングの解除** を **実績ごとに1つ** にすると別々になります。
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="設定、キャプチャ: オン/オフのスイッチがあるビデオクリップのセクション" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel-1280.webp 1280w, ../assets/shot/video-clip-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="528" alt="設定、キャプチャ: オン/オフのスイッチがあるビデオクリップのセクション" loading="lazy" decoding="async"></picture><br>
 <sub>ビデオクリップのセクションはキャプチャタブにあり、オンにするまでオフです</sub>
 </div>
 

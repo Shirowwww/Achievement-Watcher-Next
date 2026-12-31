@@ -9,7 +9,7 @@ description: "設定の詳細にあるメンテナンスツール：キャッシ
 見当たらないときは設定の上部にある **インターフェース** を切り替えてください。元に戻しても何も失われません。
 
 <div align="center">
-<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="529" alt="設定 - 詳細、セットアップとメンテナンス"></picture><br>
+<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel-1280.webp 1280w, ../assets/shot/advanced-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="528" alt="設定 - 詳細、セットアップとメンテナンス"></picture><br>
 <sub>セットアップとメンテナンス。ほかのセクションはその下に折りたたまれています</sub>
 </div>
 
@@ -30,7 +30,7 @@ description: "設定の詳細にあるメンテナンスツール：キャッシ
 ## 診断 {#diagnostics}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="設定 - 詳細、診断" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="設定 - 詳細、診断" loading="lazy" decoding="async"></picture><br>
 <sub>バージョンと、ログとデータのフォルダーへのワンクリック</sub>
 </div>
 
@@ -40,7 +40,7 @@ description: "設定の詳細にあるメンテナンスツール：キャッシ
 ## プロファイルのバックアップ {#profile-backup}
 
 <div align="center">
-<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="529" alt="設定 - 詳細、プロファイルのバックアップ" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel-1280.webp 1280w, ../assets/shot/profile-backup-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="528" alt="設定 - 詳細、プロファイルのバックアップ" loading="lazy" decoding="async"></picture><br>
 <sub>設定 → 詳細 にあるプロファイルのエクスポートと復元</sub>
 </div>
 
@@ -61,7 +61,7 @@ description: "設定の詳細にあるメンテナンスツール：キャッシ
 ゲームのページの歯車か右クリックでゲームのメニューを開き、**実績をリセット…** を選びます。すべての実績がロック状態に戻り、もう一度遊べます。取り直すと新しい実績として通知されます。
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="メニューを開く歯車があるゲームのページ" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements-1280.webp 1280w, ../assets/shot/achievements-1920.webp 1920w, ../assets/shot/achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="493" alt="メニューを開く歯車があるゲームのページ" loading="lazy" decoding="async"></picture><br>
 <sub>達成数の横にある歯車でゲームのメニューが開きます</sub>
 </div>
 

@@ -12,7 +12,7 @@ AW Next 用 Windows 通知（toast）、游戏上方的弹窗（叠加层）或�
 在 Linux 上，通知由桌面（GNOME 或 KDE）显示，叠加层的用法相同。那里的勿扰模式和高优先级通知参见[支持的桌面](linux.md#supported-desktops)。
 
 <div align="center">
-<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="529" alt="设置 - 通知"></picture><br>
+<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel-1280.webp 1280w, ../assets/shot/notifications-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="528" alt="设置 - 通知"></picture><br>
 <sub>一种推送方式，一个预设 - 其余交给自动</sub>
 </div>
 
@@ -28,7 +28,7 @@ AW Next 用 Windows 通知（toast）、游戏上方的弹窗（叠加层）或�
 游戏库窗口可以一直关着：通知由后台跟踪发送。
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="一个解锁弹窗" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-800.webp 800w, ../assets/shot/notification-popup.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="一个解锁弹窗" loading="lazy" decoding="async"></picture><br>
 <sub>由所选预设配合游戏自己的图片绘制的叠加层弹窗</sub>
 </div>
 
@@ -170,17 +170,17 @@ Steam 会为它启动的游戏显示自己的弹窗，因此 AW Next 默认对�
 **稀有度阈值** 可调整这些界限。等级会显示在游戏页面、叠加层、个人资料和通知中。
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="显示白金、金、银、铜和普通奖杯数量的个人资料标题栏" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile-1280.webp 1280w, ../assets/shot/trophy-profile.webp 1410w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="95" alt="显示白金、金、银、铜和普通奖杯数量的个人资料标题栏" loading="lazy" decoding="async"></picture><br>
 <sub>个人资料按等级统计每次解锁，完成的游戏计入白金</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-game-panel.webp 800w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="每个成就都标有金、银或铜等级的游戏页面" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-game-panel-800.webp 800w, ../assets/shot/trophy-game-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="每个成就都标有金、银或铜等级的游戏页面" loading="lazy" decoding="async"></picture><br>
 <sub>在游戏页面上，每个成就都显示等级和拥有它的玩家比例</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup-trophy.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="金色样式的解锁弹窗" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-trophy-800.webp 800w, ../assets/shot/notification-popup-trophy.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="金色样式的解锁弹窗" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next 预设中的金色解锁</sub>
 </div>
 
@@ -293,7 +293,7 @@ Steam 不会为非 Steam 快捷方式显示成就。两个附加组件可以弥�
 3. 时间相近的解锁共用一个剪辑，除非把 **相近的解锁** 设为 **每个成就一个**。
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="设置，捕获：带开关的视频剪辑部分" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel-1280.webp 1280w, ../assets/shot/video-clip-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="528" alt="设置，捕获：带开关的视频剪辑部分" loading="lazy" decoding="async"></picture><br>
 <sub>视频剪辑部分位于捕获标签页中，在你开启前一直关闭</sub>
 </div>
 

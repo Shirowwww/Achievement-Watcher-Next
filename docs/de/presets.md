@@ -65,7 +65,7 @@ Bedienelementen eingestellt: kein Code und keine Datei zu bearbeiten.
 3. Drücken Sie **Vorlage erstellen**. Vorher wird nichts gespeichert.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Benachrichtigungs-Presets"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel-1280.webp 1280w, ../assets/shot/notification-preset-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Benachrichtigungs-Presets"></picture><br>
 <sub>Von einem fertigen Entwurf ausgehen und ihn unter einer Live-Vorschau des echten Popups formen, die beim Scrollen sichtbar bleibt</sub>
 </div>
 
@@ -128,7 +128,7 @@ Updates.
 links, die Einstellungen des gewählten Elements rechts.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="492" alt="Der Layout-Editor: oben die Werkzeuge zum Hinzufügen von Elementen, links die Ebenen, in der Mitte die Karte mit der Wahl von Zustand und Hintergrund darunter, rechts die Einstellungen" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor-1280.webp 1280w, ../assets/shot/preset-editor-1920.webp 1920w, ../assets/shot/preset-editor.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="493" alt="Der Layout-Editor: oben die Werkzeuge zum Hinzufügen von Elementen, links die Ebenen, in der Mitte die Karte mit der Wahl von Zustand und Hintergrund darunter, rechts die Einstellungen" loading="lazy" decoding="async"></picture><br>
 <sub>Der Layout-Editor: Ebenen links, Karte in der Mitte, Einstellungen rechts</sub>
 </div>
 
@@ -152,7 +152,7 @@ Preset: **Hintergrund**, **Textfarbe**, **Akzent**, **Rahmen**, **Leuchten**, **
 mitgelieferten Preset, sodass Ihre Version mitwächst, wenn ein Update das Preset verbessert.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Anpassen des AW-Next-Presets mit eigener Schriftdatei und Logo, live in der Vorschau" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel-1280.webp 1280w, ../assets/shot/preset-customize-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Anpassen des AW-Next-Presets mit eigener Schriftdatei und Logo, live in der Vorschau" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next mit eigener Schriftdatei und einem Logo oben rechts: nur angehakte Abschnitte ändern sich</sub>
 </div>
 

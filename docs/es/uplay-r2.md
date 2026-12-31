@@ -23,7 +23,7 @@ Antes se hace copia de cada archivo que cambia la reparación en `<game>\.aw-bac
 **Ajustes > Ubisoft / Uplay R1/R2** (modo Avanzado) ofrece las mismas herramientas para muchos juegos a la vez:
 
 <div align="center">
-<picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="Ajustes - Ubisoft / Uplay R2"></picture><br>
+<picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel-1280.webp 1280w, ../assets/shot/uplay-r2-panel.webp 1484w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="535" alt="Ajustes - Ubisoft / Uplay R2"></picture><br>
 <sub>Los archivos del cargador se comprueban antes de tocar ningún juego</sub>
 </div>
 

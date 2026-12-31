@@ -14,7 +14,7 @@ Una **sorgente** è un punto da cui AW Next legge gli obiettivi: un launcher, il
 Non servono né una chiave Steam Web API né un account. Dopo aver attivato una sorgente, aggiorna la libreria.
 
 <div align="center">
-<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="529" alt="Impostazioni - Sorgenti dei giochi"></picture><br>
+<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel-1280.webp 1280w, ../assets/shot/sources-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="528" alt="Impostazioni - Sorgenti dei giochi"></picture><br>
 <sub>Ogni sorgente ha il suo interruttore; lo scudo indica le piattaforme ufficiali</sub>
 </div>
 
@@ -68,7 +68,7 @@ Un riquadro porta un piccolo badge con ciò che l'account ha detto ad AW Next: a
 AW Next legge i file che scrivono gli emulatori di Steam: **Goldberg** e **GBE Fork** (che AW Next sa anche installare e riparare), **GreenLuma**, **LumaPlay**, **SmartSteamEmu**, **CreamAPI**, gli emulatori di **Nemirtingas** e release della scena come **CODEX**, **RUNE** e **CPY**. Se un gioco salva in un posto insolito, aggiungi la sua cartella in **Impostazioni > Cartelle**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="529" alt="Impostazioni - Cartelle" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel-1280.webp 1280w, ../assets/shot/folders-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="528" alt="Impostazioni - Cartelle" loading="lazy" decoding="async"></picture><br>
 <sub>Le cartelle che AW Next controlla da solo e quelle che aggiungi tu: i salvataggi di un gioco o un'intera libreria</sub>
 </div>
 
@@ -91,7 +91,7 @@ Se uno di questi giochi non mostra obiettivi, il suo pannello **Game Health** in
 Questi interruttori sono in **Impostazioni > Console e porting**, sotto **Emulatori**. Ogni riga indica quanti giochi ha trovato.
 
 <div align="center">
-<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="529" alt="Impostazioni, Console e porting: gli interruttori di RPCS3, shadPS4, KytyPS5 e Xenia, ciascuno con il numero di giochi trovati" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel-1280.webp 1280w, ../assets/shot/consoles-ports-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="528" alt="Impostazioni, Console e porting: gli interruttori di RPCS3, shadPS4, KytyPS5 e Xenia, ciascuno con il numero di giochi trovati" loading="lazy" decoding="async"></picture><br>
 <sub>Attiva gli emulatori che usi; ogni riga conta i giochi che ha trovato</sub>
 </div>
 
@@ -111,7 +111,7 @@ Mentre RPCS3 è in esecuzione, la scorciatoia dell'[overlay](overlay.md) apre il
 I giochi di un emulatore collegato a RetroAchievements arrivano dal tuo account. Attiva l'interruttore **RetroAchievements** in **Impostazioni > Console e porting**, poi inserisci il tuo nome utente e la **Chiave Web API** di retroachievements.org/settings in **Impostazioni > Account**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="529" alt="Impostazioni, Sorgenti: l'interruttore RetroAchievements sopra le schede degli account" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel-1280.webp 1280w, ../assets/shot/retroachievements-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="528" alt="Impostazioni, Sorgenti: l'interruttore RetroAchievements sopra le schede degli account" loading="lazy" decoding="async"></picture><br>
 <sub>La scheda dell'account RetroAchievements</sub>
 </div>
 

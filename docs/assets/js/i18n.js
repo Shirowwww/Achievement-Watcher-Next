@@ -215,7 +215,7 @@
     });
 
     function label() {
-      picker.setAttribute('aria-label', dictionary['nav.language'] || 'Language');
+      picker.setAttribute('aria-label', window.awI18n.t('nav.language', 'Language'));
       picker.value = current;
     }
     document.addEventListener('aw-i18n-applied', label);

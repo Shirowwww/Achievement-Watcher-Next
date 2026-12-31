@@ -13,7 +13,7 @@ Ma trzy karty: **Stan**, **Plik gry** (program obserwowany podczas gry) i **Powi
 preset, położenie, dźwięk i skala gry, zobacz [Zachowanie dla gry](notifications.md#per-game-behavior)).
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health.webp 903w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="557" alt="Panel Stan gry ze stanem Wymaga uwagi, jego kontrolami i pasującymi naprawami"></picture><br>
+<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health-1280.webp 1280w, ../assets/shot/game-health.webp 1444w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="559" alt="Panel Stan gry ze stanem Wymaga uwagi, jego kontrolami i pasującymi naprawami"></picture><br>
 <sub>Jeden stan, jego powód, kontrole za nim i pasujące naprawy</sub>
 </div>
 

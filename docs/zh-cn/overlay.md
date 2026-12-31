@@ -8,7 +8,7 @@ description: "用 Ctrl+Shift+K 打开的游戏内成就列表：搜索、筛选�
 叠加层在游戏画面上方显示当前游戏的成就列表：名称、说明、状态、解锁日期和进度。拖动标题栏即可移动，它始终位于最前。
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay.webp 569w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="633" alt="游戏内叠加层的成就列表"></picture><br>
+<picture><source srcset="../assets/shot/overlay-800.webp 800w, ../assets/shot/overlay.webp 900w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="640" alt="游戏内叠加层的成就列表"></picture><br>
 <sub>状态、稀有度和日期列，带搜索和筛选</sub>
 </div>
 
@@ -36,7 +36,7 @@ description: "用 Ctrl+Shift+K 打开的游戏内成就列表：搜索、筛选�
 尚未解锁的隐藏成就会遮住说明：*隐藏 - 点击显示*。点击它，或在手柄上按 **A**，只显示这一条。搜索会跳过被遮住的说明。
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden.webp 1162w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="482" alt="叠加层列表两次：隐藏说明被遮住，然后其中一条被显示" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden-1280.webp 1280w, ../assets/shot/overlay-hidden.webp 1848w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="485" alt="叠加层列表两次：隐藏说明被遮住，然后其中一条被显示" loading="lazy" decoding="async"></picture><br>
 <sub>点击 “We've all been there before...” 前后：只有这条说明被显示</sub>
 </div>
 

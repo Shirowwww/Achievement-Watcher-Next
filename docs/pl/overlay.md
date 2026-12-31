@@ -9,7 +9,7 @@ Nakładka pokazuje listę osiągnięć bieżącej gry nad grą: nazwy, opisy, st
 postęp. Przeciągnij ją za nagłówek; zostaje na wierzchu.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay.webp 569w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="633" alt="Lista osiągnięć nakładki w grze"></picture><br>
+<picture><source srcset="../assets/shot/overlay-800.webp 800w, ../assets/shot/overlay.webp 900w" sizes="(max-width: 700px) 100vw, 360px"><img src="../screenshot/overlay.png" width="360" height="640" alt="Lista osiągnięć nakładki w grze"></picture><br>
 <sub>Kolumny stanu, rzadkości i daty, z wyszukiwaniem i filtrami</sub>
 </div>
 
@@ -46,7 +46,7 @@ go albo naciśnij **A** na kontrolerze, aby odsłonić tylko ten jeden. Wyszukiw
 opisy.
 
 <div align="center">
-<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden.webp 1162w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="482" alt="Lista nakładki dwa razy: ukryte opisy zasłonięte, potem jeden odsłonięty" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/overlay-hidden-800.webp 800w, ../assets/shot/overlay-hidden-1280.webp 1280w, ../assets/shot/overlay-hidden.webp 1848w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/overlay-hidden.png" width="560" height="485" alt="Lista nakładki dwa razy: ukryte opisy zasłonięte, potem jeden odsłonięty" loading="lazy" decoding="async"></picture><br>
 <sub>Przed i po kliknięciu „We've all been there before...”: odsłonięty jest tylko ten opis</sub>
 </div>
 

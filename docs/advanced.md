@@ -5,7 +5,7 @@ only in **Advanced** mode: switch the **Interface** control at the top of Settin
 it. Nothing is lost by switching back.
 
 <div align="center">
-<picture><source srcset="assets/shot/advanced-panel-800.webp 800w, assets/shot/advanced-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/advanced-panel.png" width="720" height="529" alt="Settings - Advanced, setup and maintenance"></picture><br>
+<picture><source srcset="assets/shot/advanced-panel-800.webp 800w, assets/shot/advanced-panel-1280.webp 1280w, assets/shot/advanced-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/advanced-panel.png" width="720" height="528" alt="Settings - Advanced, setup and maintenance"></picture><br>
 <sub>Setup &amp; maintenance; the other sections fold away below it</sub>
 </div>
 
@@ -26,7 +26,7 @@ settings have their own tabs, **Steam / GBE Fork** and **Ubisoft / Uplay R1/R2**
 ## Diagnostics
 
 <div align="center">
-<picture><source srcset="assets/shot/diagnostics-panel-800.webp 800w, assets/shot/diagnostics-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/diagnostics-panel.png" width="720" height="529" alt="Settings - Advanced, diagnostics" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/diagnostics-panel-800.webp 800w, assets/shot/diagnostics-panel-1280.webp 1280w, assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/diagnostics-panel.png" width="720" height="528" alt="Settings - Advanced, diagnostics" loading="lazy" decoding="async"></picture><br>
 <sub>Versions, and one click to the logs and data folders</sub>
 </div>
 
@@ -38,7 +38,7 @@ masked. Attach it to a bug report; see
 ## Profile backup
 
 <div align="center">
-<picture><source srcset="assets/shot/profile-backup-panel-800.webp 800w, assets/shot/profile-backup-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/profile-backup-panel.png" width="720" height="529" alt="Settings - Advanced, profile backup" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/profile-backup-panel-800.webp 800w, assets/shot/profile-backup-panel-1280.webp 1280w, assets/shot/profile-backup-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/profile-backup-panel.png" width="720" height="528" alt="Settings - Advanced, profile backup" loading="lazy" decoding="async"></picture><br>
 <sub>Export profile and Restore profile, under Settings → Advanced</sub>
 </div>
 
@@ -70,7 +70,7 @@ Every achievement goes back to locked so you can play the game again, and is ann
 earn it.
 
 <div align="center">
-<picture><source srcset="assets/shot/achievements-800.webp 800w, assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/achievements.png" width="800" height="492" alt="A game page with the gear that opens its menu" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/achievements-800.webp 800w, assets/shot/achievements-1280.webp 1280w, assets/shot/achievements-1920.webp 1920w, assets/shot/achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/achievements.png" width="800" height="493" alt="A game page with the gear that opens its menu" loading="lazy" decoding="async"></picture><br>
 <sub>The gear beside the completion count opens the game's menu</sub>
 </div>
 

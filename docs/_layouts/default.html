@@ -28,8 +28,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 {% seo %}
-    <meta name="theme-color" content="#f2f5fa" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0c1322" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
     <link rel="stylesheet" href="{{ "/assets/css/style.css?v=" | append: site.github.build_revision | relative_url }}">
     {% include head-custom.html %}
   </head>
@@ -91,9 +91,9 @@
             {% for item in group.items %}
             {% assign source = item.file | append: '.md' %}
             {% if group.translated == false or item.translated == false %}
-            <li><a href="{{ item.file | append: '.html' | relative_url }}"{% if page.name == source and lang == 'en' %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+            <li><a href="{{ item.file | append: '.html' | relative_url }}"{% if page.name == source and lang == 'en' %} aria-current="page"{% endif %} data-guide="{{ item.file }}"><i class="aw-ico" style="--x:{{ item.x }};--y:{{ item.y }}" aria-hidden="true"></i>{{ item.label }}</a></li>
             {% else %}
-            <li><a href="{{ '/' | append: pre | append: item.file | append: '.html' | relative_url }}"{% if page.name == source %} aria-current="page"{% endif %}>{{ ui.labels[item.file] | default: item.label }}</a></li>
+            <li><a href="{{ '/' | append: pre | append: item.file | append: '.html' | relative_url }}"{% if page.name == source %} aria-current="page"{% endif %} data-guide="{{ item.file }}"><i class="aw-ico" style="--x:{{ item.x }};--y:{{ item.y }}" aria-hidden="true"></i>{{ ui.labels[item.file] | default: item.label }}</a></li>
             {% endif %}
             {% endfor %}
           </ul>
@@ -102,12 +102,35 @@
       </aside>
 
       <main class="aw-main" id="content" tabindex="-1">
+        {%- comment -%}
+          Each guide has its own icon on the sheet the home page's wall is cut from. The hub carries a
+          compass and the 404 a ghost, since neither is in the guide list.
+        {%- endcomment -%}
+        {%- assign icon_x = 4 -%}{%- assign icon_y = 7 -%}
+        {%- unless page.name -%}{%- assign icon_x = 6 -%}{%- assign icon_y = 5 -%}{%- endunless -%}
+        {%- if page.name == '404.html' -%}{%- assign icon_x = 6 -%}{%- assign icon_y = 5 -%}{%- endif -%}
+        {%- for group in site.data.guides -%}{%- for item in group.items -%}{%- if item.file == stem -%}{%- assign icon_x = item.x -%}{%- assign icon_y = item.y -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+        <i class="aw-ico aw-title-ico" style="--x:{{ icon_x }};--y:{{ icon_y }}" aria-hidden="true"></i>
+        {%- capture hub -%}
+          {%- if stem == 'README' -%}
+          <nav class="aw-hub" aria-label="{{ ui.guides }}">
+            {%- for group in site.data.guides -%}
+            {%- unless group.translated == false -%}
+            {%- for item in group.items -%}
+            {%- if group.translated == false or item.translated == false -%}{%- assign folder = '' -%}{%- else -%}{%- assign folder = pre -%}{%- endif -%}
+            <a href="{{ '/' | append: folder | append: item.file | append: '.html' | relative_url }}" data-guide="{{ item.file }}"><i class="aw-ico" style="--x:{{ item.x }};--y:{{ item.y }}" aria-hidden="true"></i><span>{{ ui.labels[item.file] | default: item.label }}</span></a>
+            {%- endfor -%}
+            {%- endunless -%}
+            {%- endfor -%}
+          </nav>
+          {%- endif -%}
+        {%- endcapture -%}
         <article class="markdown-body" id="article">
           {%- if toc_count >= 3 -%}
             {%- capture toc_inline -%}
               <details class="aw-toc-inline"><summary>{{ ui.on_this_page }}</summary><ul>{{ toc_items }}</ul></details>
             {%- endcapture -%}
-            {%- assign first_section = toc_inline | append: '<h2 ' -%}
+            {%- assign first_section = hub | append: toc_inline | append: '<h2 ' -%}
             {{ content | replace_first: '<h2 ', first_section }}
           {%- else -%}
             {{ content }}
@@ -135,6 +158,7 @@
             {%- unless forloop.last -%}{%- assign next_file = order[forloop.index] -%}{%- endunless -%}
           {%- endif -%}
         {%- endfor -%}
+        {%- if prev_file or next_file %}
         <nav class="aw-pager" aria-label="{{ ui.pager }}">
           {%- if prev_file -%}
           {%- assign prev_label = ui.labels[prev_file] -%}
@@ -148,6 +172,7 @@
           <a class="aw-pager-next" rel="next" href="{{ '/' | append: pre | append: next_file | append: '.html' | relative_url }}"><span class="aw-pager-dir">{{ ui.next }}</span><span class="aw-pager-name">{{ next_label }}</span></a>
           {%- endif -%}
         </nav>
+        {%- endif %}
 
         <footer class="aw-foot">
           {% if page.name %}
@@ -172,6 +197,9 @@
       </nav>
       {%- endif -%}
     </div>
+
+    <!-- The wall from the home page, unlocked to the last icon. -->
+    <div class="aw-wall" aria-hidden="true"><i class="aw-ico" style="--x:6;--y:7"></i><i class="aw-ico" style="--x:3;--y:2"></i><i class="aw-ico" style="--x:1;--y:5"></i><i class="aw-ico" style="--x:1;--y:0"></i><i class="aw-ico" style="--x:4;--y:4"></i><i class="aw-ico" style="--x:0;--y:3"></i><i class="aw-ico" style="--x:1;--y:6"></i><i class="aw-ico" style="--x:0;--y:7"></i><i class="aw-ico" style="--x:1;--y:2"></i><i class="aw-ico" style="--x:5;--y:5"></i><i class="aw-ico" style="--x:7;--y:3"></i><i class="aw-ico" style="--x:4;--y:7"></i><i class="aw-ico" style="--x:6;--y:2"></i><i class="aw-ico" style="--x:3;--y:1"></i><i class="aw-ico" style="--x:6;--y:5"></i><i class="aw-ico" style="--x:5;--y:2"></i></div>
 
     <script id="aw-strings" type="application/json">{{ ui.js | jsonify }}</script>
     <script src="{{ '/assets/js/guide.js' | relative_url }}" defer></script>

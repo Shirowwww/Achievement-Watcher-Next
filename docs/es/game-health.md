@@ -14,7 +14,7 @@ mientras juegas) y **Notificación** (el preset, la posición, el sonido y la es
 consulta [Comportamiento por juego](notifications.md#per-game-behavior)).
 
 <div align="center">
-<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health.webp 903w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="557" alt="El panel Game Health con un estado Requiere atención, sus comprobaciones y las reparaciones que sirven"></picture><br>
+<picture><source srcset="../assets/shot/game-health-800.webp 800w, ../assets/shot/game-health-1280.webp 1280w, ../assets/shot/game-health.webp 1444w" sizes="(max-width: 700px) 100vw, 620px"><img src="../screenshot/game-health.png" width="620" height="559" alt="El panel Game Health con un estado Requiere atención, sus comprobaciones y las reparaciones que sirven"></picture><br>
 <sub>Un estado, su motivo, las comprobaciones detrás y las reparaciones que sirven</sub>
 </div>
 

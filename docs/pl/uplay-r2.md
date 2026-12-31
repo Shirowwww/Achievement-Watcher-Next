@@ -23,7 +23,7 @@ Każdy plik zmieniany przez naprawę jest najpierw kopiowany do `<game>\.aw-back
 **Ustawienia > Ubisoft / Uplay R1/R2** (tryb Zaawansowany) daje te same narzędzia dla wielu gier naraz:
 
 <div align="center">
-<picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="Ustawienia - Ubisoft / Uplay R2"></picture><br>
+<picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel-1280.webp 1280w, ../assets/shot/uplay-r2-panel.webp 1484w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="535" alt="Ustawienia - Ubisoft / Uplay R2"></picture><br>
 <sub>Pliki loadera są sprawdzane, zanim jakakolwiek gra zostanie zmieniona</sub>
 </div>
 

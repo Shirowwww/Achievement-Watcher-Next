@@ -12,7 +12,7 @@ Todo lo que sigue está en **Ajustes > Notificación**, salvo las capturas, los 
 En Linux la notificación es la del escritorio (GNOME o KDE) y el overlay funciona igual. No molestar y las notificaciones prioritarias allí se explican en [Escritorios compatibles](linux.md#supported-desktops).
 
 <div align="center">
-<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="529" alt="Ajustes - Notificación"></picture><br>
+<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel-1280.webp 1280w, ../assets/shot/notifications-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="528" alt="Ajustes - Notificación"></picture><br>
 <sub>Un modo de entrega, un preset - Automático se encarga del resto</sub>
 </div>
 
@@ -28,7 +28,7 @@ En Linux la notificación es la del escritorio (GNOME o KDE) y el overlay funcio
 La ventana de la biblioteca puede quedarse cerrada: el seguimiento en segundo plano envía las notificaciones.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="Un popup de desbloqueo" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-800.webp 800w, ../assets/shot/notification-popup.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup.png" width="440" height="126" alt="Un popup de desbloqueo" loading="lazy" decoding="async"></picture><br>
 <sub>El popup del overlay, dibujado por el preset elegido con la imagen del juego</sub>
 </div>
 
@@ -170,17 +170,17 @@ Pon **Ajustes > General > Insignias de rareza** en **Todos, estilo PlayStation**
 **Umbrales de rareza** mueve esos límites. Las categorías aparecen en la página del juego, el overlay, el perfil y las notificaciones.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 879w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="96" alt="La cabecera del perfil con el número de trofeos platino, oro, plata, bronce y comunes" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile-1280.webp 1280w, ../assets/shot/trophy-profile.webp 1410w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="95" alt="La cabecera del perfil con el número de trofeos platino, oro, plata, bronce y comunes" loading="lazy" decoding="async"></picture><br>
 <sub>El perfil cuenta cada desbloqueo por categoría, con platino para los juegos terminados</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-game-panel.webp 800w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Una página de juego donde cada logro es oro, plata o bronce" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-game-panel-800.webp 800w, ../assets/shot/trophy-game-panel.webp 1280w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Una página de juego donde cada logro es oro, plata o bronce" loading="lazy" decoding="async"></picture><br>
 <sub>En la página de un juego, cada logro lleva su categoría y el porcentaje de jugadores que lo tienen</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-popup-trophy.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="Un popup de desbloqueo con el estilo oro" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/notification-popup-trophy-800.webp 800w, ../assets/shot/notification-popup-trophy.webp 948w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/notification-popup-trophy.png" width="440" height="126" alt="Un popup de desbloqueo con el estilo oro" loading="lazy" decoding="async"></picture><br>
 <sub>Un desbloqueo de oro con el preset AW Next</sub>
 </div>
 
@@ -298,7 +298,7 @@ ocupan ahora. Nunca se borra nada por ti.
 3. Los logros desbloqueados muy seguidos comparten un clip, salvo que **Desbloqueos cercanos** esté en **Uno por logro**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Ajustes, Capturas: la sección Videoclip con su interruptor" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel-1280.webp 1280w, ../assets/shot/video-clip-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="528" alt="Ajustes, Capturas: la sección Videoclip con su interruptor" loading="lazy" decoding="async"></picture><br>
 <sub>La sección Videoclip está en la pestaña Capturas y viene desactivada hasta que la actives</sub>
 </div>
 

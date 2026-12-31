@@ -23,7 +23,7 @@ Jede Datei, die die Reparatur ändert, wird vorher unter `<game>\.aw-backups\` g
 **Einstellungen > Ubisoft / Uplay R1/R2** (Modus Erweitert) bietet dieselben Werkzeuge für viele Spiele auf einmal:
 
 <div align="center">
-<picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="Einstellungen - Ubisoft / Uplay R2"></picture><br>
+<picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel-1280.webp 1280w, ../assets/shot/uplay-r2-panel.webp 1484w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="535" alt="Einstellungen - Ubisoft / Uplay R2"></picture><br>
 <sub>Die Loader-Dateien werden geprüft, bevor ein Spiel angefasst wird</sub>
 </div>
 

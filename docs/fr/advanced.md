@@ -10,7 +10,7 @@ Avancé n'apparaît qu'en mode **Avancé** : changez le réglage **Interface** e
 vous ne le voyez pas. Revenir en arrière ne fait rien perdre.
 
 <div align="center">
-<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="529" alt="Paramètres - Avancé, configuration et maintenance"></picture><br>
+<picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel-1280.webp 1280w, ../assets/shot/advanced-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="528" alt="Paramètres - Avancé, configuration et maintenance"></picture><br>
 <sub>Configuration &amp; maintenance ; les autres sections se replient en dessous</sub>
 </div>
 
@@ -32,7 +32,7 @@ et **Ubisoft / Uplay R1/R2** (mode Avancé).
 ## Diagnostics {#diagnostics}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Paramètres - Avancé, diagnostics" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel-1280.webp 1280w, ../assets/shot/diagnostics-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="528" alt="Paramètres - Avancé, diagnostics" loading="lazy" decoding="async"></picture><br>
 <sub>Les versions, et un clic pour accéder aux dossiers des journaux et des données</sub>
 </div>
 
@@ -44,7 +44,7 @@ voir [Dépannage](troubleshooting.md#open-logs-and-local-data).
 ## Sauvegarde du profil {#profile-backup}
 
 <div align="center">
-<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="529" alt="Paramètres - Avancé, sauvegarde du profil" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/profile-backup-panel-800.webp 800w, ../assets/shot/profile-backup-panel-1280.webp 1280w, ../assets/shot/profile-backup-panel.webp 1502w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/profile-backup-panel.png" width="720" height="528" alt="Paramètres - Avancé, sauvegarde du profil" loading="lazy" decoding="async"></picture><br>
 <sub>Exporter le profil et Restaurer le profil, sous Paramètres → Avancé</sub>
 </div>
 
@@ -74,7 +74,7 @@ succès…**. Chaque succès redevient verrouillé pour que vous puissiez rejoue
 comme nouveau quand vous l'obtenez.
 
 <div align="center">
-<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Une page de jeu avec l'engrenage qui ouvre son menu" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements-1280.webp 1280w, ../assets/shot/achievements-1920.webp 1920w, ../assets/shot/achievements.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="493" alt="Une page de jeu avec l'engrenage qui ouvre son menu" loading="lazy" decoding="async"></picture><br>
 <sub>L'engrenage à côté du compteur de complétion ouvre le menu du jeu</sub>
 </div>
 

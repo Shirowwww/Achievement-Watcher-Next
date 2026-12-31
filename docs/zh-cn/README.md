@@ -11,7 +11,7 @@ description: "Achievement Watcher Next 的安装、配置与故障排除指南�
 
 [首页](../index.html) · [下载](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest) · [预设画廊](../gallery/) · [主题画廊](../gallery/themes/) · [更新日志](../changelog.md) · [安全](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md) · [报告问题](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) · [Discord](https://discord.gg/DjTMrDsXTh)
 
-<picture><source srcset="../assets/shot/home-800.webp 800w, ../assets/shot/home.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/home.png" width="800" height="492" alt="AW Next 游戏库"></picture>
+<picture><source srcset="../assets/shot/home-800.webp 800w, ../assets/shot/home-1280.webp 1280w, ../assets/shot/home-1920.webp 1920w, ../assets/shot/home.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/home.png" width="800" height="493" alt="AW Next 游戏库"></picture>
 
 </div>
 

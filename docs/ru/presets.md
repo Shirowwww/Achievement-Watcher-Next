@@ -50,7 +50,7 @@ description: "Внешний вид всплывающего окна разбл
 3. Нажмите **Создать пресет**. До этого ничего не сохраняется.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Пресеты уведомлений"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel-1280.webp 1280w, ../assets/shot/notification-preset-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Пресеты уведомлений"></picture><br>
 <sub>Начните с готового дизайна и доводите его под живым предпросмотром настоящего окна, который остаётся на экране при прокрутке</sub>
 </div>
 
@@ -105,7 +105,7 @@ description: "Внешний вид всплывающего окна разбл
 **Редактор** под предпросмотром открывает дизайн на весь экран: карточка в центре, её слои слева, настройки выбранного справа.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="492" alt="Редактор раскладки: вверху инструменты добавления элементов, слева слои, в центре карточка с выбором состояния и фона под ней, справа настройки" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor-1280.webp 1280w, ../assets/shot/preset-editor-1920.webp 1920w, ../assets/shot/preset-editor.webp 2602w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="493" alt="Редактор раскладки: вверху инструменты добавления элементов, слева слои, в центре карточка с выбором состояния и фона под ней, справа настройки" loading="lazy" decoding="async"></picture><br>
 <sub>Редактор раскладки: слои слева, карточка в центре, настройки справа</sub>
 </div>
 
@@ -126,7 +126,7 @@ description: "Внешний вид всплывающего окна разбл
 **Настроить пресет** (расширенный режим) вверху конструктора меняет несколько вещей во встроенном пресете: **фон**, **цвет текста**, **акцент**, **рамку**, **свечение**, **шрифт** и **логотип**. Отметьте, что хотите изменить. Сохраняются только ваши изменения поверх встроенного пресета, поэтому когда обновление улучшает пресет, улучшается и ваша версия.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Настройка пресета AW Next своим файлом шрифта и логотипом, с живым предпросмотром" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel-1280.webp 1280w, ../assets/shot/preset-customize-panel.webp 1500w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Настройка пресета AW Next своим файлом шрифта и логотипом, с живым предпросмотром" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next со своим файлом шрифта и логотипом в правом верхнем углу: меняются только отмеченные разделы</sub>
 </div>
 
