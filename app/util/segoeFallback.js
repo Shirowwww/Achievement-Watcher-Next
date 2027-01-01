@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -22,10 +23,12 @@ const SEGOE_LINE = 'ascent-override: 107.91%; descent-override: 25.1%; line-gap-
 
 const FONT_DIR = path.join(__dirname, '../resources/font/Selawik');
 
-function segoeFallbackCss() {
+// `embed` carries the faces inside the sheet, for a page that may not open a file outside its folder.
+function segoeFallbackCss({ embed = false } = {}) {
+  const urlOf = (file) => (embed ? `data:font/woff2;base64,${fs.readFileSync(file).toString('base64')}` : pathToFileURL(file).href);
   return FACES.map(
     ({ weight, local, file }) =>
-      `@font-face { font-family: 'Segoe UI'; font-weight: ${weight}; src: local('${local}'), url('${pathToFileURL(path.join(FONT_DIR, file)).href}') format('woff2'); ${SEGOE_LINE} }`
+      `@font-face { font-family: 'Segoe UI'; font-weight: ${weight}; src: local('${local}'), url('${urlOf(path.join(FONT_DIR, file))}') format('woff2'); ${SEGOE_LINE} }`
   ).join('\n');
 }
 

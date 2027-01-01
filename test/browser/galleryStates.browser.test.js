@@ -19,6 +19,8 @@ const root = path.join(__dirname, '..', '..');
 const { start } = require(path.join(root, 'tools', 'site', 'serve.js'));
 const { renderPreview, renderPreviews } = require(path.join(root, 'tools', 'gallery', 'render-preview.js'));
 
+const { buildCustomPresetHtml, buildCustomPresetCss, customPresetNumbers } = require(path.join(root, 'app', 'util', 'customPreset.js'));
+
 const inContext = sharedBrowser();
 
 const API_HOST = 'aw-gallery.shirow.dedyn.io';
@@ -65,6 +67,27 @@ test('several states of one preset come out of one call, under the names the lis
 
   assert.deepEqual(Object.keys(single).sort(), ['bytes', 'height', 'path', 'width']);
   assert.notDeepEqual(fs.readFileSync(single.path), fs.readFileSync(result.gold.path), 'silver and gold are different popups');
+});
+
+test('a counter that is still climbing is photographed at its last number', async (t) => {
+  const probe = await launchBrowser();
+  if (!probe.browser) return t.skip(skipReason(probe.failures));
+  const browser = probe.browser.process().spawnfile;
+  await closeBrowser(probe.browser, probe.userDataDir);
+
+  const dir = makeTempDir('aw-counter-');
+  const draw = async (name, item) => {
+    const options = { width: 420, canvas: { items: [{ kind: 'text', text: '{xp}', x: 340, y: 20, w: 70, size: 16, ...item }] } };
+    const source = path.join(dir, name);
+    fs.mkdirSync(source);
+    fs.writeFileSync(path.join(source, 'index.html'), buildCustomPresetHtml(options));
+    fs.writeFileSync(path.join(source, 'style.css'), buildCustomPresetCss(customPresetNumbers(options)));
+    const output = path.join(dir, `${name}.png`);
+    await renderPreview({ source, output, state: 'gold', browser });
+    return fs.readFileSync(output);
+  };
+  const [still, counting] = await Promise.all([draw('still', {}), draw('counting', { enter: 'count', delay: 200, dur: 4000 })]);
+  assert.deepEqual(counting, still);
 });
 
 test('an unknown state is refused before anything is drawn', async () => {

@@ -25,6 +25,13 @@ test('the fallback names Segoe UI, keeps an installed Segoe UI first and loads S
   for (const url of css.match(/file:[^']+/g)) assert.ok(fs.existsSync(fileURLToPath(url)), url);
 });
 
+test('an embedded sheet carries the faces themselves, for a page that may not open their files', () => {
+  const css = segoeFallbackCss({ embed: true });
+  assert.ok(!css.includes('file:'));
+  const faces = [...css.matchAll(/url\('data:font\/woff2;base64,([^']+)'\)/g)].map((match) => Buffer.from(match[1], 'base64'));
+  assert.deepEqual(faces, FACES.map((face) => fs.readFileSync(path.join(FONT_DIR, face.file))));
+});
+
 test('Windows keeps its own Segoe UI and gets no fallback', () => {
   const windows = recorder();
   insertSegoeFallback(windows.webContents, { platform: 'win32' });

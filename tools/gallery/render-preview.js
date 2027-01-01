@@ -31,6 +31,8 @@ const { pathToFileURL } = require('node:url');
 
 const root = path.join(__dirname, '..', '..');
 const appNodeModules = path.join(root, 'app', 'node_modules');
+const { pointsForPopup } = require(path.join(root, 'app', 'util', 'profileLevel.js'));
+const { segoeFallbackCss } = require(path.join(root, 'app', 'util', 'segoeFallback.js'));
 
 // The popup is drawn centred in the viewport, so the frame is its own size plus room for the glow
 // and the shadow to fall into.
@@ -91,11 +93,24 @@ STATES.rare = STATES.gold;
 // The order a gallery card pages through them.
 const STATE_NAMES = ['normal', 'bronze', 'silver', 'gold', 'platinum', 'progress'];
 
+// The level is shown as in the preset editor: a design drawn around the points would lose them here.
+const SAMPLE_LEVEL = { level: 42, rank: 'Gold II' };
+
+function payloadOf(state) {
+  const sample = Object.prototype.hasOwnProperty.call(STATES, state) ? STATES[state] : STATES.normal;
+  return { ...sample, ...SAMPLE_LEVEL, xp: pointsForPopup(sample) };
+}
+
 // The preset page waits for the app's notification bridge. This is the same stand-in the website
 // injects, reduced to what one still photograph needs.
 function bridge(state) {
+  // The server that draws the gallery has no Segoe UI, and a wider font cuts the texts.
+  const fontCss = process.platform === 'win32' ? '' : segoeFallbackCss({ embed: true });
   return `
     (function () {
+      var fonts = new CSSStyleSheet();
+      fonts.replaceSync(${JSON.stringify(fontCss)});
+      document.adoptedStyleSheets = [fonts];
       var ICON = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#3f5da8"/>' +
         '<path fill="#fff" d="M20 14h24v5c0 1.6 1.3 2 2.6 1.6l3.4-1v6.6c0 4.4-3.6 8-8 8h-.6A12 12 0 0 1 34 40v5h5.5c1.4 0 2.5 1.1 2.5 2.5V50H22v-2.5c0-1.4 1.1-2.5 2.5-2.5H30v-5a12 12 0 0 1-7.4-5.8H22c-4.4 0-8-3.6-8-8v-6.6l3.4 1C18.7 21 20 20.6 20 19v-5Z"/></svg>');
@@ -103,7 +118,7 @@ function bridge(state) {
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430"><defs><linearGradient id="s" x1="0" y1="0" x2="1" y2="1">' +
         '<stop offset="0" stop-color="#122a52"/><stop offset="0.55" stop-color="#3b2a6b"/><stop offset="1" stop-color="#7a3b6a"/></linearGradient></defs>' +
         '<rect width="920" height="430" fill="url(#s)"/><path d="M0 330 L180 232 L330 300 L520 190 L700 268 L920 168 L920 430 L0 430 Z" fill="#0b1120" opacity="0.72"/></svg>');
-      var payload = ${JSON.stringify(Object.prototype.hasOwnProperty.call(STATES, state) ? STATES[state] : STATES.normal)};
+      var payload = ${JSON.stringify(payloadOf(state))};
       payload.iconPath = ICON;
       payload.imagePath = ART;
       payload.scale = 1;
@@ -114,6 +129,16 @@ function bridge(state) {
       };
     })();
   `;
+}
+
+// Runs in the page. An added item may take seconds to arrive, a counter to reach its number: each is
+// put at its end (the animations the preset engine names aw-cv-), then drawn.
+async function finishEntrances() {
+  for (const animation of document.getAnimations()) {
+    const entrance = String(animation.animationName || '').startsWith('aw-cv-');
+    if (entrance && Number.isFinite(animation.effect.getComputedTiming().endTime)) animation.finish();
+  }
+  for (let frame = 0; frame < 2; frame += 1) await new Promise(requestAnimationFrame);
 }
 
 function presetSize(html) {
@@ -190,6 +215,7 @@ async function renderJobs(options, jobs) {
           });
           await page.goto(pathToFileURL(entry).href, { waitUntil: 'load' });
           await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+          await page.evaluate(finishEntrances);
           fs.mkdirSync(path.dirname(job.output), { recursive: true });
           await page.screenshot({ path: job.output, omitBackground: true });
         } finally {
@@ -256,4 +282,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { renderPreview, renderPreviews, stateOutput, findBrowser, folderUrl, presetSize, STATES, STATE_NAMES, MARGIN, SCALE };
+module.exports = { renderPreview, renderPreviews, stateOutput, findBrowser, folderUrl, presetSize, payloadOf, STATES, STATE_NAMES, MARGIN, SCALE };

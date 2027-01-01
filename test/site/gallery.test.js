@@ -171,7 +171,7 @@ test('the optional notes file only carries the three fields it may carry', () =>
   }
 });
 
-const { STATES, STATE_NAMES, stateOutput } = require(path.join(root, 'tools', 'gallery', 'render-preview.js'));
+const { STATES, STATE_NAMES, stateOutput, payloadOf } = require(path.join(root, 'tools', 'gallery', 'render-preview.js'));
 
 // A package copied under another name, with the pictures a test wants beside it. Everything it
 // wrote is removed afterwards, whatever the assertions did.
@@ -276,6 +276,15 @@ test('the render tool names its states and its files the way the listing reads t
   assert.equal(stateOutput('/x/blueprint.png', 'normal'), '/x/blueprint.png');
   assert.equal(path.basename(stateOutput(path.join('x', 'blueprint.png'), 'gold')), 'blueprint.gold.png');
   assert.equal(path.basename(stateOutput(path.join('x', 'a.b.webp'), 'progress')), 'a.b.progress.webp');
+});
+
+test('a picture shows the level and the points a design is drawn around, as the editor does', () => {
+  for (const state of STATE_NAMES) {
+    const { level, rank, xp } = payloadOf(state);
+    assert.ok(level && rank, state);
+    assert.equal(xp > 0, state !== 'progress', `${state}: ${xp} points`);
+  }
+  assert.equal(payloadOf('nope').displayName, STATES.normal.displayName);
 });
 
 // The older engine reads only the rate (gold under 3, silver 3 to 6, bronze 6 to 10), the newer one
