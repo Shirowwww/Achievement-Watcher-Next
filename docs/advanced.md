@@ -63,6 +63,15 @@ automatic files, never one you exported yourself. **Wait while a game runs** hol
 game closes, and **Back up now** makes one at once. The line below says when the last one ran and
 when the next one is due.
 
+## Game saves
+
+**Back up when a game closes** (off by default, in Settings > Advanced > Game saves) backs up the saves of the
+PC game you just closed, wherever it keeps them. It needs [Ludusavi](https://github.com/mtkennerly/ludusavi),
+a free tool you install yourself: AW Next finds it if it came from WinGet, Scoop, Cargo or Flatpak, and
+**Choose…** points to the file you downloaded. Open Ludusavi once first, so it finds your game folders. Where
+backups go, how many are kept and how to restore one are all set there. The last result shows under the
+setting. Console games are skipped, because their saves belong to the emulator.
+
 ## Reset a game's achievements
 
 Open the game's menu, with the gear on its page or a right-click, then choose **Reset achievements…**.

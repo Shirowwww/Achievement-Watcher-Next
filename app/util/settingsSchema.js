@@ -369,6 +369,11 @@ const FIELDS = {
     dir: text(),
     hdr: choice(['auto', 'off'], 'auto'),
   },
+  // Backs up a game's saves with the user's own Ludusavi once it closes; `path` is where it is when not found alone.
+  ludusavi: {
+    onGameExit: flag(false),
+    path: field('', (value) => (typeof value === 'string' && path.isAbsolute(value.trim()) ? value.trim() : '')),
+  },
   action: {
     target: text(),
     cwd: text(),

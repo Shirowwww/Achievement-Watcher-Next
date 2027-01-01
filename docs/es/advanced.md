@@ -67,6 +67,15 @@ se incluyen: para eso hay herramientas como [Ludusavi](https://github.com/mtkenn
 
 **Copias automáticas** escribe el mismo archivo según un horario: cada día, cada semana o cada pocas horas, a la hora que elijas, en una carpeta que tú escoges. **Copias conservadas** (7 por defecto) borra los archivos automáticos más antiguos, nunca uno que exportaste tú. **Esperar mientras haya un juego abierto** retrasa la copia hasta que el juego se cierra, y **Hacer copia ahora** crea una al momento. La línea de debajo dice cuándo se hizo la última y cuándo toca la siguiente.
 
+## Partidas guardadas {#game-saves}
+
+**Copiar al cerrar un juego** (desactivado por defecto, en Ajustes > Avanzado > Partidas guardadas) guarda una copia de las partidas del juego de PC que acabas de
+cerrar, estén donde estén. Necesita [Ludusavi](https://github.com/mtkennerly/ludusavi), una herramienta gratuita
+que instalas tú: AW Next la encuentra si viene de WinGet, Scoop, Cargo o Flatpak, y **Elegir…** indica el
+archivo que descargaste. Abre Ludusavi una vez antes, para que encuentre tus carpetas de juegos. Dónde van las
+copias, cuántas se conservan y cómo restaurarlas se ajusta allí. El último resultado aparece bajo el ajuste.
+Los juegos de consola se omiten, porque sus partidas son del emulador.
+
 ## Restablecer los logros de un juego {#reset-a-games-achievements}
 
 Abre el menú del juego, con el engranaje de su página o con un clic derecho, y elige **Restablecer los

@@ -67,6 +67,15 @@ pas incluses : un outil comme [Ludusavi](https://github.com/mtkennerly/ludusavi)
 
 **Sauvegardes automatiques** écrit le même fichier selon un calendrier : chaque jour, chaque semaine ou toutes les quelques heures, à l'heure choisie, dans un dossier que vous choisissez. **Sauvegardes conservées** (7 par défaut) supprime les plus anciens fichiers automatiques, jamais un fichier que vous avez exporté vous-même. **Attendre la fin du jeu en cours** retient une sauvegarde jusqu'à la fermeture du jeu, et **Sauvegarder maintenant** en fait une tout de suite. La ligne en dessous indique quand la dernière a eu lieu et quand la suivante est prévue.
 
+## Sauvegardes de jeux {#game-saves}
+
+**Sauvegarder à la fermeture d’un jeu** (désactivé par défaut, dans Paramètres > Avancé > Sauvegardes de jeux) sauvegarde les parties du jeu PC que vous venez de fermer, où
+qu'elles soient rangées. Il faut [Ludusavi](https://github.com/mtkennerly/ludusavi), un outil gratuit que vous
+installez vous-même : AW Next le trouve s'il vient de WinGet, Scoop, Cargo ou Flatpak, et **Choisir…** indique
+le fichier que vous avez téléchargé. Ouvrez Ludusavi une première fois pour qu'il trouve vos dossiers de jeux.
+L'emplacement des sauvegardes, leur nombre et leur restauration se règlent là-bas. Le dernier résultat
+s'affiche sous le réglage. Les jeux console sont ignorés, car leurs parties appartiennent à l'émulateur.
+
 ## Réinitialiser les succès d'un jeu {#reset-a-games-achievements}
 
 Ouvrez le menu du jeu, par l'engrenage de sa page ou un clic droit, puis choisissez **Réinitialiser les

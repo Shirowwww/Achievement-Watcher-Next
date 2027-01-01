@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Profilsikkerhedskopi",
         "profileBackupDesc": "Gem dine indstillinger, biblioteksvalg, forudindstillinger, temaer, covers og sikkerhedskopier i én fil, og få dem tilbage efter en ominstallation eller på en ny pc. Logins gemmes aldrig.",
         "profileExport": "Eksportér profil…",
-        "profileRestore": "Gendan profil…"
+        "profileRestore": "Gendan profil…",
+        "ludusavi": {
+          "title": "Gemte spil",
+          "name": "Sikkerhedskopiér når et spil lukkes",
+          "description": "Sikkerhedskopierer de gemte spil fra det pc-spil, du lige har lukket, med det Ludusavi, du har installeret (et gratis værktøj til kopiering af gemte spil). Placering, antal kopier og gendannelse vælges i Ludusavi.",
+          "missing": "Ludusavi blev ikke fundet. Installér det, eller vælg dets fil.",
+          "saved": "Seneste kopi: {game}, {date}",
+          "none": "{game}: ingen gemte data fundet på denne pc ({date})",
+          "unknown": "{game}: Ludusavi kender ikke dette spil ({date})",
+          "failed": "{game}: sikkerhedskopieringen mislykkedes ({date}). Se logfilerne for detaljer."
+        }
       },
       "blacklistTitle": "Fjernede spil",
       "blacklistButton": "Bring alle fjernede spil tilbage",

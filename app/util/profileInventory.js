@@ -17,6 +17,7 @@ const { PLAYTIME_RELATIVE } = require('./playtimeFile.js');
 const { BASELINE_DIR } = require('../parser/watchdog.js');
 const { USER_DIR_FILE } = require('../parser/userDirEntries.js');
 const { NOTIFICATION_HEALTH_FILE } = require('../parser/notificationHealth.js');
+const { LAST_BACKUP_FILE } = require('./ludusavi.js');
 const { INDEX_FILE: CAPTURE_INDEX_FILE } = require('./captureIndex.js');
 const { STORE_ACCOUNTS } = require('./storeAccounts.js');
 
@@ -57,6 +58,7 @@ const RULES = [
   { path: 'cfg/mainWindowState.json', include: false, why: 'window bounds of this monitor layout' },
   { path: 'cfg/overlayBounds.json', include: false, why: 'overlay bounds of this monitor layout' },
   { path: NOTIFICATION_HEALTH_FILE, include: false, why: 'delivery health of this machine' },
+  { path: LAST_BACKUP_FILE, include: false, why: 'last Ludusavi backup of this machine' },
   { path: USER_DIR_FILE, include: false, why: 'emulator save folders found on this machine, rediscovered by a scan' },
   { path: 'cfg/steamdb.json', include: false, why: 'name cache' },
   { path: 'cfg/profileBackupState.json', include: false, why: 'automatic backup runs of this machine and the archives it may delete' },

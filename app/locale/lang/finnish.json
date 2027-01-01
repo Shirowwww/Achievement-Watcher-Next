@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Profiilin varmuuskopio",
         "profileBackupDesc": "Tallenna asetukset, kirjastovalinnat, esiasetukset, teemat, kansikuvat ja varmuuskopiot yhteen tiedostoon ja palauta ne uudelleenasennuksen jälkeen tai uudella tietokoneella. Kirjautumisia ei koskaan tallenneta.",
         "profileExport": "Vie profiili…",
-        "profileRestore": "Palauta profiili…"
+        "profileRestore": "Palauta profiili…",
+        "ludusavi": {
+          "title": "Pelitallennukset",
+          "name": "Kopioi, kun peli suljetaan",
+          "description": "Varmuuskopioi juuri sulkemasi PC-pelin tallennukset asentamallasi Ludusavi-ohjelmalla (ilmainen tallennusten varmuuskopiointityökalu). Kopioiden sijainti, määrä ja palautus valitaan Ludusavissa.",
+          "missing": "Ludusavi-ohjelmaa ei löytynyt. Asenna se tai valitse sen tiedosto.",
+          "saved": "Viimeisin kopio: {game}, {date}",
+          "none": "{game}: tältä tietokoneelta ei löytynyt tallennuksia ({date})",
+          "unknown": "{game}: Ludusavi ei tunne tätä peliä ({date})",
+          "failed": "{game}: varmuuskopiointi epäonnistui ({date}). Katso lisätiedot lokeista."
+        }
       },
       "blacklistTitle": "Poistetut pelit",
       "blacklistButton": "Palauta kaikki poistetut pelit",

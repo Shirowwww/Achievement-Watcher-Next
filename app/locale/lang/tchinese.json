@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "設定檔備份",
         "profileBackupDesc": "將設定、媒體庫選擇、預設、佈景主題、封面和備份儲存到一個檔案中，重新安裝後或在新電腦上即可還原。登入資訊不會被儲存。",
         "profileExport": "匯出設定檔…",
-        "profileRestore": "還原設定檔…"
+        "profileRestore": "還原設定檔…",
+        "ludusavi": {
+          "title": "遊戲存檔",
+          "name": "關閉遊戲時備份",
+          "description": "使用你安裝的 Ludusavi（免費的存檔備份工具）備份剛關閉的 PC 遊戲存檔。備份位置、保留數量和還原皆在 Ludusavi 中設定。",
+          "missing": "找不到 Ludusavi。請安裝它，或選擇其檔案。",
+          "saved": "上次備份：{game}，{date}",
+          "none": "{game}：此電腦上找不到存檔（{date}）",
+          "unknown": "{game}：Ludusavi 無法辨識此遊戲（{date}）",
+          "failed": "{game}：備份失敗（{date}）。詳情請查看記錄檔。"
+        }
       },
       "blacklistTitle": "已移除的遊戲",
       "blacklistButton": "還原所有已移除的遊戲",

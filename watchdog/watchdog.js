@@ -279,6 +279,7 @@ const {
 const { sharedIndexedGameLookup } = require(sharedAppModulePath('util/indexedGameLookup.js'));
 const { runXboxPoll, matchesActiveXboxPoll, xboxTitleForGame, startPollLoop, stopPollLoop, finishPollLoop } = require('./util/xboxPolling.js');
 const { createEpicPolling } = require('./util/epicPolling.js');
+const { createLudusaviBackup } = require('./util/ludusaviBackup.js');
 const { createEpicAccountRequest } = require('./util/epicAccountRequest.js');
 const { statsSiblingFile } = require('./util/statsSibling.js');
 const { announcedLocally, countedLocally, recordAccountUnlock } = require('./util/accountUnlockDedupe.js');
@@ -770,6 +771,13 @@ function RegisterOverlayHotkey(hotkey) {
     debug.error(`[hotkey] could not ask the app for ${hotkey}: ${err.message || err}`);
   }
 }
+
+const ludusaviBackup = createLudusaviBackup({
+  options: () => app.options && app.options.ludusavi,
+  userData: userDataDir(),
+  isRunning: (game) => runningGames.some((running) => running.appid === game.appid),
+  log: (line) => debug.log(`[ludusavi] ${line}`),
+});
 
 const isUnlistedGameRunning = createUnlistedGameCheck({
   fullscreenState: queryUserNotificationState,
@@ -2154,6 +2162,7 @@ var app = {
           syncClipRecorder();
           // Tracking above starts at once; the popup waits for startup (options may not be loaded yet).
           playtimePopups.offer({ appid: game.appid, exit: isExit, show: () => showPlaytimePopup(game, isExit ? playedSeconds : null) });
+          if (isExit) ludusaviBackup.gameClosed(game);
         });
 
         // Sync games already running when the monitor starts without fake launch notifications.

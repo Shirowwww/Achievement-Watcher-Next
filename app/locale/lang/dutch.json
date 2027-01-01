@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Profielback-up",
         "profileBackupDesc": "Sla je instellingen, bibliotheekkeuzes, voorinstellingen, thema's, covers en back-ups op in één bestand en haal ze terug na een herinstallatie of op een nieuwe pc. Aanmeldingen worden nooit opgeslagen.",
         "profileExport": "Profiel exporteren…",
-        "profileRestore": "Profiel herstellen…"
+        "profileRestore": "Profiel herstellen…",
+        "ludusavi": {
+          "title": "Opgeslagen spellen",
+          "name": "Back-up maken bij sluiten van spel",
+          "description": "Maakt een back-up van de opgeslagen gegevens van de pc-game die je net hebt gesloten, met de Ludusavi die je hebt geïnstalleerd (een gratis back-uptool voor saves). De locatie, het aantal back-ups en het terugzetten regel je in Ludusavi.",
+          "missing": "Ludusavi is niet gevonden. Installeer het of kies het bestand.",
+          "saved": "Laatste back-up: {game}, {date}",
+          "none": "{game}: geen opgeslagen gegevens gevonden op deze pc ({date})",
+          "unknown": "{game}: Ludusavi kent dit spel niet ({date})",
+          "failed": "{game}: de back-up is mislukt ({date}). Zie de logboeken voor details."
+        }
       },
       "blacklistTitle": "Verwijderde games",
       "blacklistButton": "Alle verwijderde games terugzetten",

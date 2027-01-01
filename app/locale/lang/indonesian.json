@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Cadangan profil",
         "profileBackupDesc": "Simpan pengaturan, pilihan pustaka, preset, tema, sampul, dan cadangan Anda dalam satu file, lalu pulihkan setelah instal ulang atau di PC baru. Info login tidak pernah disimpan.",
         "profileExport": "Ekspor profil…",
-        "profileRestore": "Pulihkan profil…"
+        "profileRestore": "Pulihkan profil…",
+        "ludusavi": {
+          "title": "Simpanan game",
+          "name": "Cadangkan saat game ditutup",
+          "description": "Mencadangkan data simpanan game PC yang baru saja Anda tutup, menggunakan Ludusavi yang Anda pasang (alat gratis pencadang data simpanan). Lokasi cadangan, jumlah yang disimpan, dan pemulihan diatur di Ludusavi.",
+          "missing": "Ludusavi tidak ditemukan. Pasang, atau pilih filenya.",
+          "saved": "Cadangan terakhir: {game}, {date}",
+          "none": "{game}: tidak ada data simpanan di PC ini ({date})",
+          "unknown": "{game}: Ludusavi tidak mengenal game ini ({date})",
+          "failed": "{game}: pencadangan gagal ({date}). Lihat log untuk detailnya."
+        }
       },
       "blacklistTitle": "Game yang dihapus",
       "blacklistButton": "Kembalikan semua game yang dihapus",

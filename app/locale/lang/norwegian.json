@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Profilsikkerhetskopi",
         "profileBackupDesc": "Lagre innstillingene, bibliotekvalgene, forhåndsinnstillingene, temaene, coverne og sikkerhetskopiene dine i én fil, og få dem tilbake etter en ominstallering eller på en ny PC. Pålogginger lagres aldri.",
         "profileExport": "Eksporter profil…",
-        "profileRestore": "Gjenopprett profil…"
+        "profileRestore": "Gjenopprett profil…",
+        "ludusavi": {
+          "title": "Lagrede spill",
+          "name": "Kopier når et spill lukkes",
+          "description": "Sikkerhetskopierer lagringene fra PC-spillet du nettopp lukket, med Ludusavi du har installert (et gratis verktøy for kopiering av lagringer). Plassering, antall kopier og gjenoppretting velger du i Ludusavi.",
+          "missing": "Fant ikke Ludusavi. Installer det, eller velg filen.",
+          "saved": "Siste kopi: {game}, {date}",
+          "none": "{game}: fant ingen lagring på denne PC-en ({date})",
+          "unknown": "{game}: Ludusavi kjenner ikke dette spillet ({date})",
+          "failed": "{game}: sikkerhetskopieringen mislyktes ({date}). Se loggene for detaljer."
+        }
       },
       "blacklistTitle": "Fjernede spill",
       "blacklistButton": "Hent tilbake alle fjernede spill",

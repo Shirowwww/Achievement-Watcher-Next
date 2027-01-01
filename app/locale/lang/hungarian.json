@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Profilmentés",
         "profileBackupDesc": "Mentse el a beállításokat, a könyvtárválasztásokat, az előbeállításokat, a témákat, a borítókat és a mentéseket egyetlen fájlba, majd állítsa vissza őket újratelepítés után vagy új számítógépen. A bejelentkezéseket soha nem menti.",
         "profileExport": "Profil exportálása…",
-        "profileRestore": "Profil visszaállítása…"
+        "profileRestore": "Profil visszaállítása…",
+        "ludusavi": {
+          "title": "Játékmentések",
+          "name": "Mentés a játék bezárásakor",
+          "description": "Biztonsági másolatot készít az imént bezárt PC-s játék mentéseiről az Ön által telepített Ludusavi segítségével (ingyenes mentésarchiváló eszköz). A másolatok helyét, számát és visszaállítását a Ludusaviban állíthatja be.",
+          "missing": "A Ludusavi nem található. Telepítse, vagy válassza ki a fájlját.",
+          "saved": "Utolsó mentés: {game}, {date}",
+          "none": "{game}: nem található mentés ezen a számítógépen ({date})",
+          "unknown": "{game}: a Ludusavi nem ismeri ezt a játékot ({date})",
+          "failed": "{game}: a mentés nem sikerült ({date}). A részletek a naplókban találhatók."
+        }
       },
       "blacklistTitle": "Eltávolított játékok",
       "blacklistButton": "Az összes eltávolított játék visszahozása",

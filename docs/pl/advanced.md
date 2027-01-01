@@ -65,6 +65,15 @@ służy narzędzie takie jak [Ludusavi](https://github.com/mtkennerly/ludusavi).
 
 **Automatyczne kopie zapasowe** zapisuje ten sam plik według harmonogramu: codziennie, co tydzień lub co kilka godzin, o wybranej godzinie, do wybranego folderu. **Zachowywane kopie** (domyślnie 7) usuwa najstarsze pliki automatyczne, nigdy taki, który wyeksportujesz sam. **Czekaj, gdy działa gra** wstrzymuje kopię do zamknięcia gry, a **Utwórz kopię teraz** robi ją od razu. Wiersz poniżej mówi, kiedy była ostatnia i kiedy wypada następna.
 
+## Zapisy gier {#game-saves}
+
+**Kopia po zamknięciu gry** (domyślnie wyłączone, w Ustawienia > Zaawansowane > Zapisy gier) tworzy kopię zapisów gry PC, którą właśnie zamknięto, gdziekolwiek
+je trzyma. Potrzebny jest [Ludusavi](https://github.com/mtkennerly/ludusavi), darmowe narzędzie, które
+instalujesz samodzielnie: AW Next znajdzie je, jeśli pochodzi z WinGet, Scoop, Cargo lub Flatpak, a **Wybierz…**
+wskazuje pobrany plik. Najpierw otwórz raz Ludusavi, żeby znalazł foldery z grami. Miejsce kopii, ich liczbę
+i przywracanie ustawia się tam. Ostatni wynik widać pod ustawieniem. Gry konsolowe są pomijane, bo ich zapisy
+należą do emulatora.
+
 ## Resetowanie osiągnięć gry {#reset-a-games-achievements}
 
 Otwórz menu gry, kołem zębatym na jej stronie lub prawym przyciskiem, i wybierz **Zresetuj

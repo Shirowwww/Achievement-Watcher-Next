@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Backup del profilo",
         "profileBackupDesc": "Salva impostazioni, scelte della libreria, preset, temi, copertine e backup in un unico file, poi ripristinali dopo una reinstallazione o su un nuovo PC. Gli accessi non vengono mai salvati.",
         "profileExport": "Esporta profilo…",
-        "profileRestore": "Ripristina profilo…"
+        "profileRestore": "Ripristina profilo…",
+        "ludusavi": {
+          "title": "Salvataggi dei giochi",
+          "name": "Backup alla chiusura di un gioco",
+          "description": "Esegue il backup dei salvataggi del gioco per PC appena chiuso, usando il Ludusavi che hai installato (uno strumento gratuito per il backup dei salvataggi). Destinazione, numero di backup e ripristino si gestiscono in Ludusavi.",
+          "missing": "Ludusavi non è stato trovato. Installalo o scegli il suo file.",
+          "saved": "Ultimo backup: {game}, {date}",
+          "none": "{game}: nessun salvataggio trovato su questo PC ({date})",
+          "unknown": "{game}: Ludusavi non conosce questo gioco ({date})",
+          "failed": "{game}: il backup non è riuscito ({date}). Consulta i registri per i dettagli."
+        }
       },
       "blacklistTitle": "Giochi rimossi",
       "blacklistButton": "Ripristina tutti i giochi rimossi",

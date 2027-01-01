@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "プロファイルのバックアップ",
         "profileBackupDesc": "設定、ライブラリの選択、プリセット、テーマ、カバー、バックアップを 1 つのファイルに保存し、再インストール後や新しい PC で復元できます。サインイン情報は保存されません。",
         "profileExport": "プロファイルをエクスポート…",
-        "profileRestore": "プロファイルを復元…"
+        "profileRestore": "プロファイルを復元…",
+        "ludusavi": {
+          "title": "ゲームのセーブデータ",
+          "name": "ゲーム終了時にバックアップ",
+          "description": "インストール済みの Ludusavi（無料のセーブデータバックアップツール）を使って、終了した PC ゲームのセーブデータをバックアップします。保存先、保持数、復元は Ludusavi で設定します。",
+          "missing": "Ludusavi が見つかりません。インストールするか、ファイルを選択してください。",
+          "saved": "前回のバックアップ: {game}、{date}",
+          "none": "{game}: この PC にセーブデータが見つかりません（{date}）",
+          "unknown": "{game}: Ludusavi はこのゲームに対応していません（{date}）",
+          "failed": "{game}: バックアップに失敗しました（{date}）。詳しくはログを確認してください。"
+        }
       },
       "blacklistTitle": "削除したゲーム",
       "blacklistButton": "削除したゲームをすべて元に戻す",

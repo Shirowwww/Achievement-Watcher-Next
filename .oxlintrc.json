@@ -101,5 +101,13 @@
     "unicorn/require-post-message-target-origin": "off",
     "no-new": "off",
     "promise/no-callback-in-promise": "off"
-  }
+  },
+  "overrides": [
+    {
+      // The Watchdog has no page: a browser name there (self, window) is a crash, not a global.
+      "files": ["watchdog/**/*.js"],
+      "env": { "browser": false },
+      "rules": { "no-undef": "error" }
+    }
+  ]
 }

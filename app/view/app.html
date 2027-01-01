@@ -1468,6 +1468,34 @@
                 </ul>
               </div>
 
+              <div class="arrow-list diag-list">
+                <div class="title"><i class="fas fa-save"></i> <span data-lang="settings.advanced.diag.ludusavi.title">Game saves</span></div>
+                <ul>
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-door-open"></i> <span data-lang="settings.advanced.diag.ludusavi.name">Back up when a game closes</span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" id="option_ludusavi" data-setting="ludusavi.onGameExit">
+                        <option value="true" data-lang="settings.common.enable">Enabled</option>
+                        <option value="false" selected data-lang="settings.common.disable">Disabled</option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help" data-lang="settings.advanced.diag.ludusavi.description"></div>
+                  </li>
+                  <li class="hasHelper" id="ludusavi-row" hidden>
+                    <div class="left"><i class="fas fa-file"></i> <span>Ludusavi</span></div>
+                    <div class="right action-right">
+                      <button type="button" id="ludusavi-choose" class="inline-action-btn secondary"><i class="fas fa-folder-open" aria-hidden="true"></i> <span data-lang="settings.emulator.identity.choose">Choose…</span></button>
+                    </div>
+                    <div class="help">
+                      <div id="ludusavi-path"></div>
+                      <div id="ludusavi-last" role="status" hidden></div>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+
             </section>
 
             <section class="content" data-view="source">

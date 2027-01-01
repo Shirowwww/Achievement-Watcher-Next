@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "配置文件备份",
         "profileBackupDesc": "将设置、库选择、预设、主题、封面和备份保存到一个文件中，重装后或在新电脑上即可恢复。登录信息不会被保存。",
         "profileExport": "导出配置文件…",
-        "profileRestore": "恢复配置文件…"
+        "profileRestore": "恢复配置文件…",
+        "ludusavi": {
+          "title": "游戏存档",
+          "name": "关闭游戏时备份",
+          "description": "使用你安装的 Ludusavi（免费的存档备份工具）备份刚刚关闭的 PC 游戏存档。备份位置、保留数量和还原均在 Ludusavi 中设置。",
+          "missing": "未找到 Ludusavi。请安装它，或选择其文件。",
+          "saved": "上次备份：{game}，{date}",
+          "none": "{game}：此电脑上未找到存档（{date}）",
+          "unknown": "{game}：Ludusavi 无法识别此游戏（{date}）",
+          "failed": "{game}：备份失败（{date}）。详情请查看日志。"
+        }
       },
       "blacklistTitle": "已移除的游戏",
       "blacklistButton": "恢复所有已移除的游戏",

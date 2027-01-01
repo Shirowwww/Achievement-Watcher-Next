@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Cópia de segurança do perfil",
         "profileBackupDesc": "Guarde as suas definições, escolhas da biblioteca, predefinições, temas, capas e cópias de segurança num único ficheiro e recupere-os após uma reinstalação ou num PC novo. Os inícios de sessão nunca são guardados.",
         "profileExport": "Exportar perfil…",
-        "profileRestore": "Restaurar perfil…"
+        "profileRestore": "Restaurar perfil…",
+        "ludusavi": {
+          "title": "Jogos guardados",
+          "name": "Copiar ao fechar um jogo",
+          "description": "Faz uma cópia de segurança dos dados guardados do jogo de PC que acabou de fechar, com o Ludusavi que instalou (uma ferramenta gratuita de cópia de jogos guardados). O destino, o número de cópias e o restauro definem-se no Ludusavi.",
+          "missing": "O Ludusavi não foi encontrado. Instale-o ou escolha o respetivo ficheiro.",
+          "saved": "Última cópia: {game}, {date}",
+          "none": "{game}: nenhum jogo guardado encontrado neste PC ({date})",
+          "unknown": "{game}: o Ludusavi não conhece este jogo ({date})",
+          "failed": "{game}: a cópia de segurança falhou ({date}). Consulte os registos para mais detalhes."
+        }
       },
       "blacklistTitle": "Jogos removidos",
       "blacklistButton": "Repor todos os jogos removidos",

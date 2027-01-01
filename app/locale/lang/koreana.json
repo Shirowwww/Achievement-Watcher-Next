@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "프로필 백업",
         "profileBackupDesc": "설정, 라이브러리 선택, 프리셋, 테마, 커버, 백업을 하나의 파일로 저장했다가 재설치 후나 새 PC에서 복원하세요. 로그인 정보는 저장되지 않습니다.",
         "profileExport": "프로필 내보내기…",
-        "profileRestore": "프로필 복원…"
+        "profileRestore": "프로필 복원…",
+        "ludusavi": {
+          "title": "게임 세이브",
+          "name": "게임을 닫을 때 백업",
+          "description": "설치한 Ludusavi(무료 세이브 백업 도구)를 사용해 방금 종료한 PC 게임의 세이브를 백업합니다. 백업 위치, 보관 개수, 복원은 Ludusavi에서 설정합니다.",
+          "missing": "Ludusavi를 찾을 수 없습니다. 설치하거나 실행 파일을 선택하세요.",
+          "saved": "마지막 백업: {game}, {date}",
+          "none": "{game}: 이 PC에서 세이브를 찾지 못했습니다({date})",
+          "unknown": "{game}: Ludusavi가 이 게임을 알지 못합니다({date})",
+          "failed": "{game}: 백업에 실패했습니다({date}). 자세한 내용은 로그를 확인하세요."
+        }
       },
       "blacklistTitle": "제거한 게임",
       "blacklistButton": "제거한 게임 모두 되돌리기",

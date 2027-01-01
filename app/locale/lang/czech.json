@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Záloha profilu",
         "profileBackupDesc": "Uložte nastavení, volby knihovny, předvolby, motivy, obaly a zálohy do jednoho souboru a po přeinstalaci nebo na novém počítači je obnovte. Přihlášení se nikdy neukládají.",
         "profileExport": "Exportovat profil…",
-        "profileRestore": "Obnovit profil…"
+        "profileRestore": "Obnovit profil…",
+        "ludusavi": {
+          "title": "Uložené pozice her",
+          "name": "Zálohovat po zavření hry",
+          "description": "Zálohuje uložené pozice PC hry, kterou jste právě zavřeli, pomocí vámi nainstalovaného nástroje Ludusavi (bezplatný nástroj pro zálohování pozic). Umístění záloh, jejich počet a obnovení nastavíte v Ludusavi.",
+          "missing": "Ludusavi nebyl nalezen. Nainstalujte ho, nebo vyberte jeho soubor.",
+          "saved": "Poslední záloha: {game}, {date}",
+          "none": "{game}: na tomto počítači nebyla nalezena žádná uložená pozice ({date})",
+          "unknown": "{game}: Ludusavi tuto hru nezná ({date})",
+          "failed": "{game}: záloha selhala ({date}). Podrobnosti najdete v protokolech."
+        }
       },
       "blacklistTitle": "Odebrané hry",
       "blacklistButton": "Vrátit všechny odebrané hry",

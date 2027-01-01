@@ -67,6 +67,16 @@ Dafür gibt es Werkzeuge wie [Ludusavi](https://github.com/mtkennerly/ludusavi).
 
 **Automatische Sicherungen** schreibt dieselbe Datei nach Zeitplan: jeden Tag, jede Woche oder alle paar Stunden, zur gewählten Uhrzeit, in einen Ordner deiner Wahl. **Behaltene Sicherungen** (standardmäßig 7) löscht die ältesten automatischen Dateien, nie eine, die du selbst exportiert hast. **Warten, solange ein Spiel läuft** hält eine Sicherung zurück, bis das Spiel geschlossen ist, und **Jetzt sichern** erstellt sofort eine. Die Zeile darunter sagt, wann die letzte lief und wann die nächste fällig ist.
 
+## Spielstände {#game-saves}
+
+**Beim Beenden eines Spiels sichern** (standardmäßig aus, unter Einstellungen > Erweitert > Spielstände) sichert die Spielstände des PC-Spiels, das Sie gerade geschlossen
+haben, egal wo es sie ablegt. Dafür brauchen Sie [Ludusavi](https://github.com/mtkennerly/ludusavi), ein
+kostenloses Programm, das Sie selbst installieren: AW Next findet es, wenn es über WinGet, Scoop, Cargo oder
+Flatpak kam, und mit **Auswählen…** wählen Sie die heruntergeladene Datei. Öffnen Sie Ludusavi zuerst einmal,
+damit es Ihre Spieleordner findet. Speicherort, Anzahl und Wiederherstellung stellen Sie dort ein. Das letzte
+Ergebnis steht unter der Einstellung. Konsolenspiele werden übersprungen, weil ihre Spielstände zum Emulator
+gehören.
+
 ## Die Erfolge eines Spiels zurücksetzen {#reset-a-games-achievements}
 
 Öffnen Sie das Menü des Spiels, über das Zahnrad auf seiner Seite oder per Rechtsklick, und wählen Sie

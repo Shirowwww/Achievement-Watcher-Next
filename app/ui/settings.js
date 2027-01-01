@@ -56,6 +56,7 @@ const notificationPlacement = require(path.join(appPath, 'util/notificationPlace
 const settingsPlaytimeText = require(path.join(appPath, 'util/playtimeText.js'));
 const { createShortcutFields } = require(path.join(appPath, 'ui/settingsShortcuts.js'));
 const { createProfileBannerSetting } = require(path.join(appPath, 'ui/settingsProfileBanner.js'));
+const { createLudusaviSetting } = require(path.join(appPath, 'ui/settingsLudusavi.js'));
 const settingsProfileBannerStore = require(path.join(appPath, 'util/profileBannerStore.js'));
 const settingsExpandCard = require(path.join(appPath, 'ui/settingsExpandCard.js'));
 const { describeFolderDiagnosis } = require(path.join(appPath, 'util/folderDiagnosis.js'));
@@ -283,6 +284,17 @@ const profileBannerSetting = createProfileBannerSetting({
       filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif'] }],
     });
     return files && files[0] ? pathToFileURL(files[0]).href : null;
+  },
+});
+
+const ludusaviSetting = createLudusaviSetting({
+  $,
+  localeText: (key, params) => localeText(key, params), // app.js declares it, and loads after this file
+  userData: () => ipcRenderer.sendSync('get-user-data-path-sync'),
+  pick: () => {
+    const filters = process.platform === 'win32' ? [{ name: 'Ludusavi', extensions: ['exe'] }] : [];
+    const files = remote.dialog.showOpenDialogSync({ properties: ['openFile', 'showHiddenFiles'], filters });
+    return (files && files[0]) || '';
   },
 });
 
@@ -960,6 +972,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $(WINDOW_SHORTCUT_FIELD).text(app.config.general.windowHotkey);
       $('#option_username').val(app.config.general.username).attr('placeholder', os.userInfo().username);
       profileBannerSetting.open();
+      ludusaviSetting.open(app.config);
 
       // The look of the in-game notifications, overlay.notification*. The preset dropdown is filled from the bundled preset library.
       const cfgOverlay = app.config.overlay || {};
@@ -1162,6 +1175,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     });
     $('#profile-banner-choose').on('click', () => profileBannerSetting.choose());
     $('#profile-banner-remove').on('click', () => profileBannerSetting.clear());
+    ludusaviSetting.bind();
+    document.addEventListener('locale-labels-changed', ludusaviSetting.paint);
     $('#option_overlayExpand').on('change', () => {
       if (settingsReady) checkShortcutField('#hotkey-expand');
     });
@@ -1706,6 +1721,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         app.config.emulator.savePath = path.isAbsolute(savePath) ? savePath : '';
       }
 
+      ludusaviSetting.save(app.config);
       app.config.steam.main = $('#options-mainSteam .right select').val();
 
       let userDirList = [];

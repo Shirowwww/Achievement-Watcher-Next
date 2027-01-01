@@ -67,6 +67,15 @@ non sono inclusi: per quelli c'è uno strumento come [Ludusavi](https://github.c
 
 **Backup automatici** scrive lo stesso file secondo un programma: ogni giorno, ogni settimana o ogni poche ore, all'ora che scegli, in una cartella a tua scelta. **Backup conservati** (7 di base) elimina i file automatici più vecchi, mai uno che hai esportato tu. **Attendi mentre un gioco è in esecuzione** rimanda un backup finché il gioco non si chiude, e **Esegui backup ora** ne fa uno subito. La riga sotto dice quando è stato fatto l'ultimo e quando è previsto il prossimo.
 
+## Salvataggi dei giochi {#game-saves}
+
+**Backup alla chiusura di un gioco** (disattivato di base, in Impostazioni > Avanzate > Salvataggi dei giochi) salva una copia delle partite del gioco PC che hai appena chiuso,
+ovunque si trovino. Serve [Ludusavi](https://github.com/mtkennerly/ludusavi), uno strumento gratuito che
+installi tu: AW Next lo trova se viene da WinGet, Scoop, Cargo o Flatpak, e **Scegli…** indica il file che hai
+scaricato. Apri Ludusavi una volta prima, così trova le cartelle dei tuoi giochi. Dove vanno i backup, quanti
+tenerne e come ripristinarli si decide lì. L'ultimo risultato appare sotto l'impostazione. I giochi per console
+vengono saltati, perché i loro salvataggi sono dell'emulatore.
+
 ## Reimpostare gli obiettivi di un gioco {#reset-a-games-achievements}
 
 Apri il menu del gioco, con l'ingranaggio nella sua pagina o con il clic destro, e scegli **Reimposta i

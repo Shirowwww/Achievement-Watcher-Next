@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Sao lưu hồ sơ",
         "profileBackupDesc": "Lưu cài đặt, lựa chọn thư viện, cấu hình sẵn, giao diện, ảnh bìa và các bản sao lưu vào một tệp, rồi khôi phục sau khi cài lại hoặc trên máy tính mới. Thông tin đăng nhập không bao giờ được lưu.",
         "profileExport": "Xuất hồ sơ…",
-        "profileRestore": "Khôi phục hồ sơ…"
+        "profileRestore": "Khôi phục hồ sơ…",
+        "ludusavi": {
+          "title": "Dữ liệu lưu game",
+          "name": "Sao lưu khi đóng game",
+          "description": "Sao lưu dữ liệu lưu của game PC bạn vừa đóng, bằng Ludusavi bạn đã cài (công cụ sao lưu dữ liệu game miễn phí). Nơi lưu, số bản giữ lại và việc khôi phục được thiết lập trong Ludusavi.",
+          "missing": "Không tìm thấy Ludusavi. Hãy cài đặt hoặc chọn tệp của nó.",
+          "saved": "Bản sao lưu gần nhất: {game}, {date}",
+          "none": "{game}: không tìm thấy dữ liệu lưu trên máy tính này ({date})",
+          "unknown": "{game}: Ludusavi không biết game này ({date})",
+          "failed": "{game}: sao lưu thất bại ({date}). Xem nhật ký để biết chi tiết."
+        }
       },
       "blacklistTitle": "Game đã gỡ",
       "blacklistButton": "Khôi phục tất cả game đã gỡ",

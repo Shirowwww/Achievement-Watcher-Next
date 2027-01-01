@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Backup do perfil",
         "profileBackupDesc": "Salve suas configurações, escolhas da biblioteca, predefinições, temas, capas e backups em um único arquivo e traga tudo de volta após uma reinstalação ou em um novo PC. Os logins nunca são salvos.",
         "profileExport": "Exportar perfil…",
-        "profileRestore": "Restaurar perfil…"
+        "profileRestore": "Restaurar perfil…",
+        "ludusavi": {
+          "title": "Saves de jogos",
+          "name": "Fazer backup ao fechar um jogo",
+          "description": "Faz backup dos saves do jogo de PC que você acabou de fechar, usando o Ludusavi que você instalou (uma ferramenta gratuita de backup de saves). O destino dos backups, quantos manter e a restauração são definidos no Ludusavi.",
+          "missing": "O Ludusavi não foi encontrado. Instale-o ou escolha o arquivo dele.",
+          "saved": "Último backup: {game}, {date}",
+          "none": "{game}: nenhum save encontrado neste PC ({date})",
+          "unknown": "{game}: o Ludusavi não conhece este jogo ({date})",
+          "failed": "{game}: o backup falhou ({date}). Veja os logs para mais detalhes."
+        }
       },
       "blacklistTitle": "Jogos removidos",
       "blacklistButton": "Restaurar todos os jogos removidos",

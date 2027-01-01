@@ -21857,6 +21857,14 @@ html:not([data-platform='linux']) [data-linux-only] {
 #settings #translation-note[hidden] {
   display: none;
 }
+#settings #ludusavi-row[hidden],
+#settings #ludusavi-last[hidden] {
+  display: none;
+}
+#settings #ludusavi-path.is-missing {
+  color: var(--danger, #f87171);
+}
+#settings #ludusavi-path:not(.is-missing),
 #settings .auto-backup-folder-path {
   overflow: hidden;
   text-overflow: ellipsis;

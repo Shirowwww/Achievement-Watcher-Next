@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Kopia zapasowa profilu",
         "profileBackupDesc": "Zapisz ustawienia, wybory biblioteki, ustawienia wstępne, motywy, okładki i kopie zapasowe w jednym pliku, a potem przywróć je po ponownej instalacji lub na nowym komputerze. Dane logowania nigdy nie są zapisywane.",
         "profileExport": "Eksportuj profil…",
-        "profileRestore": "Przywróć profil…"
+        "profileRestore": "Przywróć profil…",
+        "ludusavi": {
+          "title": "Zapisy gier",
+          "name": "Kopia po zamknięciu gry",
+          "description": "Tworzy kopię zapasową zapisów właśnie zamkniętej gry na PC za pomocą zainstalowanego przez ciebie Ludusavi (darmowe narzędzie do kopii zapisów). Miejsce kopii, ich liczbę i przywracanie ustawisz w Ludusavi.",
+          "missing": "Nie znaleziono Ludusavi. Zainstaluj go lub wskaż jego plik.",
+          "saved": "Ostatnia kopia: {game}, {date}",
+          "none": "{game}: nie znaleziono zapisu na tym komputerze ({date})",
+          "unknown": "{game}: Ludusavi nie zna tej gry ({date})",
+          "failed": "{game}: kopia zapasowa nie powiodła się ({date}). Szczegóły w dziennikach."
+        }
       },
       "blacklistTitle": "Usunięte gry",
       "blacklistButton": "Przywróć wszystkie usunięte gry",

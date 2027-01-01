@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Profilsicherung",
         "profileBackupDesc": "Speichere deine Einstellungen, Bibliotheksauswahl, Voreinstellungen, Designs, Cover und Sicherungen in einer Datei und stelle sie nach einer Neuinstallation oder auf einem neuen PC wieder her. Anmeldungen werden nie gespeichert.",
         "profileExport": "Profil exportieren…",
-        "profileRestore": "Profil wiederherstellen…"
+        "profileRestore": "Profil wiederherstellen…",
+        "ludusavi": {
+          "title": "Spielstände",
+          "name": "Beim Beenden eines Spiels sichern",
+          "description": "Sichert die Spielstände des PC-Spiels, das du gerade beendet hast, mit dem von dir installierten Ludusavi (ein kostenloses Tool zur Spielstandsicherung). Speicherort, Anzahl der Sicherungen und Wiederherstellung legst du in Ludusavi fest.",
+          "missing": "Ludusavi wurde nicht gefunden. Installiere es oder wähle seine Datei.",
+          "saved": "Letzte Sicherung: {game}, {date}",
+          "none": "{game}: kein Spielstand auf diesem PC gefunden ({date})",
+          "unknown": "{game}: Ludusavi kennt dieses Spiel nicht ({date})",
+          "failed": "{game}: die Sicherung ist fehlgeschlagen ({date}). Details stehen in den Protokollen."
+        }
       },
       "blacklistTitle": "Entfernte Spiele",
       "blacklistButton": "Alle entfernten Spiele zurückholen",

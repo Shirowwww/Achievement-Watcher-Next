@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Sauvegarde du profil",
         "profileBackupDesc": "Enregistre tes réglages, choix de bibliothèque, presets, thèmes, jaquettes et sauvegardes dans un seul fichier, puis retrouve-les après une réinstallation ou sur un nouveau PC. Les connexions ne sont jamais enregistrées.",
         "profileExport": "Exporter le profil…",
-        "profileRestore": "Restaurer le profil…"
+        "profileRestore": "Restaurer le profil…",
+        "ludusavi": {
+          "title": "Sauvegardes de jeux",
+          "name": "Sauvegarder à la fermeture d’un jeu",
+          "description": "Sauvegarde les parties du jeu PC que tu viens de fermer, avec le Ludusavi que tu as installé (un outil de sauvegarde gratuit). L’emplacement des sauvegardes, leur nombre et leur restauration se règlent dans Ludusavi.",
+          "missing": "Ludusavi est introuvable. Installe-le ou choisis son fichier.",
+          "saved": "Dernière sauvegarde : {game}, {date}",
+          "none": "{game} : aucune sauvegarde trouvée sur ce PC ({date})",
+          "unknown": "{game} : Ludusavi ne connaît pas ce jeu ({date})",
+          "failed": "{game} : la sauvegarde a échoué ({date}). Détails dans les journaux."
+        }
       },
       "blacklistTitle": "Jeux retirés",
       "blacklistButton": "Remettre tous les jeux retirés",

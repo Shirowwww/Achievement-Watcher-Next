@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Profilbackup",
         "profileBackupDesc": "Spara dina inställningar, biblioteksval, förinställningar, teman, omslag och backuper i en enda fil och återställ dem efter en ominstallation eller på en ny dator. Inloggningar sparas aldrig.",
         "profileExport": "Exportera profil…",
-        "profileRestore": "Återställ profil…"
+        "profileRestore": "Återställ profil…",
+        "ludusavi": {
+          "title": "Sparfiler",
+          "name": "Säkerhetskopiera när spel stängs",
+          "description": "Säkerhetskopierar sparfilerna för PC-spelet du just stängde, med det Ludusavi du har installerat (ett gratis verktyg för kopiering av sparfiler). Plats, antal backuper och återställning väljer du i Ludusavi.",
+          "missing": "Ludusavi hittades inte. Installera det eller välj dess fil.",
+          "saved": "Senaste kopia: {game}, {date}",
+          "none": "{game}: ingen sparfil hittades på den här datorn ({date})",
+          "unknown": "{game}: Ludusavi känner inte till det här spelet ({date})",
+          "failed": "{game}: säkerhetskopieringen misslyckades ({date}). Se loggarna för mer information."
+        }
       },
       "blacklistTitle": "Borttagna spel",
       "blacklistButton": "Återställ alla borttagna spel",

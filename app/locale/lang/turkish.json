@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Profil yedeği",
         "profileBackupDesc": "Ayarlarınızı, kitaplık seçimlerinizi, hazır ayarlarınızı, temalarınızı, kapaklarınızı ve yedeklerinizi tek bir dosyaya kaydedin, ardından yeniden kurulumdan sonra veya yeni bir bilgisayarda geri getirin. Oturum açma bilgileri asla kaydedilmez.",
         "profileExport": "Profili dışa aktar…",
-        "profileRestore": "Profili geri yükle…"
+        "profileRestore": "Profili geri yükle…",
+        "ludusavi": {
+          "title": "Oyun kayıtları",
+          "name": "Oyun kapanınca yedekle",
+          "description": "Az önce kapattığınız PC oyununun kayıtlarını, kurduğunuz Ludusavi ile (ücretsiz bir kayıt yedekleme aracı) yedekler. Yedeklerin yeri, saklanacak sayısı ve geri yükleme Ludusavi içinde ayarlanır.",
+          "missing": "Ludusavi bulunamadı. Kurun veya dosyasını seçin.",
+          "saved": "Son yedek: {game}, {date}",
+          "none": "{game}: bu bilgisayarda kayıt bulunamadı ({date})",
+          "unknown": "{game}: Ludusavi bu oyunu tanımıyor ({date})",
+          "failed": "{game}: yedekleme başarısız oldu ({date}). Ayrıntılar için günlüklere bakın."
+        }
       },
       "blacklistTitle": "Kaldırılan oyunlar",
       "blacklistButton": "Kaldırılan tüm oyunları geri getir",

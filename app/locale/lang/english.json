@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Profile backup",
         "profileBackupDesc": "Save your settings, library choices, presets, themes, covers and backups to one file, then bring them back after a reinstall or on a new PC. Sign-ins are never saved.",
         "profileExport": "Export profile…",
-        "profileRestore": "Restore profile…"
+        "profileRestore": "Restore profile…",
+        "ludusavi": {
+          "title": "Game saves",
+          "name": "Back up when a game closes",
+          "description": "Backs up the saves of the PC game you just closed, using the Ludusavi you installed (a free save backup tool). Choose where backups go, how many to keep and restore them in Ludusavi.",
+          "missing": "Ludusavi was not found. Install it, or choose its file.",
+          "saved": "Last backup: {game}, {date}",
+          "none": "{game}: no save found on this PC ({date})",
+          "unknown": "{game}: Ludusavi does not know this game ({date})",
+          "failed": "{game}: the backup failed ({date}). See the logs for details."
+        }
       },
       "blacklistTitle": "Removed games",
       "blacklistButton": "Bring back all removed games",

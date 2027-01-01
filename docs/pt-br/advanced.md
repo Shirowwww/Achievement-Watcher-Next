@@ -66,6 +66,15 @@ ferramentas como o [Ludusavi](https://github.com/mtkennerly/ludusavi).
 
 **Backups automáticos** grava o mesmo arquivo seguindo uma agenda: todo dia, toda semana ou a cada poucas horas, no horário que você escolher, numa pasta escolhida por você. **Backups mantidos** (7 por padrão) apaga os arquivos automáticos mais antigos, nunca um que você mesmo exportou. **Esperar enquanto um jogo está aberto** segura o backup até o jogo fechar, e **Fazer backup agora** faz um na hora. A linha abaixo diz quando foi o último e quando será o próximo.
 
+## Saves de jogos {#game-saves}
+
+**Fazer backup ao fechar um jogo** (desativado por padrão, em Configurações > Avançado > Saves de jogos) faz uma cópia dos saves do jogo de PC que você acabou de fechar,
+onde quer que estejam. É preciso ter o [Ludusavi](https://github.com/mtkennerly/ludusavi), uma ferramenta
+gratuita que você mesmo instala: o AW Next o encontra se veio do WinGet, Scoop, Cargo ou Flatpak, e **Escolher…**
+indica o arquivo que você baixou. Abra o Ludusavi uma vez antes, para que ele encontre suas pastas de jogos.
+Onde ficam os backups, quantos manter e como restaurar se define lá. O último resultado aparece abaixo da
+configuração. Jogos de console são ignorados, porque os saves deles pertencem ao emulador.
+
 ## Redefinir as conquistas de um jogo {#reset-a-games-achievements}
 
 Abra o menu do jogo, pela engrenagem na página dele ou com o botão direito, e escolha **Redefinir as

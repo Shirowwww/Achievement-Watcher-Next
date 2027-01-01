@@ -2133,7 +2133,17 @@
         "profileBackupTitle": "Copia de seguridad del perfil",
         "profileBackupDesc": "Guarda tus ajustes, selecciones de la biblioteca, ajustes preestablecidos, temas, portadas y copias de seguridad en un solo archivo y recupéralos tras reinstalar o en una PC nueva. Los inicios de sesión nunca se guardan.",
         "profileExport": "Exportar perfil…",
-        "profileRestore": "Restaurar perfil…"
+        "profileRestore": "Restaurar perfil…",
+        "ludusavi": {
+          "title": "Partidas guardadas",
+          "name": "Respaldar al cerrar un juego",
+          "description": "Respalda las partidas guardadas del juego de PC que acabas de cerrar, con el Ludusavi que instalaste (una herramienta gratuita para respaldar partidas). El destino, la cantidad de respaldos y su restauración se configuran en Ludusavi.",
+          "missing": "No se encontró Ludusavi. Instálalo o elige su archivo.",
+          "saved": "Último respaldo: {game}, {date}",
+          "none": "{game}: no se encontraron partidas en esta PC ({date})",
+          "unknown": "{game}: Ludusavi no conoce este juego ({date})",
+          "failed": "{game}: el respaldo falló ({date}). Consulta los registros para más detalles."
+        }
       },
       "blacklistTitle": "Juegos quitados",
       "blacklistButton": "Restaurar todos los juegos quitados",
