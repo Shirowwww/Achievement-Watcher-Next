@@ -46,7 +46,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Ubisoft unlocks with no known name.** When Ubisoft has no text for a game, the notification only said "2".
   It now says "Achievement 2", as the library does.
 - **Updates no longer start PowerShell.** The small check that reopens AW Next when an update fails ran as a
-  hidden PowerShell script, which Bitdefender blocks with a warning. It is now a plain command file.
+  hidden PowerShell script, which Bitdefender blocks with a warning. It is now a plain command file,
+  and it always starts, even when AW Next closes very fast.
 - **Preset editor: the arrow keys move what you clicked, and only that.** They could go to a slider or a field
   used just before, and clicking one element of a group kept the whole group picked.
 - **Preset editor: another tier's elements stay in place.** An element made for one tier showed up bigger and

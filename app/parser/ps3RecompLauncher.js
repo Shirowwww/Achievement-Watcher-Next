@@ -118,8 +118,8 @@ function trophiesDirOf(data, saves) {
 }
 
 /*
-  The discs of the port the manifest accepts, each once: the one its .ini gives as game=, else a path
-  under any other key, else the copy the port unpacked beside itself.
+  The discs of the port the manifest accepts, one per title id: copies hold the same trophies. The
+  path its .ini gives as game= first, else one under any other key, else the copy unpacked beside it.
 */
 function acceptedDiscs(root, data, titleIds, ctx) {
   const sources = [
@@ -132,7 +132,7 @@ function acceptedDiscs(root, data, titleIds, ctx) {
     for (const gamePath of new Set(paths())) {
       const disc = discAt(gamePath, ctx);
       const sfo = disc && (formats.readSfo(disc.sfo()) || {});
-      if (disc && titleIds.has(sfo.TITLE_ID)) discs.set(disc.gameRoot || gamePath, { disc, sfo });
+      if (disc && titleIds.has(sfo.TITLE_ID) && !discs.has(sfo.TITLE_ID)) discs.set(sfo.TITLE_ID, { disc, sfo });
     }
     if (discs.size > 0) return [...discs.values()];
   }

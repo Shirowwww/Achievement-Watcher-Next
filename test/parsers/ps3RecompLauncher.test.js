@@ -162,6 +162,14 @@ test("a disc path with accents written in the Windows code page is found", () =>
   assert.equal(game.data.gameRoot, port.game);
 });
 
+test('a port that names two copies of its disc is still listed, once', () => {
+  const library = makeTempDir('aw-ps3launcher-copies-');
+  const port = fixture.makePuppeteerPort(path.join(library, 'Puppeteer'));
+  const copy = fixture.makeGame(path.join(library, 'copy'), { sets: [fixture.NPCOMMID] });
+  fs.appendFileSync(path.join(port.data, 'Puppeteer.ini'), `CACHE=${copy}\r\n`);
+  assert.deepEqual(parser.scan(path.join(library, 'Puppeteer')).map((game) => game.data.gameRoot), [port.game]);
+});
+
 test('two sets sharing a prefix never read the one file named after it', () => {
   const root = path.join(makeTempDir('aw-ps3launcher-prefix-'), 'Puppeteer');
   const port = fixture.makePuppeteerPort(root, { sets: [fixture.NPCOMMID, 'NPWR00104_01'] });

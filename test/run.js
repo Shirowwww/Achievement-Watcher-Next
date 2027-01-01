@@ -5,6 +5,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
+// This process clears temp folders as well: one still held must not fail a run that passed.
+require('./helpers/tempRemovalRetry.js');
 
 function discoverTests(directory) {
   return fs

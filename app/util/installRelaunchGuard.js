@@ -3,7 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawnSync } = require('child_process');
 const { escapeHtml } = require('./escapeHtml.js');
 
 /*
@@ -28,6 +28,7 @@ const TIMING_S = { firstWait: 5, poll: 3, installLimit: 900, settle: 15, aliveCh
 const GUARD_LOG = 'update-guard.log';
 const GUARD_FILE = 'update-guard.cmd';
 const FAILURE_PAGE = 'update-failed.html';
+const START_LIMIT_MS = 5000;
 const CRLF = '\r\n';
 
 const system32 = (tool) => `"%SystemRoot%\\System32\\${tool}"`;
@@ -120,7 +121,7 @@ function failurePageHtml({ title, body, url }) {
  * Starts the guard, which outlives AW. Never throws: an install must not depend on it.
  * @returns {boolean} whether the guard was started
  */
-function startInstallRelaunchGuard({ installer, exe = process.execPath, args = [], dir = os.tmpdir(), logsDir = '', alert = {}, timing, spawnFn = spawn, platform = process.platform } = {}) {
+function startInstallRelaunchGuard({ installer, exe = process.execPath, args = [], dir = os.tmpdir(), logsDir = '', alert = {}, timing, spawnFn = spawnSync, platform = process.platform } = {}) {
   if (platform !== 'win32' || !installer || !exe) return false;
   try {
     const logFile = logsDir ? path.win32.join(logsDir, GUARD_LOG) : '';
@@ -128,18 +129,18 @@ function startInstallRelaunchGuard({ installer, exe = process.execPath, args = [
     if (failurePage) fs.writeFileSync(failurePage, failurePageHtml(alert));
     fs.writeFileSync(path.join(dir, GUARD_FILE), guardScript({ installer, exe, args, logFile, failurePage, timing }));
     /*
-      Through cmd's `start /b`: a direct child dies with AW, and a detached one has no console, so each
-      tool it runs would open a window. This one keeps the first cmd's hidden console and its own life.
+      Through cmd's `start /b`: a detached child has no console, so each tool it runs would open a window.
+      A direct one dies with AW, hence the wait (about 50 ms) until that first cmd has passed it on.
       It sits in `dir`: left in AW's install folder, it would make the uninstaller's rename of it fail.
     */
-    const child = spawnFn('cmd.exe', ['/d', '/c', 'start', '""', '/b', 'cmd.exe', '/d', '/c', `.\\${GUARD_FILE}`], {
+    const { error } = spawnFn('cmd.exe', ['/d', '/c', 'start', '""', '/b', 'cmd.exe', '/d', '/c', `.\\${GUARD_FILE}`], {
       stdio: 'ignore',
       windowsHide: true,
       windowsVerbatimArguments: true,
       cwd: dir,
+      timeout: START_LIMIT_MS,
     });
-    child.unref();
-    return true;
+    return !error;
   } catch {
     return false;
   }
