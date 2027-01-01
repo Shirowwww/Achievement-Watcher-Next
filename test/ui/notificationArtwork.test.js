@@ -83,9 +83,9 @@ test('the icon falls back to the game icon, then to the trophy, never to nothing
 test('an icon that arrived while the popup waited in the queue is used directly', async () => {
   const icon = file('arrived.jpg');
   const art = await artwork.loadArtwork({ icon: 'a' }, '1', { fetchIcon: () => later(40, icon), fastWaitMs: 5 });
-  assert.equal(artwork.withArrivedIcon({ iconPath: 'stand-in', lateIcon: art.lateIcon }).iconPath, 'stand-in', 'not there yet');
+  assert.equal(artwork.withArrivedPictures({ iconPath: 'stand-in', lateIcon: art.lateIcon }).iconPath, 'stand-in', 'not there yet');
   await art.lateIcon.promise;
-  const data = artwork.withArrivedIcon({ iconPath: 'stand-in', lateIcon: art.lateIcon });
+  const data = artwork.withArrivedPictures({ iconPath: 'stand-in', lateIcon: art.lateIcon });
   assert.equal(data.iconPath, icon);
   assert.equal(data.achievementIconPath, icon);
   assert.equal(data.lateIcon, undefined);
@@ -140,7 +140,7 @@ test('the popup asks the page to swap only once the late icon exists and the win
 test('the main process shows the popup first and swaps the late icon in afterwards', () => {
   const init = mainProcessSource();
   assert.match(init, /data = notificationArtwork\.withIconFallback\(data\)/, 'every path ends on a paintable icon');
-  assert.match(init, /notificationArtwork\.withArrivedIcon\(notifQueue\.shift\(\)\)/);
+  assert.match(init, /notificationArtwork\.withArrivedPictures\(notifQueue\.shift\(\)\)/);
   const shown = init.indexOf("notif.webContents.send('show-notification'");
   const swap = init.indexOf('notificationArtwork.applyLateIcon(notif');
   assert.ok(shown > 0 && swap > shown, 'the swap is armed after the popup is on screen');
@@ -149,4 +149,16 @@ test('the main process shows the popup first and swaps the late icon in afterwar
 test('a late achievement icon never replaces the library art of a playtime popup', () => {
   const init = mainProcessSource();
   assert.match(init, /lateIcon: notificationType === 'playtime' \? null : lateIcon/);
+});
+
+test('game artwork that is slow to download is put in once it arrives, on screen or in the queue', async () => {
+  const image = file('header one.jpg');
+  const art = await artwork.loadArtwork({ image: 'h' }, '1', { fetchIcon: () => later(30, image), fastWaitMs: 5 });
+  assert.equal(art.imagePath, '');
+  const sent = [];
+  const win = { isDestroyed: () => false, webContents: { executeJavaScript: async (source) => (sent.push(source), 1) } };
+  assert.equal(await artwork.applyLateImage(win, art.lateImage), 1);
+  assert.match(sent[0], /header%20one\.jpg/);
+  assert.equal(artwork.withArrivedPictures({ imagePath: '', lateImage: art.lateImage }).imagePath, image);
+  assert.equal(await artwork.applyLateImage(win, null), 0, 'artwork that was there from the start needs nothing');
 });

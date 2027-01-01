@@ -44,6 +44,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Game artwork missing from a game's first notification.** When the picture was still downloading, the popup
+  stayed without it. It now appears as soon as it arrives.
 - **The count of a progress notification stays readable.** With a name too long for the card, the end of the
   count faded out along with it in the bundled presets.
 - **A Switch game can be started over.** Reset achievements and Clear this game's data left the unlocks AW Next

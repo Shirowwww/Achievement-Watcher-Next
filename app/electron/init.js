@@ -6439,6 +6439,9 @@ function createNotificationWindow(data = {}) {
     notificationArtwork.applyLateIcon(notif, data.iconPath, data.lateIcon).then((count) => {
       if (count) debug.log(`[overlay-notif] the achievement icon arrived after the popup: ${count} picture(s) replaced`);
     });
+    notificationArtwork.applyLateImage(notif, data.lateImage).then((count) => {
+      if (count) debug.log('[overlay-notif] the game artwork arrived after the popup and was put in');
+    });
     // Windows grows a transparent window by a few pixels when it is created or shown past a screen
     // edge; reassert the exact box so the measured card stays on the edge.
     if (!lockedCustomBounds) notif.setBounds({ x, y, width: w, height: h }, false);
@@ -6588,7 +6591,7 @@ function enqueueResolvedNotification(data) {
 }
 function processNotificationQueue() {
   if (notifActive) return;
-  const data = notificationArtwork.withArrivedIcon(notifQueue.shift());
+  const data = notificationArtwork.withArrivedPictures(notifQueue.shift());
   if (!data) return;
   notifActive = true;
   let win = null;
@@ -7189,7 +7192,7 @@ async function enqueueNotificationFromArgs(args) {
 
   // The popup waits only briefly for its pictures. Only files on disk count (a failed download hands
   // back its URL), and an achievement icon still on its way replaces the stand-in once it lands.
-  const { iconPath, gameIconPath, imagePath, lateIcon } = await notificationArtwork.loadArtwork(
+  const { iconPath, gameIconPath, imagePath, lateIcon, lateImage } = await notificationArtwork.loadArtwork(
     { icon: args.icon, gameIcon: args.gameIcon, image: args.image },
     args.appid,
     { fetchIcon: fetchSteamIcon }
@@ -7288,6 +7291,7 @@ async function enqueueNotificationFromArgs(args) {
     lateIcon: notificationType === 'playtime' ? null : lateIcon,
     gameIconPath,
     imagePath,
+    lateImage,
     // A playtime popup carries the game's counts only when Settings ask for its bar.
     progress: notificationType === 'playtime' ? normalizeNotificationProgress({ progressCurrent: args.gameUnlocked, progressMax: args.gameTotal }) : progress,
     gameProgress: require('./notificationExpand.js').gameProgressOf(args.gameUnlocked, args.gameTotal),

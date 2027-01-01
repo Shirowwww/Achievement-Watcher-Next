@@ -3,7 +3,7 @@
 /*
   The pictures of an overlay popup. The popup is never held back for them beyond a short wait, never
   paints one that is not a file on disk (a failed download answers with its own URL, which a preset
-  draws as an empty box), and takes a late achievement icon in place once it arrives.
+  draws as an empty box), and takes a late achievement icon or game artwork once it arrives.
 */
 
 const fs = require('fs');
@@ -12,7 +12,7 @@ const { fileURLToPath, pathToFileURL } = require('url');
 
 // Long enough for a cached or fast download, short enough that the popup does not feel late.
 const FAST_WAIT_MS = 800;
-// An icon arriving after the popup is up is still swapped in while the popup can be on screen.
+// A picture arriving after the popup is up is still put in while the popup can be on screen.
 const LATE_WAIT_MS = 15000;
 // What the swap script waits for the preset to have drawn the placeholder it replaces.
 const SWAP_ATTEMPTS = 20;
@@ -46,8 +46,8 @@ const delay = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(v
 
 /*
   Fetches the three pictures together and answers after `fastWaitMs` at the latest. A picture that
-  has not come by then is left out; the achievement icon, the only one a card cannot do without,
-  also comes back as `lateIcon` ({ promise, value }) so it can replace the stand-in later.
+  has not come by then is left out; the achievement icon and the game's artwork also come back as
+  `lateIcon` and `lateImage` ({ promise, value }) so they can be put in later.
 */
 async function loadPictures({ icon, gameIcon, image }, appid, { fetchIcon, fastWaitMs = FAST_WAIT_MS, lateWaitMs = LATE_WAIT_MS }) {
   const done = {};
@@ -64,13 +64,19 @@ async function loadPictures({ icon, gameIcon, image }, appid, { fetchIcon, fastW
   await Promise.race([Promise.all(Object.values(jobs)), new Promise((resolve) => (timer = setTimeout(resolve, fastWaitMs)))]);
   clearTimeout(timer);
 
-  const result = { iconPath: done.icon || '', gameIconPath: done.gameIcon || '', imagePath: done.image || '', lateIcon: null };
-  if (icon && done.icon === undefined) {
-    const lateIcon = { value: '', promise: null };
-    lateIcon.promise = Promise.race([jobs.icon, delay(lateWaitMs, '')]).then((file) => (lateIcon.value = file));
-    result.lateIcon = lateIcon;
-  }
-  return result;
+  const late = (key, url) => {
+    if (!url || done[key] !== undefined) return null;
+    const pending = { value: '', promise: null };
+    pending.promise = Promise.race([jobs[key], delay(lateWaitMs, '')]).then((file) => (pending.value = file));
+    return pending;
+  };
+  return {
+    iconPath: done.icon || '',
+    gameIconPath: done.gameIcon || '',
+    imagePath: done.image || '',
+    lateIcon: late('icon', icon),
+    lateImage: late('image', image),
+  };
 }
 
 // Answers come back in the order the popups were raised: a cached picture must not put the platinum
@@ -91,11 +97,16 @@ function withIconFallback(data) {
   return stand ? { ...payload, iconPath: stand, icon: stand } : payload;
 }
 
-// A popup that waited in the queue meets an icon that has arrived since: no swap needed on screen.
-function withArrivedIcon(data) {
-  if (!data || !data.lateIcon || !data.lateIcon.value) return data;
-  const { lateIcon, ...rest } = data;
-  return { ...rest, iconPath: lateIcon.value, icon: lateIcon.value, achievementIconPath: lateIcon.value };
+// A popup that waited in the queue meets pictures that have arrived since: no swap needed on screen.
+function withArrivedPictures(data) {
+  if (!data) return data;
+  const arrived = { ...data };
+  if (data.lateIcon && data.lateIcon.value) {
+    const icon = data.lateIcon.value;
+    Object.assign(arrived, { iconPath: icon, icon, achievementIconPath: icon, lateIcon: undefined });
+  }
+  if (data.lateImage && data.lateImage.value) Object.assign(arrived, { imagePath: data.lateImage.value, lateImage: undefined });
+  return arrived;
 }
 
 /*
@@ -165,6 +176,35 @@ function applyLateIcon(win, placeholder, lateIcon) {
     .catch(() => 0);
 }
 
+/*
+  Runs inside the popup page too. Every preset made by AW keeps the game's artwork in an inline
+  `--artwork`, written when it receives the popup's data.
+*/
+function artworkScript(toUrl, attempts, stepMs) {
+  return new Promise((resolve) => {
+    let left = attempts;
+    const step = () => {
+      const painted = [...document.querySelectorAll('[style*="--artwork"]')];
+      for (const element of painted) element.style.setProperty('--artwork', `url("${toUrl}")`);
+      if (painted.length || --left <= 0) return resolve(painted.length);
+      setTimeout(step, stepMs);
+    };
+    step();
+  });
+}
+
+function artworkSource(toUrl) {
+  return `(${artworkScript.toString()})(${JSON.stringify(toUrl)}, ${SWAP_ATTEMPTS}, ${SWAP_STEP_MS})`;
+}
+
+// Puts the game's artwork in once it arrives; resolves to how many cards took it.
+function applyLateImage(win, lateImage) {
+  if (!lateImage) return Promise.resolve(0);
+  return lateImage.promise
+    .then((file) => (!file || win.isDestroyed() ? 0 : win.webContents.executeJavaScript(artworkSource(pathToFileURL(file).href), true)))
+    .catch(() => 0);
+}
+
 module.exports = {
   FAST_WAIT_MS,
   LATE_WAIT_MS,
@@ -172,7 +212,9 @@ module.exports = {
   localFile,
   loadArtwork,
   withIconFallback,
-  withArrivedIcon,
+  withArrivedPictures,
   swapSource,
+  artworkSource,
   applyLateIcon,
+  applyLateImage,
 };
