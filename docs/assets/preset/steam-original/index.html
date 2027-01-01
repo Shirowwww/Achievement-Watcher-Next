@@ -163,6 +163,17 @@ window.addEventListener('DOMContentLoaded', function () {
     return { phrases: phrases, between: between };
   }
 
+  // Where the brackets of a text with no partner stand.
+  function loneBrackets(text) {
+    var open = [];
+    var lone = [];
+    Array.prototype.forEach.call(text, function (letter, at) {
+      if (letter === '(' || letter === '[') open.push(at);
+      else if ((letter === ')' || letter === ']') && open.pop() === undefined) lone.push(at);
+    });
+    return lone.concat(open);
+  }
+
   // `text` without the phrases built on a level word this popup lacks; '' when nothing else is said.
   function withoutLevelWords(text, words) {
     var lacks = function (part) {
@@ -171,7 +182,8 @@ window.addEventListener('DOMContentLoaded', function () {
     var says = function (part) {
       return part.word ? part.word === 'tier' || Boolean(words[part.word]) : Boolean(part.text.trim());
     };
-    var cut = phrasesOf(String(text));
+    text = String(text);
+    var cut = phrasesOf(text);
     if (!cut.phrases.some(function (phrase) { return phrase.some(lacks); })) return text;
     var kept = [];
     cut.phrases.forEach(function (phrase, at) {
@@ -192,7 +204,8 @@ window.addEventListener('DOMContentLoaded', function () {
         if (left && lacks(phrase[i + 1])) {
           var start = NUMBER_START.exec(left);
           opened = Boolean(start) && /[([]/.test(left.slice(start[1].length));
-          left = start ? start[1] : '';
+          // A bracket that closes what stays is kept: "({game}) {xp} XP".
+          left = start ? start[1] : /^(?:\s*[)\]])*/.exec(left)[0];
         }
         if (!part.word && !left) return;
         if (gap && parts.length && !/^\s/.test(left)) parts.push({ text: ' ' });
@@ -202,7 +215,7 @@ window.addEventListener('DOMContentLoaded', function () {
       if (parts.some(says)) kept.push({ at: at, parts: parts });
     });
     if (!kept.some(function (phrase) { return phrase.parts.some(says); })) return '';
-    return kept
+    var said = kept
       .map(function (phrase, i) {
         var joint = '';
         if (i) {
@@ -212,6 +225,8 @@ window.addEventListener('DOMContentLoaded', function () {
         return joint + phrase.parts.map(function (part) { return part.word ? '{' + part.word + '}' : part.text; }).join('');
       })
       .join('');
+    var lone = loneBrackets(text).length ? [] : loneBrackets(said);
+    return Array.prototype.filter.call(said, function (letter, at) { return lone.indexOf(at) < 0; }).join('');
   }
 
   var BADGE_SHARE = 0.25;
@@ -374,7 +389,18 @@ window.addEventListener('DOMContentLoaded', function () {
     marksOf(gone, marks, texts, { w: card.offsetWidth, h: card.offsetHeight }).forEach(function (mark) { mark.node.setAttribute('data-empty', ''); });
   }
 
-  return { withoutLevelWords: withoutLevelWords, marksOf: marksOf, write: write, fill: fill };
+  // The layer's markup as generated, before any word was written in it or cut from it.
+  function markupOf(layer) {
+    var bare = layer.cloneNode(true);
+    Array.prototype.forEach.call(layer.children, function (node, at) {
+      bare.children[at].removeAttribute('data-empty');
+      if (node.awTemplate != null) write(bare.children[at], node.awTemplate, {});
+    });
+    Array.prototype.forEach.call(bare.querySelectorAll('[data-tok]'), function (span) { span.textContent = ''; });
+    return bare.outerHTML;
+  }
+
+  return { markupOf: markupOf, withoutLevelWords: withoutLevelWords, marksOf: marksOf, write: write, fill: fill };
 })();
   /*
     A card line the design rewrote says its own words, the popup's in place of its {tokens}. Its

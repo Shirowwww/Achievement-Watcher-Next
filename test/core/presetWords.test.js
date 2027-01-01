@@ -30,6 +30,9 @@ test('a text loses the words said around a missing level, and keeps its other ph
     ['{title} for {xp} in {game}', '{title} {game}'],
     ['Nice! Level {level}', 'Nice!'],
     ['{tier} {level}', '{tier}'],
+    ['{title} ({game}) {xp} XP', '{title} ({game})'],
+    ['{title} (+{xp} XP, {rarity})', '{title}, {rarity}'],
+    ['{title} :) · {xp} XP', '{title} :)'],
   ];
   for (const [text, left] of cases) assert.equal(withoutLevelWords(text, OFF), left, text);
 });

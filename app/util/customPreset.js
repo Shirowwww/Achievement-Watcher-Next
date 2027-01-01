@@ -500,6 +500,7 @@ const PRESET_MARKUP = [
   the list; test/core/presetEngineUpgrade.test.js pins the current one so that is not forgotten.
 */
 const PAST_ENGINE_HASHES = new Set([
+  '64943391df0219ab5c337ba884db6575b0fc2f2fec4a696fb9c0da8e18b87b42', // 2027-01-01
   'd52325d612a98dec3b6fcee7d63cb7cca45c20c19122c26f5ab11e43e741b9eb', // 2027-01-01
   '1fbbb5fde1ae58dcd46a295f591172f260f16aa387b21355bb9f11eb7c73ca8f', // 2027-01-01
   'e628c1aaf8a851cf8628d389c96a47efc31319d093134d14cc109b1421005769', // 2026-12-26

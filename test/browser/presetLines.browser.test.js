@@ -11,6 +11,8 @@ const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium
 const appDir = path.join(__dirname, '..', '..', 'app');
 const generator = require(path.join(appDir, 'util', 'customPreset.js'));
 
+const presetWords = require(path.join(appDir, 'util', 'presetWords.js'));
+
 const PAYLOAD = { displayName: 'Hello world', description: 'Beat the game', scale: 1, notificationType: 'achievement', rarityPercent: 4.2, gameName: 'Halo', level: 178, rank: 'Gold II', xp: 90 };
 
 const OPTIONS = {
@@ -110,6 +112,18 @@ test('a line says its own words and a box is drawn behind a line or a text', { c
     assert.deepEqual(await shown({ ...PAYLOAD, level: null, rank: '', xp: '' }), ['Hello world', '4']);
     assert.deepEqual(await shown({ ...PAYLOAD, xp: 0 }), ['Hello world', '2', 'Level 178', '4'], 'a popup that earns nothing keeps the level');
     assert.deepEqual(await shown(PAYLOAD), ['Hello world (+90 XP)', '0', '90', '2', 'Level 178', '4'], 'the next popup finds them again');
+    // The designer compares the card with the generated markup: words cut from a text must not count.
+    const cutShort = { items: [{ kind: 'text', text: '{title} (+{xp} XP)\n<b> & {tier}', x: 9, y: 9, w: 90 }] };
+    await page.setContent(generator.buildPresetPreviewHtml({ canvas: cutShort }), { waitUntil: 'load' });
+    const markup = await page.evaluate(
+      (source, payload) => {
+        window.awPreviewApply(payload);
+        return new Function(`return ${source}`)().markupOf(document.querySelector('.aw-canvas'));
+      },
+      presetWords.source,
+      { ...PAYLOAD, xp: 0 }
+    );
+    assert.equal(markup, generator.canvasMarkup(cutShort));
     await page.setContent(generator.buildPresetPreviewHtml(OPTIONS), { waitUntil: 'load' });
     await page.evaluate((payload) => window.awPreviewApply(payload), PAYLOAD);
 

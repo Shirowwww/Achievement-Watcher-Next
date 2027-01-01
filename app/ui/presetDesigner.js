@@ -788,11 +788,7 @@ function createPresetDesigner({
 
   // The markup as generated: the engine has since written the popup's words into the token spans.
   function canvasMarkupOf(node) {
-    if (!node) return '';
-    const bare = node.cloneNode(true);
-    for (const span of bare.querySelectorAll('[data-tok]')) span.textContent = '';
-    for (const item of bare.querySelectorAll('[data-empty]')) item.removeAttribute('data-empty');
-    return bare.outerHTML;
+    return node ? presetWords.markupOf(node) : '';
   }
 
   // New markup between two payloads gets the words the engine already put on the card ({tier} is CSS).
