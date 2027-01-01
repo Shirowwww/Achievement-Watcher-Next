@@ -6149,7 +6149,10 @@ ipcMain.handle('preset-snapshot', async (event, { preset, payload, cached = fals
   if (!resolved.folder || resolved.name !== String(preset || '')) return null;
   const layer = notificationPresetLayers.get(resolved.name) || null;
   const options = { cached: cached === true, ahead: ahead === true, standIn: standIn === true };
-  return presetInsets.snapshot(resolved.folder, layer, notificationPagePayload(payload || {}), options);
+  const sample = { ...payload };
+  const wideArtwork = require('../util/wideArtwork.js');
+  if (wideArtwork.presetWantsWideArtwork(resolved.folder)) sample.imagePath = wideArtwork.sampleWideArtwork(userData) || sample.imagePath;
+  return presetInsets.snapshot(resolved.folder, layer, notificationPagePayload(sample), options);
 });
 
 // The same payload for the designer's live pages, so a preview is worded and graded as the popup is.
@@ -6641,7 +6644,7 @@ function processNotificationQueue() {
 }
 
 ipcMain.on('spawn-overlay-notification', (event, data) => {
-  enqueueNotification(data || {});
+  withPresetArtwork(data || {}).then(enqueueNotification);
 });
 
 // Settings > Notifications "preview" button next to the hotkey field: opens the real in-game overlay
@@ -7135,6 +7138,22 @@ function resolvePrimaryNotificationIcon({ notificationType, iconPath, gameIconPa
 // transient process (it would otherwise never reach window-all-closed and quit).
 const notificationArtwork = require('./notificationArtwork.js');
 
+// The sources of the game's wide art when this preset asks for it, null when it shows the banner.
+function wideArtworkFor(presetFolder, { appid, name, source }) {
+  const wideArtwork = require('../util/wideArtwork.js');
+  if (!wideArtwork.presetWantsWideArtwork(presetFolder)) return null;
+  return wideArtwork.wideArtworkSources({ appid, name, platform: sourcePlatform(source) }, { searchImages: resolveImagesForGame });
+}
+
+// A test popup arrives with the banner in hand: a preset that wants the wide art gets it here, as a real one does.
+async function withPresetArtwork(data) {
+  const { folder } = resolveNotificationPreset([String(data.preset || DEFAULT_PRESET), DEFAULT_PRESET]);
+  const wide = wideArtworkFor(folder, { appid: data.appid, name: data.gameName, source: data.source });
+  if (!wide || !wide.length) return data;
+  const { imagePath, lateImage } = await notificationArtwork.loadArtwork({ image: data.imagePath || data.image, wide }, data.appid, { fetchIcon: fetchSteamIcon });
+  return { ...data, imagePath: imagePath || (lateImage ? '' : data.imagePath || data.image || ''), image: '', lateImage };
+}
+
 async function enqueueNotificationFromArgs(args) {
   let cfg = configJS;
   if (!cfg) {
@@ -7193,7 +7212,7 @@ async function enqueueNotificationFromArgs(args) {
   // The popup waits only briefly for its pictures. Only files on disk count (a failed download hands
   // back its URL), and an achievement icon still on its way replaces the stand-in once it lands.
   const { iconPath, gameIconPath, imagePath, lateIcon, lateImage } = await notificationArtwork.loadArtwork(
-    { icon: args.icon, gameIcon: args.gameIcon, image: args.image },
+    { icon: args.icon, gameIcon: args.gameIcon, image: args.image, wide: wideArtworkFor(presetFolder, { appid: args.appid, name: args.gameDisplayName, source: args.source }) },
     args.appid,
     { fetchIcon: fetchSteamIcon }
   );

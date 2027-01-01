@@ -30,7 +30,7 @@ test('every notification and every preview goes through the same square-logo pas
   const enqueue = sliceFunction(init, 'function enqueueNotification(data) {');
   assert.match(enqueue, /withSquareGameLogo\(/, 'the shared entry point must resolve the logo');
   // The renderer's preview path and the Watchdog CLI path both end here, so neither can skip it.
-  assert.match(init, /ipcMain\.on\('spawn-overlay-notification', \(event, data\) => \{\s*enqueueNotification\(/);
+  assert.match(init, /ipcMain\.on\('spawn-overlay-notification', \(event, data\) => \{\s*withPresetArtwork\(data \|\| \{\}\)\.then\(enqueueNotification\)/);
   const fromArgs = sliceFunction(init, 'async function enqueueNotificationFromArgs(args) {');
   assert.match(fromArgs, /enqueueNotification\(\{/, 'the unlock path enqueues rather than rendering directly');
   assert.match(fromArgs, /appid: args\.appid == null \? '' : String\(args\.appid\)/, 'the appid must reach the logo pass');

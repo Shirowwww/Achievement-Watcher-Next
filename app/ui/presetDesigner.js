@@ -15,7 +15,6 @@ const settingsFs = require('fs');
 
 const appPath = remote.app.getAppPath();
 const settingsRarityTiers = require('../util/rarityTiers.js');
-const { iconCacheRoot } = require('../util/dataLayout.js');
 const notificationInsets = require('../util/notificationInsets.js');
 const { localeText } = require('../locale/t.js');
 const { emptyOption, setLabel } = require('../locale/labels.js');
@@ -233,20 +232,31 @@ function createPresetDesigner({
   // The artwork backdrop stands for the game a notification is seen over: a Steam library hero,
   // which has no logo to fight the card's text, when one is cached; else the payload's header.
   let previewHero = null;
+  let previewHeroFile = '';
   function previewBackdrop() {
     if (previewHero === null) {
       previewHero = '';
       try {
-        const icons = iconCacheRoot(ipcRenderer.sendSync('get-user-data-path-sync'));
-        const heroes = (settingsFs.existsSync(icons) ? settingsFs.readdirSync(icons) : [])
-          .map((dir) => path.join(icons, dir, 'library_hero.jpg'))
-          .filter((file) => settingsFs.existsSync(file));
-        if (heroes.length) previewHero = fileAsDataUri(heroes[Math.floor(Math.random() * heroes.length)], 'image/jpeg');
+        const heroes = require(path.join(appPath, 'util/wideArtwork.js')).cachedHeroes(ipcRenderer.sendSync('get-user-data-path-sync'));
+        if (heroes.length) {
+          previewHeroFile = heroes[Math.floor(Math.random() * heroes.length)];
+          previewHero = fileAsDataUri(previewHeroFile, 'image/jpeg');
+        }
       } catch (e) {
         debug.log(e);
       }
     }
     return previewHero || previewArtwork();
+  }
+  // The picture the card paints: the banner, or the wide art for a design that asks for it.
+  const cardArtwork = () => ($('#pd-artworkSource').val() === 'wide' ? previewBackdrop() : previewArtwork());
+  // Put in place when the design changes it, so nothing replays.
+  const drawnArtwork = new WeakMap();
+  function syncCardArtwork(doc) {
+    const image = cardArtwork();
+    if (drawnArtwork.get(doc) === image) return;
+    drawnArtwork.set(doc, image);
+    for (const element of doc.querySelectorAll('[style*="--artwork"]')) element.style.setProperty('--artwork', image ? `url("${image}")` : 'none');
   }
   // An offscreen snapshot loads the preset from its own folder, where a file path works for every
   // preset; some shipped ones put file:/// in front of whatever they get, a data URI included.
@@ -254,6 +264,7 @@ function createPresetDesigner({
     const files = new Map([
       [previewIcon, path.join(appPath, 'resources/img/achievement.svg')],
       [previewArt, previewArtFile],
+      [previewHero, previewHeroFile],
     ]);
     const out = { ...payload };
     for (const key of ['iconPath', 'imagePath', 'gameIconPath']) if (out[key] && files.get(out[key])) out[key] = files.get(out[key]);
@@ -272,7 +283,7 @@ function createPresetDesigner({
     const artwork = previewArtwork();
     const base = {
       iconPath: previewIcon,
-      imagePath: artwork,
+      imagePath: cardArtwork(),
       gameIconPath: artwork,
       // Presets that print the game name get a sample too, or the row they asked for would preview
       // empty and look broken.
@@ -861,6 +872,7 @@ function createPresetDesigner({
       return;
     }
     styleEl.textContent = sanLive ? sanItemsStyle(frame.contentDocument, values) : presetSnapshot ? sanItemsCss(values) : stylesheetFor(values);
+    if (!sanLive && !presetSnapshot && !layerMode) syncCardArtwork(frame.contentDocument);
     syncLayerLogo(frame.contentDocument);
     syncCanvasMarkup(frame.contentDocument);
     // A line's own words may have changed; what a see-through shape cuts may have moved. A bundled

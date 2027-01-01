@@ -93,7 +93,7 @@ In **Simple** mode, the **Advanced** part of each group is hidden.
 | --- | --- |
 | **Layout & size** | Where the icon sits, text alignment, width, spacing, and whether the game's name is shown. |
 | **Text** | Font (one of five, or your own TTF, OTF, WOFF or WOFF2 file up to 4 MB), sizes, number of lines and colours. Under Advanced: weight, capitals, spacing, shadow and outline. |
-| **Colours & background** | A colour, a gradient, the game's artwork or your own picture, dimmed or blurred behind the text, plus text colour, accent and opacity. Under Advanced, a texture, and a slow zoom on the picture while the popup is up. |
+| **Colours & background** | A colour, a gradient, the game's artwork (the store banner, or the wide picture without the title) or your own picture, dimmed or blurred behind the text, plus text colour, accent and opacity. Under Advanced, a texture, and a slow zoom on the picture while the popup is up. |
 | **Icon** | Size and shape (rounded square, circle, squircle, hexagon or diamond), and under Advanced a border and glow. A **logo** (PNG, JPEG, GIF, WebP or BMP, up to 5 MB) can sit behind the text. |
 | **Border & corners** | Corner rounding, the accent bar or outline and its thickness. |
 | **Shadow & glow** | Shadow depth, glow, and whether it pulses while the popup is shown. |

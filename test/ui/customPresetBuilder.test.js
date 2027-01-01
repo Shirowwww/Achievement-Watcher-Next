@@ -80,6 +80,7 @@ const FULL = {
   titleColor: '#ff00ff',
   entryDistance: 60,
   artworkPosition: 'top',
+  artworkSource: 'wide',
   artworkZoom: 8,
   textStroke: 1.5,
   textStrokeColor: '#00ffcc',

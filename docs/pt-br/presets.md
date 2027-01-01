@@ -99,7 +99,7 @@ No modo **Simples**, a parte **Avançado** de cada grupo fica oculta.
 | --- | --- |
 | **Layout e tamanho** | Onde fica o ícone, alinhamento do texto, largura, espaçamentos e se o nome do jogo aparece. |
 | **Texto** | A fonte (uma de cinco, ou seu próprio arquivo TTF, OTF, WOFF ou WOFF2 de até 4 MB), tamanhos, número de linhas e cores. No Avançado: peso, maiúsculas, espaçamento, sombra e contorno. |
-| **Cores e fundo** | Uma cor, um degradê, a imagem do jogo ou uma sua, escurecida ou desfocada atrás do texto, mais cor do texto, destaque e opacidade. No Avançado, uma textura e um zoom lento na imagem enquanto o popup aparece. |
+| **Cores e fundo** | Uma cor, um degradê, a imagem do jogo (o banner da loja ou a imagem ampla sem título) ou uma sua, escurecida ou desfocada atrás do texto, mais cor do texto, destaque e opacidade. No Avançado, uma textura e um zoom lento na imagem enquanto o popup aparece. |
 | **Ícone** | Tamanho e forma (quadrado arredondado, círculo, squircle, hexágono ou losango), e no Avançado uma borda e um brilho. Um **logo** (PNG, JPEG, GIF, WebP ou BMP, até 5 MB) pode ficar atrás do texto. |
 | **Borda e cantos** | O arredondamento dos cantos, a barra de destaque ou o contorno e sua espessura. |
 | **Sombra e brilho** | Profundidade da sombra, brilho e se ele pulsa enquanto o popup aparece. |

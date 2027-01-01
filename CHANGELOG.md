@@ -39,6 +39,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Your achievements on the playtime notifications.** Settings > Notification > Playtime > Achievement
   progress bar adds a bar such as 12/50 when a game starts and when it closes, in the popup and in system
   notifications. Off by default.
+- **The wide picture behind a notification.** In the preset editor, Colours & background > Picture shown swaps
+  the store banner for the wide picture without the title, the one on the game's page. A game without one keeps
+  its banner, and the OBS source follows.
 - **A slow zoom on the background picture.** In the preset editor, Colours & background > Slow zoom on the
   picture makes the artwork grow gently while the notification is up, with the Advanced interface. Off by default.
 

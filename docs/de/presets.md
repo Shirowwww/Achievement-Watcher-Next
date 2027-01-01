@@ -101,7 +101,7 @@ Im Modus **Einfach** ist der Teil **Erweitert** jeder Gruppe ausgeblendet.
 | --- | --- |
 | **Layout & Größe** | Wo das Symbol sitzt, Textausrichtung, Breite, Abstände und ob der Spielname gezeigt wird. |
 | **Text** | Schrift (eine von fünf oder Ihre eigene TTF-, OTF-, WOFF- oder WOFF2-Datei bis 4 MB), Größen, Zeilenzahl und Farben. Unter Erweitert: Stärke, Großbuchstaben, Abstand, Schatten und Kontur. |
-| **Farben & Hintergrund** | Eine Farbe, ein Verlauf, das Spielbild oder ein eigenes Bild, abgedunkelt oder unscharf hinter dem Text, dazu Textfarbe, Akzent und Deckkraft. Unter Erweitert eine Textur und ein langsamer Zoom auf das Bild, solange das Popup zu sehen ist. |
+| **Farben & Hintergrund** | Eine Farbe, ein Verlauf, das Spielbild (Shop-Banner oder breites Bild ohne Titel) oder ein eigenes Bild, abgedunkelt oder unscharf hinter dem Text, dazu Textfarbe, Akzent und Deckkraft. Unter Erweitert eine Textur und ein langsamer Zoom auf das Bild, solange das Popup zu sehen ist. |
 | **Symbol** | Größe und Form (abgerundetes Quadrat, Kreis, Squircle, Sechseck oder Raute), unter Erweitert Rahmen und Leuchten. Ein **Logo** (PNG, JPEG, GIF, WebP oder BMP, bis 5 MB) kann hinter dem Text sitzen. |
 | **Rahmen & Ecken** | Eckenrundung, Akzentbalken oder Kontur und deren Stärke. |
 | **Schatten & Leuchten** | Schattentiefe, Leuchten und ob es während der Anzeige pulsiert. |

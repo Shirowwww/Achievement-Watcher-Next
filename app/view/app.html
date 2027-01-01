@@ -4802,6 +4802,13 @@
                                 <span data-lang="settings.notification.option.designer.field.bg2"></span>
                                 <input type="color" id="pd-bg2" value="#2b3550" />
                               </label>
+                              <label class="pd-field" data-key="artworkSource" data-shown-for="bgMode:artwork">
+                                <span data-lang="settings.notification.option.designer.field.artworkSource"></span>
+                                <select autocomplete="off" id="pd-artworkSource">
+                                  <option value="banner" data-lang="settings.notification.option.designer.value.banner"></option>
+                                  <option value="wide" data-lang="settings.notification.option.designer.value.wide"></option>
+                                </select>
+                              </label>
                               <label class="pd-field pd-field-asset" data-key="bgImage" data-shown-for="bgMode:image">
                                 <span data-lang="settings.notification.option.designer.field.bgImage"></span>
                                 <span class="pd-asset">
@@ -4848,7 +4855,7 @@
                                 <span data-lang="settings.notification.option.designer.field.artworkPosition"></span>
                                 <select autocomplete="off" id="pd-artworkPosition">
                                   <option value="top" data-lang="settings.notification.option.designer.value.top"></option>
-                                  <option value="center" data-lang="settings.notification.option.designer.value.center"></option>
+                                  <option value="center" selected data-lang="settings.notification.option.designer.value.center"></option>
                                   <option value="bottom" data-lang="settings.notification.option.designer.value.bottom"></option>
                                 </select>
                               </label>

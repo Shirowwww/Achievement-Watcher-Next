@@ -34,7 +34,11 @@ const ROUTE = '/obs';
 // underscore keeps them out of the way of anything a preset designer would plausibly ship.
 const ART_ROUTE = '_art';
 const SOUND_ROUTE = '_sound';
+const WIDE_ART_ROUTE = '_wide';
 const CONFIG_ROUTE = '_config';
+
+// Loaded with the first page served: most machines never open one.
+const wideArtwork = () => require(sharedAppModulePath('util/wideArtwork.js'));
 
 // The scratch folder the preset designer renders its live preview into. It is a preset folder like
 // any other on disk, and app/electron/init.js keeps it out of every list it offers; /obs/_config is
@@ -377,8 +381,26 @@ function bridgeScript(config) {
     } catch (err) {}
   }
 
+  // A preset that wants the game's wide art: the card waits for it a moment, and keeps the banner without it.
+  function withWideArt(payload, appid) {
+    if (!CFG.wideArtBase || !appid) return payload;
+    var image = new Image();
+    var settle = function (found) {
+      if (!payload.waiting) return;
+      payload.waiting = false;
+      if (found) payload.imagePath = payload.headerPath = image.src;
+      pump();
+    };
+    payload.waiting = true;
+    image.onload = function () { settle(true); };
+    image.onerror = function () { settle(false); };
+    setTimeout(settle, 1500, false);
+    image.src = CFG.wideArtBase + encodeURIComponent(appid);
+    return payload;
+  }
+
   function pump() {
-    if (showing || !handler || queue.length === 0) return;
+    if (showing || !handler || queue.length === 0 || queue[0].waiting) return;
     var payload = queue.shift();
     showing = true;
     clearTimeout(idleTimer);
@@ -449,7 +471,7 @@ function bridgeScript(config) {
     if (!message || typeof message !== 'object') return;
     if (message.cmd) return; // an answer to a command, not an unlock
     if (!message.displayName && !message.achievement && !message.game) return;
-    queue.push(payloadOf(message));
+    queue.push(withWideArt(payloadOf(message), message.appID));
     // A stream left running through a long unlock spree should show the recent ones rather than
     // spend minutes replaying a backlog nobody is watching any more.
     if (queue.length > 8) queue.splice(0, queue.length - 8);
@@ -590,6 +612,7 @@ function createHandler(options = {}) {
     const script = bridgeScript({
       preset: name,
       artBase: `${origin}${ROUTE}/${ART_ROUTE}?p=`,
+      wideArtBase: wideArtwork().presetWantsWideArtwork(folder) ? `${origin}${ROUTE}/${WIDE_ART_ROUTE}?id=` : '',
       soundUrl: `${origin}${ROUTE}/${SOUND_ROUTE}`,
       volume: clampVolume(overlay.notificationVolume),
       scale: Number(overlay.notificationScale) > 0 ? Number(overlay.notificationScale) : 1,
@@ -629,6 +652,16 @@ function createHandler(options = {}) {
       return;
     }
     sendFile(res, requested);
+  }
+
+  // The game's wide art, from this machine when it is here, else from Steam. Only an id is taken from
+  // the address, so no other file can be asked for.
+  function wideArtFor(res, requestUrl) {
+    const found = wideArtwork().readyWideArtwork(userDataDir(), requestUrl.searchParams.get('id'));
+    const file = found && found.file ? toLocalPath(found.file) : '';
+    if (file && IMAGE_EXTENSIONS.has(path.extname(file).toLowerCase())) sendFile(res, file);
+    else if (found && found.url) send(res, 302, 'text/plain; charset=utf-8', '', { location: found.url });
+    else send(res, 404, 'text/plain; charset=utf-8', 'Not found');
   }
 
   function soundFor(res) {
@@ -714,6 +747,10 @@ function createHandler(options = {}) {
     }
     if (segments.length === 1 && segments[0] === ART_ROUTE) {
       artFor(res, requestUrl);
+      return true;
+    }
+    if (segments.length === 1 && segments[0] === WIDE_ART_ROUTE) {
+      wideArtFor(res, requestUrl);
       return true;
     }
     if (segments.length === 1 && segments[0] === SOUND_ROUTE) {

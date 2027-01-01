@@ -81,7 +81,7 @@ W trybie **Prosty** zaawansowana część każdej grupy jest ukryta.
 | --- | --- |
 | **Układ i rozmiar** | Położenie ikony, wyrównanie tekstu, szerokość, odstępy i to, czy pokazać nazwę gry. |
 | **Tekst** | Czcionka (jedna z pięciu albo własny plik TTF, OTF, WOFF lub WOFF2 do 4 MB), rozmiary, liczba wierszy i kolory. W trybie zaawansowanym: grubość, wielkie litery, odstępy, cień i obrys. |
-| **Kolory i tło** | Kolor, gradient, obraz gry albo własny, przyciemniony lub rozmyty za tekstem, oraz kolor tekstu, akcent i nieprzezroczystość. W trybie zaawansowanym tekstura i powolne przybliżanie obrazu, dopóki widać okienko. |
+| **Kolory i tło** | Kolor, gradient, obraz gry (baner ze sklepu albo szeroki obraz bez tytułu) albo własny, przyciemniony lub rozmyty za tekstem, oraz kolor tekstu, akcent i nieprzezroczystość. W trybie zaawansowanym tekstura i powolne przybliżanie obrazu, dopóki widać okienko. |
 | **Ikona** | Rozmiar i kształt (zaokrąglony kwadrat, koło, squircle, sześciokąt lub romb), a w trybie zaawansowanym ramka i poświata. **Logo** (PNG, JPEG, GIF, WebP lub BMP, do 5 MB) może leżeć za tekstem. |
 | **Obramowanie i rogi** | Zaokrąglenie rogów, pasek akcentu lub obrys i ich grubość. |
 | **Cień i poświata** | Głębia cienia, poświata i to, czy pulsuje podczas pokazu. |

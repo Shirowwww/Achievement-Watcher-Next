@@ -177,6 +177,27 @@ test('local artwork is served only after a notification announced it', async (t)
   assert.equal(secret.status, 403);
 });
 
+test('a preset that asks for the wide art gets it by game id, and no other file', async (t) => {
+  const workspace = makeWorkspace();
+  presetLocator.invalidate();
+  obsSource._resetSettingsCache();
+  const server = await serve({ presetRoots: [workspace.presets], optionsFile: workspace.optionsFile });
+  t.after(() => server.close());
+
+  const banner = await server.request('/obs/');
+  assert.match(banner.body.toString(), /"wideArtBase":""/, 'the banner stays the default');
+  fs.writeFileSync(path.join(workspace.sample, 'aw-preset.json'), JSON.stringify({ bgMode: 'artwork', artworkSource: 'wide' }));
+  const wide = await server.request('/obs/');
+  assert.match(wide.body.toString(), /"wideArtBase":"http:[^"]*\/obs\/_wide\?id="/);
+
+  const hero = await server.request('/obs/_wide?id=999999991');
+  assert.equal(hero.status, 302, 'not on disk: the page asks Steam itself');
+  assert.match(hero.headers.location, /^https:\/\/shared\.akamai\.steamstatic\.com\/.*\/999999991\/library_hero\.jpg$/);
+  for (const id of ['', '../../secret.txt', encodeURIComponent(workspace.secret), 'https%3A%2F%2Fexample.invalid%2Fa.jpg']) {
+    assert.equal((await server.request(`/obs/_wide?id=${id}`)).status, 404, id);
+  }
+});
+
 test('artwork is remembered by real path, from either shape the feed carries', () => {
   obsSource._resetArtwork();
   obsSource.rememberArtwork({ icon: 'https://cdn.example/icon.png' });

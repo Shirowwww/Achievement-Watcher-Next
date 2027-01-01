@@ -178,6 +178,8 @@ const PRESET_PROPERTIES = [
     sits beside it and a package carries the image with the design.
   */
   { key: 'bgImage', type: 'asset', def: '', group: 'color', shownFor: { bgMode: ['image'] } },
+  // Which of the game's pictures: the store banner, or the wide art without the title (util/wideArtwork.js).
+  { key: 'artworkSource', type: 'select', def: 'banner', values: ['banner', 'wide'], group: 'color', shownFor: { bgMode: ['artwork'] } },
   // Dimming, blur and framing treat both kinds of picture the same, so they are one set of controls.
   { key: 'artworkDim', type: 'number', def: 55, min: 0, max: 100, step: 5, group: 'color', css: '--artwork-dim', scale: 100, shownFor: { bgMode: ['artwork', 'image'] }, advanced: true },
   { key: 'artworkBlur', type: 'number', def: 0, min: 0, max: 20, step: 1, group: 'color', advanced: true, css: '--artwork-blur', unit: 'px' },

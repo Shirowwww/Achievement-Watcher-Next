@@ -44,21 +44,35 @@ async function fetchLocal(fetchIcon, url, appid) {
 
 const delay = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
 
+// The game's wide art (util/wideArtwork.js): the first source that ends as a file on disk, or ''.
+async function fetchWide(sources, fetchIcon) {
+  for (const source of sources) {
+    try {
+      const found = typeof source === 'function' ? await source() : source;
+      const file = found ? localFile(found.url) || (await fetchLocal(fetchIcon, found.url, found.appid)) : '';
+      if (file) return file;
+    } catch {
+      /* a source that failed is a source with nothing */
+    }
+  }
+  return '';
+}
+
 /*
   Fetches the three pictures together and answers after `fastWaitMs` at the latest. A picture that
   has not come by then is left out; the achievement icon and the game's artwork also come back as
-  `lateIcon` and `lateImage` ({ promise, value }) so they can be put in later.
+  `lateIcon` and `lateImage` ({ promise, value }) so they can be put in later. `wide` lists the sources
+  of the wide art for a preset that wants it; `image`, the banner, then stands in for a game without.
 */
-async function loadPictures({ icon, gameIcon, image }, appid, { fetchIcon, fastWaitMs = FAST_WAIT_MS, lateWaitMs = LATE_WAIT_MS }) {
+async function loadPictures({ icon, gameIcon, image, wide = null }, appid, { fetchIcon, fastWaitMs = FAST_WAIT_MS, lateWaitMs = LATE_WAIT_MS }) {
   const done = {};
-  const track = (key, url) => {
-    const job = fetchLocal(fetchIcon, url, appid);
+  const track = (key, url, job = fetchLocal(fetchIcon, url, appid)) => {
     job.then((file) => {
       done[key] = file;
     });
     return job;
   };
-  const jobs = { icon: track('icon', icon), gameIcon: track('gameIcon', gameIcon), image: track('image', image) };
+  const jobs = { icon: track('icon', icon), gameIcon: track('gameIcon', gameIcon), image: track('image', image, wide ? fetchWide([...wide, { url: image, appid }], fetchIcon) : undefined) };
 
   let timer;
   await Promise.race([Promise.all(Object.values(jobs)), new Promise((resolve) => (timer = setTimeout(resolve, fastWaitMs)))]);
@@ -75,7 +89,7 @@ async function loadPictures({ icon, gameIcon, image }, appid, { fetchIcon, fastW
     gameIconPath: done.gameIcon || '',
     imagePath: done.image || '',
     lateIcon: late('icon', icon),
-    lateImage: late('image', image),
+    lateImage: late('image', image || (wide && wide.length)),
   };
 }
 
