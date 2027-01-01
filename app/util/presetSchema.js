@@ -184,6 +184,8 @@ const PRESET_PROPERTIES = [
   // Which part of the artwork the card shows. Game headers put their logo in a fixed place, so the
   // difference between the three is the difference between a readable card and one full of lettering.
   { key: 'artworkPosition', type: 'select', def: 'center', values: ['top', 'center', 'bottom'], group: 'color', advanced: true, shownFor: { bgMode: ['artwork', 'image'] } },
+  // How much the picture grows while the card is up. 0 writes no rule, so the stylesheet stays what it was.
+  { key: 'artworkZoom', type: 'number', def: 0, min: 0, max: 30, step: 1, group: 'color', advanced: true, scale: 100, shownFor: { bgMode: ['artwork', 'image'] } },
   /*
     A layer of texture between the background and the text. Drawn from gradients rather than a
     picture, so it costs a preset nothing to carry and tints itself from the card's own colours.

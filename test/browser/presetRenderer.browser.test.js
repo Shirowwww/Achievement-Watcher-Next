@@ -39,6 +39,7 @@ const payloadFor = (state) => {
   if (state === 'common') return { ...base, notificationType: 'achievement', rarityPercent: null, unlockRate: 45.2 };
   if (state === 'empty-rarity') return { ...base, notificationType: 'achievement', rarityPercent: '' };
   if (state === 'playtime') return { ...base, notificationType: 'playtime', rarityPercent: null };
+  if (state === 'playtime-counted') return { ...base, notificationType: 'playtime', rarityPercent: null, progress: { current: 12, max: 50 } };
   if (state === 'progress') return { ...base, notificationType: 'progress', progress: { current: 3, max: 10, percent: 30 } };
   // A rare percentage on a progress notification must not turn it into a rare card.
   if (state === 'progress-rare') return { ...base, notificationType: 'progress', rarityPercent: 1, progress: { current: 1, max: 4, percent: 25 } };
@@ -269,6 +270,19 @@ test('a designed preset renders every property it was given', { concurrency: 1, 
 
       const off = await renderPreset(page, { showProgress: false }, 'progress');
       assert.equal(off.progressDisplay, 'none', 'the progress bar cannot be switched off');
+    });
+
+    await t.test('a playtime popup with a bar keeps the normal look, a progress one its own', async () => {
+      const text = (states) => ({ kind: 'text', text: states[0], states, x: 10, y: 10, w: 80, h: 20 });
+      const canvas = { items: [text(['normal']), text(['progress'])] };
+      const shownIn = async (state) => {
+        const rendered = await renderPreset(page, { showProgress: true, canvas }, state);
+        const items = await page.evaluate(() => [...document.querySelectorAll('.aw-canvas > [data-i]')].filter((node) => getComputedStyle(node).display !== 'none').map((node) => node.textContent));
+        return { items, meter: rendered.meterWidth };
+      };
+      assert.deepEqual(await shownIn('playtime-counted'), { items: ['normal'], meter: '24%' });
+      assert.deepEqual(await shownIn('progress'), { items: ['progress'], meter: '30%' });
+      assert.deepEqual((await shownIn('playtime')).items, ['normal']);
     });
 
     await t.test('layout, alignment and typography reach the rendered card', async () => {

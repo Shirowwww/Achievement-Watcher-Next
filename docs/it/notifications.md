@@ -134,6 +134,7 @@ Con **Notifiche del tempo di gioco** attivo, un popup annuncia l'avvio di un gio
 
 - **Preimpostazione all'avvio del gioco** e **Preimpostazione a fine sessione** scelgono la preimpostazione che disegna ciascun popup, così i due possono avere un aspetto diverso. **Come gli sblocchi** mantiene preimpostazione e posizione degli sblocchi. Un'altra preimpostazione vale per ogni gioco, anche per uno con una preimpostazione propria, nella posizione che le dà **Posizione per preimpostazione**, se ne ha una.
 - **Avvio del gioco** e **Fine sessione** accettano un titolo e un testo tuoi: `{game}` è il nome del gioco, `{duration}` quanto hai giocato. Un campo lasciato vuoto mantiene il testo abituale. Il popup e le notifiche di sistema mostrano le stesse parole.
+- **Barra di avanzamento degli obiettivi** (disattivata per impostazione predefinita) aggiunge ai due popup e alle notifiche di sistema una barra con gli obiettivi sbloccati finora, per esempio 12/50. Il gioco deve avere un elenco di obiettivi nella libreria.
 - In **Preset notifiche**, **Inizio partita** e **Fine partita** sopra l'anteprima mostrano come una preimpostazione li disegna.
 
 ## Comportamento per gioco {#per-game-behavior}

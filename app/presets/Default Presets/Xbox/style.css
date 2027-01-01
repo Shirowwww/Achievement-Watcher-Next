@@ -139,6 +139,12 @@ body {
   mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, #000 10px, #000 calc(100% - 24px), transparent 100%);
 }
 
+/* The count keeps clear of that fade. */
+.ach .text_wrap:has(.marquee) .progress_line {
+  box-sizing: border-box;
+  padding-right: 24px;
+}
+
 .ach .meta {
   display: flex;
   align-items: center;

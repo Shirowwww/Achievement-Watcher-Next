@@ -13,6 +13,12 @@ function normalizeProgress(progress) {
   return { current, max, percent };
 }
 
+// The bar a popup shows: a counter's own progress, or the game's achievements on a playtime popup.
+function shownProgress(message) {
+  const game = message.notificationType === 'playtime' ? message.gameProgress : null;
+  return normalizeProgress(game ? { current: game.unlocked, max: game.total } : message.progress);
+}
+
 /*
   Additive only: every field the feed has always carried keeps its name and meaning, since
   third-party clients are written against it. The kind of event, the game artwork and `silent`
@@ -36,9 +42,9 @@ function feedPayload(message) {
     silent: message.silent === true,
     time: message.time,
   };
-  const progress = normalizeProgress(message.progress);
+  const progress = shownProgress(message);
   if (progress) notification.progress = progress;
   return notification;
 }
 
-module.exports = { feedPayload, normalizeProgress };
+module.exports = { feedPayload, normalizeProgress, shownProgress };

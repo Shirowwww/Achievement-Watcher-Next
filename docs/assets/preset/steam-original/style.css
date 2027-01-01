@@ -113,6 +113,12 @@ body {
   mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
 }
 
+/* The count keeps clear of that fade. */
+.ach .text_wrap:has(.marquee) .progress_line {
+  box-sizing: border-box;
+  padding-right: 20px;
+}
+
 /* Steam names neither the game nor the unlock rate in the toast. */
 .ach .meta,
 .ach .meta[hidden] {
@@ -152,8 +158,9 @@ body {
 
 /* --- progress -------------------------------------------------------------------------------- */
 
-/* A progress toast in Steam is the name, the count and the bar; the description is not shown. */
-.ach .text_wrap:has(.progress_line:not([hidden])) .detail {
+/* A progress toast in Steam is the name, the count and the bar; the description is not shown. A
+   playtime popup keeps its text, with the bar and the count on one line under it. */
+.ach:not(.is-playtime) .text_wrap:has(.progress_line:not([hidden])) .detail {
   display: none;
 }
 
@@ -209,6 +216,21 @@ body {
   border-radius: inherit;
   background: var(--accent);
   transition: width 0.35s ease;
+}
+
+.ach.is-playtime .progress_line {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.ach.is-playtime .progress_label {
+  order: 1;
+  flex: 0 0 auto;
+}
+
+.ach.is-playtime .progress_track {
+  flex: 1 1 auto;
+  margin-top: 0;
 }
 
 /* --- states ---------------------------------------------------------------------------------- */

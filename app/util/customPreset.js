@@ -44,6 +44,7 @@ const PRESET_ENGINE = [
   '  function applyState(data) {',
   "    root.classList.remove('state-rare', 'state-platinum', 'tier-gold', 'tier-silver', 'tier-bronze');",
   "    var type = String((data && data.notificationType) || '').toLowerCase();",
+  "    root.classList.toggle('is-playtime', type === 'playtime');",
   "    if ((data && data.isPlatinum) || type === 'platinum') { root.classList.add('state-platinum'); return; }",
   "    if (type === 'progress' || type === 'playtime') return;",
   '    // The host names the tier (rare tiers or trophy grades); the percentage is the fallback for a',
@@ -529,6 +530,7 @@ const PRESET_MARKUP = [
   the list; test/core/presetEngineUpgrade.test.js pins the current one so that is not forgotten.
 */
 const PAST_ENGINE_HASHES = new Set([
+  '1fbbb5fde1ae58dcd46a295f591172f260f16aa387b21355bb9f11eb7c73ca8f', // 2027-01-01
   'e628c1aaf8a851cf8628d389c96a47efc31319d093134d14cc109b1421005769', // 2026-12-26
   '3ec4a7b5ac168d4736c241af70f6207d2fb736e29821caed717e2ae256b3adb1', // 2026-12-25
   'cd3c7e7d758ebc881ab9381ce3b1bd342b6c6cc36e543861e8c8fec4e73bb319', // 2026-11-05
@@ -664,15 +666,15 @@ const canvasIconMask = (name) =>
   Where each state can be told apart on the card: the engine's state classes, and the progress line
   it shows for a progress popup (normal and progress popups have no class of their own). No card
   matches two of them, or an item drawn its own way in each would show twice: a rare unlock that
-  carries a progress line is its tier.
+  carries a progress line is its tier, and a playtime popup that carries one keeps the normal look.
 */
 const CANVAS_STATE_SELECTORS = {
-  normal: ':not(.state-rare, .state-platinum):not(:has(.progress_line:not([hidden])))',
+  normal: ':not(.state-rare, .state-platinum):is(.is-playtime, :not(:has(.progress_line:not([hidden]))))',
   bronze: '.tier-bronze',
   silver: '.tier-silver',
   gold: '.tier-gold',
   platinum: '.state-platinum',
-  progress: ':not(.state-rare, .state-platinum):has(.progress_line:not([hidden]))',
+  progress: ':not(.state-rare, .state-platinum, .is-playtime):has(.progress_line:not([hidden]))',
 };
 
 // Where each tier's word for {tier} shows; a platinum popup carries no tier class.
@@ -1466,6 +1468,8 @@ function buildPresetPreviewHtml(options, { hold = true, assetUrl, css, editing =
     '<style id="aw-preview-css">',
     css != null ? css : buildCustomPresetCss(values, { assetUrl, editing, entrances }),
     '</style>',
+    // A held preview stays an hour: its picture grows in the time the popup has on screen.
+    hold ? `<style>:root { --zoom-max: ${values.duration}ms; }</style>` : '',
     inlineScript(PRESET_PREVIEW_BRIDGE),
     '</head><body>',
     markupWithCanvas(values.canvas),
@@ -1598,6 +1602,20 @@ function pictureLayerRule(values, card) {
     paint = `background-color: var(--bg); background-image: ${images.join(', ')}; background-size: cover; background-position: center ${values.artworkPosition}; filter: blur(var(--artwork-blur)); opacity: ${values.bgOpacity};`;
   }
   return `${card}::before { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; ${paint} }`;
+}
+
+// The picture grows for as long as the card is up, fast at first and settling at the end. The layout
+// editor, which holds the card as it ends, draws it at its full size.
+const PICTURE_ZOOM_EASE = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+function pictureZoomCss(values, card, moving) {
+  if (!(values.artworkZoom > 0)) return [];
+  const full = `transform: scale(${1 + values.artworkZoom / 100});`;
+  const picture = `${card.replace('.ach', '.ach.active')}::before`;
+  const shown = `min(var(--ach-in) + var(--ach-hold) + var(--ach-out), var(--zoom-max, ${PREVIEW_HOLD_MS}ms))`;
+  return [
+    `@keyframes aw_zoom { to { ${full} } }`,
+    `@media (prefers-reduced-motion: no-preference) { ${picture} { ${moving ? `animation: aw_zoom ${shown} ${PICTURE_ZOOM_EASE} forwards;` : full} } }`,
+  ];
 }
 
 // Accent bar and border. The border is written first so a bar on one edge overrides it there.
@@ -1817,7 +1835,7 @@ function buildCustomPresetCss(options, { assetUrl, editing = false, entrances = 
   // A layer rather than a background-image on the card: the picture can be dimmed and blurred
   // without touching the text drawn on top of it. `--artwork` is the game's, set by the engine on
   // every payload; `--bg-image` is the preset's own and is fixed at generation time.
-  if (picture) css.push(pictureLayerRule(values, card));
+  if (picture) css.push(pictureLayerRule(values, card), ...pictureZoomCss(values, card, entrances));
 
   if (logo) {
     css.push(logoLayerRule(values, assetUrl, pattern, card));

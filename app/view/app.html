@@ -8,7 +8,7 @@
          util/customPreset.js (PREVIEW_SCRIPT_HASHES); a test fails if they drift. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'sha256-6hoK2v7NMQ9BztWRLpqwEtRRPqb93qf3AkDWdgjdGyg=' 'sha256-Je35Ely70/P1H6O6qWZNS9gTkodHCRiUd87eGa46sh0=' 'sha256-bJqMErXYES+Egu0DNkFhl0QLjHIhJ7++R7l9GwyqEXU='; style-src 'self' 'unsafe-inline';  font-src 'self' data:; media-src 'self' https://*.steamstatic.com https://media-cdn.epicgames.com; img-src 'self' data: https://*; connect-src 'self' https://api.steampowered.com https://api.epicgames.dev https://launcher.store.epicgames.com https://launcher-public-service-prod06.ol.epicgames.com https://catalog-public-service-prod06.ol.epicgames.com ws://localhost:8082"
+      content="default-src 'none'; script-src 'self' 'sha256-6hoK2v7NMQ9BztWRLpqwEtRRPqb93qf3AkDWdgjdGyg=' 'sha256-Je35Ely70/P1H6O6qWZNS9gTkodHCRiUd87eGa46sh0=' 'sha256-h4Bay5LCsYKQXxhWafUSHtrVgJ+/ykU8uzkW4+aOXq4='; style-src 'self' 'unsafe-inline';  font-src 'self' data:; media-src 'self' https://*.steamstatic.com https://media-cdn.epicgames.com; img-src 'self' data: https://*; connect-src 'self' https://api.steampowered.com https://api.epicgames.dev https://launcher.store.epicgames.com https://launcher-public-service-prod06.ol.epicgames.com https://catalog-public-service-prod06.ol.epicgames.com ws://localhost:8082"
     />
     <link rel="stylesheet" href="../resources/css/normalize.css" type="text/css" />
     <link rel="stylesheet" href="../resources/css/fontawesome.css" type="text/css" />
@@ -2996,6 +2996,22 @@
                       </div>
                       <div class="help" data-lang="settings.notification.option.playtimePopups.presetDesc"></div>
                     </li>
+                    <li class="hasHelper">
+                      <div class="left"><i class="fas fa-trophy"></i> <span data-lang="settings.notification.option.playtimePopups.progress"></span></div>
+                      <div class="right">
+                        <div class="previous">
+                          <span class="arrow"><i class="fas fa-chevron-left"></i></span>
+                        </div>
+                        <select autocomplete="off" id="option_playtimeProgress" data-setting="notification.playtimeProgress">
+                          <option value="true" data-lang="settings.common.enable"></option>
+                          <option value="false" selected data-lang="settings.common.disable"></option>
+                        </select>
+                        <div class="next">
+                          <span class="arrow"><i class="fas fa-chevron-right"></i></span>
+                        </div>
+                      </div>
+                      <div class="help" data-lang="settings.notification.option.playtimePopups.progressDesc"></div>
+                    </li>
                     <li class="playtime-text-row">
                       <div class="left"><i class="fas fa-play"></i> <span id="lbl-playtimeLaunch" data-lang="settings.notification.option.playtimePopups.launch"></span></div>
                       <div class="playtime-text-fields">
@@ -4807,6 +4823,10 @@
                                   <option value="center" data-lang="settings.notification.option.designer.value.center"></option>
                                   <option value="bottom" data-lang="settings.notification.option.designer.value.bottom"></option>
                                 </select>
+                              </label>
+                              <label class="pd-field" data-key="artworkZoom" data-shown-for="bgMode:artwork,image">
+                                <span><span data-lang="settings.notification.option.designer.field.artworkZoom"></span> <b class="pd-value" id="pd-val-artworkZoom"></b></span>
+                                <input type="range" id="pd-artworkZoom" min="0" max="30" step="1" value="0" />
                               </label>
                               <label class="pd-field" data-key="bgPattern">
                                 <span data-lang="settings.notification.option.designer.field.bgPattern"></span>

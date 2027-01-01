@@ -205,6 +205,16 @@ test('playtime payload uses its square game logo and always promotes its header 
   assert.strictEqual(fallback.icon, 'https://example.com/library.jpg', 'missing game logos keep a best-effort fallback');
 });
 
+test('a playtime toast counts the achievements of its game, and only when told them', () => {
+  const session = { notificationType: 'playtime', appid: 480, achievementDisplayName: 'Spacewar', achievementDescription: 'You played for 42 minutes' };
+  const progressOf = (message) => buildToastNotification(message, toastOptions()).notification.progress;
+  assert.deepEqual(progressOf({ ...session, gameProgress: { unlocked: 12, total: 50 } }), { value: 24, status: '12/50' });
+  assert.equal(progressOf({ ...session, gameProgress: { unlocked: 12, total: 100 } }).status, '12/100', 'a hundred achievements are not a percentage');
+  assert.equal(progressOf(session), undefined);
+  // An unlock carries the same counts for the enlarged popup; its toast has no bar for them.
+  assert.equal(progressOf({ ...session, notificationType: 'achievement', gameProgress: { unlocked: 12, total: 50 } }), undefined);
+});
+
 test('inline image and progress payload use the keys powertoast actually renders', () => {
   const { notification } = buildToastNotification(
     {

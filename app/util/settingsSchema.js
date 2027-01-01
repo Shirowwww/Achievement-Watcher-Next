@@ -317,6 +317,8 @@ const FIELDS = {
     progressStep: field(0, (value) => (PROGRESS_STEPS.includes(Number(value)) ? Number(value) : 0)),
     // On for a new profile, without changing an upgraded one.
     playtime: field(true, (value, notification, options) => (typeof value === 'boolean' ? value : options.general.onboardingCompleted !== true)),
+    // The game's achievements unlocked so far, as a bar on the playtime popups.
+    playtimeProgress: flag(false),
     platinum: flag(true),
     // 'all' makes the platinum wait for the DLC too.
     platinumScope: cleaned(platinumScope.normalizeScope),

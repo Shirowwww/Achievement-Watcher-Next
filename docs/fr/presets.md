@@ -101,7 +101,7 @@ En mode **Simple**, la partie **Avancé** de chaque groupe est masquée.
 | --- | --- |
 | **Disposition et taille** | La place de l'icône, l'alignement du texte, la largeur, les espacements, et l'affichage du nom du jeu. |
 | **Texte** | La police (une parmi cinq, ou votre propre fichier TTF, OTF, WOFF ou WOFF2 de 4 Mo au plus), les tailles, le nombre de lignes et les couleurs. En Avancé : graisse, majuscules, espacement, ombre et contour. |
-| **Couleurs et fond** | Une couleur, un dégradé, l'image du jeu ou votre propre image, assombrie ou floutée derrière le texte, plus la couleur du texte, l'accent et l'opacité. En Avancé, une texture. |
+| **Couleurs et fond** | Une couleur, un dégradé, l'image du jeu ou votre propre image, assombrie ou floutée derrière le texte, plus la couleur du texte, l'accent et l'opacité. En Avancé, une texture, et un zoom lent sur l'image tant que le popup est affiché. |
 | **Icône** | Taille et forme (carré arrondi, cercle, squircle, hexagone ou losange), et en Avancé une bordure et un halo. Un **logo** (PNG, JPEG, GIF, WebP ou BMP, 5 Mo au plus) peut se placer derrière le texte. |
 | **Bordure et coins** | L'arrondi des coins, la barre d'accent ou le contour et son épaisseur. |
 | **Ombre et halo** | La profondeur de l'ombre, le halo, et s'il pulse pendant l'affichage. |

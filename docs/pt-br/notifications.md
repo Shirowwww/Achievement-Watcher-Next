@@ -134,6 +134,7 @@ Com **Notificações de tempo de jogo** ativado, um popup avisa quando um jogo c
 
 - **Predefinição do início do jogo** e **Predefinição do fim da sessão** escolhem a predefinição que desenha cada popup, então os dois podem ter visuais diferentes. **Igual aos desbloqueios** mantém a predefinição e a posição dos desbloqueios. Outra predefinição é usada em todos os jogos, até nos que têm predefinição própria, na posição que **Posição por predefinição** der a ela, se houver.
 - **Início do jogo** e **Fim da sessão** aceitam seu próprio título e texto: `{game}` é o nome do jogo, `{duration}` quanto tempo você jogou. Um campo vazio mantém o texto de sempre. O popup e as notificações do sistema mostram as mesmas palavras.
+- **Barra de progresso das conquistas** (desativada por padrão) adiciona aos dois popups e às notificações do sistema uma barra com as conquistas já desbloqueadas, por exemplo 12/50. O jogo precisa ter uma lista de conquistas na biblioteca.
 - Em **Presets de notificação**, **Início da partida** e **Fim da partida** acima da prévia mostram como uma predefinição os desenha.
 
 ## Comportamento por jogo {#per-game-behavior}

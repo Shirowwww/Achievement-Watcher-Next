@@ -7285,7 +7285,8 @@ async function enqueueNotificationFromArgs(args) {
     lateIcon: notificationType === 'playtime' ? null : lateIcon,
     gameIconPath,
     imagePath,
-    progress,
+    // A playtime popup carries the game's counts only when Settings ask for its bar.
+    progress: notificationType === 'playtime' ? normalizeNotificationProgress({ progressCurrent: args.gameUnlocked, progressMax: args.gameTotal }) : progress,
     gameProgress: require('./notificationExpand.js').gameProgressOf(args.gameUnlocked, args.gameTotal),
     soundPath: chosenSound,
   });

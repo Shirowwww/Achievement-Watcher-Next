@@ -134,12 +134,13 @@ function byAppid(rows, field) {
   return map;
 }
 
+const listedGames = (snapshot) => snapshot.games.filter((game) => game && game.appid != null && game.achievement && Array.isArray(game.achievement.list));
+
 // Every place this machine says a game's executable lives, and every name it goes by.
 function describeGames(snapshot, index, exeList) {
   const indexRows = byAppid(index, 'appid');
   const exeRows = byAppid(exeList, 'exe');
-  return snapshot.games
-    .filter((game) => game && game.appid != null && game.achievement && Array.isArray(game.achievement.list))
+  return listedGames(snapshot)
     .map((game) => {
       const id = String(game.appid);
       const row = indexRows.get(id) || {};
@@ -361,6 +362,23 @@ function createBridge({ userData, iconBase, auth = null } = {}) {
     return entry ? publicGame(entry, live.get(entry.id), known.savedAt, iconResolver) : null;
   }
 
+  /*
+    One game's counts as the library shows them, unlocks since its scan included; null without a
+    list. Read afresh and let go: kept, the whole library would stay in memory for two popups a session.
+  */
+  function gameCounts(appid) {
+    const data = readJson(snapshotFile(userData));
+    if (!data || !Array.isArray(data.games)) return null;
+    const id = String(appid);
+    const games = listedGames(data);
+    const releases = games.filter((item) => String(item.steamappid || '') === id);
+    const found = games.find((item) => String(item.appid) === id) || (releases.length === 1 ? releases[0] : null);
+    if (!found) return null;
+    const entry = { id: String(found.appid), game: found };
+    const counts = countsOf(publicGame(entry, live.get(entry.id), Number(data.savedAt) || 0, { urlFor: () => '' }));
+    return counts.total > 0 ? counts : null;
+  }
+
   // Unlocks and progress the feed announced; Settings' test buttons (test: true) are rehearsals.
   function noteNotification(message) {
     if (!message || message.test === true || message.appID == null || typeof message.achievement !== 'string') return;
@@ -392,7 +410,7 @@ function createBridge({ userData, iconBase, auth = null } = {}) {
     return true;
   }
 
-  return { answer, games, game, noteNotification, handleHttp };
+  return { answer, games, game, gameCounts, noteNotification, handleHttp };
 }
 
 module.exports = { createBridge, countsOf, COMMAND, VERSION };

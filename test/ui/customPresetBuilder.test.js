@@ -80,6 +80,7 @@ const FULL = {
   titleColor: '#ff00ff',
   entryDistance: 60,
   artworkPosition: 'top',
+  artworkZoom: 8,
   textStroke: 1.5,
   textStrokeColor: '#00ffcc',
   glowAnim: 'breathe',
@@ -629,4 +630,25 @@ test('a hidden achievement wears a padlock only when the design asks for one', (
   assert.doesNotMatch(buildCustomPresetCss({}), /is-hidden/, 'off by default, so an existing design does not change');
   // The engine marks the card from the payload, for the stylesheet to act on.
   assert.match(buildCustomPresetHtml({}), /root\.classList\.toggle\('is-hidden', data\.hidden === true\);/);
+});
+
+test('the slow zoom costs nothing at zero, and only ever moves a picture', () => {
+  const art = { bgMode: 'artwork' };
+  assert.equal(buildCustomPresetCss({ ...art, artworkZoom: 0 }), buildCustomPresetCss(art));
+  assert.doesNotMatch(buildCustomPresetCss({ bgMode: 'solid', artworkZoom: 12 }), /aw_zoom/);
+  const css = buildCustomPresetCss({ ...art, artworkZoom: 12 });
+  assert.match(css, /@keyframes aw_zoom \{ to \{ transform: scale\(1\.12\); \} \}/);
+  const rule = css.split('\n').find((line) => line.includes('animation: aw_zoom'));
+  assert.match(rule, /^@media \(prefers-reduced-motion: no-preference\) \{ \.ach\.active::before \{/);
+});
+
+test('the slow zoom follows the card under cut-outs, holds full in the editor and lasts a popup in the preview', () => {
+  const options = { bgMode: 'artwork', artworkZoom: 12, duration: 4000 };
+  const cut = { ...options, canvas: { items: [{ kind: 'shape', shape: 'circle', x: 10, y: 10, w: 20, h: 20, cut: true }] } };
+  assert.match(buildCustomPresetCss(cut), /\.ach\.active > \.aw-canvas > \.aw-card::before \{ animation: aw_zoom/);
+  const held = buildCustomPresetCss(options, { editing: true });
+  assert.match(held, /\.ach\.active::before \{ transform: scale\(1\.12\); \}/);
+  assert.doesNotMatch(held, /animation: aw_zoom/);
+  assert.match(buildPresetPreviewHtml(options), /--zoom-max: 4000ms/);
+  assert.doesNotMatch(buildCustomPresetHtml(options), /--zoom-max: \d/);
 });

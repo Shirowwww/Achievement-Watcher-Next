@@ -108,6 +108,12 @@ body {
   mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, #000 8px, #000 calc(100% - 20px), transparent 100%);
 }
 
+/* The count keeps clear of that fade. */
+.ach .text_wrap:has(.marquee) .progress_line {
+  box-sizing: border-box;
+  padding-right: 20px;
+}
+
 /*
   The eyebrow is dropped, not shrunk: at this size a third line of type is noise. The rarity chip
   stays, because it is the one thing a small card can say that the title cannot.

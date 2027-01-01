@@ -5,7 +5,7 @@ const toast = require('../../util/powertoast');
 const soundPlayer = require('../../util/soundPlayer.js');
 const { mediaPlayerVolume } = require('../../util/notificationVolume.js');
 const notifyStrings = require('../../util/notifyStrings.js');
-const { normalizeProgress } = require('../feed.js');
+const { shownProgress } = require('../feed.js');
 const { sharedAppModulePath } = require('../../util/sharedAppModule.js');
 const { counterLabel } = require(sharedAppModulePath('util/counterUnit.js'));
 
@@ -131,11 +131,15 @@ function buildToastNotification(message, options) {
 
   if (options.toast.winrt === false) notification.disableWinRT = true;
 
-  const progress = normalizeProgress(message.progress);
+  const progress = shownProgress(message);
   if (progress) {
     notification.progress = {
       value: progress.percent,
-      status: counterLabel(progress.current, progress.max, message.achievementDescription, { formatNumber: formatProgressValue, separator: '/' }),
+      // A playtime popup counts achievements: 12/100 is never a percentage there.
+      status:
+        type === 'playtime'
+          ? `${progress.current}/${progress.max}`
+          : counterLabel(progress.current, progress.max, message.achievementDescription, { formatNumber: formatProgressValue, separator: '/' }),
     };
   }
 

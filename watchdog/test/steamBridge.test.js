@@ -264,6 +264,29 @@ test('a live unlock shows at once and gives way to the next scan', (t) => {
   assert.equal(reply.game.achievements[1].unlocked, false);
 });
 
+test('the counts of one game are the library ones, the unlocks since its scan included', (t) => {
+  const dir = withDir(t);
+  const list = () => [achievement('A1', { Achieved: true, UnlockTime: 1700000000 }), achievement('A2'), achievement('A3')];
+  const games = [
+    game('1', 'Alpha', {}, list()),
+    game('uplay-9', 'Beta', { steamappid: '400' }, list()),
+    game('uplay-7', 'Gamma', { steamappid: '500' }, list()),
+    game('uplay-8', 'Gamma Deluxe', { steamappid: '500' }, list()),
+    game('2', 'No list', {}, []),
+  ];
+  writeUserData(dir, { games, savedAt: Date.now() - 60 * 1000 });
+  const bridge = bridgeFor(dir);
+
+  assert.deepEqual(bridge.gameCounts(1), { unlocked: 1, total: 3 });
+  bridge.noteNotification({ appID: '1', achievement: 'A2', time: 1790000000, notificationType: 'achievement' });
+  assert.deepEqual(bridge.gameCounts('1'), { unlocked: 2, total: 3 });
+  assert.deepEqual(bridge.gameCounts('400'), { unlocked: 1, total: 3 }, 'a game listed under another id, by its Steam one');
+  assert.equal(bridge.gameCounts('500'), null, 'two entries of one Steam game could each be the one played');
+  assert.equal(bridge.gameCounts('2'), null);
+  assert.equal(bridge.gameCounts('3'), null);
+  assert.equal(bridgeFor(withDir(t)).gameCounts('1'), null, 'no library yet');
+});
+
 test('a unix time in milliseconds is read as seconds', (t) => {
   const dir = withDir(t);
   writeUserData(dir, { games: [game('1', 'Alpha', { exe: 'C:\\A\\alpha.exe', exeConfident: true })], savedAt: 0 });

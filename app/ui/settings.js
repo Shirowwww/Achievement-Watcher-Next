@@ -5841,7 +5841,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           ? t('test-playtime-desc', 'You played for 42 minutes', 'Vous avez joué pendant 42 minutes')
           : localeText('watchdog.trackingPlaytime') || 'Tracking playtime';
       const words = settingsPlaytimeText.resolvePlaytimeText({ phase, texts, game, duration, defaultTitle: game, defaultText });
-      return { displayName: words.title, description: words.text };
+      const { unlocked, total } = settingsPlaytimeText.PLAYTIME_SAMPLE_PROGRESS;
+      const counted = settingsReady ? $('#option_playtimeProgress').val() === 'true' : app.config?.notification?.playtimeProgress === true;
+      return { displayName: words.title, description: words.text, ...(counted ? { progress: { current: unlocked, max: total }, gameProgress: { unlocked, total } } : {}) };
     }
     const TIER_TESTS = ['bronze', 'silver', 'gold'];
     function overlayTestData(requestedKind, notificationOverrides, label, game, rarePercent) {

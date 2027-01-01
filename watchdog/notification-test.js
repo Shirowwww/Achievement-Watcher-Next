@@ -187,6 +187,7 @@ function testMessageAndOptions(kind, options, game = null) {
           achievementDescription: words.text,
           icon: target.gameIcon,
           silent: true,
+          ...(options.notification?.playtimeProgress === true ? { gameProgress: playtimeText.PLAYTIME_SAMPLE_PROGRESS } : {}),
         },
         { toast: baseToast },
       ];

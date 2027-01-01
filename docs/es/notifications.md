@@ -134,6 +134,7 @@ Con **Notificaciones de tiempo de juego** activado, un popup avisa cuando un jue
 
 - **Preajuste al iniciar el juego** y **Preajuste al final de la sesión** eligen el preajuste que dibuja cada popup, así los dos pueden verse distintos. **Igual que los desbloqueos** mantiene el preajuste y la posición de los desbloqueos. Otro preajuste se usa para todos los juegos, incluso los que tienen su propio preajuste, en la posición que le da **Posición por preajuste**, si tiene una.
 - **Inicio del juego** y **Fin de la sesión** aceptan tu propio título y texto: `{game}` es el nombre del juego, `{duration}` el tiempo jugado. Un campo vacío mantiene el texto habitual. El popup y las notificaciones del sistema muestran las mismas palabras.
+- **Barra de progreso de los logros** (desactivada por defecto) añade a los dos popups y a las notificaciones del sistema una barra con los logros desbloqueados hasta ahora, por ejemplo 12/50. El juego debe tener una lista de logros en la biblioteca.
 - En **Presets de notificación**, **Inicio de partida** y **Fin de partida** sobre la vista previa muestran cómo los dibuja un preajuste.
 
 ## Comportamiento por juego {#per-game-behavior}

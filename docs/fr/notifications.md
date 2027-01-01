@@ -134,6 +134,7 @@ Avec **Notifications de temps de jeu** activé, un popup annonce le lancement d'
 
 - **Preset au lancement du jeu** et **Preset en fin de session** choisissent le preset de chaque popup : les deux peuvent donc avoir un look différent. **Comme les succès** garde le preset et la position des succès. Un autre preset sert pour tous les jeux, même ceux qui ont leur propre preset, à la position que lui donne **Position par preset**, s'il en a une.
 - **Lancement du jeu** et **Fin de session** acceptent ton propre titre et ton propre texte : `{game}` est le nom du jeu, `{duration}` le temps joué. Une case laissée vide garde le texte habituel. Les mêmes mots s'affichent dans le popup et dans les notifications du système.
+- **Barre de progression des succès** (éteinte par défaut) ajoute aux deux popups et aux notifications du système une barre avec les succès déjà débloqués, par exemple 12/50. Il faut un jeu dont la bibliothèque a la liste de succès.
 - Dans **Presets de notification**, **Début de partie** et **Fin de partie** au-dessus de l'aperçu montrent comment un preset les dessine.
 
 ## Comportement par jeu {#per-game-behavior}

@@ -429,6 +429,7 @@ function showPlaytimePopup(game, playedSeconds) {
       gameIcon: artwork.gameIcon,
       image: artwork.image,
       silent: true, // playtime overlay notifications never play a sound
+      gameProgress: app.options.notification.playtimeProgress === true ? websocket.steamBridge()?.gameCounts(game.appid) : undefined,
       // The user's own words, filled in by toaster.js once the game's shown title is known.
       playtimeText: { phase: playedSeconds != null ? 'end' : 'launch', duration, texts: playtimeText.playtimeTextsOf(app.options.notification) },
     },

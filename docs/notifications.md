@@ -161,6 +161,7 @@ With **Playtime notifications** on, a popup says when a game starts and how long
 
 - **Game launch preset** and **End of session preset** pick the preset that draws each popup, so the two can look different. **Same as unlocks** keeps the unlock preset and position. Another preset is used for every game, even one with a preset of its own, at the position **Position per preset** gives it, if any.
 - **Game launch** and **End of session** take your own title and text: `{game}` is the game's name, `{duration}` how long you played. A box left empty keeps the usual text. The same words show in the popup and in system notifications.
+- **Achievement progress bar** (off by default) adds a bar with the achievements unlocked so far, such as 12/50, to both popups and to system notifications. It needs a game your library has an achievement list for.
 - In **Notification presets**, **Playtime start** and **Playtime end** above the preview show how a preset draws them.
 
 ## Per-game behavior

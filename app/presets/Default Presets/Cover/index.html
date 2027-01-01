@@ -31,6 +31,7 @@ window.addEventListener('DOMContentLoaded', function () {
   function applyState(data) {
     root.classList.remove('state-rare', 'state-platinum', 'tier-gold', 'tier-silver', 'tier-bronze');
     var type = String((data && data.notificationType) || '').toLowerCase();
+    root.classList.toggle('is-playtime', type === 'playtime');
     if ((data && data.isPlatinum) || type === 'platinum') { root.classList.add('state-platinum'); return; }
     if (type === 'progress' || type === 'playtime') return;
     // The host names the tier (rare tiers or trophy grades); the percentage is the fallback for a

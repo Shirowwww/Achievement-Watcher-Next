@@ -16,6 +16,8 @@ const PLAYTIME_TEXT_KEYS = Object.freeze({
 });
 
 const PLAYTIME_TEXT_MAX = 120;
+// The achievements a sample playtime popup counts, when its bar is on.
+const PLAYTIME_SAMPLE_PROGRESS = Object.freeze({ unlocked: 12, total: 50 });
 const PLACEHOLDERS = ['game', 'duration'];
 
 // One line of at most PLAYTIME_TEXT_MAX characters; '' means "the localized default".
@@ -77,6 +79,7 @@ function resolvePlaytimeText({ phase, texts, game = '', duration = '', defaultTi
 module.exports = {
   PLAYTIME_TEXT_KEYS,
   PLAYTIME_TEXT_MAX,
+  PLAYTIME_SAMPLE_PROGRESS,
   fillPlaytimeText,
   normalizePlaytimeText,
   normalizePlaytimeTexts,

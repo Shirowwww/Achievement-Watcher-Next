@@ -134,6 +134,7 @@ Ist **Spielzeit-Benachrichtigungen** an, meldet ein Popup den Start eines Spiels
 
 - **Vorlage beim Spielstart** und **Vorlage am Sitzungsende** wählen die Vorlage, die das jeweilige Popup zeichnet, so können beide verschieden aussehen. **Wie Freischaltungen** behält Vorlage und Position der Freischaltungen. Eine andere Vorlage gilt für jedes Spiel, auch für eines mit eigener Vorlage, an der Position, die **Position je Vorlage** ihr gibt, falls vorhanden.
 - **Spielstart** und **Sitzungsende** nehmen deinen eigenen Titel und Text: `{game}` ist der Name des Spiels, `{duration}` die gespielte Zeit. Ein leeres Feld behält den üblichen Text. Popup und Systembenachrichtigung zeigen dieselben Worte.
+- **Fortschrittsbalken für Erfolge** (standardmäßig aus) ergänzt beide Popups und die Systembenachrichtigungen um einen Balken mit den bisher freigeschalteten Erfolgen, zum Beispiel 12/50. Das Spiel muss in der Bibliothek eine Erfolgsliste haben.
 - In **Benachrichtigungs-Presets** zeigen **Spielzeit Start** und **Spielzeit Ende** über der Vorschau, wie eine Vorlage sie zeichnet.
 
 ## Verhalten pro Spiel {#per-game-behavior}

@@ -99,7 +99,7 @@ In modalità **Semplice**, la parte **Avanzata** di ogni gruppo è nascosta.
 | --- | --- |
 | **Layout e dimensioni** | Dove sta l'icona, l'allineamento del testo, la larghezza, gli spazi e se mostrare il nome del gioco. |
 | **Testo** | Il carattere (uno di cinque, o un tuo file TTF, OTF, WOFF o WOFF2 fino a 4 MB), dimensioni, numero di righe e colori. In Avanzata: spessore, maiuscole, spaziatura, ombra e contorno. |
-| **Colori e sfondo** | Un colore, una sfumatura, l'immagine del gioco o una tua, scurita o sfocata dietro il testo, più colore del testo, accento e opacità. In Avanzata, una trama. |
+| **Colori e sfondo** | Un colore, una sfumatura, l'immagine del gioco o una tua, scurita o sfocata dietro il testo, più colore del testo, accento e opacità. In Avanzata, una trama e uno zoom lento sull'immagine finché il popup è visibile. |
 | **Icona** | Dimensione e forma (quadrato arrotondato, cerchio, squircle, esagono o rombo), e in Avanzata un bordo e un bagliore. Un **logo** (PNG, JPEG, GIF, WebP o BMP, fino a 5 MB) può stare dietro il testo. |
 | **Bordo e angoli** | L'arrotondamento degli angoli, la barra d'accento o il contorno e il suo spessore. |
 | **Ombra e bagliore** | La profondità dell'ombra, il bagliore e se pulsa mentre il popup è visibile. |

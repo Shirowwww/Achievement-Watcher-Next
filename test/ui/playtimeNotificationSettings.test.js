@@ -57,6 +57,15 @@ test('the playtime preset and words survive the Settings save and a reload', asy
   assert.equal(reloaded.overlay.notificationPresetPlaytimeEnd, '');
 });
 
+test('the achievement bar of the playtime popups is off until asked for, and stays as saved', async (t) => {
+  tempProfile(t);
+  const config = quietLoad();
+  assert.equal(config.notification.playtimeProgress, false);
+  config.notification.playtimeProgress = true;
+  await settings.save(config);
+  assert.equal(quietLoad().notification.playtimeProgress, true);
+});
+
 test('a preset of its own for each playtime popup survives the save and a reload', async (t) => {
   const userData = tempProfile(t);
   const config = quietLoad();

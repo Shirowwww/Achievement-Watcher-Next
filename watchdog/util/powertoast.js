@@ -54,7 +54,8 @@ function desktopNotificationPayload(options) {
   const split = id.indexOf(':');
   return {
     title: String(options.title || ''),
-    body: String(options.message || ''),
+    // No bar there: its count goes under the text.
+    body: [options.message, options.progress && options.progress.status].filter(Boolean).join('\n'),
     icon: typeof options.icon === 'string' ? options.icon : '',
     silent: options.silent === true,
     urgent: options.scenario === 'urgent',
