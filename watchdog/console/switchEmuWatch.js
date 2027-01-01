@@ -123,12 +123,13 @@ async function handleRecord(record, ctx) {
     const key = baselineKey(titleId, followed.keys);
     const cache = baseline.load(key);
     const known = Boolean(cache) && Array.isArray(cache.unlocked);
-    // Another profile took over the game: what it had kept before this save is its baseline.
+    // Another profile took over the game, or it was reset from the library: what was kept before this save is its baseline.
     const switched = !known && followedBaseline.has(titleId) && followedBaseline.get(titleId) !== key;
-    const before = switched ? [...rules.keptUnlocks(titleId, followed.keys).keys()] : [];
+    const reset = known && cache.reset === true;
+    const before = switched || reset ? [...rules.keptUnlocks(titleId, followed.keys).keys()] : [];
     const state = switchEmu.currentState(record.data, followed);
     if (!state) return;
-    const previous = new Set(known ? cache.unlocked.map(String) : before);
+    const previous = new Set(known && !reset ? cache.unlocked.map(String) : before);
     const fresh = [...state.kept].filter(([id]) => !previous.has(id)).sort((a, b) => a[1] - b[1]);
     // A game first seen with many unlocks is a save copied in, not played: baselined, not announced.
     // A profile with nothing kept yet is the same case: an old save of its own, not new play.

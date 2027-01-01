@@ -8,6 +8,7 @@
   player picks TrophyNX's (achievementListChoice.js). The library and the Watchdog both read this.
 */
 
+const fs = require('fs');
 const path = require('path');
 const { normalizeTitle } = require('../util/crossSchemaUnlocks.js');
 const { pathKey } = require('../util/winHosts.js');
@@ -127,8 +128,7 @@ function withoutLaunchedPorts(records, launched) {
   return records.filter((record) => !isPort(record) || !record.data.root || hasOwnList(record) || !installs.some((root) => contains(root, pathKey(record.data.root))));
 }
 
-// Its own key in the store of kept unlocks: the same game on an emulator is another playthrough.
-const storeId = (appid) => `PORT:${appid}`.toUpperCase();
+const storeId = rules.portId;
 
 /**
  * Whether the card shows TrophyNX's list now. With no choice made, a port's own achievements come
@@ -154,8 +154,7 @@ function currentState(record, played, { keep = true } = {}) {
   const id = storeId(record.appid);
   const playtime = Math.max(0, Number(played && played.playtime) || 0);
   const at = (Number(played && played.lastplayed) || 0) * 1000;
-  // One root per card, so what was played before its list was first read counts no launch.
-  const counted = { family: 'aw', key: `aw\n${id}`, table: { seconds: new Map([[id, playtime]]), at } };
+  const counted = { family: 'aw', key: playlog.ownRoot(id), table: { seconds: new Map([[id, playtime]]), at } };
   return switchEmu.scoreState(def, { id, saves: findSaves(def, roots), playtime, emulators: [counted], keys: PROFILE_KEYS, keep });
 }
 
@@ -188,6 +187,16 @@ async function getAchievements(record) {
   return state ? switchEmu.unlocksOf(state) : [];
 }
 
+// The folders the card's unlocks are read from while TrophyNX's list shows: those holding a save,
+// else the ones one would appear in. null when the port's own list shows.
+function saveFolders(record) {
+  if (!isActive(record)) return null;
+  const { titleId, roots } = record.data.trophynx;
+  const def = switchEmu.listOf(titleId);
+  const holding = roots.filter((root) => findSaves(def, [root]).length > 0);
+  return (holding.length > 0 ? holding : roots.filter((root) => fs.existsSync(root))).map((dir) => ({ source: LIST_NAME, path: dir }));
+}
+
 // What the reuse check watches: the saves, the folders one can appear in, and what decides the list shown.
 function stateFiles(record) {
   const trophynx = dataOf(record).trophynx;
@@ -197,4 +206,4 @@ function stateFiles(record) {
   return [...saved, ...trophynx.roots, lists.cacheFile(), rules.storeFile(), listChoice.file()].map((file) => path.resolve(file));
 }
 
-module.exports = { LIST_NAME, attach, withoutLaunchedPorts, hasOwnList, isActive, currentState, carryOver, withList, getAchievements, stateFiles };
+module.exports = { LIST_NAME, attach, withoutLaunchedPorts, hasOwnList, isActive, currentState, keptUnlocks, carryOver, withList, getAchievements, saveFolders, stateFiles };

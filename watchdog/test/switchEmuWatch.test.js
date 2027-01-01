@@ -268,3 +268,22 @@ test('a game first played while the Watchdog runs, before it was ever seeded, is
   await flush([file], false, ctx(calls));
   assert.deepEqual(byId(calls).sort(), ['flag_a', 'flag_b']);
 });
+
+test('a game reset from the library announces its unlocks again, except the ones its save never lost', async () => {
+  const reset = require('../../app/parser/achievementReset.js');
+  const switchEmu = require('../../app/parser/switchEmu.js');
+  reset.setUserDataPath(process.env.AW_USER_DATA);
+  const record = discover(config).find((entry) => entry.data.titleId === HOLLOW);
+  const plan = reset.plan({ appid: record.appid, source: record.source });
+  assert.equal(plan.supported, true);
+  assert.equal(plan.switchRecord.baselines.length, 1);
+  assert.equal(reset.run(plan).ok, true);
+  write(saveFile, hollowSave({ hasCharm: true }));
+  await switchEmu.getAchievements(record.data);
+  const calls = [];
+  await handleRecord(record, ctx(calls));
+  assert.deepEqual(calls, []);
+  write(saveFile, hollowSave({ hasCharm: true, falseKnightDefeated: true }));
+  await handleRecord(record, ctx(calls));
+  assert.deepEqual(byId(calls), ['boss_false_knight']);
+});

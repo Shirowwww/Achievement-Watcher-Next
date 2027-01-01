@@ -3539,6 +3539,7 @@
     "reset-ach-detail-count": "{count} 個の実績ファイルをバックアップしてから消去します:",
     "reset-ach-detail-backup": "バックアップ: {path}",
     "reset-ach-detail-journal": "AW Next が保持しているこのゲームの解除記録は消去されます。ポートのランチャーでもトロフィーをリセットしてください。リセットしないと、ポートが再度報告します。",
+    "reset-ach-detail-kept": "AW Next が保持しているこのゲームの解除記録は消去されます。ゲームのセーブに残っている分は次のスキャンで戻ります。最初からやり直すには、先にそのセーブを削除してください。",
     "reset-ach-detail-manual": "このゲームの手動解除も消去されます（{count} 件）。",
     "reset-ach-detail-blocked": "{sources} が管理する解除はここからリセットできず、そのまま残ります。",
     "reset-ach-more-files": "…ほか {count} 件",

@@ -6,7 +6,7 @@
   log (switchEmuPlaylog.js), and the best result of the saves read wins. Screenshot and video rules
   stay locked: no emulator keeps an album per game. An unlock is kept for good in AW's data folder
   with the time it was first seen, under the profile it was earned on, so a deleted save or a
-  changed list never takes it back.
+  changed list never takes it back; only a reset asked for by the user does (switchKeptRecord.js).
 */
 
 const fs = require('fs');
@@ -159,6 +159,8 @@ function scoreTitle(def, saves, playtime, playlog = null) {
 // ---------------------------------------------------------------- unlocks kept for good
 
 const storeFile = () => path.join(storeDirOverride || path.join(userDataDir(), 'steam_cache', 'switchemu'), 'unlocks.json');
+// A recompiled port's own key in the store: the same game on an emulator is another playthrough.
+const portId = (appid) => `PORT:${appid}`.toUpperCase();
 const validTime = (value) => Number.isSafeInteger(value) && value > 0;
 
 // When the newest file of a save folder was written (ms, 0 for none): the profile playing it now.
@@ -268,7 +270,10 @@ function copyUnlocks(fromId, toId) {
 }
 
 // The games with a kept unlock, so a game whose save is gone stays in the library.
-const keptTitles = () => Object.keys(readStore() || {}).filter((titleId) => /^[0-9A-F]{16}$/.test(titleId));
+function keptTitles() {
+  const store = readStore() || {};
+  return Object.keys(store).filter((titleId) => /^[0-9A-F]{16}$/.test(titleId) && unlocksOf(store[titleId], []).size > 0);
+}
 
 module.exports = {
   listSaveFiles,
@@ -282,6 +287,7 @@ module.exports = {
   keepUnlocks,
   copyUnlocks,
   keptTitles,
+  portId,
   storeFile,
   readJsonStore,
   writeJsonStore,

@@ -20,6 +20,8 @@ const ACTION = {
   CLEAR_UNLOCK_FLAG: 'clear-unlock-flag',
   CLEAR_ACL: 'clear-acl',
   CLEAR_CONSOLE_BASELINE: 'clear-console-baseline',
+  // Also says it was reset: the Watchdog then takes what the save still proves for known.
+  RESTART_BASELINE: 'restart-baseline',
   // RUNE's achievements.ini: some games only record unlocks while it lists them (#246), so a reset
   // relocks every section and keeps the list instead of deleting it.
   RELOCK_INI: 'relock-ini',

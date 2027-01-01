@@ -266,6 +266,32 @@ test('a Switch emulator game is a Nintendo console game: never launched, reset, 
   assert.equal(blocked.length, 1);
 });
 
+test('a reset clears the unlocks AW keeps of an emulator game whose save is gone: its card leaves the library', async () => {
+  const reset = require('../../app/parser/achievementReset.js');
+  const { home } = freshPc();
+  await withLists();
+  reset.setUserDataPath(path.join(home, 'aw'));
+  rules.keepUnlocks(HOLLOW, ['charm_first'], T0, ['yuzu:one']);
+  const baselines = path.join(home, 'aw', 'steam_cache', 'console');
+  const own = path.join(baselines, `switchemu-title_${HOLLOW}_0123456789.json`);
+  const other = path.join(baselines, `switchemu-title_${ODYSSEY}.json`);
+  for (const file of [own, other]) write(file, JSON.stringify({ unlocked: ['charm_first'] }));
+
+  const [record] = switchEmu.scan();
+  const plan = reset.plan({ appid: record.appid, source: record.source, achievement: { list: [{ name: 'charm_first', Achieved: true }] } });
+  assert.equal(plan.supported, true);
+  assert.deepEqual(plan.blocked, []);
+  const result = reset.run(plan);
+  assert.equal(result.ok, true);
+  assert.deepEqual(switchEmu.scan(), []);
+  assert.deepEqual(JSON.parse(fs.readFileSync(own, 'utf8')), { unlocked: [], reset: true });
+  assert.deepEqual(JSON.parse(fs.readFileSync(other, 'utf8')), { unlocked: ['charm_first'] });
+
+  reset.restore(record.appid, result.backupId);
+  assert.equal(switchEmu.scan().length, 1);
+  assert.deepEqual(JSON.parse(fs.readFileSync(own, 'utf8')), { unlocked: ['charm_first'] });
+});
+
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;

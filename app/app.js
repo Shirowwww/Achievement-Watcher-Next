@@ -3340,6 +3340,15 @@ function logRefusedResetTargets(appid, blocked = []) {
   }
 }
 
+// TrophyNX's lists are scored on the save, which a reset never touches: said before it is approved.
+function keptUnlocksText() {
+  return t(
+    'reset-ach-detail-kept',
+    'AW Next’s own record of this game’s unlocks will be cleared. What the game’s save still shows comes back at the next scan: to start over, delete that save first.',
+    'Le relevé des déblocages qu’AW Next garde pour ce jeu sera effacé. Ce que la sauvegarde du jeu montre encore reviendra au prochain scan : pour repartir de zéro, supprime d’abord cette sauvegarde.'
+  );
+}
+
 // [message, detail] for a refused relock.
 function relockRefusalText(refusal) {
   switch (refusal.reason) {
@@ -11128,7 +11137,7 @@ var app = {
       refreshLibraryProgressFor(entry.game.appid, gameList);
     }
     showResetManyDone(done, failed);
-    if (done.some((entry) => entry.plan.blocked.length > 0)) rereadLibrary();
+    if (done.some((entry) => entry.plan.blocked.length > 0 || entry.plan.switchRecord)) rereadLibrary();
     return done.length > 0;
   },
   // Resets a game's achievements so they can be earned and announced again. Everything is backed up
@@ -11193,6 +11202,7 @@ var app = {
         )
       );
     }
+    if (resetPlan.switchRecord && resetPlan.switchRecord.holdsUnlocks) detail.push(keptUnlocksText());
     if (resetPlan.registry.length > 0) {
       detail.push(t('reset-ach-detail-registry', '{count} registry key(s) will have their values set to 0.', '{count} clé(s) du registre verront leurs valeurs remises à 0.', { count: resetPlan.registry.length }));
     }
@@ -11267,8 +11277,8 @@ var app = {
       noLink: true,
     });
     if (answer === 1) remote.shell.openPath(result.backupDir);
-    // What another source holds stays unlocked: read it back rather than show it locked.
-    if (resetPlan.blocked.length > 0) rereadLibrary();
+    // What another source or a Switch game's save holds stays unlocked: read it back rather than show it locked.
+    if (resetPlan.blocked.length > 0 || resetPlan.switchRecord) rereadLibrary();
     return true;
   },
   // The names a game's capture folder may carry: the title shown now, then the one before a rename.
@@ -11395,9 +11405,11 @@ var app = {
     const configCount = filePlan.config.reduce((sum, entry) => sum + entry.removed.length, 0);
 
     const detail = [];
-    if (resetPlan && resetPlan.supported) {
+    const keptRecord = resetPlan && resetPlan.switchRecord;
+    if (resetPlan && resetPlan.supported && (resetPlan.files.length > 0 || !keptRecord)) {
       detail.push(t('forget-game-detail-ach', '• Achievements: {count} save file(s), backed up then cleared', '• Succès : {count} fichier(s) de sauvegarde, sauvegardés puis effacés', { count: resetPlan.files.length }));
     }
+    if (keptRecord && keptRecord.ids.length > 0) detail.push(`• ${keptUnlocksText()}`);
     detail.push(t('forget-game-detail-playtime', '• Playtime', '• Temps de jeu'));
     if (filePlan.caches.length > 0) {
       detail.push(t('forget-game-detail-cache', '• Cached achievement list, icons and unlocks ({count})', '• Liste des succès, icônes et déblocages en cache ({count})', { count: filePlan.caches.length }));
@@ -11440,7 +11452,7 @@ var app = {
       }
     };
     // AW Next's own records go too, even when the unlocks themselves are out of reach.
-    if (resetPlan && (resetPlan.supported || resetPlan.baseline || resetPlan.consoleBaselines.length > 0 || resetPlan.linkedBaselines.length > 0)) {
+    if (resetPlan && (resetPlan.supported || resetPlan.baseline || resetPlan.consoleBaselines.length > 0 || resetPlan.linkedBaselines.length > 0 || resetPlan.switchRecord)) {
       await attempt('achievements', async () => {
         const result = achievementReset.run(resetPlan);
         for (const entry of result.errors) errors.push(`• ${entry.path} - ${entry.message}`);
@@ -11457,6 +11469,7 @@ var app = {
       () => game.gameDir && appidOverride.get(game.gameDir) && appidOverride.set(game.gameDir, null),
       () => progressMute.isMuted(game.appid) && progressMute.toggle(game.appid),
       () => schemaLanguage.set(game.appid, null),
+      () => achievementListChoice.get(game.appid) && achievementListChoice.set(game.appid, null),
       () => gameTitle.customTitle(game) && gameTitle.setCustomTitle(game, ''),
       () => exeList.remove(String(game.appid)),
       () => gameIndex.remove(String(game.appid)),

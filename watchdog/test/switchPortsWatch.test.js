@@ -30,6 +30,8 @@ const { makeLauncher, memoryList, unlock, write } = require('../../test/helpers/
 const { ODYSSEY, totkList, odysseyList, saveOf } = require('../../test/helpers/switchPorts.js');
 const lists = require('../../app/parser/switchEmuLists.js');
 const listChoice = require('../../app/parser/achievementListChoice.js');
+const reset = require('../../app/parser/achievementReset.js');
+const switchPorts = require('../../app/parser/switchPorts.js');
 const watcher = require('../console/switchPortsWatch.js');
 const launcherWatch = require('../console/recompLauncherWatch.js');
 const { discover, seed, handleRecord, foldersToWatch, isSave } = watcher._internal;
@@ -88,6 +90,29 @@ test('a port already played is silent at start, then announces what its next sav
   assert.equal(ctx.sent[0].appid, 'recomplauncher-moons');
   assert.equal(ctx.sent[0].source, 'RecompLauncher');
   assert.equal(ctx.sent[0].achievementDescription, 'About Hat Trick');
+});
+
+test('after a reset from the library, what the save still proves stays quiet and the next unlock is announced', async () => {
+  const root = launcher.install('again', 'Again PC', { manifest: ODYSSEY_DUMP });
+  const save = path.join(root, 'save', 'File0.bin');
+  write(save, saveOf('moon', 'cappy'));
+  const record = recordOf('again');
+  const ctx = context();
+  await seed(record);
+
+  reset.setUserDataPath(process.env.AW_USER_DATA);
+  const game = { appid: record.appid, source: record.source, listName: 'TrophyNX' };
+  const plan = reset.plan(game);
+  assert.equal(plan.switchRecord.baselines.length, 1, "the Watchdog's baseline of this port is found");
+  assert.equal(reset.run(plan).ok, true);
+  // The player went back to an older save; the scan after the reset keeps what it proves.
+  write(save, saveOf('moon'));
+  switchPorts.currentState(record, { playtime: 0, lastplayed: 0 });
+  await handleRecord(record, ctx);
+  assert.deepEqual(names(ctx), []);
+  write(save, saveOf('moon', 'cappy'));
+  await handleRecord(record, ctx);
+  assert.deepEqual(names(ctx), ['Hat Trick'], 'earned again, so announced again');
 });
 
 test("the list picked for a port decides which of the two watchers speaks", async () => {

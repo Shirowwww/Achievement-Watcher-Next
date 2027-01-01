@@ -1218,7 +1218,7 @@ function portInstallRoot(data) {
 /*
   Folders the right-click menu may open that no reset, relock or crack replace may touch, so they stay
   out of dataPaths: a RetroAchievements game's cache folder, and RecompLauncher's achievements store,
-  which every one of its games shares.
+  which every one of its games shares, or a port's save scored with TrophyNX's list.
 */
 const menuOnlyDataFolders = (record) => askReader(record, 'menuFolders', []);
 
@@ -4593,10 +4593,11 @@ const sameModule = (parser) => ({
 });
 
 // A port's reader, giving way to TrophyNX's list for a Switch game that shows it (switchPorts.js).
-const withSwitchList = ({ schema, unlocks, stateFiles = () => [] }) => ({
+const withSwitchList = ({ schema, unlocks, stateFiles = () => [], menuFolders = () => [] }) => ({
   schema: async (record, context) => switchPorts.withList(await schema(record, context), record),
   unlocks: (record, context) => (switchPorts.isActive(record) ? switchPorts.getAchievements(record) : unlocks(record, context)),
   stateFiles: (record) => [...stateFiles(record), ...switchPorts.stateFiles(record)],
+  menuFolders: (record) => switchPorts.saveFolders(record) || menuFolders(record),
 });
 
 /*
@@ -4793,10 +4794,10 @@ const SOURCE_READERS = {
       },
       unlocks: (appid) => recompAchievements.getAchievements(appid.data),
       stateFiles: ({ data }) => [recompAchievements.artFile(data), data && data.dataDir ? recompAchievements.storeFile(data.dataDir) : ''].filter(Boolean),
+      menuFolders: ({ data }) => (data.dataDir ? [{ source: recompAchievements.SOURCE, path: path.dirname(recompAchievements.storeFile(data.dataDir)) }] : []),
     }),
     portRoot: ({ data }) => data.installRoot,
     claimedDirs: ({ data }) => [data.installRoot],
-    menuFolders: ({ data }) => (data.dataDir ? [{ source: recompAchievements.SOURCE, path: path.dirname(recompAchievements.storeFile(data.dataDir)) }] : []),
     fullArtFallback: true,
   },
   socialclub: {

@@ -234,6 +234,84 @@ test("a reset never touches a port's files while TrophyNX's list is shown", asyn
   assert.deepEqual(plan.blocked.map((entry) => entry.reason), ['read-only-save']);
 });
 
+const libraryCard = (record, more = {}) => ({ appid: record.appid, source: record.source, listName: 'TrophyNX', achievement: { list: [{ name: 'moon', Achieved: true }] }, ...more });
+
+test('a reset clears the unlocks AW keeps of a port whose save was deleted, and its backup gives them back', async () => {
+  const { home, launcher } = await freshPc();
+  reset.setUserDataPath(path.join(home, 'aw'));
+  const root = launcher.install('moons', 'Moons PC', { files: { 'OdysseyRecomp.exe': '' } });
+  launcher.install('other', 'Other PC', { manifest: SWITCH_DUMP });
+  write(path.join(root, 'save', 'File0.bin'), saveOf('moon'));
+  const record = card(launcher);
+  const now = Math.floor(Date.now() / 1000);
+  const state = (playtime, lastplayed) => unlocked(switchPorts.currentState(record, { playtime, lastplayed }));
+  state(60, now);
+  state(7260, now + 90000);
+  assert.deepEqual(state(14400, now + 180000), ['hours', 'launches', 'moon']);
+  rules.keepUnlocks('PORT:SOMETHING-ELSE', ['kept'], now, ['port']);
+
+  fs.rmSync(path.join(root, 'save'), { recursive: true });
+  const plan = reset.plan(libraryCard(record));
+  assert.equal(plan.supported, true);
+  assert.deepEqual(plan.blocked, [], 'nothing of this game is out of reach');
+  const result = reset.run(plan);
+  assert.equal(result.ok, true);
+  assert.equal(result.files, 1);
+  assert.deepEqual(state(0, 0), [], 'the launches it counted start over too');
+  assert.equal(rules.keptUnlocks('PORT:SOMETHING-ELSE').size, 1, 'every other game keeps its own');
+  assert.equal(reset.plan(libraryCard(record)).supported, false);
+
+  assert.equal(reset.listBackups(record.appid)[0].files, 1);
+  assert.deepEqual(reset.restore(record.appid, result.backupId).errors, []);
+  assert.deepEqual(state(0, 0), ['hours', 'launches', 'moon']);
+});
+
+test('a reset brings back what the save still proves, and nothing from the card the port replaced', async () => {
+  const { home, launcher } = await freshPc();
+  reset.setUserDataPath(path.join(home, 'aw'));
+  const root = launcher.install('moons', 'Moons PC', { files: { 'OdysseyRecomp.exe': '' } });
+  const save = path.join(root, 'save', 'File0.bin');
+  write(save, saveOf('moon', 'cappy'));
+  const record = card(launcher);
+  const ids = () => unlocked(switchPorts.currentState(record, NO_PLAY));
+  rules.keepUnlocks('PORT:OLD-CARD', ['moon', 'cappy', 'hours'], 1766000000, ['port']);
+  assert.deepEqual(ids(), ['cappy', 'moon']);
+  write(save, saveOf('moon'));
+  reset.run(reset.plan(libraryCard(record)));
+  switchPorts.carryOver('old-card', record.appid);
+  assert.deepEqual(ids(), ['moon']);
+});
+
+test("a port whose own achievements show resets nothing of TrophyNX's, though clearing its data does", async () => {
+  const { home } = await freshPc();
+  reset.setUserDataPath(path.join(home, 'aw'));
+  const folder = path.join(home, 'Games', 'TotK');
+  totkRecomp(folder);
+  const [record] = switchPorts.attach(recompPorts.scan(folder));
+  switchPorts.currentState(record, NO_PLAY);
+  const own = reset.plan(libraryCard(record, { listName: undefined, listChoice: listChoice.OWN }));
+  assert.equal(own.supported, false);
+  assert.ok(own.switchRecord.ids.length > 0);
+
+  const shown = reset.plan(libraryCard(record, { listChoice: listChoice.TROPHYNX }));
+  reset.run(shown);
+  assert.equal(switchPorts.isActive(record), true, "the card keeps showing TrophyNX's list once its unlocks are gone");
+});
+
+test("the achievement data menu opens the save TrophyNX's list is scored on, else the launcher's store", async () => {
+  const { launcher } = await freshPc();
+  const root = launcher.install('moons', 'Moons PC', { files: { 'OdysseyRecomp.exe': '' } });
+  const save = path.join(root, 'saves');
+  write(path.join(save, 'File0.bin'), saveOf('moon'));
+  fs.mkdirSync(path.join(root, 'save'));
+  const { menuFolders } = SOURCE_READERS[recomp.TYPE];
+  assert.deepEqual(menuFolders(card(launcher)), [{ source: 'TrophyNX', path: save }]);
+
+  launcher.list('moons', memoryList('moons', 'switch', [{ id: 1, title: 'Hat', description: 'Find Cappy', points: 5 }]));
+  launcher.saveStore();
+  assert.deepEqual(menuFolders(card(launcher)).map((entry) => entry.source), ['RecompLauncher']);
+});
+
 test('a port run through Wine is read in its prefix', LINUX_ONLY, async () => {
   await withWinePrefix(async ({ driveC, localAppData, write: writeIn }) => {
     await freshPc();

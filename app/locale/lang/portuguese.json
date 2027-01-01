@@ -3539,6 +3539,7 @@
     "reset-ach-detail-count": "Serão guardados {count} ficheiro(s) de proezas e depois limpos:",
     "reset-ach-detail-backup": "Cópia de segurança: {path}",
     "reset-ach-detail-journal": "O registo de desbloqueios deste jogo mantido pelo AW Next será apagado. Reponha também os troféus no launcher do port, ou o port volta a comunicá-los.",
+    "reset-ach-detail-kept": "O registo de desbloqueios deste jogo mantido pelo AW Next será apagado. O que o save do jogo ainda mostra volta na próxima análise: para recomeçar do zero, apague primeiro esse save.",
     "reset-ach-detail-manual": "Os desbloqueios manuais deste jogo também serão limpos ({count}).",
     "reset-ach-detail-blocked": "Os desbloqueios geridos por {sources} não podem ser repostos aqui e ficam intactos.",
     "reset-ach-more-files": "…e mais {count}",

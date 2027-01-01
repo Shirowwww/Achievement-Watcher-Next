@@ -112,9 +112,11 @@ async function handleRecord(record, ctx) {
       return;
     }
     const known = baseline.load(record.appid);
+    // Reset from the library: what the save still proved was kept again, silently, by the scan after it.
+    const before = known && known.reset ? [...switchPorts.keptUnlocks(record.appid).keys()] : (known && known.unlocked) || [];
     const state = switchPorts.currentState(record, counted);
     if (!state) return;
-    const previous = new Set(((known && known.unlocked) || []).map(String));
+    const previous = new Set(before.map(String));
     const fresh = [...state.kept].filter(([id]) => !previous.has(id)).sort((a, b) => a[1] - b[1]);
     // First seen with many unlocks, or with a save older than this session: copied in, not played.
     const played = state.kept.size <= kit.COPIED_IN_UNLOCKS && kit.writtenThisSession(record.data.trophynx.roots);

@@ -16,6 +16,7 @@ const shadps4 = require(path.join(__dirname, 'shadps4.js'));
 const xenia = require(path.join(__dirname, 'xenia.js'));
 const x360Recomp = require(path.join(__dirname, 'x360Recomp.js'));
 const extras = require(path.join(__dirname, 'achievementSaveExtras.js'));
+const switchKept = require(path.join(__dirname, 'switchKeptRecord.js'));
 const relockText = require(path.join(__dirname, '..', 'util', 'achievementRelockText.js'));
 const { writeFileAtomicSync } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
 const { SAVE_ROOTS, RAZOR1911_FILE, rowDir } = require(path.join(__dirname, 'emuSaveRoots.js'));
@@ -251,6 +252,7 @@ function plan(record, options = {}) {
   blocked.push(...registry.blocked);
   const consoleBaselines = extras.consoleBaselines(game || {}, userDataPath, readerFiles);
   const unlockJournals = extras.unlockJournals(game || {}, userDataPath);
+  const switchRecord = switchKept.find(game, userDataPath);
 
   const baseline = statSafe(baselineFile(appid)) ? baselineFile(appid) : null;
   const linkedBaselines = [...baselineAppids(game).filter((id) => id !== appid).map(baselineFile), ...baselineAppids(game).map(seenFile)].filter(statSafe);
@@ -265,7 +267,7 @@ function plan(record, options = {}) {
     AW Next's baselines only mirror the unlocks: cleared alone, the next scan reads every unlock back
     from where it really is. They count when nothing else holds them (a save deleted since).
   */
-  const clearsUnlocks = files.length > 0 || manualEntries > 0 || registry.keys.length > 0 || unlockJournals.length > 0;
+  const clearsUnlocks = files.length > 0 || manualEntries > 0 || registry.keys.length > 0 || unlockJournals.length > 0 || Boolean(switchRecord && switchRecord.holdsUnlocks);
   const unreachableSave = files.length === 0 && (hasOwnRuntime(game && game.source) || resettable.some((entry) => statSafe(entry.path)?.isFile()));
   if (unreachableSave && hasUnlocks(game) && !blocked.some((entry) => entry.reason === targets.REASON.READ_ONLY)) blocked.push({ source: String((game && game.source) || ''), path: '', reason: targets.REASON.READ_ONLY });
   const onlyRecord = (!!baseline || linkedBaselines.length > 0 || consoleBaselines.length > 0) && blocked.length === 0;
@@ -275,11 +277,12 @@ function plan(record, options = {}) {
     name: (game && game.name) || '',
     source: (game && game.source) || '',
     files,
-    blocked,
+    blocked: switchKept.stillBlocked(game, switchRecord, blocked),
     baseline,
     linkedBaselines,
     consoleBaselines,
     unlockJournals,
+    switchRecord,
     registry: registry.keys,
     manualEntries,
     // Nothing to act on is not a failure - it is a game that has never recorded an unlock here.
@@ -315,6 +318,7 @@ const TEXT_CLEARS = {
   [targets.ACTION.RELOCK_INI]: (text) => relockText.relockIniSections(text),
   // Emptied rather than deleted: a missing baseline reads as a first sight, which never notifies.
   [targets.ACTION.CLEAR_CONSOLE_BASELINE]: () => ({ text: JSON.stringify({ unlocked: [] }), changed: true }),
+  [targets.ACTION.RESTART_BASELINE]: () => ({ text: JSON.stringify({ unlocked: [], reset: true }), changed: true }),
 };
 
 function applyClear(target) {
@@ -387,6 +391,22 @@ function clearManualEntries(resetPlan, dir, manifest, errors) {
   }
 }
 
+// Like the manual overrides: only this game leaves the files every Switch game shares.
+function clearSwitchRecord({ switchRecord }, dir, manifest, errors) {
+  if (!switchRecord || switchRecord.ids.length === 0) return true;
+  try {
+    manifest.switchRecord = switchKept.read(switchRecord.ids);
+    writeManifest(dir, manifest);
+    switchKept.clear(switchRecord);
+    return true;
+  } catch (err) {
+    errors.push({ path: '', stage: 'switch-unlocks', message: err.message || String(err) });
+    return false;
+  }
+}
+
+const storedCount = (manifest) => (Array.isArray(manifest.files) ? manifest.files.length : 0) + (manifest.switchRecord ? 1 : 0);
+
 // A run that failed midway puts back what it had changed; the backup stays on disk, marked rolled back.
 function rollBack(appid, backupId, dir, manifest, errors, registry) {
   // Best effort here: every file that can come back should, even if one cannot.
@@ -410,6 +430,7 @@ function run(resetPlan, { now = new Date(), registry } = {}) {
   const own = [resetPlan.baseline, ...(resetPlan.linkedBaselines || [])].filter(Boolean).map((file) => ({ path: file, action: targets.ACTION.DELETE, kind: 'baseline' }));
   for (const file of resetPlan.consoleBaselines || []) own.push({ path: file, action: targets.ACTION.CLEAR_CONSOLE_BASELINE, kind: 'baseline' });
   for (const file of resetPlan.unlockJournals || []) own.push({ path: file, action: targets.ACTION.DELETE, kind: 'journal' });
+  for (const file of (resetPlan.switchRecord || { baselines: [] }).baselines) own.push({ path: file, action: targets.ACTION.RESTART_BASELINE, kind: 'baseline' });
   const access = resetPlan.registry && resetPlan.registry.length ? registry || extras.windowsRegistry() : null;
   let cleared = 0;
   let index = 0;
@@ -419,9 +440,14 @@ function run(resetPlan, { now = new Date(), registry } = {}) {
       cleared += count || 0;
       return count != null;
     });
-  const done = clearAll(resetPlan.files) && (!access || zeroRegistry(resetPlan.registry, access, dir, manifest, errors)) && clearAll(own) && clearManualEntries(resetPlan, dir, manifest, errors);
+  const done =
+    clearAll(resetPlan.files) &&
+    (!access || zeroRegistry(resetPlan.registry, access, dir, manifest, errors)) &&
+    clearAll(own) &&
+    clearManualEntries(resetPlan, dir, manifest, errors) &&
+    clearSwitchRecord(resetPlan, dir, manifest, errors);
   if (!done) return rollBack(resetPlan.appid, backupId, dir, manifest, errors, access);
-  return { ok: true, backupId, backupDir: dir, files: manifest.files.length, cleared, errors };
+  return { ok: true, backupId, backupDir: dir, files: storedCount(manifest), cleared, errors };
 }
 
 // One value to 0 in the type it was read in (GreenLuma may keep REG_SZ), listed in the manifest first.
@@ -470,7 +496,7 @@ function backupsIn(root, appid) {
         appid: manifest.appid != null && manifest.appid !== '' ? String(manifest.appid) : String(appid),
         at: manifest.at || '',
         name: manifest.name || '',
-        files: Array.isArray(manifest.files) ? manifest.files.length : 0,
+        files: storedCount(manifest),
         manualUnlocks: manifest.manualUnlocks ? Object.keys(manifest.manualUnlocks.entries || {}).length : 0,
         path: path.join(root, entry.name),
       });
@@ -550,6 +576,15 @@ function restore(appid, backupId, { registry, atomic = true } = {}) {
       } catch (err) {
         errors.push({ path: sidecar, message: err.message || String(err) });
       }
+    }
+  }
+
+  if (manifest.switchRecord) {
+    try {
+      switchKept.putBack(manifest.switchRecord);
+      restored += 1;
+    } catch (err) {
+      errors.push({ path: '', stage: 'switch-unlocks', message: err.message || String(err) });
     }
   }
 

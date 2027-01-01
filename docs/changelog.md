@@ -38,6 +38,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **A Switch game can be started over.** Reset achievements and Clear this game's data left the unlocks AW Next
+  keeps for Switch games, on an emulator or recompiled for PC, even once the save was deleted. Both now clear
+  them, with a backup to restore. What the save still shows comes back at the next scan, so delete it first. For
+  a recompiled port, Folders > Achievement data now opens the save these achievements are read from.
 - **No more gap above the progress bar.** Hiding the game name, the platform icon, the health dot and the
   ownership mark left an empty band under the cover. The bar now sits right below it.
 - **No more empty platforms in the filter.** Collections > Platform also listed the platforms of hidden games,

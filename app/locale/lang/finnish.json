@@ -3539,6 +3539,7 @@
     "reset-ach-detail-count": "{count} saavutustiedostoa varmuuskopioidaan ja tyhjennetään sen jälkeen:",
     "reset-ach-detail-backup": "Varmuuskopio: {path}",
     "reset-ach-detail-journal": "AW Nextin tallentama tietue tämän pelin avauksista tyhjennetään. Nollaa pokaalit myös portin käynnistysohjelmassa, muuten portti ilmoittaa ne uudelleen.",
+    "reset-ach-detail-kept": "AW Nextin tallentama tietue tämän pelin avauksista tyhjennetään. Se, mitä pelin tallennus yhä näyttää, palaa seuraavassa haussa: aloita alusta poistamalla ensin tallennus.",
     "reset-ach-detail-manual": "Myös tämän pelin käsin tehdyt avaukset tyhjennetään ({count}).",
     "reset-ach-detail-blocked": "Avauksia, jotka ovat lähteiden {sources} hallussa, ei voi nollata täältä, joten niihin ei kosketa.",
     "reset-ach-more-files": "…ja {count} muuta",

@@ -3539,6 +3539,7 @@
     "reset-ach-detail-count": "{count} başarım dosyası yedeklenip ardından temizlenecek:",
     "reset-ach-detail-backup": "Yedek: {path}",
     "reset-ach-detail-journal": "AW Next tarafından tutulan bu oyunun açılma kayıtları temizlenecek. Port başlatıcısındaki kupaları da sıfırlayın, aksi halde port bunları yeniden bildirecek.",
+    "reset-ach-detail-kept": "AW Next tarafından tutulan bu oyunun açılma kayıtları temizlenecek. Oyun kaydının hâlâ gösterdikleri bir sonraki taramada geri gelir: sıfırdan başlamak için önce o kaydı silin.",
     "reset-ach-detail-manual": "Bu oyunun elle açılan başarımları da temizlenecek ({count}).",
     "reset-ach-detail-blocked": "{sources} tarafından yönetilen açılışlar buradan sıfırlanamaz ve dokunulmadan kalır.",
     "reset-ach-more-files": "…ve {count} tane daha",

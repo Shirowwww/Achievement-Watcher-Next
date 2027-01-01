@@ -25,6 +25,8 @@ const MAX_DAYS = 5000;
 const MAX_TITLES = 2000;
 
 const storeFile = () => path.join(path.dirname(rules.storeFile()), 'playlog.json');
+// The root of a play time AW counts itself: one per card, so what was played before its list was first read counts no launch.
+const ownRoot = (id) => `aw\n${id}`;
 const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 // The local calendar day of a time, as days since 1970-01-01 (TrophyNX's dayFromPosix).
@@ -107,6 +109,7 @@ function gameOf(store, titleId, now) {
     since: Number.isSafeInteger(game.since) ? game.since : Math.floor(now / 1000),
     launches: Number.isSafeInteger(game.launches) && game.launches > 0 ? game.launches : 0,
     days: Array.isArray(game.days) ? game.days.filter(Number.isSafeInteger) : [],
+    ...(game.cleared === true ? { cleared: true } : {}),
   };
 }
 
@@ -148,14 +151,30 @@ function observe(titleId, emulators, now = Date.now()) {
   return game.launches !== counted.launches || game.days.length !== counted.days;
 }
 
-// Gives the launches and days counted under one id to another that has none yet.
+// Gives the launches and days counted under one id to another that has none yet and was never cleared.
 function copyGame(fromId, toId, now = Date.now()) {
   const [from, to] = [fromId, toId].map((id) => String(id).toUpperCase());
   const store = rules.readJsonStore(storeFile());
   if (!store || !isPlainObject(store.games) || !isPlainObject(store.games[from])) return;
   const own = gameOf(store, to, now);
-  if (own.launches > 0 || own.days.length > 0) return;
+  if (own.launches > 0 || own.days.length > 0 || own.cleared) return;
   rules.writeJsonStore(storeFile(), { ...store, games: { ...store.games, [to]: store.games[from] } });
+}
+
+// Starts the launches and days of these games over. A port's reading goes with them: AW counts its
+// play time itself, and that may start over too.
+function clearGames(ids, now = Date.now()) {
+  const store = rules.readJsonStore(storeFile());
+  if (!store) throw new Error(`${storeFile()} cannot be read`);
+  const games = isPlainObject(store.games) ? { ...store.games } : {};
+  const roots = isPlainObject(store.roots) ? { ...store.roots } : {};
+  const counted = ids.map((id) => String(id).toUpperCase()).filter((id) => isPlainObject(games[id]));
+  if (counted.length === 0) return;
+  for (const id of counted) {
+    games[id] = { since: Math.floor(now / 1000), launches: 0, days: [], cleared: true };
+    delete roots[ownRoot(id)];
+  }
+  rules.writeJsonStore(storeFile(), { ...store, roots, games });
 }
 
 // TrophyNX's dayStats: distinct days, longest run, longest break, weekend days, weekdays, span.
@@ -188,4 +207,4 @@ function statsOf(titleId) {
   return { launches: game.launches, ...dayStats(game.days), since: game.since };
 }
 
-module.exports = { observe, statsOf, copyGame, dayStats, ryujinxStep, yuzuStep, sessionDays, localDay, storeFile };
+module.exports = { observe, statsOf, copyGame, clearGames, ownRoot, dayStats, ryujinxStep, yuzuStep, sessionDays, localDay, storeFile };
