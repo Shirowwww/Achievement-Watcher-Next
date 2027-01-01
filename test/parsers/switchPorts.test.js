@@ -177,6 +177,21 @@ test('a port with achievements of its own shows them until TrophyNX is picked, a
   assert.equal((await schemaOf(record)).achievement.total, 96);
 });
 
+test("a port that will have achievements of its own shows them from before its first start", async () => {
+  const { home } = await freshPc();
+  const shows = (name, ini) => {
+    const folder = path.join(home, 'Games', name);
+    write(path.join(folder, 'totk.exe'), '');
+    write(path.join(folder, 'totk.ini'), ini);
+    write(path.join(folder, 'profile', 'save', 'A1B2', 'slot_00', 'progress.sav'), saveOf('shrine'));
+    const [record] = switchPorts.attach(recompPorts.scan(folder));
+    return switchPorts.isActive(record) ? 'trophynx' : 'own';
+  };
+  assert.equal(shows('fresh', '[achievements]\r\n# 1 turns on background tracking.\r\n# achievements = 1\r\n'), 'own', 'the totk.ini its setup writes');
+  assert.equal(shows('off', '# achievements = 1\nachievements = 0\n'), 'trophynx', 'turned off, the port writes none');
+  assert.equal(shows('older', 'lang = fr\n'), 'trophynx', 'a build from before them');
+});
+
 test("a build without the port's achievements shows TrophyNX's list, and hands its unlocks to the card that replaces it", async () => {
   const { launcher } = await freshPc();
   const root = launcher.install('totk-pc-recomp', 'TotK PC Recomp', { manifest: SWITCH_DUMP, files: { 'game/totk.exe': '', 'game/profile/imgui.ini': '' } });

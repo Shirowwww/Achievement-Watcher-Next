@@ -126,3 +126,57 @@ test('a relock of a tick file drops that row and keeps the others byte for byte'
   assert.equal(text, `{\n  "trophies": [\n    { "id": 1, "tick": ${fixture.tickOf(1795000000)} }\n  ]\n}\n`);
   assert.equal(parser.isProgressName(`${fixture.NPCOMMID}.json`), true);
 });
+
+// #328: the port names its disc under a key of its own and keeps its unlocks beside its saves, without the set's _NN.
+const PUPPETEER_UNLOCKS = [{ id: 1, timestamp: 1798780695 }, { id: 2, timestamp: 1798780685 }];
+
+for (const [title, options] of [
+  ['installed by RecompLauncher', {}],
+  ['run on its own, its disc unpacked beside it', { standalone: true, unpacked: true }],
+]) {
+  test(`Puppeteer: Recompiled ${title} reaches the library with its unlocks`, async () => {
+    const library = makeTempDir('aw-ps3launcher-puppeteer-');
+    const root = path.join(library, 'Puppeteer');
+    const port = fixture.makePuppeteerPort(root, options);
+    const games = await achievements.previewWatchedFolder(library, { ps3recomp: true });
+    assert.deepEqual(games.map((entry) => entry.appid), [APPID]);
+    const [{ data }] = games;
+    assert.equal(data.gameRoot, port.game);
+    assert.equal(data.exe, path.join(port.data, 'Puppeteer.exe'), 'the built game is the process that plays, not its launcher');
+    assert.equal(data.trophiesDir, path.dirname(port.progressFile), 'known before the first unlock, so the Watchdog waits there');
+    assert.deepEqual(parser.getAchievements(data), []);
+
+    fixture.write(port.progressFile, `{\n  "np_comm_id": "${fixture.NPCOMMID}",\n  "trophies": [\n    { "id": 1, "timestamp": 1798780695 },\n    { "id": 2, "timestamp": 1798780685 }\n  ]\n}\n`);
+    const earned = PUPPETEER_UNLOCKS.map(({ id, timestamp }) => ({ id: String(id), achieved: true, earned_time: timestamp }));
+    assert.deepEqual(parser.getAchievements(data), earned, 'the record made before the first unlock reads the file under the name it got');
+    const [after] = parser.scan(root);
+    assert.equal(after.data.progressFile, port.progressFile);
+    assert.deepEqual(parser.getAchievements(after.data), earned);
+  });
+}
+
+test("a disc path with accents written in the Windows code page is found", () => {
+  const library = makeTempDir('aw-ps3launcher-ansi-');
+  const port = fixture.makePuppeteerPort(path.join(library, 'Puppeteer'), { discs: path.join(library, 'Jeux vidéo'), encoding: 'latin1' });
+  const [game] = parser.scan(path.join(library, 'Puppeteer'));
+  assert.equal(game.data.gameRoot, port.game);
+});
+
+test('two sets sharing a prefix never read the one file named after it', () => {
+  const root = path.join(makeTempDir('aw-ps3launcher-prefix-'), 'Puppeteer');
+  const port = fixture.makePuppeteerPort(root, { sets: [fixture.NPCOMMID, 'NPWR00104_01'] });
+  fixture.writeUnlocks(port.progressFile, PUPPETEER_UNLOCKS);
+  const games = parser.scan(root);
+  assert.equal(games.length, 2);
+  for (const game of games) assert.deepEqual(parser.getAchievements(game.data), []);
+});
+
+test('a disc path on another server is never opened', () => {
+  const root = path.join(makeTempDir('aw-ps3launcher-share-'), 'Puppeteer');
+  const port = fixture.makePuppeteerPort(root);
+  const asked = [];
+  const ctx = { readDirectory: require('../../app/util/fsProbe.js').readDirectory, localPath: (base, value) => asked.push(value) && value, debug: { log() {} } };
+  fixture.write(path.join(port.data, 'Puppeteer.ini'), 'SPELMAP=\\\\elsewhere\\share\\disc\n');
+  assert.deepEqual(require('../../app/parser/ps3RecompLauncher.js').games(root, ctx), []);
+  assert.deepEqual(asked, []);
+});

@@ -17,9 +17,10 @@
 
 const path = require('path');
 const fs = require('fs');
-const { isFile: exists } = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
+const { isFile: exists, readStrictText } = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 
 const MAX_DESCRIPTOR_BYTES = 64 * 1024;
+const MAX_SETTINGS_BYTES = 256 * 1024;
 
 // Borealis' data_location.json ({ version: 1, mode, customPath }), or null.
 function readDescriptor(file) {
@@ -156,7 +157,12 @@ const superNovaSaves = (name, file) => ({ root, host, hostPath }) => [
 
 // TotK Recomp and the ports built on it: profile/ sits beside totk.exe, achievements/ in it from 0.6.0 on.
 const totkFile = (name) => ({ root }) => (root ? [path.join(root, 'profile', 'achievements', name)] : []);
-const totkKeepsList = (where) => [...totkFile('goals.ini')(where), ...totkFile('unlocked.txt')(where)].some(exists);
+// Its setup writes totk.ini from the build's own example: a build with achievements names the setting there before it first runs.
+function totkOffersList({ root }) {
+  const settings = (root && readStrictText(path.join(root, 'totk.ini'), MAX_SETTINGS_BYTES)) || '';
+  return /^[ \t]*[#;]?[ \t]*(?:totk_)?achievements[ \t]*=/im.test(settings) && !/^[ \t]*(?:totk_)?achievements[ \t]*=[ \t]*0\b/im.test(settings);
+}
+const totkKeepsList = (where) => [...totkFile('goals.ini')(where), ...totkFile('unlocked.txt')(where)].some(exists) || totkOffersList(where);
 
 const TOTK = { switchTitle: '0100F2C0115B6000', game: 'The Legend of Zelda: Tears of the Kingdom' };
 const ODYSSEY = { switchTitle: '0100000000010000', game: 'Super Mario Odyssey' };

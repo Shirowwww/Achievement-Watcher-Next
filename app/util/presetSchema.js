@@ -281,9 +281,9 @@ const PRESET_PROPERTIES = [
     already on disk keeps its own files, so nothing installed already changes because of it.
   */
   { key: 'rareAccent', type: 'color', def: '#ffd24e', group: 'state', css: '--rare-accent' },
-  { key: 'rareGlow', type: 'number', def: 55, min: 0, max: 100, step: 5, group: 'state', css: '--rare-glow', scale: 100, advanced: true },
+  { key: 'rareGlow', type: 'number', def: 55, min: 0, max: 100, step: 5, group: 'effect', css: '--rare-glow', scale: 100 },
   { key: 'platinumAccent', type: 'color', def: '#cfe3ff', group: 'state', css: '--platinum-accent' },
-  { key: 'platinumGlow', type: 'number', def: 70, min: 0, max: 100, step: 5, group: 'state', css: '--platinum-glow', scale: 100, advanced: true },
+  { key: 'platinumGlow', type: 'number', def: 70, min: 0, max: 100, step: 5, group: 'effect', css: '--platinum-glow', scale: 100 },
   /*
     How much of the state's own colour washes into the card. Zero is the default and changes nothing,
     which is what keeps a rare unlock on an existing preset looking exactly as it did.

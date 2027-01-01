@@ -549,9 +549,17 @@ function readUnlocks(data) {
   const info = data && typeof data === 'object' ? data : {};
   const none = { unlocked: new Map(), unstable: false };
   if (info.trophyDir) return readInstalledUnlocks(info);
+  if (info.progressNames) return readJsonUnlocks(launcherProgressFile(info), trophyIds(info.trophyFile, readContainer, info.trophyEntry || ''));
   if (USERDATA_UNLOCKS.test(path.basename(String(info.progressFile || '')))) return readTextUnlocks(info.progressFile, trophyIds(info.trophyFile, readContainer, info.trophyEntry || ''));
   if (!info.progressFile || !PROGRESS_NAME.test(path.basename(String(info.progressFile)))) return none;
   return readJsonUnlocks(info.progressFile, trophyIds(info.trophyFile, readContainer, info.trophyEntry || ''));
+}
+
+// A launcher port's unlock file: its first unlock decides which of the two names its runtime gives it.
+function launcherProgressFile(info) {
+  const dir = path.dirname(String(info.progressFile || ''));
+  const found = info.progressNames.map((name) => path.join(dir, path.basename(String(name)))).find((file) => fs.existsSync(file));
+  return found || String(info.progressFile || '');
 }
 
 // The runtime's unlock JSON read against the list's ids; `ids` is null when the list is unreadable.

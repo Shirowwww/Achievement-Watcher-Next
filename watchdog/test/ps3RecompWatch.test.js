@@ -176,6 +176,24 @@ test('a RecompLauncher port on a disc image is followed in <data>/user/trophies,
   }
 });
 
+test("Puppeteer: Recompiled (#328) is followed in the gamedata beside its saves, from its first unlock", async () => {
+  const root = path.join(temp, 'puppeteer', 'Puppeteer');
+  const port = fixture.makePuppeteerPort(root);
+  writeDb([root]);
+  const ctx = context();
+  await watcher.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    fixture.writeUnlocks(port.progressFile, [{ id: 2, timestamp: 1798780685 }]);
+    assert.ok(await waitFor(() => ctx.sent.length > 0), 'the folder did not exist when the watch began');
+    assert.equal(ctx.sent.length, 1);
+    assert.equal(ctx.sent[0].achievementDisplayName, 'Secret Ending');
+    assert.equal(ctx.sent[0].time, 1798780685);
+  } finally {
+    watcher.stop();
+  }
+});
+
 test('a set beside its unlock json (God of War: Ascension, #263) is watched, a new unlock announced', async () => {
   const root = path.join(temp, 'ascension', 'ascension');
   const trophies = path.join(root, 'gamedata', 'trophies');

@@ -4944,9 +4944,17 @@
                                 <span><span data-lang="settings.notification.option.designer.field.shadow"></span> <b class="pd-value" id="pd-val-shadow"></b></span>
                                 <input type="range" id="pd-shadow" min="0" max="100" step="5" value="45" />
                               </label>
-                              <label class="pd-field" data-key="glow">
+                              <label class="pd-field" data-key="glow" data-states="normal,progress,playtime-launch,playtime-end">
                                 <span><span data-lang="settings.notification.option.designer.field.glow"></span> <b class="pd-value" id="pd-val-glow"></b></span>
                                 <input type="range" id="pd-glow" min="0" max="100" step="5" value="0" />
+                              </label>
+                              <label class="pd-field" data-key="rareGlow" data-states="bronze,silver,gold">
+                                <span><span data-lang="settings.notification.option.designer.field.rareGlow"></span> <b class="pd-value" id="pd-val-rareGlow"></b></span>
+                                <input type="range" id="pd-rareGlow" min="0" max="100" step="5" value="55" />
+                              </label>
+                              <label class="pd-field" data-key="platinumGlow" data-states="completion">
+                                <span><span data-lang="settings.notification.option.designer.field.platinumGlow"></span> <b class="pd-value" id="pd-val-platinumGlow"></b></span>
+                                <input type="range" id="pd-platinumGlow" min="0" max="100" step="5" value="70" />
                               </label>
                             </div>
                             <button type="button" class="pd-more" data-advanced="1"><i class="fas fa-sliders-h"></i> <span data-lang="settings.notification.option.designer.advanced"></span></button>
@@ -5058,14 +5066,6 @@
                             </div>
                             <button type="button" class="pd-more" data-advanced="1"><i class="fas fa-sliders-h"></i> <span data-lang="settings.notification.option.designer.advanced"></span></button>
                             <div class="pd-fields pd-adv" data-advanced="1" hidden>
-                                <label class="pd-field" data-key="platinumGlow" data-states="completion">
-                                  <span><span data-lang="settings.notification.option.designer.field.platinumGlow"></span> <b class="pd-value" id="pd-val-platinumGlow"></b></span>
-                                  <input type="range" id="pd-platinumGlow" min="0" max="100" step="5" value="70" />
-                                </label>
-                                <label class="pd-field" data-key="rareGlow" data-states="bronze,silver,gold">
-                                  <span><span data-lang="settings.notification.option.designer.field.rareGlow"></span> <b class="pd-value" id="pd-val-rareGlow"></b></span>
-                                  <input type="range" id="pd-rareGlow" min="0" max="100" step="5" value="55" />
-                                </label>
                               <label class="pd-field" data-key="rareSilver" data-states="bronze,silver,gold">
                                 <span data-lang="settings.notification.option.designer.field.rareSilver"></span>
                                 <input type="color" id="pd-rareSilver" value="#9fb2cc" />

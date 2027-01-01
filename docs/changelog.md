@@ -20,8 +20,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 - **Achievements for Switch games recompiled for PC.** Ports of Tears of the Kingdom, Breath of the Wild, Super
   Mario Odyssey, Skyward Sword HD and others now show TrophyNX's list, scored from the port's own save, with a
-  notification for each unlock, whether RecompLauncher installed them or not. When the port also has
-  achievements of its own, right-click > Game settings > Achievement list picks which ones to show.
+  notification for each unlock, whether RecompLauncher installed them or not. When the port has achievements
+  of its own, those show first: right-click > Game settings > Achievement list switches between the two.
 - **Emulator saves in the profile backup.** Settings > Advanced > Profile backup has a new switch, Include
   emulator saves: the backup then also carries the achievements kept by GBE Fork, Goldberg, CODEX, RUNE and
   the like, with the game saves some games store beside them. A restore puts them back in place, and never
@@ -35,6 +35,8 @@ renamed in 3.9.0 and the history is kept under one file.
   Advanced interface.
 - **Splatterhouse: Terror Unleashed.** This PC port of the Xbox 360 game is read like the Enhanced Editions of
   NeverDead and Ninja Blade: its unlocks, with their dates, and a notification for each new one (#325).
+- **Puppeteer: Recompiled.** This PC port of the PS3 game shows its trophies and announces each new one. Any other
+  PS3 port made for RecompLauncher that names its disc or its save folder in its own way is now read too (#328).
 
 ### Fixed
 
@@ -56,6 +58,8 @@ renamed in 3.9.0 and the history is kept under one file.
   used just before, and clicking one element of a group kept the whole group picked.
 - **Preset editor: another tier's elements stay in place.** An element made for one tier showed up bigger and
   somewhere else, faintly, while you edited the other tiers.
+- **The Glow slider of the preset editor acts on the trophy shown.** It only changed plain unlocks, so it did
+  nothing with a bronze, silver, gold or completion on screen. Each now has its own slider in Shadow & glow.
 - **A preset's glow no longer freezes.** With a notification duration set in Settings, a pulsing or breathing
   glow stopped for a few seconds in the middle of the notification.
 

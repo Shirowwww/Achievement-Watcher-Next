@@ -170,6 +170,36 @@ function makeLauncherPort(root, { disc = 'folder', standalone = false, titleIds 
   return { data, game, trophies, progressFile: path.join(trophies, `${NPCOMMID}.json`) };
 }
 
+/*
+  Puppeteer: Recompiled's layout (#328): a launcher that builds Puppeteer.exe into {data} and names it
+  in prepare.done, the disc under SPELMAP= in Puppeteer.ini (or unpacked into {data}/disc), and
+  {data}/opslag/gamedata/trophies/<NPWRnnnnn>.json, without the set's _NN. Returns { data, game, progressFile }.
+*/
+function makePuppeteerPort(root, { standalone = false, unpacked = false, encoding = 'utf8', discs = path.join(path.dirname(root), 'discs'), sets = [NPCOMMID] } = {}) {
+  const data = standalone ? root : path.join(root, 'recompdata');
+  write(path.join(root, 'Puppeteer Launcher.exe'), 'MZ');
+  write(path.join(data, 'Puppeteer.exe'), 'MZ');
+  write(
+    path.join(root, 'recomplauncher.json'),
+    JSON.stringify({
+      format: 1,
+      name: 'Puppeteer: Recompiled',
+      inputs: [{ id: 'game', check: { ids: [TITLE_ID] } }, { id: 'eboot', optional: true, formats: [{ type: 'file', extensions: ['exe', 'elf'] }] }],
+      prepare: { program: ['Puppeteer Launcher.exe'], done: ['{data}/Puppeteer.exe', '{data}/Puppeteer.exe.txt'] },
+      start: { program: ['Puppeteer Launcher.exe'], args: ['--play', '--data={data}'] },
+      saves: ['{data}/opslag/savedata'],
+    })
+  );
+  let game = makeGame(unpacked ? path.join(data, 'stage') : discs, { sets });
+  if (unpacked) {
+    fs.renameSync(game, path.join(data, 'disc'));
+    game = path.join(data, 'disc');
+  }
+  const spelmap = unpacked ? '#SPELMAP=C:\\Spellen\\Puppeteer\\disc' : `SPELMAP=${game}`;
+  write(path.join(data, 'Puppeteer.ini'), Buffer.from(`RESOLUTIE=1080p\r\nBEELDEN=60\r\n${spelmap}\r\n`, encoding));
+  return { data, game, progressFile: path.join(data, 'opslag', 'gamedata', 'trophies', `${NPCOMMID.slice(0, 9)}.json`) };
+}
+
 // PS3 RTC ticks: microseconds since 0001-01-01, as Redgrave961/ps3recomp's sceNpTrophy.c stores them.
 const RTC_TICK_UNIX_EPOCH = 62135596800000000n;
 const tickOf = (unix) => String(RTC_TICK_UNIX_EPOCH + BigInt(unix) * 1000000n + 123456n);
@@ -259,6 +289,7 @@ module.exports = {
   makeGamedataCopy,
   writeInstalledUnlocks,
   makeLauncherPort,
+  makePuppeteerPort,
   writeTicks,
   tickOf,
   png: ps4.png,

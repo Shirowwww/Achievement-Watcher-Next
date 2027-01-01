@@ -110,12 +110,12 @@ function createPresetDesigner({
 
   // The colours of a rare unlock, of 100% or of a progress bar, shown while the preview shows that
   // state (Compare shows them all); a group left with none of its fields goes too. A class, not
-  // `hidden`: the layer sections own that attribute.
+  // `hidden`: the layer sections own that attribute, and what a layer draws holds in every state.
   function showStateFields() {
     const all = previewView === 'compare';
     $('#options-notify-designer .pd-field[data-states]').each(function () {
       const states = String($(this).attr('data-states')).split(',');
-      $(this).toggleClass('is-other-state', !all && !states.includes(previewState));
+      $(this).toggleClass('is-other-state', !all && !states.includes(previewState) && !$(this).is('[data-layer-section]'));
     });
     $('#options-notify-designer .pd-group').each(function () {
       const fields = $(this).find('.pd-field');
@@ -2122,6 +2122,7 @@ function createPresetDesigner({
       )
       .prop('hidden', false);
     refreshLayerToggles();
+    showStateFields();
   }
 
   function exitLayerMode(clearPicker = true) {
@@ -2132,6 +2133,7 @@ function createPresetDesigner({
     pdRoot.find('.pd-layer-named').removeClass('pd-layer-named');
     $('#pd-layer-away').prop('hidden', true).text('');
     pdRoot.find('.pd-field[data-layer-section]').removeAttr('data-layer-section').removeClass('is-inherited');
+    showStateFields();
     while (layerRevealedBlocks.length) layerRevealedBlocks.pop().hidden = true;
     pdRoot.find('.pd-controls .pd-group').removeClass('pd-layer-skip').filter('.pd-layer-opened').removeClass('is-open pd-layer-opened');
     layerBackground().prop('disabled', false);

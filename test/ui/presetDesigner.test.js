@@ -447,6 +447,18 @@ test('trophy grading leaves no plain unlock to edit or compare', () => {
   assert.match(designerJs, /querySelectorAll\('#pd-compare \.pd-compare-row:not\(\[hidden\]\)'\)/, 'a hidden row still takes a place in the grid');
 });
 
+test('the glow slider on show is the one the card of that state reads', () => {
+  const glowOf = { rare: 'rareGlow', completion: 'platinumGlow' };
+  const rows = designer.querySelectorAll('.pd-group[data-group="effect"] .pd-field').filter((field) => /glow$/i.test(field.getAttribute('data-key')));
+  for (const button of designer.querySelectorAll('#pd-state [data-state]')) {
+    const state = button.getAttribute('data-state');
+    const shown = rows.filter((field) => field.getAttribute('data-states').split(',').includes(state)).map((field) => field.getAttribute('data-key'));
+    const kind = ['bronze', 'silver', 'gold'].includes(state) ? 'rare' : state;
+    assert.deepEqual(shown, [glowOf[kind] || 'glow'], `${state} shows another state's glow`);
+  }
+  assert.match(designerJs, /!\$\(this\)\.is\('\[data-layer-section\]'\)/, 'a layer over a bundled preset has one glow for every state');
+});
+
 test('a game offers the same test notifications as the Notifications tab', () => {
   const general = document.querySelectorAll('#options-notify-test .btn').map((button) => button.getAttribute('id').replace(/^notify_|_?test$/g, '') || 'toast');
   const perGame = document.querySelectorAll('#game-notification-tests [data-notification-kind]').map((button) => button.getAttribute('data-notification-kind'));
