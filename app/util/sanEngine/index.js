@@ -19,7 +19,7 @@ const { normalizeOptions, normalizeCanvas, canvasFiles, canvasFonts } = require(
 
 // Raised whenever a change here, in engine.js, host.js, base.css or a layout must reach presets
 // that are already installed.
-const ENGINE_VERSION = 18;
+const ENGINE_VERSION = 19;
 
 const THEME_BLOCK_ID = 'aw-san-theme';
 const ENGINE_META = 'aw-san-engine';
@@ -30,9 +30,9 @@ const CANVAS_BLOCK_ID = 'aw-san-canvas';
 // The designer's live page: its own stylesheet for the items it draws over the card.
 const PREVIEW_STYLE_ID = 'aw-preview-css';
 // What the live page loads from the app, in this order: the stand-in for the popup's bridge first.
-const PREVIEW_SCRIPTS = ['preview.js', 'engine.js', 'runtimeView.js', 'layoutView.js', 'host.js'];
+const PREVIEW_SCRIPTS = ['preview.js', 'engine.js', 'runtimeView.js', 'layoutView.js', '../presetWords.js', 'host.js'];
 // What a preset page runs, inlined in this order.
-const PAGE_SCRIPTS = ['engine.js', 'runtimeView.js', 'layoutView.js', 'host.js'];
+const PAGE_SCRIPTS = ['engine.js', 'runtimeView.js', 'layoutView.js', '../presetWords.js', 'host.js'];
 
 function read(relative) {
   return fs.readFileSync(path.join(__dirname, relative), 'utf8');

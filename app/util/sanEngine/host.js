@@ -129,13 +129,12 @@
       title: String(data.displayName || ''),
       detail: String(data.description || ''),
       rarity: rarityText(data.rarityPercent),
+      level: String(data.level || ''),
+      rank: String(data.rank || ''),
+      xp: String(data.xp || ''),
     };
-    var spans = layer.querySelectorAll('[data-tok]');
-    for (var i = 0; i < spans.length; i++) {
-      var key = spans[i].getAttribute('data-tok');
-      if (Object.prototype.hasOwnProperty.call(words, key)) spans[i].textContent = words[key];
-    }
     card.insertBefore(layer, card.firstChild);
+    window.AWPresetWords.fill(layer, card, words);
     card.classList.add('active');
   }
 

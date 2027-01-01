@@ -74,6 +74,11 @@ renamed in 3.9.0 and the history is kept under one file.
   nothing with a bronze, silver, gold or completion on screen. Each now has its own slider in Shadow & glow.
 - **A preset's glow no longer freezes.** With a notification duration set in Settings, a pulsing or breathing
   glow stopped for a few seconds in the middle of the notification.
+- **No leftovers when the profile level is off.** A preset that shows your level or the points of an unlock kept
+  what was drawn around them: a symbol, a pill, the word "Level" or "XP". They now leave together, on
+  presets you already have too. Imported SAN themes can also show the level, rank and points in an added text.
+- **Presets with added elements follow the updates.** Once a preset held a text or a shape you added, it kept
+  working as the version that made it did, so later fixes never reached it.
 
 ## 3.13.3 - 2026-12-31
 

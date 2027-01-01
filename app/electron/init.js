@@ -6150,6 +6150,8 @@ ipcMain.handle('preset-snapshot', async (event, { preset, payload, cached = fals
   const layer = notificationPresetLayers.get(resolved.name) || null;
   const options = { cached: cached === true, ahead: ahead === true, standIn: standIn === true };
   const sample = { ...payload };
+  // A picture shows what this user's popups will: no sample level while it is off.
+  if (profileLevel.level() === null) sample.level = sample.rank = sample.xp = null;
   const wideArtwork = require('../util/wideArtwork.js');
   if (wideArtwork.presetWantsWideArtwork(resolved.folder)) sample.imagePath = wideArtwork.sampleWideArtwork(userData) || sample.imagePath;
   return presetInsets.snapshot(resolved.folder, layer, notificationPagePayload(sample), options);
@@ -6220,8 +6222,8 @@ function notificationPagePayload(data) {
     rarityGrade: notificationTier.label,
     // The player's level and rank, this unlock counted, and the points it brought; empty when there is none.
     level: data.level ?? profileLevel.level(),
-    rank: rankLabel(data.rank ?? profileLevel.rank()),
-    xp: profileLevel.level() === null ? '' : pointsForPopup(data),
+    rank: typeof data.rank === 'string' ? data.rank : rankLabel(data.rank ?? profileLevel.rank()),
+    xp: data.xp ?? (profileLevel.level() === null ? '' : pointsForPopup(data)),
     notificationType: data.notificationType || '',
     // Reference-project presets key on these: `isPlatinum` (Xbox Series Platinum diamond) and
     // `headerPath` (Game Cover background). Keep them as aliases of our own fields.

@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const schema = require('./presetSchema.js');
+const presetWords = require('./presetWords.js');
 const { cssUrl } = require('./cssUrl.js');
 const { escapeHtml } = require('./escapeHtml.js');
 const { PRESET_PROPERTIES, FONT_STACKS, ICON_SHAPES, BG_PATTERNS, BG_PATTERN_SIZES, MOTION_OFFSETS, EASINGS, normalizeOptions, cssValue } = schema;
@@ -148,25 +149,8 @@ const PRESET_ENGINE = [
   '    rarityEl.hidden = !rarity;',
   '    row.hidden = !game && !rarity;',
   '  }',
-  '  // An added text that says {game}, {title}... gets those words here; {tier} is in the stylesheet.',
-  '  function applyTokens(words) {',
-  "    var spans = document.querySelectorAll('.aw-canvas [data-tok]');",
-  '    for (var i = 0; i < spans.length; i++) {',
-  "      var key = spans[i].getAttribute('data-tok');",
-  "      if (Object.prototype.hasOwnProperty.call(words, key)) spans[i].textContent = words[key];",
-  '    }',
-  "    var texts = document.querySelectorAll('.aw-canvas > [data-kind=\"text\"]');",
-  "    for (var j = 0; j < texts.length; j++) texts[j].toggleAttribute('data-empty', saysNothing(texts[j]));",
-  '  }',
-  '  // A text made only of words this popup lacks, such as the rarity of an unlock with no known rate.',
-  '  function saysNothing(node) {',
-  "    if (node.textContent.trim() || !node.querySelector('[data-tok]')) return false;",
-  "    var tiers = node.querySelectorAll('[data-tok=\"tier\"]');",
-  '    for (var i = 0; i < tiers.length; i++) {',
-  "      if (/^\".+\"$/.test(getComputedStyle(tiers[i], '::after').content)) return false;",
-  '    }',
-  '    return true;',
-  '  }',
+  '  // The words of the added texts, and what goes with a missing level (util/presetWords.js).',
+  `  var presetWords = ${presetWords.source};`,
   '  /*',
   "    A card line the design rewrote says its own words, the popup's in place of its {tokens}. Its",
   '    stylesheet carries them encoded in --aw-text; a {tier} span is filled by the stylesheet.',
@@ -178,28 +162,14 @@ const PRESET_ENGINE = [
   "    if (raw.length < 2 || raw.charAt(0) !== '\"') return null;",
   '    try { return decodeURIComponent(raw.slice(1, -1)); } catch (e) { return null; }',
   '  }',
-  '  function writeLine(node, template) {',
-  "    node.textContent = '';",
-  '    var pieces = template.split(/\\{(game|title|detail|rarity|tier|level|rank|xp)\\}/);',
-  '    for (var i = 0; i < pieces.length; i++) {',
-  '      if (i % 2 === 0) {',
-  '        if (pieces[i]) node.appendChild(document.createTextNode(pieces[i]));',
-  '        continue;',
-  '      }',
-  "      var span = document.createElement('span');",
-  "      span.setAttribute('data-tok', pieces[i]);",
-  "      if (pieces[i] !== 'tier') span.textContent = lineWords[pieces[i]] || '';",
-  '      node.appendChild(span);',
-  '    }',
-  '  }',
   '  function applyWords(words) {',
   '    if (words) lineWords = words;',
-  '    applyTokens(lineWords);',
+  "    presetWords.fill(root.querySelector('.aw-canvas'), root, lineWords);",
   '    for (var key in WORDED_LINES) {',
   '      var node = document.querySelector(WORDED_LINES[key]);',
   '      if (!node) continue;',
   '      var template = lineTemplate(node);',
-  '      if (template != null) writeLine(node, template);',
+  '      if (template != null) presetWords.write(node, presetWords.withoutLevelWords(template, lineWords), lineWords);',
   "      else if (node.awWritten) node.textContent = lineWords[key] || '';",
   '      node.awWritten = template != null;',
   '    }',
@@ -416,7 +386,7 @@ const PRESET_ENGINE = [
   '    clearTimeout(cutTimer);',
   '    clearCuts();',
   "    var holes = Array.prototype.filter.call(root.querySelectorAll('.aw-canvas > [data-cut]'), function (hole) {",
-  "      return drawn(hole) && getComputedStyle(hole).getPropertyValue('--aw-cut-off').trim() !== '1';",
+  "      return drawn(hole) && !hole.hasAttribute('data-empty') && getComputedStyle(hole).getPropertyValue('--aw-cut-off').trim() !== '1';",
   '    });',
   '    if (!holes.length) return;',
   '    var layers = Array.prototype.filter.call(root.querySelectorAll(CUT_LAYERS), drawn);',
@@ -530,6 +500,7 @@ const PRESET_MARKUP = [
   the list; test/core/presetEngineUpgrade.test.js pins the current one so that is not forgotten.
 */
 const PAST_ENGINE_HASHES = new Set([
+  'd52325d612a98dec3b6fcee7d63cb7cca45c20c19122c26f5ab11e43e741b9eb', // 2027-01-01
   '1fbbb5fde1ae58dcd46a295f591172f260f16aa387b21355bb9f11eb7c73ca8f', // 2027-01-01
   'e628c1aaf8a851cf8628d389c96a47efc31319d093134d14cc109b1421005769', // 2026-12-26
   '3ec4a7b5ac168d4736c241af70f6207d2fb736e29821caed717e2ae256b3adb1', // 2026-12-25
@@ -548,6 +519,8 @@ const PAST_ENGINE_HASHES = new Set([
   '8de0348986b96c1e304fc7c798b0b6a07f484e5b133aef72f43bb5dbfa065d8d', // 2026-08-16
 ]);
 
+const CARD_ITEMS = /(?<=<div class="ach">)<div class="aw-canvas" aria-hidden="true">(?:<div class="aw-card"><\/div>)?(?:<div data-i="[^>]*>(?:(?!<\/?div)[\s\S])*<\/div>)*<\/div>/;
+
 const engineHash = (source) => crypto.createHash('sha256').update(String(source).replace(/\r\n/g, '\n').trim(), 'utf8').digest('hex');
 
 /*
@@ -556,7 +529,8 @@ const engineHash = (source) => crypto.createHash('sha256').update(String(source)
   current, is not the shared card, or runs any script that is not one of ours.
 */
 function upgradeEngineHtml(html) {
-  if (typeof html !== 'string' || !html.includes(PRESET_MARKUP)) return null;
+  // The items a design added sit at the head of the card.
+  if (typeof html !== 'string' || !html.replace(CARD_ITEMS, '').includes(PRESET_MARKUP)) return null;
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script[^>]*>/gi)];
   if (scripts.length !== 1 || scripts[0][0].slice(0, 8) !== '<script>' || !PAST_ENGINE_HASHES.has(engineHash(scripts[0][1]))) return null;
   return html.replace(scripts[0][0], () => inlineScript(PRESET_ENGINE));

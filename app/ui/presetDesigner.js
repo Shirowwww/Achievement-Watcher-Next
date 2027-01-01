@@ -42,6 +42,7 @@ function createPresetDesigner({
   const presetSchema = require(path.join(appPath, 'util/presetSchema.js'));
   const { pointsForPopup } = require(path.join(appPath, 'util/profileLevel.js'));
   const presetGenerator = require(path.join(appPath, 'util/customPreset.js'));
+  const presetWords = require(path.join(appPath, 'util/presetWords.js'));
   const presetTemplates = require(path.join(appPath, 'util/presetTemplates.js'));
   const { followMenu } = require(path.join(appPath, 'util/presetFollow.js'));
   const presetPanel = require(path.join(appPath, 'util/presetPanel.js'));
@@ -631,10 +632,12 @@ function createPresetDesigner({
       title: payload.displayName || '',
       detail: payload.description || '',
       rarity: rate != null && Number.isFinite(Number(rate)) ? `${Math.round(Number(rate) * 10) / 10}%` : '',
+      level: String(payload.level || ''),
+      rank: String(payload.rank || ''),
+      xp: String(payload.xp || ''),
     };
-    for (const span of doc.querySelectorAll('.ach > .aw-canvas [data-tok]')) {
-      if (Object.prototype.hasOwnProperty.call(words, span.dataset.tok)) span.textContent = words[span.dataset.tok];
-    }
+    const layer = doc.querySelector('.ach > .aw-canvas');
+    if (layer) presetWords.fill(layer, layer.parentElement, words);
   }
 
   // Every preset as a picture of its card, opened from the preset row of the Notifications tab and
@@ -788,6 +791,7 @@ function createPresetDesigner({
     if (!node) return '';
     const bare = node.cloneNode(true);
     for (const span of bare.querySelectorAll('[data-tok]')) span.textContent = '';
+    for (const item of bare.querySelectorAll('[data-empty]')) item.removeAttribute('data-empty');
     return bare.outerHTML;
   }
 

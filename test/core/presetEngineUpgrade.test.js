@@ -18,7 +18,7 @@ const layerTool = require(path.join(appRoot, 'util', 'presetLayer.js'));
 const BUNDLED = path.join(appRoot, 'presets', 'Default Presets');
 // Ticket as the gallery serves it: the shared card, with the engine of 2026-08-22 (AW Next 3.9.2).
 const OLD_PAGE = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'presets', 'ticket-3.9.2.html'), 'utf8');
-const CURRENT_ENGINE_HASH = 'd52325d612a98dec3b6fcee7d63cb7cca45c20c19122c26f5ab11e43e741b9eb';
+const CURRENT_ENGINE_HASH = '64943391df0219ab5c337ba884db6575b0fc2f2fec4a696fb9c0da8e18b87b42';
 
 test('the current engine is pinned, so a change to it records the version it replaces', () => {
   assert.equal(
@@ -27,6 +27,16 @@ test('the current engine is pinned, so a change to it records the version it rep
     'PRESET_ENGINE changed: add the hash pinned here to PAST_ENGINE_HASHES in util/customPreset.js, then pin the new one'
   );
   assert.equal(customPreset.upgradeEngineHtml(customPreset.buildCustomPresetHtml({})), null, 'a current page is left as it is');
+});
+
+test('a design with added items gets the current engine too, its items untouched', () => {
+  const page = customPreset.buildCustomPresetHtml({ canvas: { items: [{ kind: 'text', text: 'Level {level} <b>' }, { kind: 'shape', shape: 'hexagon', w: 40, h: 40 }, { kind: 'icon', icon: 'bolt' }] } });
+  const engineOf = (html) => /<script>([\s\S]*?)<\/script>/.exec(html)[1];
+  const old = page.replace(engineOf(page), () => engineOf(OLD_PAGE));
+  assert.equal(customPreset.upgradeEngineHtml(old), page);
+  assert.equal(customPreset.upgradeEngineHtml(page), null);
+  const foreign = old.replace('<div class="icon"><img', '<div class="mine"></div><div class="icon"><img');
+  assert.equal(customPreset.upgradeEngineHtml(foreign), null, 'another card is not the shared one');
 });
 
 test('a page with an older engine gets the current one, and nothing else of it changes', () => {

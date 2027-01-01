@@ -438,6 +438,8 @@ test('items added in the designer are drawn in the card at their own size, shown
       items: [
         { kind: 'text', text: 'GG {title}', x: 10, y: 4, w: 100, size: 12 },
         { kind: 'shape', shape: 'rect', x: 0, y: 0, w: 50, h: 20, tiers: { gold: { off: true } } },
+        { kind: 'text', text: '{xp}', x: 200, y: 40, w: 40, size: 16 },
+        { kind: 'icon', icon: 'bolt', x: 182, y: 42, w: 14, h: 16 },
       ],
     };
     sanEngine.writePresetFiles(dir, theme, { name: 'items' });
@@ -458,6 +460,7 @@ test('items added in the designer are drawn in the card at their own size, shown
           words: text ? text.textContent : '',
           width: text ? Math.round(text.getBoundingClientRect().width) : 0,
           shape: shape ? getComputedStyle(shape).display : 'none',
+          points: layer ? [2, 3].map((i) => layer.querySelector(`[data-i="${i}"]`)).map((node) => `${node.textContent} ${getComputedStyle(node).visibility}`.trim()) : [],
         };
       });
       await page.close();
@@ -468,6 +471,8 @@ test('items added in the designer are drawn in the card at their own size, shown
     assert.equal(plain.words, 'GG Boss', 'a token takes the popup words');
     assert.equal(plain.width, 100, 'the state scale (200%) does not enlarge an item');
     assert.notEqual(plain.shape, 'none');
+    assert.deepEqual(plain.points, ['hidden', 'hidden'], 'with no profile level, the points and their symbol are left out');
+    assert.deepEqual((await draw(payload({ level: 12, xp: 15 }))).points, ['15 visible', 'visible']);
     assert.equal((await draw(payload({ unlockRate: 2, rarityTier: 'gold' }))).shape, 'none', 'switched off for gold');
     assert.equal((await draw(payload({ bare: true }))).layer, false, 'the designer picture leaves them out');
   }));

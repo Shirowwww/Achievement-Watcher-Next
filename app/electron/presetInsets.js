@@ -36,9 +36,10 @@ const CARD_RECT_SCRIPT = `(() => {
   return { x: r.left, y: r.top, width: r.width, height: r.height, font: getComputedStyle(card).fontFamily };
 })()`;
 
-// A short and a long text: the smaller room of the two never pushes a card off the screen.
+// A short and a long text: the smaller room of the two never pushes a card off the screen. Both say
+// a level, so the room of a badge drawn past the card is counted whether the level is on or not.
 function samplePayloads(imageUrl, position) {
-  const base = { iconPath: imageUrl, gameIconPath: imageUrl, imagePath: imageUrl, headerPath: imageUrl, notificationType: 'achievement', position, scale: 1, fallback: {} };
+  const base = { iconPath: imageUrl, gameIconPath: imageUrl, imagePath: imageUrl, headerPath: imageUrl, notificationType: 'achievement', position, scale: 1, fallback: {}, level: 42, rank: 'Gold II', xp: 15 };
   return [
     { ...base, displayName: 'Unlocked', description: '', gameName: 'Game', rarityPercent: 40 },
     {

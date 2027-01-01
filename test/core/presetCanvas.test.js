@@ -378,7 +378,7 @@ test('a text holds the popup words as empty spans, and nothing else becomes mark
     ),
     html
   );
-  assert.ok(generator.PRESET_ENGINE.includes("querySelectorAll('.aw-canvas [data-tok]')"), 'the engine fills the spans');
+  assert.ok(generator.PRESET_ENGINE.includes("presetWords.fill(root.querySelector('.aw-canvas'), root, lineWords)"), 'the engine fills the spans');
 });
 
 test('the words for {tier} are kept only while a text says {tier}, checked and escaped', () => {

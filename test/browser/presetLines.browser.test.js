@@ -85,6 +85,34 @@ test('a line says its own words and a box is drawn behind a line or a text', { c
     }, PAYLOAD);
     assert.equal(uncounted, true);
 
+    // With the level off, its symbol, its pill and the words around it leave too; the star stays.
+    const levelled = {
+      width: 570,
+      canvas: {
+        style: { title: { text: '{title} (+{xp} XP)' } },
+        items: [
+          { kind: 'icon', icon: 'bolt', x: 498, y: 34, w: 14, h: 20 },
+          { kind: 'text', text: '{xp}', x: 515, y: 30, w: 50, h: 25, size: 20 },
+          { kind: 'shape', shape: 'rect', x: 400, y: 60, w: 84, h: 26 },
+          { kind: 'text', text: 'Level {level}', x: 408, y: 62, w: 70, h: 18, size: 14 },
+          { kind: 'icon', icon: 'star', x: 110, y: 34, w: 20, h: 20 },
+        ],
+      },
+    };
+    await page.setContent(generator.buildPresetPreviewHtml(levelled), { waitUntil: 'load' });
+    const shown = (payload) =>
+      page.evaluate((data) => {
+        window.awPreviewApply(data);
+        const seenItems = [...document.querySelectorAll('.aw-canvas > div')].filter((node) => getComputedStyle(node).visibility === 'visible');
+        return [document.querySelector('.title').textContent, ...seenItems.map((node) => (node.dataset.kind === 'text' ? node.textContent : node.dataset.i))];
+      }, payload);
+    assert.deepEqual(await shown(PAYLOAD), ['Hello world (+90 XP)', '0', '90', '2', 'Level 178', '4']);
+    assert.deepEqual(await shown({ ...PAYLOAD, level: null, rank: '', xp: '' }), ['Hello world', '4']);
+    assert.deepEqual(await shown({ ...PAYLOAD, xp: 0 }), ['Hello world', '2', 'Level 178', '4'], 'a popup that earns nothing keeps the level');
+    assert.deepEqual(await shown(PAYLOAD), ['Hello world (+90 XP)', '0', '90', '2', 'Level 178', '4'], 'the next popup finds them again');
+    await page.setContent(generator.buildPresetPreviewHtml(OPTIONS), { waitUntil: 'load' });
+    await page.evaluate((payload) => window.awPreviewApply(payload), PAYLOAD);
+
     // The designer swaps the stylesheet alone: the title goes back to the popup's own words.
     const plain = await page.evaluate((css) => {
       document.getElementById('aw-preview-css').textContent = css;
