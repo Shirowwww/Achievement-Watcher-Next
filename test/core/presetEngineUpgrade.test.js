@@ -53,6 +53,18 @@ test('a page that runs anything but one of our engines is never touched', () => 
   assert.equal(customPreset.upgradeEngineHtml(null), null);
 });
 
+test('a layout saved before playtime popups had a bar tells them from progress ones', () => {
+  const text = (states) => ({ kind: 'text', text: states[0], states, x: 10, y: 10, w: 80, h: 20 });
+  const current = customPreset.buildCustomPresetCss({ canvas: { items: [text(['normal']), text(['progress'])] } });
+  const old = current
+    .replaceAll(':is(.is-playtime, :not(:has(.progress_line:not([hidden]))))', ':not(:has(.progress_line:not([hidden])))')
+    .replaceAll(':not(.state-rare, .state-platinum, .is-playtime)', ':not(.state-rare, .state-platinum)');
+  assert.notEqual(old, current);
+  assert.equal(customPreset.upgradeStateCss(old), current);
+  assert.equal(customPreset.upgradeStateCss(current), null, 'a current sheet is left as it is');
+  assert.equal(customPreset.upgradeStateCss('.ach { color: red; }'), null);
+});
+
 function workspace(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-engine-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

@@ -5778,6 +5778,9 @@ function refreshNotificationPresetFolders() {
               writeFileAtomicSync(page, upgraded);
               debug.log(`[custom-preset] ${name} given the current preset engine`);
             }
+            const sheet = path.join(folder, 'style.css');
+            const css = fs.existsSync(sheet) ? customPreset.upgradeStateCss(fs.readFileSync(sheet, 'utf8')) : null;
+            if (css) writeFileAtomicSync(sheet, css);
           } catch (err) {
             debug.log(`[custom-preset] ${name} engine not upgraded: ${err.message || err}`);
           }

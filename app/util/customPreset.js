@@ -677,6 +677,18 @@ const CANVAS_STATE_SELECTORS = {
   progress: ':not(.state-rare, .state-platinum, .is-playtime):has(.progress_line:not([hidden]))',
 };
 
+// How older sheets told those two states apart, before a playtime popup could carry a progress line.
+const PAST_STATE_SELECTORS = {
+  normal: ':not(.state-rare, .state-platinum):not(:has(.progress_line:not([hidden])))',
+  progress: ':not(.state-rare, .state-platinum):has(.progress_line:not([hidden]))',
+};
+
+// An older preset's stylesheet with today's selectors, or null when it has none of the old ones.
+function upgradeStateCss(css) {
+  const upgraded = Object.entries(PAST_STATE_SELECTORS).reduce((text, [state, past]) => text.replaceAll(past, CANVAS_STATE_SELECTORS[state]), String(css || ''));
+  return upgraded === String(css || '') ? null : upgraded;
+}
+
 // Where each tier's word for {tier} shows; a platinum popup carries no tier class.
 const CANVAS_TIER_STATES = { bronze: '.tier-bronze', silver: '.tier-silver', gold: '.tier-gold', platinum: '.state-platinum' };
 
@@ -1973,6 +1985,7 @@ module.exports = {
   PRESET_ENGINE,
   engineHash,
   upgradeEngineHtml,
+  upgradeStateCss,
   CUSTOM_FONT_FAMILY,
   PRESET_MARKUP,
   PREVIEW_SCRIPT_HASHES,
