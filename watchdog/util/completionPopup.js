@@ -18,6 +18,7 @@ const psnTrophyLink = require(sharedAppModulePath('parser/psnTrophyLinkRead.js')
 const platinumLike = require(sharedAppModulePath('util/platinumLike.js'));
 const platinumScope = require(sharedAppModulePath('util/platinumScope.js'));
 const soloPlatinum = require(sharedAppModulePath('parser/soloPlatinum.js'));
+const { derivedPlatinumRate } = require(sharedAppModulePath('util/platinumRate.js'));
 
 const scopeOf = (options) => platinumScope.normalizeScope(options && options.notification && options.notification.platinumScope);
 const platinumOn = (options) => !(options && options.notification && options.notification.platinum === false);
@@ -82,6 +83,24 @@ function gameProgressOf(options, completion, link, aside = null) {
   return valid ? { unlocked: Math.min(counts.unlocked, counts.total), total: counts.total } : undefined;
 }
 
+// Xbox PC lists carry the rate as `rarityPct`, Epic ones as `rarity`.
+const listRateOf = (achievement) => achievement.rarityPct ?? achievement.rarity;
+
+/**
+ * The share of players the 100% popup tells: the real platinum's as the achievement page derives it,
+ * else the rarest of the achievements it waited for. null when none has a known rate.
+ * @param {{ name: string }[]} required
+ * @param {(achievement: object) => unknown} rateOf
+ * @param {{ link?: object|null, appid?: string }} [game] `link` only for a real PlayStation platinum
+ */
+function completionRate(required, rateOf, { link = null, appid = '' } = {}) {
+  const rates = (required || []).map((achievement) => [String(achievement.name), rateOf(achievement)]).filter(([, rate]) => rate != null && rate !== '');
+  const known = rates.map(([, rate]) => Number(rate)).filter((rate) => rate >= 0 && rate <= 100);
+  const isDlc = (name) => Boolean(link && link.trophies[name] && link.trophies[name].group);
+  const rate = link ? derivedPlatinumRate(rates, { isDlc, seed: appid }) : known.length ? Math.min(...known) : null;
+  return rate === null ? null : Math.round(rate * 10) / 10;
+}
+
 // Whether this unlock completes what the platinum waits for. A watcher that only counts keeps the whole list.
 function completesPlatinum(options, unlock, completion, link, aside) {
   const required = requiredOf(options, completion, link, aside);
@@ -127,6 +146,8 @@ function platinumPopup(options, unlock) {
     icon: (real && real.icon) || rest.gameIcon || rest.icon,
     gameIcon: rest.gameIcon,
     image: rest.image,
+    // No `rarityPercent`: the platinum has its own look and sound, never those of a rare unlock.
+    unlockRate: completionRate(requiredOf(options, completion, link, aside), listRateOf, { link: real ? link : null, appid: rest.appid }),
     time: rest.time,
     gameProgress: rest.gameProgress && { unlocked: rest.gameProgress.total, total: rest.gameProgress.total },
   };
@@ -168,4 +189,4 @@ function withCompletionPopup(notify, getOptions) {
   };
 }
 
-module.exports = { completionOf, gameProgressOf, platinumPopup, withCompletionPopup };
+module.exports = { completionOf, completionRate, gameProgressOf, platinumPopup, withCompletionPopup };

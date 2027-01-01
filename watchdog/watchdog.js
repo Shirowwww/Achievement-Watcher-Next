@@ -139,7 +139,7 @@ const { sendEscapeToFocusedWindow, addExcludedPid } = require('./util/sendKey.js
 const toastIdentity = require('./util/toastIdentity.js');
 const { userDataDir } = require('./util/userData.js');
 const { platinumLikeForGame, finalCollectAllName } = require('./util/platinumLike.js');
-const { completionOf } = require('./util/completionPopup.js');
+const { completionOf, completionRate } = require('./util/completionPopup.js');
 const { steamHeaderImage, steamLibraryImage, steamSquareLogo, customGameIcon, executableIcon, highResExecutableIcon } = require('./util/steamArtwork.js');
 const { sharedAppModulePath } = require('./util/sharedAppModule.js');
 const { DEFAULT_HOTKEY, DEFAULT_CONTROLLER_BINDINGS } = require(sharedAppModulePath('settings.js'));
@@ -269,6 +269,7 @@ const {
   buildPreviousAchievementIndex,
   foldOntoSchema,
   seedPreviewNames,
+  requiredEntries,
   requiredCount,
   requiredUnlockedCount,
   freshRequiredUnlocks,
@@ -1995,6 +1996,10 @@ var app = {
                   gameIcon: platinumGameIcon,
                   image: notificationHeader(game),
                   gameProgress: { unlocked: platinumTotal, total: platinumTotal },
+                  unlockRate: completionRate(requiredEntries(game.achievement.list, platinumInScope), (ach) => rarityMap.get(ach.name), {
+                    link: realPlatinum ? psnLink : null,
+                    appid: game.appid,
+                  }),
                   time: moment().unix(),
                 },
                 {

@@ -5988,6 +5988,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           notificationType,
           ...tierSample,
           rarityPercent: rarePct,
+          ...(kind === 'platinum' ? { unlockRate: settingsRarityTiers.PLATINUM_SAMPLE_RATE } : {}),
           position: placement.position,
           scale: placement.scale,
           edgeGap: notificationPlacement.resolveEdgeGap(placementRequest),

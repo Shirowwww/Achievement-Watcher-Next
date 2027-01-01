@@ -199,6 +199,7 @@ function testMessageAndOptions(kind, options, game = null) {
           notificationType: 'platinum',
           achievementDisplayName: target.name,
           achievementDescription: strings.platinumDesc,
+          unlockRate: rarityTiers.PLATINUM_SAMPLE_RATE,
           icon: target.icon,
         },
         { toast: baseToast },

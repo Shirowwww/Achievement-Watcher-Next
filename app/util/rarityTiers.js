@@ -164,6 +164,9 @@
     return Math.round((band[0] + (band[1] - band[0]) * 0.4) * 10) / 10;
   }
 
+  // The share of players a sample 100% shows.
+  const PLATINUM_SAMPLE_RATE = 1.3;
+
   // The fields a test unlock of this tier carries, as a live one would: `rarityPercent` stops at the rare cut-off.
   function sampleUnlock(tier, { mode, thresholds } = {}) {
     const unlockRate = sampleRate(tier, mode, thresholds);
@@ -190,5 +193,6 @@
     notificationTier,
     sampleRate,
     sampleUnlock,
+    PLATINUM_SAMPLE_RATE,
   };
 });

@@ -15,6 +15,11 @@ test('the save-file 100% popup takes a screenshot souvenir like an unlock', () =
   assert.match(block, /souvenir: souvenirOptions\(self\.options\)/);
 });
 
+test('the save-file 100% popup tells the rate of what it waited for', () => {
+  assert.match(block, /unlockRate: completionRate\(requiredEntries\(game\.achievement\.list, platinumInScope\), \(ach\) => rarityMap\.get\(ach\.name\)/);
+  assert.doesNotMatch(block, /rarityPercent/);
+});
+
 // A "collect all" achievement whose unlock completes a save-file game pops as the platinum, in place
 // of the 100% popup, and only when the game has no platinum of its own or from PlayStation.
 test('the save-file path pops the final collect-all achievement as the platinum', () => {

@@ -106,9 +106,11 @@ function seedPreviewNames(unlocked, schemaIndex, limit, { since = 0 } = {}) {
 */
 const counts = (achievement, inScope) => !achievement.archived && !achievement.removed && (!inScope || inScope(achievement));
 
-function requiredCount(schemaEntries, inScope = null) {
-  return (Array.isArray(schemaEntries) ? schemaEntries : []).filter((achievement) => achievement && counts(achievement, inScope)).length;
+function requiredEntries(schemaEntries, inScope = null) {
+  return (Array.isArray(schemaEntries) ? schemaEntries : []).filter((achievement) => achievement && counts(achievement, inScope));
 }
+
+const requiredCount = (schemaEntries, inScope = null) => requiredEntries(schemaEntries, inScope).length;
 
 function requiredUnlockedCount(entries, schemaIndex, inScope = null) {
   let count = 0;
@@ -158,6 +160,7 @@ module.exports = {
   buildPreviousAchievementIndex,
   foldOntoSchema,
   seedPreviewNames,
+  requiredEntries,
   requiredCount,
   requiredUnlockedCount,
   freshRequiredUnlocks,

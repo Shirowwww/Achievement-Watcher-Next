@@ -26,6 +26,7 @@ function feedPayload(message) {
     displayName: message.achievementDisplayName,
     description: message.achievementDescription,
     rarityPercent: message.rarityPercent,
+    unlockRate: message.unlockRate ?? undefined,
     trophyGrade: message.trophyGrade || undefined,
     icon: message.icon,
     gameIcon: message.gameIcon,

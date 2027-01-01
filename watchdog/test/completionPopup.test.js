@@ -12,7 +12,7 @@ after(() => fs.rmSync(temp, { recursive: true, force: true }));
 
 const { resetCache } = require('../util/userData.js');
 resetCache();
-const { platinumPopup, withCompletionPopup } = require('../util/completionPopup.js');
+const { completionRate, platinumPopup, withCompletionPopup } = require('../util/completionPopup.js');
 
 const linksDir = path.join(temp, 'steam_cache', 'psn', 'links');
 fs.mkdirSync(linksDir, { recursive: true });
@@ -257,4 +257,33 @@ test('a solo platinum pops without the online achievements, nor the one that ask
   const back = wrapped();
   await back.notify(unlock('S1', completionOf(list, ['A', 'B']), { achievementName: 'B' }));
   assert.equal(back.sent.length, 1, 'turned off, the platinum waits for everything again');
+});
+
+const rated = (name, rarityPct, extra = {}) => ({ name, displayName: name, rarityPct, earned: true, ...extra });
+
+test('the 100% popup tells the rate of the rarest achievement it waited for, without being a rare unlock', () => {
+  const achievements = [rated('1', 40), rated('2', 3.26), rated('3', null), rated('DLC', 0.4, { category: 'DLC' })];
+  const popup = platinumPopup(options, unlock('R1', { unlocked: 4, total: 4, achievements }, { achievementName: '2' }));
+  assert.equal(popup.unlockRate, 3.3, 'the DLC is no part of it');
+  assert.equal(popup.rarityPercent, undefined);
+
+  const epic = [{ name: '1', rarity: 12.5, earned: true }, { name: '2', rarity: 61, earned: true }];
+  assert.equal(platinumPopup(options, unlock('R2', { unlocked: 2, total: 2, achievements: epic })).unlockRate, 12.5);
+});
+
+test('a game whose rates are unknown tells none', () => {
+  const achievements = [{ name: '1', earned: true }, rated('2', '')];
+  assert.equal(platinumPopup(options, unlock('R3', { unlocked: 2, total: 2, achievements })).unlockRate, null);
+  assert.equal(platinumPopup(options, unlock('R4', { unlocked: 2, total: 2 })).unlockRate, null);
+});
+
+test('a real PlayStation platinum tells the rate its achievement page shows', () => {
+  const { derivedPlatinumRate } = require('../../app/util/platinumRate.js');
+  const link = { listId: 'NPWR1', trophies: { 1: { type: 'B' }, 2: { type: 'G' }, 3: { type: 'B', group: 'DLC' } }, platinum: { name: 'Platinum' } };
+  const rates = new Map([['1', 30], ['2', 2.5], ['3', 0.9]]);
+  const list = [...rates.keys()].map((name) => ({ name }));
+  const shown = completionRate(list, (achievement) => rates.get(achievement.name), { link, appid: 'R5' });
+  const page = derivedPlatinumRate(rates, { isDlc: (name) => name === '3', seed: 'R5' });
+  assert.ok(shown < 2.5);
+  assert.equal(shown, Math.round(page * 10) / 10);
 });

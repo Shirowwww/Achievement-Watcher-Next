@@ -339,6 +339,7 @@ function bridgeScript(config) {
       description: message.description || '',
       gameName: message.game || '',
       rarityPercent: message.rarityPercent,
+      unlockRate: message.unlockRate,
       notificationType: type,
       isPlatinum: type === 'platinum',
       icon: icon,

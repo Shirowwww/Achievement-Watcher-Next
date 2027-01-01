@@ -297,6 +297,7 @@ function createPresetDesigner({
         description: t('test-platinum-desc', '100% completed', '100 % complété'),
         notificationType: 'platinum',
         isPlatinum: true,
+        unlockRate: settingsRarityTiers.PLATINUM_SAMPLE_RATE,
       });
     }
     // Playtime: the game's artwork as its picture and the words of the playtime card, as a live one.
@@ -613,12 +614,12 @@ function createPresetDesigner({
   // The words of the card's own payload, since a SAN card has no text slots the items could copy.
   function fillSanTokens(doc) {
     const payload = sanDrawnPayload.get(doc) || previewPayload();
-    const percent = Number(payload.rarityPercent);
+    const rate = payload.unlockRate ?? payload.rarityPercent;
     const words = {
       game: payload.gameName || '',
       title: payload.displayName || '',
       detail: payload.description || '',
-      rarity: Number.isFinite(percent) && payload.rarityPercent != null ? `${Math.round(percent * 10) / 10}%` : '',
+      rarity: rate != null && Number.isFinite(Number(rate)) ? `${Math.round(Number(rate) * 10) / 10}%` : '',
     };
     for (const span of doc.querySelectorAll('.ach > .aw-canvas [data-tok]')) {
       if (Object.prototype.hasOwnProperty.call(words, span.dataset.tok)) span.textContent = words[span.dataset.tok];

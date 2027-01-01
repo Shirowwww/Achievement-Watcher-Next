@@ -31,6 +31,10 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Puppeteer: Recompiled.** This PC port of the PS3 game shows its trophies and announces each new one. Any other
   PS3 port made for RecompLauncher that names its disc or its save folder in its own way is now read too (#328).
 
+- **The rarity on the 100% notification.** Finishing a game now shows a rate too, and `{rarity}` works there in a
+  design of your own: the share of players who have the rarest achievement the 100% asks for, or the platinum
+  itself for a game tied to its PlayStation list. The OBS source now shows the rate of common unlocks as well.
+
 ### Fixed
 
 - **A Switch game can be started over.** Reset achievements and Clear this game's data left the unlocks AW Next
