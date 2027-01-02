@@ -235,6 +235,23 @@
       }
       // Read by Pause and enlarge (electron/notificationExpand.js) for the trophy beside its title.
       window.__awSanTrophy = engine.trophyPicture(customisation, tier, assetUrl);
+      // Called once the game's logo lands after the card (electron/notificationArtwork.js); answers
+      // how many places took it.
+      window.__awSanLogo = function (url) {
+        var count = 0;
+        if (brought && window.AWSanLayout) {
+          window.AWSanLayout.setLogo(url);
+          count++;
+        }
+        var ownIcon = customisation.usecustomimgicon && customisation.customimgicon;
+        if (customisation.usegameicon && customisation.gameicontype === 'logo' && !ownIcon) {
+          document.querySelectorAll('#achicon').forEach(function (img) {
+            img.setAttribute('src', url);
+            count++;
+          });
+        }
+        return count;
+      };
       drawCanvas(data);
       var holdMs = Math.max(0, Number(data.durationMs) || 0);
       if (!runtime || !window.AWSanRuntime) return drawn(result, customisation, closeThis, holdMs);

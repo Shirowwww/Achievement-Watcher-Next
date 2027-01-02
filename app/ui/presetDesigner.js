@@ -261,14 +261,19 @@ function createPresetDesigner({
     for (const element of doc.querySelectorAll('[style*="--artwork"]')) element.style.setProperty('--artwork', image ? `url("${image}")` : 'none');
   }
   // One game's logo and cover, got the first time a design draws one and put in once they are here.
+  // Without a logo (offline), they are asked for again a little later.
+  const PICTURES_RETRY_MS = 30000;
   let previewPictures = null;
+  let picturesRetryAt = Infinity;
   function samplePictures() {
-    if (previewPictures) return previewPictures;
+    if (previewPictures && Date.now() < picturesRetryAt) return previewPictures;
     if (!sanLive && !presetSchema.canvasPictures(readPresetOptions().canvas).length) return {};
-    previewPictures = {};
+    previewPictures = previewPictures || {};
+    picturesRetryAt = Infinity;
     ipcRenderer
       .invoke('preset-sample-pictures')
       .then((files) => {
+        if (!files.logo) picturesRetryAt = Date.now() + PICTURES_RETRY_MS;
         for (const [name, file] of Object.entries(files)) {
           if (file) previewPictures[name] = { file, uri: fileAsDataUri(file, /\.png$/i.test(file) ? 'image/png' : 'image/jpeg') };
         }

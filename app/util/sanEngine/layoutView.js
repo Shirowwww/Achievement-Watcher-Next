@@ -279,6 +279,21 @@
     document.documentElement.style.removeProperty('--dlc-label');
   }
 
+  // The game's logo, which can also land once the card is up.
+  function setLogo(url) {
+    var html = document.documentElement;
+    var mine = shown;
+    document.body.toggleAttribute('nogamelogo', !url);
+    if (!url) return;
+    html.style.setProperty('--gamelogo', "url('" + String(url).replace(/['\\]/g, '\\$&') + "')");
+    whenLoaded(url, function (img) {
+      var fit = mine === shown && logoFit(img.naturalWidth, img.naturalHeight);
+      if (!fit) return;
+      html.style.setProperty('--notch-logo-w', fit.width);
+      html.style.setProperty('--notch-logo-h', fit.height);
+    });
+  }
+
   /*
     Applies the contract to the card just drawn. `opts`: { layout, customisation, type, tier,
     gameLogo, gameArt, icon, gameName, game, dlc }; the pictures are urls the page already loads,
@@ -301,16 +316,7 @@
     if (badge && opts.layout === 'default' && !badge.hasAttribute('rarity')) badge.setAttribute('rarity', set.badgeRarity);
 
     drawExtras(opts);
-    body.toggleAttribute('nogamelogo', !opts.gameLogo);
-    if (opts.gameLogo) {
-      html.style.setProperty('--gamelogo', "url('" + String(opts.gameLogo).replace(/['\\]/g, '\\$&') + "')");
-      whenLoaded(opts.gameLogo, function (img) {
-        var fit = mine === shown && logoFit(img.naturalWidth, img.naturalHeight);
-        if (!fit) return;
-        html.style.setProperty('--notch-logo-w', fit.width);
-        html.style.setProperty('--notch-logo-h', fit.height);
-      });
-    }
+    setLogo(opts.gameLogo);
     var art = opts.gameArt || opts.icon;
     whenLoaded(art, function (img) {
       var pixels = mine === shown && pixelsOf(img, SAMPLE);
@@ -334,5 +340,5 @@
     });
   }
 
-  return { contract: contract, extras: extras, logoFit: logoFit, paletteOf: paletteOf, iconColorOf: iconColorOf, hasAlpha: hasAlpha, reset: reset, apply: apply, ALPHA_ATTRIBUTES: ALPHA_ATTRIBUTES };
+  return { contract: contract, extras: extras, logoFit: logoFit, paletteOf: paletteOf, iconColorOf: iconColorOf, hasAlpha: hasAlpha, reset: reset, apply: apply, setLogo: setLogo, ALPHA_ATTRIBUTES: ALPHA_ATTRIBUTES };
 });

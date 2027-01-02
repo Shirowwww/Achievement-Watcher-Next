@@ -317,6 +317,7 @@ function createCanvasEditor(options) {
   // Live: the preview follows the pointer. Committed: one history step, through the change event
   // every designer control fires.
   function store() {
+    refitSurrounds();
     layout = foldEdit(layout, lastView, canvas, { state: viewState, alone, sourceOf: (item) => sources.get(item), seedOf: (item) => seeds.get(item) });
     settle();
     // {tier} shows the tier's name in the words of whoever edits the layout last.
@@ -325,9 +326,23 @@ function createCanvasEditor(options) {
     input.value = JSON.stringify(layout);
     stored = input.value;
   }
+  // An item fitted around the card is stored at the size it had on another card: one that was placed,
+  // turned or reshaped is first given the size it shows now, which is the one that stays.
+  function refitSurrounds() {
+    const g = current && current.g;
+    if (!g) return;
+    for (const item of canvas.items) {
+      if (!item.card) continue;
+      const was = lastView.items[sources.get(item)];
+      if (was && ['x', 'y', 'w', 'h', 'r', 'shape', 'cut'].every((key) => was[key] === item[key])) continue;
+      const { w, h } = canvasItemOn(item, g.cardW, g.cardH);
+      Object.assign(item, { w, h, card: [g.cardW, g.cardH] });
+    }
+  }
   // A drag is folded into the layout once, when it ends: until then the preview draws the view.
   function write() {
     if (drag) {
+      refitSurrounds();
       input.value = JSON.stringify(canvas);
       stored = input.value;
     } else store();

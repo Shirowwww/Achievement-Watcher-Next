@@ -206,7 +206,8 @@ function applyLateIcon(win, placeholder, lateIcon) {
 
 /*
   Runs inside the popup page too. Every preset made by AW keeps the game's artwork in an inline
-  `--artwork`, written when it receives the popup's data.
+  `--artwork`, written when it receives the popup's data; its items that draw the banner, or a cover
+  the game lacks, read it from the card (util/presetWords.js).
 */
 function artworkScript(toUrl, attempts, stepMs) {
   return new Promise((resolve) => {
@@ -214,7 +215,17 @@ function artworkScript(toUrl, attempts, stepMs) {
     const step = () => {
       const painted = [...document.querySelectorAll('[style*="--artwork"]')];
       for (const element of painted) element.style.setProperty('--artwork', `url("${toUrl}")`);
-      if (painted.length || --left <= 0) return resolve(painted.length);
+      let count = painted.length;
+      for (const node of document.querySelectorAll('[data-pic="banner"], [data-pic="cover"]')) {
+        const key = `--pic-${node.getAttribute('data-pic')}`;
+        const card = node.closest('.ach');
+        const shown = card ? card.style.getPropertyValue(key) : '';
+        if (!shown || (key === '--pic-cover' && !node.hasAttribute('data-empty'))) continue;
+        card.style.setProperty(key, `url("${toUrl}")`);
+        node.removeAttribute('data-empty');
+        count++;
+      }
+      if (count || --left <= 0) return resolve(count);
       setTimeout(step, stepMs);
     };
     step();
@@ -235,13 +246,13 @@ function applyLateImage(win, lateImage) {
 
 /*
   Runs inside the popup page too: the items drawing the picture `name` read it from the card, where
-  the page wrote that there was none (util/presetWords.js).
+  the page wrote that there was none (util/presetWords.js). A SAN card takes its logo itself.
 */
 function pictureScript(name, toUrl, attempts, stepMs) {
   return new Promise((resolve) => {
     let left = attempts;
     const step = () => {
-      let count = 0;
+      let count = name === 'logo' && window.__awSanLogo ? window.__awSanLogo(toUrl) : 0;
       for (const node of document.querySelectorAll(`[data-pic="${name}"]`)) {
         const card = node.closest('.ach');
         if (!card || !card.style.getPropertyValue(`--pic-${name}`)) continue;

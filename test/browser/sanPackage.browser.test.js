@@ -18,6 +18,7 @@ const { rawZip } = require('../helpers/rawZip.js');
 const appDir = path.join(__dirname, '..', '..', 'app');
 const AdmZip = require(path.join(appDir, 'node_modules', 'adm-zip'));
 const sanPackage = require(path.join(appDir, 'util', 'sanPackage.js'));
+const artwork = require(path.join(appDir, 'electron', 'notificationArtwork.js'));
 const sanEngine = require(path.join(appDir, 'util', 'sanEngine', 'index.js'));
 const FIXTURE = path.join(__dirname, '..', 'fixtures', 'san-package');
 
@@ -52,7 +53,7 @@ function entries(dir = FIXTURE, rel = '') {
   return out;
 }
 
-async function draw(context, dir, theme, unlock) {
+async function draw(context, dir, theme, unlock, lateLogo = '') {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error.message || error)));
@@ -65,7 +66,9 @@ async function draw(context, dir, theme, unlock) {
     Object.assign({ displayName: 'Ace', description: 'Win a match', iconPath: PNG, gameIconPath: PNG, gameName: 'Quake', position: 'bottom-center', fallback: {} }, unlock)
   );
   await page.waitForFunction(() => window.__aw.ready > 0, { timeout: 10000 });
+  if (lateLogo) await page.evaluate(artwork.pictureSource('logo', lateLogo));
   const drawn = await page.evaluate(() => ({
+    iconSrc: document.getElementById('achicon').getAttribute('src'),
     frame: Boolean(document.querySelector('.glow-frame')),
     title: document.getElementById('title').textContent,
     desc: document.getElementById('desc').textContent,
@@ -108,6 +111,14 @@ test('a card a theme package brought is drawn and filled like SAN own cards', { 
     assert.match(main.drawn.logo, /^url\(/);
     assert.equal(main.drawn.evil, undefined, 'nothing the package wrote ran');
     assert.equal(main.drawn.font, true, 'the package font is declared from the preset own file');
+
+    const late = `${PNG}#late`;
+    const waited = await draw(context, dir, theme, { rarityTier: 'bronze', rarityMode: 'trophy', unlockRate: 60 }, late);
+    assert.ok(waited.drawn.logo.includes('#late'), 'a logo that lands after the card takes its place');
+    assert.equal(waited.drawn.iconSrc, PNG, 'the achievement keeps its own picture');
+    sanEngine.updateLook(dir, { type: 'main', changes: { usegameicon: true, gameicontype: 'logo' } });
+    assert.equal((await draw(context, dir, theme, { rarityTier: 'bronze', rarityMode: 'trophy', unlockRate: 60 }, late)).drawn.iconSrc, late);
+    sanEngine.restoreLook(dir);
 
     const rare = await draw(context, dir, theme, { rarityTier: 'gold', rarityMode: 'trophy', unlockRate: 3.1 });
     assert.equal(rare.drawn.unlockmsg, 'Rare unlock - 3.1%');

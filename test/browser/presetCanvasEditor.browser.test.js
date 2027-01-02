@@ -251,3 +251,32 @@ test('the arrows move the element clicked, whatever control was used before', (t
     await tab.keyboard.press('ArrowUp');
     assert.equal((await items())[0].y, y - 1, 'a switch has no use for the arrows');
   }));
+
+test('a light fitted on a smaller card keeps the size it shows once it is moved or turned', (t) =>
+  inContext(t, async (context) => {
+    const { tab, show, click, items } = await openEditor(context, [shape(20, 20)]);
+    const inner = await tab.evaluate(() => {
+      const card = document.getElementById('pd-frame').contentDocument.querySelector('.ach');
+      return [card.clientWidth, card.clientHeight];
+    });
+    const light = { ...shape(-2, -2), fillMode: 'none', w: inner[0] + 4, h: inner[1] - 26, card: [inner[0], inner[1] - 30] };
+    const full = { w: inner[0] + 4, h: inner[1] + 4 };
+    const size = async () => (({ w, h }) => ({ w, h }))((await items())[0]);
+
+    await show([light]);
+    await click('i:0');
+    await tab.keyboard.down('Shift');
+    await tab.keyboard.press('ArrowDown');
+    await tab.keyboard.up('Shift');
+    assert.deepEqual(await size(), full, 'moved off the edge');
+
+    await show([light]);
+    await click('i:0');
+    await tab.evaluate(() => {
+      const row = [...document.querySelectorAll('#pd-cv-props input[type="number"]')].find((node) => node.min === '-180');
+      row.value = '10';
+      row.dispatchEvent(new Event('input', { bubbles: true }));
+      row.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    assert.deepEqual(await size(), full, 'turned');
+  }));

@@ -11,6 +11,7 @@ const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium
 const appDir = path.join(__dirname, '..', '..', 'app');
 const generator = require(path.join(appDir, 'util', 'customPreset.js'));
 
+const artwork = require(path.join(appDir, 'electron', 'notificationArtwork.js'));
 const presetWords = require(path.join(appDir, 'util', 'presetWords.js'));
 
 const PAYLOAD = { displayName: 'Hello world', description: 'Beat the game', scale: 1, notificationType: 'achievement', rarityPercent: 4.2, gameName: 'Halo', level: 178, rank: 'Gold II', xp: 90 };
@@ -106,6 +107,18 @@ test('a line says its own words and a box is drawn behind a line or a text', { c
     assert.deepEqual(await ofGame(whole), { counts: '12/48 Season pass', logo: 'name-logo', cover: 'name-cover' });
     assert.deepEqual(await ofGame({ imagePath: art('banner') }), { counts: null, logo: null, cover: 'name-banner' });
     assert.deepEqual(await ofGame({ gameUnlocked: 0, gameTotal: 48 }), { counts: '0/48', logo: null, cover: null }, 'none unlocked is still a count');
+
+    // The banner that lands after the popup fills what was waiting for it, never a cover already there.
+    const landed = async (own) => {
+      await ofGame(own);
+      await page.evaluate(artwork.artworkSource(art('late')));
+      return page.evaluate(() => {
+        const cover = document.querySelector('[data-pic="cover"]');
+        return { empty: cover.hasAttribute('data-empty'), picture: getComputedStyle(cover.firstElementChild).backgroundImage.match(/name-[a-z]+/)[0] };
+      });
+    };
+    assert.deepEqual(await landed({}), { empty: false, picture: 'name-late' });
+    assert.deepEqual(await landed({ pictures: { cover: art('cover') } }), { empty: false, picture: 'name-cover' });
 
     // With the level off, its symbol, its pill and the words around it leave too; the star stays.
     const levelled = {
