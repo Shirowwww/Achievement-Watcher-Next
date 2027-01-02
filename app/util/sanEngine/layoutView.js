@@ -26,6 +26,8 @@
   ];
   // The shapes a package gives the DLC tab of its Aether card (`aetherribbon`).
   var RIBBONS = ['icon-ribbon', 'corner-ribbon', 'inset-notch', 'side-bar', 'flared-tab'];
+  // What the package called them before.
+  var OLD_RIBBONS = { reticle: 'icon-ribbon', corner: 'corner-ribbon', concave: 'inset-notch', rim: 'side-bar', toptab: 'flared-tab' };
   var SAMPLE = 40;
 
   function num(value, fallback) {
@@ -75,7 +77,8 @@
     var full = String(name || '').trim();
     var game = String(gameName || '').trim();
     var EDGES = /^[\s:\-\u2013\u2014\u00B7]+|[\s:\-\u2013\u2014\u00B7]+$/g;
-    var own = game && full.toLowerCase().indexOf(game.toLowerCase()) === 0 ? full.slice(game.length) : full;
+    var starts = game && full.toLowerCase().indexOf(game.toLowerCase()) === 0 && !/^[\p{L}\p{N}]/u.test(full.slice(game.length));
+    var own = starts ? full.slice(game.length) : full;
     own = own.replace(/\b(dlc|achievements?|expansions?)\b/gi, ' ').replace(/\s+/g, ' ').replace(EDGES, '');
     return own || full;
   }
@@ -83,7 +86,8 @@
   /*
     The game's count in the card's corner and the DLC's tab, which the packages' script adds to
     their Aether card: { ribbon, dlc, label, badge: { text, kind } }. `setprogress` says where the
-    DLC's own count goes: on the tab ("ondlc"), or in the corner in place of the game's.
+    DLC's own count goes: on the tab ("ondlc", the default), in the corner in place of the game's
+    ("replacetotal"), or nowhere ("off").
   */
   function extras(customisation, ctx) {
     var c = customisation || {};
@@ -91,12 +95,14 @@
     if (ctx.layout !== 'aether' || ctx.type === 'plat') return out;
     var dlc = ctx.dlc || {};
     var dlcCount = countText(dlc);
-    var inCorner = c.setprogress === 'replacetotal';
+    var place = c.setprogress || 'ondlc';
+    var inCorner = place === 'replacetotal';
     if (c.dlcbadge === true) {
-      out.ribbon = RIBBONS.indexOf(c.aetherribbon) !== -1 ? c.aetherribbon : 'inset-notch';
+      var asked = Object.prototype.hasOwnProperty.call(OLD_RIBBONS, c.aetherribbon) ? OLD_RIBBONS[c.aetherribbon] : c.aetherribbon;
+      out.ribbon = RIBBONS.indexOf(asked) !== -1 ? asked : 'inset-notch';
       out.dlc = Boolean(dlc.name);
       if (out.dlc) out.label = dlcLabel(dlc.name, ctx.gameName);
-      if (out.dlc && dlcCount && !inCorner && out.ribbon === 'flared-tab' && c.progressbadge !== false) out.label += ' \u00B7 ' + dlcCount;
+      if (out.dlc && dlcCount && place === 'ondlc' && out.ribbon === 'flared-tab' && c.progressbadge !== false) out.label += ' \u00B7 ' + dlcCount;
     }
     if (c.progressbadge === true) {
       var ofDlc = inCorner && dlc.name && dlcCount;

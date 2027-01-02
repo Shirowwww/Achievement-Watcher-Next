@@ -258,6 +258,11 @@ test('the Aether card gets the count of the game and the tab of the DLC its them
   assert.equal(onTab.label, 'Tides of the Foscari \u00B7 21/22');
   assert.deepEqual(onTab.badge, { text: '499/501', kind: '' });
   assert.equal(layoutView.extras(theme, { ...unlock, dlc: { name: 'DLC' } }).label, 'DLC', 'a store that names no DLC keeps the word');
+  const named = (gameName, name) => layoutView.extras(theme, { ...unlock, gameName, dlc: { name } }).label;
+  assert.equal(named('Control', 'Controlled Chaos'), 'Controlled Chaos', 'only whole words are the name of the game');
+  assert.equal(layoutView.extras({ ...theme, setprogress: 'off' }, { ...unlock, dlc }).label, 'Tides of the Foscari', 'its own count is turned off');
+  assert.equal(layoutView.extras({ ...theme, setprogress: '' }, { ...unlock, dlc }).label, 'Tides of the Foscari \u00B7 21/22', 'on the tab by default');
+  assert.equal(layoutView.extras({ ...theme, aetherribbon: 'toptab' }, unlock).ribbon, 'flared-tab', 'an older name of the shape');
   assert.equal(layoutView.extras({ ...theme, aetherribbon: '"]{}' }, unlock).ribbon, 'inset-notch', 'an unknown shape is the default one');
 });
 
