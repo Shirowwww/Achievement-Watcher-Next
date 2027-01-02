@@ -55,6 +55,8 @@ test('Smart Find finds every kind of recompiled port in a library, before any sa
   write(path.join(odin, 'odin_sphere_leifthrasir.exe'), 'MZ');
   write(path.join(odin, 'trophy.key'), '00');
   write(path.join(odin, 'game', 'image', 'CUSA04787', 'boot.bin'), 'boot');
+  const resogun = path.join(library, 'Resogun');
+  for (const name of ['resogun.exe', 'resogun-setup.exe', 'paths.ini', 'save/trophies.dat']) write(path.join(resogun, name), name === 'paths.ini' ? 'game=D:\\Dumps\\CUSA00038\n' : 'MZ');
   const ps3 = path.join(library, 'Some PS3 Port');
   write(path.join(ps3, 'installer', 'launch.txt'), 'game=game.elf\n');
   const tmnt = path.join(library, 'TMNT Re-Shelled');
@@ -73,6 +75,7 @@ test('Smart Find finds every kind of recompiled port in a library, before any sa
 
   assert.equal(has(ratchet), true, 'ReCasted by its runtime');
   assert.equal(has(odin), true, 'a native PS4 port by its trophy.key and boot image');
+  assert.equal(has(resogun), true, 'a PS4 port by the paths.ini its setup wrote');
   assert.equal(has(ps3), true, 'a PS3Recomp port by its launch.txt');
   assert.equal(has(tmnt), true, 'an Xbox 360 port by its executable, nothing saved yet');
   assert.equal(has(smas), true, 'a PC port that saves beside itself, by its executable');

@@ -89,6 +89,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **AETHER 1.8 imports with what it added.** The Steam Achievement Notifier theme from the TBHB Patcher now shows
   the game's count in its corner, such as 12/50, and the tab with the DLC's name and count. Themes that write
   `{total}` in their own text get that count too. An AETHER already imported from 1.8 gets it by itself.
+- **Resogun and Super Stardust Ultra VR recompiled for PC.** They were missing from the library, like Deception
+  IV from the same author. They now show with their trophies, names and pictures, even before the first
+  unlock, and with a notification for each new one (#329).
 
 ## 3.13.3 - 2026-12-31
 

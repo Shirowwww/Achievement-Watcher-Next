@@ -307,3 +307,55 @@ test('The Order: 1886: settings, logs and sealed trophies in user/order1886, eve
   fixture.write(store('CUSA00076'), sealed.replaceAll('NPWR06616_00', 'NPWR00001_00'));
   assert.equal(ps4Recomp.readUnlocks(record.data).unlocked.size, 0, "another game's store");
 });
+
+/*
+  rcostanza's Resogun, Super Stardust Ultra VR and Deception IV: the release holds <name>.exe,
+  <name>-setup.exe and prepare/ (the setup's Python); paths.ini names the dump and the save folder.
+*/
+function setupInstall(name, program, { save = '', titleId, npcommid, title }) {
+  const root = dir(name, title);
+  const dump = fixture.makeGameDump(dir(name, 'Dumps', titleId), { titleId, title, sets: [{ slot: 0, npcommid, title }] });
+  fixture.write(path.join(root, 'trophy.key'), fixture.TEST_KEY);
+  fixture.write(path.join(root, `${program}.exe`), 'MZ');
+  fixture.write(path.join(root, `${program}-setup.exe`), 'MZ');
+  fixture.write(path.join(root, 'prepare', 'run.py'), "GAME = env.get('RESOGUN_GAME_DIR')\nrun('boot-linked.bin', '--app0')\n");
+  fixture.write(path.join(root, 'paths.ini'), `[paths]\r\ngame=${dump}\r\n${save ? `save=${save}\r\n` : ''}`);
+  return { root, dump };
+}
+
+test('Resogun: paths.ini beside its setup names the game, save/trophies.dat holds the unlocks (#329)', async () => {
+  const { root, dump } = setupInstall('resogun', 'resogun', { titleId: 'CUSA00038', npcommid: 'NPWR05452_00', title: 'Resogun' });
+  // The reported file: 16 bytes, five trophies.
+  fixture.write(path.join(root, 'save', 'trophies.dat'), Buffer.from('60008201000000000000000000000000', 'hex'));
+
+  const [record, ...others] = ps4Recomp.scan(root);
+  assert.equal(others.length, 0, 'prepare/ is not a port of its own');
+  assert.equal(record.appid, 'ps4recomp-NPWR05452_00');
+  assert.equal(record.data.dumpDir, dump);
+  assert.equal(record.data.exe, path.join(root, 'resogun.exe'));
+  assert.equal(record.data.installRoot, root);
+  assert.deepEqual(unlocks(record).map(([id]) => id), ['5', '6', '17', '23', '24']);
+  assert.equal((await ps4Recomp.getGameData(record.data)).name, 'Resogun');
+});
+
+test('a port set up by paths.ini is listed before its first trophy, and follows its save folder (#329)', () => {
+  const moved = dir('stardust', 'My saves');
+  const { root } = setupInstall('stardust', 'stardust', { titleId: 'CUSA05951', npcommid: 'NPWR09951_00', title: 'Super Stardust Ultra VR', save: moved });
+  const [before] = ps4Recomp.scan(dir('stardust'));
+  assert.equal(before.data.installRoot, root);
+  assert.equal(before.data.userDir, moved);
+  assert.deepEqual(unlocks(before), []);
+  fixture.write(path.join(moved, 'trophies.dat'), Buffer.from('0e08a000000000000000000000000000', 'hex'));
+  assert.deepEqual(unlocks(before).map(([id]) => id), ['1', '2', '3', '11', '21', '23']);
+});
+
+test('paths.ini alone, or beside Dead Nation that recompPorts.js reads, is no PS4 port here', () => {
+  const { root } = setupInstall('deadnation', 'deadnation', { titleId: 'CUSA00236', npcommid: 'NPWR05433_00', title: 'Dead Nation' });
+  assert.equal(identifyPort(root), null);
+  const plain = dir('plain', 'Some Tool');
+  fixture.write(path.join(plain, 'paths.ini'), 'game=C:\\Nowhere\n');
+  fixture.write(path.join(plain, 'tool.exe'), 'MZ');
+  assert.equal(identifyPort(plain), null);
+  fixture.write(path.join(plain, 'tool-setup.exe'), 'MZ');
+  assert.equal(identifyPort(plain), null, 'no dump, no trophy record');
+});

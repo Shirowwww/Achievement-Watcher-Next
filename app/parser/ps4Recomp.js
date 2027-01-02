@@ -231,6 +231,11 @@ function recastedPort(root) {
 
 const rehookedPort = (root) => (isRealDirectory(path.join(root, REHOOKED_DIR)) && isRegularFile(path.join(root, 'eboot.bin')) ? REHOOKED_PORT : null);
 
+function setupPort(root) {
+  const found = config.setupPort(root, configResolver(root));
+  return found ? { port: 'setup', launcher: found.launcher, settings: '', env: '', marker: '', setup: found } : null;
+}
+
 // The dump its launcher names (game_path), else the first one run.bat would take; the logs it reads besides trophies/.
 function recastedDirs(root) {
   const resolve = configResolver(root);
@@ -261,7 +266,7 @@ function launcherOnlyPort(root) {
 function identifyPort(root) {
   if (!isRealDirectory(root)) return null;
   if (evac.context(root)) return EVAC_PORT;
-  const runtime = lantern.identify(root) || runtimePort(root) || recastedPort(root) || rehookedPort(root);
+  const runtime = lantern.identify(root) || runtimePort(root) || recastedPort(root) || rehookedPort(root) || setupPort(root);
   if (runtime) return runtime;
   if (!isRegularFile(path.join(root, RUNNER))) return launcherOnlyPort(root) || nativePort(root);
   const script = readText(path.join(root, RUNNER), MAX_SCRIPT_BYTES);
@@ -661,6 +666,7 @@ function installDirs(install) {
   if (install.port.packaged) return packagedDirs(install);
   if (install.port.native) return nativeDirs(install.root);
   if (install.port.recasted) return recastedDirs(install.root);
+  if (install.port.setup) return { gameDir: install.port.setup.gameDir || findDump(install.root), dataDir: install.root, userDir: install.port.setup.saveDir };
   if (install.port.rehooked) return { gameDir: install.root, dataDir: path.join(install.root, REHOOKED_DIR), userDir: path.join(install.root, REHOOKED_DIR, 'saves') };
   const script = readText(path.join(install.root, RUNNER), MAX_SCRIPT_BYTES);
   const settings = launcherSettings(install.root, install.port);

@@ -331,6 +331,28 @@ test('a GOW3rehooked game is followed until its trophies.txt names a new trophy'
   }
 });
 
+test('a port set up by paths.ini is followed until its trophies.dat gains a trophy (#329)', async () => {
+  const root = path.join(temp, 'setup', 'Resogun');
+  const dump = fixture.makeGameDump(path.join(temp, 'setup', 'Dumps', 'CUSA00038'));
+  fixture.write(path.join(root, 'trophy.key'), fixture.TEST_KEY);
+  fixture.write(path.join(root, 'resogun.exe'), 'MZ');
+  fixture.write(path.join(root, 'resogun-setup.exe'), 'MZ');
+  fixture.write(path.join(root, 'paths.ini'), `[paths]\r\ngame=${dump}\r\n`);
+  const record = (bits) => Buffer.from([bits, ...Array(15).fill(0)]);
+  fixture.write(path.join(root, 'save', 'trophies.dat'), record(0b010));
+  writeDb([root]);
+  const ctx = context();
+  await watcher.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    fs.writeFileSync(path.join(root, 'save', 'trophies.dat'), record(0b110));
+    assert.ok(await waitFor(() => ctx.sent.length > 0), 'the trophy won after start is announced');
+    assert.deepEqual(ctx.sent.map((sent) => sent.achievementDisplayName), ['Yharnam Sunrise'], 'the one already won stays silent');
+  } finally {
+    watcher.stop();
+  }
+});
+
 test('the source switch turns the watcher off', async () => {
   const root = makeBloodborne('off');
   writeDb([root]);

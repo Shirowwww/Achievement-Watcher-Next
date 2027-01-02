@@ -27,9 +27,9 @@ const IMAGE = /^(?:boot|content|boot-linked)\.bin$/i;
 const LOG_NAME = /^(?:[A-Z][A-Z0-9]*_)*(?:LAST_RUN_LOG|LAST_LOG|LOGS?(?:_(?:DIR|FILE|PATH|FOLDER))?)$/;
 const PATH_BASES = ['PORT', 'PORT_DIR', 'ROOT', 'BASE'];
 
-function listing(dir) {
+function listing(dir, max = MAX_LISTED) {
   try {
-    return fs.readdirSync(dir, { withFileTypes: true }).slice(0, MAX_LISTED);
+    return fs.readdirSync(dir, { withFileTypes: true }).slice(0, max);
   } catch {
     return [];
   }
@@ -146,6 +146,29 @@ function preparedDumps(root) {
     .map((entry) => entry.dir);
 }
 
+/*
+  rcostanza's ports (Resogun, Super Stardust Ultra VR, Deception IV): <name>-setup beside <name> writes
+  paths.ini there, naming the dump (game=) and the save folder (save=, else <port>/save) that holds
+  trophies.dat. prepare/ is only the setup's tools. Dead Nation is the same, read by recompPorts.js.
+*/
+const SETUP_PATHS = 'paths.ini';
+const SETUP_PROGRAM = /^(.+)-setup(\.exe)?$/i;
+const READ_ELSEWHERE = /^deadnation$/i;
+const MAX_PORT_FILES = 1024;
+
+// { launcher, gameDir, saveDir } of such a port; null without a dump or a trophy record to read.
+function setupPort(root, resolve) {
+  const file = path.join(root, SETUP_PATHS);
+  if (!isFile(file)) return null;
+  const names = listing(root, MAX_PORT_FILES).filter((entry) => entry.isFile()).map((entry) => entry.name);
+  const setup = names.map((name) => SETUP_PROGRAM.exec(name)).find((match) => match && !READ_ELSEWHERE.test(match[1]) && names.includes(`${match[1]}${match[2] || ''}`));
+  if (!setup) return null;
+  const values = readConfig(file);
+  const gameDir = gameDirFrom(values, resolve);
+  const saveDir = resolve(values.save) || path.join(root, 'save');
+  return gameDir || isFile(path.join(saveDir, 'trophies.dat')) ? { launcher: `${setup[1]}${setup[2] || ''}`, gameDir, saveDir } : null;
+}
+
 function inside(root, file) {
   const relative = path.relative(root, file);
   return !!relative && !relative.startsWith('..') && !path.isAbsolute(relative);
@@ -196,4 +219,4 @@ function launcherSources(root) {
   return texts.filter(Boolean);
 }
 
-module.exports = { readConfig, gameDirFrom, localConfigFiles, profileDir, hasBootImage, configuredGame, preparedDumps, declaredLogs, launcherSources };
+module.exports = { readConfig, gameDirFrom, localConfigFiles, profileDir, hasBootImage, configuredGame, preparedDumps, setupPort, declaredLogs, launcherSources };

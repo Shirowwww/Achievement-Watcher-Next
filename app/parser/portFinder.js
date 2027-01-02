@@ -14,6 +14,7 @@ const { pathKey } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 // [glob, the same file as a test on its path relative to the library, folders up to the port]
 const FILES = [
   ['**/run.py', /(^|\/)run\.py$/i, 0], // PS4 ports on the run.py runner
+  ['**/paths.ini', /(^|\/)paths\.ini$/i, 0], // PS4 ports set up by a <name>-setup program
   ['**/trophy.key', /(^|\/)trophy\.key$/i, 0], // native PS4 ports
   ['**/rcps4-probe.exe', /(^|\/)rcps4-probe\.exe$/i, 0], // ReCasted, Windows
   ['**/rcps4-gpu', /(^|\/)rcps4-gpu$/i, 0], // ReCasted, Linux
