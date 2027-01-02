@@ -247,12 +247,40 @@ test('the page contract gives package cards their rarity colours and attributes'
   assert.equal(layoutView.hasAlpha(Uint8ClampedArray.from([1, 2, 3, 255, 4, 5, 6, 10])), true);
 });
 
+test('the Aether card gets the count of the game and the tab of the DLC its theme asks for', () => {
+  const theme = { dlcbadge: true, progressbadge: true, setprogress: 'replacetotal', aetherribbon: 'flared-tab' };
+  const unlock = { layout: 'aether', type: 'main', gameName: 'Vampire Survivors', game: { unlocked: 499, total: 501 } };
+  const dlc = { name: 'Vampire Survivors: Tides of the Foscari DLC', unlocked: 21, total: 22 };
+
+  assert.deepEqual(layoutView.extras(theme, unlock), { ribbon: 'flared-tab', dlc: false, label: '', badge: { text: '499/501', kind: 'base' } });
+  assert.deepEqual(layoutView.extras(theme, { ...unlock, dlc }), { ribbon: 'flared-tab', dlc: true, label: 'Tides of the Foscari', badge: { text: '21/22', kind: 'set' } });
+  const onTab = layoutView.extras({ ...theme, setprogress: 'ondlc' }, { ...unlock, dlc });
+  assert.equal(onTab.label, 'Tides of the Foscari \u00B7 21/22');
+  assert.deepEqual(onTab.badge, { text: '499/501', kind: '' });
+  assert.equal(layoutView.extras(theme, { ...unlock, dlc: { name: 'DLC' } }).label, 'DLC', 'a store that names no DLC keeps the word');
+  assert.equal(layoutView.extras({ ...theme, aetherribbon: '"]{}' }, unlock).ribbon, 'inset-notch', 'an unknown shape is the default one');
+});
+
+test('a card without those settings, a 100% and an unknown count get neither', () => {
+  const nothing = { ribbon: '', dlc: false, label: '', badge: null };
+  const theme = { dlcbadge: true, progressbadge: true };
+  const unlock = { type: 'main', game: { unlocked: 3, total: 5 }, dlc: { name: 'Extra', unlocked: 1, total: 2 } };
+
+  assert.deepEqual(layoutView.extras({}, { ...unlock, layout: 'aether' }), nothing, 'an older version of the pack');
+  assert.deepEqual(layoutView.extras(theme, { ...unlock, layout: 'prism' }), nothing);
+  assert.deepEqual(layoutView.extras(theme, { ...unlock, layout: 'aether', type: 'plat' }), nothing);
+  for (const game of [undefined, {}, { unlocked: null, total: null }, { unlocked: 6, total: 5 }])
+    assert.equal(layoutView.extras(theme, { layout: 'aether', type: 'main', game }).badge, null);
+});
+
 test('newer SAN text variables fill custom text, and {percent} replaces the printed rate', () => {
   const strings = { unlocked: 'Unlocked', congrats: 'Bravo', gameComplete: '100%', gameCompleteDesc: 'All' };
   const c = { usecustomtext: true, customtextunlockmsg: 'Rare - {percent}', customtextdesc: 'All {total} done in {game}' };
   const lines = engine.textLines(c, { type: 'rare', title: 'Ace', desc: 'Win', percent: 3.14, gameName: 'Quake' }, strings);
   assert.equal(lines.unlockmsg, 'Rare - 3.1%');
   assert.equal(lines.desc, 'All done in Quake', 'an unknown count leaves no double space');
+  const counted = engine.textLines({ usecustomtext: true, customtextdesc: '{total} ({totalpercent})' }, { type: 'main', title: 'Ace', game: { unlocked: 12, total: 50 } }, strings);
+  assert.equal(counted.desc, '12/50 (24%)');
   assert.equal(engine.textLines({ usecustomtext: true, customtexttitle: '{nope}' }, { type: 'main', title: 'Ace' }, strings).title, '{nope}');
 });
 

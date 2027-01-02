@@ -86,6 +86,9 @@ renamed in 3.9.0 and the history is kept under one file.
   presets you already have too. Imported SAN themes can also show the level, rank and points in an added text.
 - **Presets with added elements follow the updates.** Once a preset held a text or a shape you added, it kept
   working as the version that made it did, so later fixes never reached it.
+- **AETHER 1.8 imports with what it added.** The Steam Achievement Notifier theme from the TBHB Patcher now shows
+  the game's count in its corner, such as 12/50, and the tab with the DLC's name and count. Themes that write
+  `{total}` in their own text get that count too. An AETHER already imported from 1.8 gets it by itself.
 
 ## 3.13.3 - 2026-12-31
 

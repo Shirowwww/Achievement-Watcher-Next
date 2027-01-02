@@ -140,6 +140,7 @@ const toastIdentity = require('./util/toastIdentity.js');
 const { userDataDir } = require('./util/userData.js');
 const { platinumLikeForGame, finalCollectAllName } = require('./util/platinumLike.js');
 const { completionOf, completionRate } = require('./util/completionPopup.js');
+const { dlcSetOf } = require('./util/dlcSet.js');
 const { steamHeaderImage, steamLibraryImage, steamSquareLogo, customGameIcon, executableIcon, highResExecutableIcon } = require('./util/steamArtwork.js');
 const { sharedAppModulePath } = require('./util/sharedAppModule.js');
 const { DEFAULT_HOTKEY, DEFAULT_CONTROLLER_BINDINGS } = require(sharedAppModulePath('settings.js'));
@@ -1716,9 +1717,10 @@ var app = {
             // By default the platinum waits for the base game only, as the achievement page marks it.
             const psnLink = psnTrophyLink.readLink(game.appid);
             const soloAside = soloPlatinum.asideFor(game.appid, game.steamappid);
+            const categoryOf = (achievement) => achievement.category || psnTrophyLink.linkedGroup(self.options, psnLink, achievement.name);
             const platinumInScope = platinumScope.platinumFilter(game.achievement.list, {
               scope: self.options.notification.platinumScope,
-              categoryOf: (achievement) => achievement.category || psnTrophyLink.linkedGroup(self.options, psnLink, achievement.name),
+              categoryOf,
               aside: soloAside,
             });
             const platinumTotal = requiredCount(game.achievement.list, platinumInScope);
@@ -1751,6 +1753,7 @@ var app = {
                 ? finalCollectAllName(game, freshRequiredUnlocks(achievements, schemaIndex, previousIndex, platinumInScope), self.options.achievement.lang)
                 : null;
             let platinumLikeShown = false;
+            const earnedNames = new Set(achievements.filter((a) => a.Achieved == 1).map((a) => (findSchemaAchievement(schemaIndex, a) || {}).name));
             const platinumTitle = notifyStrings.forLang(self.options.achievement.lang).platinumTitle;
 
             let j = 0;
@@ -1888,6 +1891,7 @@ var app = {
                             platinumTotal > 0
                               ? { unlocked: Math.min(platinumTotal, requiredUnlockedCount(achievements, schemaIndex, platinumInScope)), total: platinumTotal }
                               : undefined,
+                          dlcSet: dlcSetOf(game.achievement.list, ach, { categoryOf, isEarned: (entry) => earnedNames.has(entry.name) }),
                           time: achievements[i].UnlockTime,
                           delay: j,
                           ...(isPlatinumLike ? { notificationType: 'platinum', realPlatinum: true } : {}),

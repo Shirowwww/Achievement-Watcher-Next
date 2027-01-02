@@ -24,6 +24,8 @@
     'xqjan-achicon-alpha', 'prism-achicon-alpha', 'xboxone-achicon-alpha', 'epicgames-achicon-alpha',
     'default-achicon-alpha', 'aether-achicon-alpha', 'notch-achicon-alpha', 'ps5-achicon-alpha',
   ];
+  // The shapes a package gives the DLC tab of its Aether card (`aetherribbon`).
+  var RIBBONS = ['icon-ribbon', 'corner-ribbon', 'inset-notch', 'side-bar', 'flared-tab'];
   var SAMPLE = 40;
 
   function num(value, fallback) {
@@ -58,6 +60,73 @@
     if (c.glowrarity) attrs.glowrarity = '';
     if (c.glow && /^[a-z]{1,20}$/.test(String(c.glowanim || '')) && c.glowanim !== 'off') attrs.glowanim = c.glowanim;
     return { props: props, attrs: attrs, badgeRarity: plat ? 'gold' : tier };
+  }
+
+  // "3/12" when both are counts that make sense, else ''.
+  function countText(counts) {
+    var c = counts || {};
+    var unlocked = num(c.unlocked, NaN);
+    var total = num(c.total, NaN);
+    return unlocked >= 0 && total > 0 && unlocked <= total ? unlocked + '/' + total : '';
+  }
+
+  // The DLC's own name: without the game's in front of it, nor the words every DLC has.
+  function dlcLabel(name, gameName) {
+    var full = String(name || '').trim();
+    var game = String(gameName || '').trim();
+    var EDGES = /^[\s:\-\u2013\u2014\u00B7]+|[\s:\-\u2013\u2014\u00B7]+$/g;
+    var own = game && full.toLowerCase().indexOf(game.toLowerCase()) === 0 ? full.slice(game.length) : full;
+    own = own.replace(/\b(dlc|achievements?|expansions?)\b/gi, ' ').replace(/\s+/g, ' ').replace(EDGES, '');
+    return own || full;
+  }
+
+  /*
+    The game's count in the card's corner and the DLC's tab, which the packages' script adds to
+    their Aether card: { ribbon, dlc, label, badge: { text, kind } }. `setprogress` says where the
+    DLC's own count goes: on the tab ("ondlc"), or in the corner in place of the game's.
+  */
+  function extras(customisation, ctx) {
+    var c = customisation || {};
+    var out = { ribbon: '', dlc: false, label: '', badge: null };
+    if (ctx.layout !== 'aether' || ctx.type === 'plat') return out;
+    var dlc = ctx.dlc || {};
+    var dlcCount = countText(dlc);
+    var inCorner = c.setprogress === 'replacetotal';
+    if (c.dlcbadge === true) {
+      out.ribbon = RIBBONS.indexOf(c.aetherribbon) !== -1 ? c.aetherribbon : 'inset-notch';
+      out.dlc = Boolean(dlc.name);
+      if (out.dlc) out.label = dlcLabel(dlc.name, ctx.gameName);
+      if (out.dlc && dlcCount && !inCorner && out.ribbon === 'flared-tab' && c.progressbadge !== false) out.label += ' \u00B7 ' + dlcCount;
+    }
+    if (c.progressbadge === true) {
+      var ofDlc = inCorner && dlc.name && dlcCount;
+      var text = ofDlc ? dlcCount : countText(ctx.game);
+      if (text) out.badge = { text: text, kind: inCorner ? (ofDlc ? 'set' : 'base') : '' };
+    }
+    return out;
+  }
+
+  function drawExtras(opts) {
+    var body = document.body;
+    var more = extras(opts.customisation, opts);
+    if (more.ribbon) body.setAttribute('data-aether-ribbon', more.ribbon);
+    body.toggleAttribute('dlc', more.dlc);
+    if (more.label) document.documentElement.style.setProperty('--dlc-label', JSON.stringify(more.label));
+    var bg = document.getElementById('bg');
+    if (!more.badge || !bg) return;
+    var badge = document.createElement('div');
+    badge.id = 'aether-progress-badge';
+    if (more.badge.kind) {
+      var symbol = document.createElement('span');
+      symbol.className = 'aether-prog-sym';
+      badge.setAttribute('data-kind', more.badge.kind);
+      symbol.setAttribute('data-kind', more.badge.kind);
+      badge.appendChild(symbol);
+    }
+    var count = document.createElement('span');
+    count.textContent = more.badge.text;
+    badge.appendChild(count);
+    bg.appendChild(badge);
   }
 
   // The logo box a card gives a picture of this shape, so a wide logo is not shrunk to a square.
@@ -198,14 +267,16 @@
   function reset() {
     shown += 1;
     var body = document.body;
-    ['tier', 'glow', 'glowrarity', 'glowanim', 'nogamelogo'].concat(ALPHA_ATTRIBUTES).forEach(function (name) {
+    ['tier', 'glow', 'glowrarity', 'glowanim', 'nogamelogo', 'dlc', 'data-aether-ribbon'].concat(ALPHA_ATTRIBUTES).forEach(function (name) {
       body.removeAttribute(name);
     });
+    document.documentElement.style.removeProperty('--dlc-label');
   }
 
   /*
     Applies the contract to the card just drawn. `opts`: { layout, customisation, type, tier,
-    gameLogo, gameArt, icon }; the pictures are urls the page already loads.
+    gameLogo, gameArt, icon, gameName, game, dlc }; the pictures are urls the page already loads,
+    `game` and `dlc` the counts { unlocked, total } of each, the DLC with its name.
   */
   function apply(opts) {
     reset();
@@ -223,6 +294,7 @@
     var badge = document.getElementById('badge');
     if (badge && opts.layout === 'default' && !badge.hasAttribute('rarity')) badge.setAttribute('rarity', set.badgeRarity);
 
+    drawExtras(opts);
     body.toggleAttribute('nogamelogo', !opts.gameLogo);
     if (opts.gameLogo) {
       html.style.setProperty('--gamelogo', "url('" + String(opts.gameLogo).replace(/['\\]/g, '\\$&') + "')");
@@ -256,5 +328,5 @@
     });
   }
 
-  return { contract: contract, logoFit: logoFit, paletteOf: paletteOf, iconColorOf: iconColorOf, hasAlpha: hasAlpha, reset: reset, apply: apply, ALPHA_ATTRIBUTES: ALPHA_ATTRIBUTES };
+  return { contract: contract, extras: extras, logoFit: logoFit, paletteOf: paletteOf, iconColorOf: iconColorOf, hasAlpha: hasAlpha, reset: reset, apply: apply, ALPHA_ATTRIBUTES: ALPHA_ATTRIBUTES };
 });

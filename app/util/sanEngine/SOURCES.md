@@ -74,11 +74,14 @@ patches SAN's `base.html` and asar. AW Next reads the themes, the cards and the 
 - `layoutView.js` gives those cards what the packages' patched page gave them, rewritten from its
   documented behaviour (TBHB patcher 1.1, `patch_core.ps1`): the rarity palettes, `--gamelogo` and
   `nogamelogo`, the logo box from its aspect, `tier`, the glow attributes, and, when the picture can
-  be read, the transparent-icon attributes and colours from the icon and the game art.
+  be read, the transparent-icon attributes and colours from the icon and the game art. Since patcher
+  1.8 its Aether card also gets the game's count in its corner (`progressbadge`, `setprogress`) and a
+  tab naming the DLC of the achievement (`dlcbadge`, `aetherribbon`). Its own popup for a completed
+  DLC and its "now tracking" window are not drawn.
 - A card id the package brings is a card of that preset only (`sanLayouts`); with a built-in id it
   keeps that card's switches. The original Xbox Series X theme keeps its runtime above.
 - `engine.js` fills newer SAN's custom text variables (`resolvevars` in `src/app/sanhelper.ts`):
-  `{game}`, `{title}`, `{desc}`, `{percent}`; `{total}` and `{totalpercent}` only know a
-  completion, since AW Next has no unlocked/total count for a game.
+  `{game}`, `{title}`, `{desc}`, `{percent}`, and `{total}` and `{totalpercent}` from the game's
+  count, which stay empty when the source tells none.
 - Not carried: the PS5 card's `expand.js` (an expanded card with global shortcuts and window
   resizing), and the PS_Trophy module, which fetches trophy pictures through a third-party proxy.

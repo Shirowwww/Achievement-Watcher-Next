@@ -8,12 +8,13 @@
   "collect all" one whose unlock completes the game, and otherwise the platinum popup follows the unlock that completes what the platinum waits for, the
   base game by default (util/platinumScope.js). A game tied to its PlayStation list uses the real one.
   Each unlock also carries the game's progress for the enlarged popup's bar (`gameProgress`), counted
-  over what the platinum waits for, as watchdog.js counts it for a save-file game.
+  over what the platinum waits for, as watchdog.js counts it for a save-file game, and the DLC it is of.
   With "DLC included", its own platinum achievement is an ordinary unlock until the whole list is done.
 */
 
 const notifyStrings = require('./notifyStrings.js');
 const { sharedAppModulePath } = require('./sharedAppModule.js');
+const { dlcSetOf } = require('./dlcSet.js');
 const psnTrophyLink = require(sharedAppModulePath('parser/psnTrophyLinkRead.js'));
 const platinumLike = require(sharedAppModulePath('util/platinumLike.js'));
 const platinumScope = require(sharedAppModulePath('util/platinumScope.js'));
@@ -81,6 +82,15 @@ function gameProgressOf(options, completion, link, aside = null) {
     : { unlocked: Number(completion && completion.unlocked), total: Number(completion && completion.total) };
   const valid = Number.isInteger(counts.unlocked) && Number.isInteger(counts.total) && counts.total > 0 && counts.unlocked >= 0;
   return valid ? { unlocked: Math.min(counts.unlocked, counts.total), total: counts.total } : undefined;
+}
+
+function unlockDlcSet(options, unlock, completion, link) {
+  const list = listOf(completion);
+  if (!list) return undefined;
+  return dlcSetOf(list, list.find((entry) => entry.name === String(unlock.achievementName)), {
+    categoryOf: (entry) => entry.category || psnTrophyLink.linkedGroup(options, link, entry.name),
+    isEarned: (entry) => entry.earned,
+  });
 }
 
 // Xbox PC lists carry the rate as `rarityPct`, Epic ones as `rarity`.
@@ -162,7 +172,13 @@ function withCompletionPopup(notify, getOptions) {
   return async (payload, opts) => {
     const { completion, ...told } = payload || {};
     const options = getOptions();
-    const counted = told.gameProgress || !completion ? told : { ...told, gameProgress: gameProgressOf(options, completion, psnTrophyLink.readLink(told.appid), soloPlatinum.asideFor(told.appid)) };
+    const link = completion ? psnTrophyLink.readLink(told.appid) : null;
+    const dlcSet = unlockDlcSet(options, told, completion, link);
+    const counted = {
+      ...told,
+      ...(told.gameProgress || !completion ? {} : { gameProgress: gameProgressOf(options, completion, link, soloPlatinum.asideFor(told.appid)) }),
+      ...(dlcSet ? { dlcSet } : {}),
+    };
     const title = notifyStrings.forLang(options && options.achievement && options.achievement.lang).platinumTitle;
     const key = `${told.source}:${told.appid}`;
     // A watcher that tells no completion (RecompLauncher, RetroAchievements) cannot say what is left: nothing waits.

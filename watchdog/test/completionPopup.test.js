@@ -166,6 +166,21 @@ test('the platinum waits for the base game by default, and for everything when a
   assert.equal(all.sent.length, 3);
 });
 
+test('an unlock of a DLC tells its name and how far that DLC is', async () => {
+  const { sent, notify } = wrapped();
+  const list = [
+    { name: 'A', category: '' },
+    { name: 'B', category: 'Night City' },
+    { name: 'C', category: 'Night City' },
+    { name: 'D', category: 'Night City', removed: true },
+    { name: 'E', category: 'Arena' },
+  ];
+  await notify(unlock('G14', completionOf(list, ['A', 'B']), { achievementName: 'B' }));
+  await notify(unlock('G15', completionOf(list, ['A']), { achievementName: 'A' }));
+  assert.deepEqual(sent[0].dlcSet, { name: 'Night City', unlocked: 1, total: 2 });
+  assert.equal('dlcSet' in sent[1], false, 'the base game');
+});
+
 test('completionOf counts what the list knows and keeps each entry', () => {
   const completion = completionOf([{ name: 1 }, { name: 'B' }, null], ['1', 'X']);
   assert.equal(completion.unlocked, 1);

@@ -265,10 +265,14 @@
   }
 
   /*
-    Newer SAN's custom text variables ({game}, {percent}...). AW Next has no unlocked/total count
-    for the game, so {total} reads empty and {totalpercent} only knows a completion's 100%.
+    Newer SAN's custom text variables ({game}, {percent}...). {total} is the game's count ("12/50")
+    and {totalpercent} its share; both read empty for a source that tells no count.
   */
   function textVariables(info, lines) {
+    const count = info.game || {};
+    const unlocked = num(count.unlocked, NaN);
+    const total = num(count.total, NaN);
+    const counted = unlocked >= 0 && total > 0 && unlocked <= total;
     return {
       game: lines.game,
       title: lines.title,
@@ -276,8 +280,8 @@
       progresslbl: '',
       percent: lines.platinum ? '100%' : knownRate(info.percent) ? percentValue(info.percent) + '%' : '',
       emulator: '',
-      total: '',
-      totalpercent: lines.platinum ? '100%' : '',
+      total: counted ? unlocked + '/' + total : '',
+      totalpercent: lines.platinum ? '100%' : counted ? Math.floor((unlocked / total) * 100) + '%' : '',
     };
   }
 

@@ -6020,6 +6020,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           progress: kind === 'progress' ? { current: 3, max: 10, percent: 30 } : null,
           // The whole game's counts, so Pause and enlarge shows its progress row in a test too.
           gameProgress: settingsExpandCard.sampleGameProgress(kind),
+          // An imported SAN theme whose card has a DLC tab shows it in a test.
+          dlcSet: notificationType === 'achievement' ? { name: 'DLC' } : null,
           // Playtime notifications never play a sound, so its test mirrors that behaviour.
           soundPath: kind === 'playtime' ? '' : resolveSoundFile(tierChoice ? soundForPreview(tierChoice) : sound),
         },

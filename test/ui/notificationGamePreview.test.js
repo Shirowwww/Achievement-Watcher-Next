@@ -61,6 +61,8 @@ test('every field the preview payload sets is one the notification window actual
     'edgeGap',
     // Forwarded as `gameUnlocked` and `gameTotal`, the counts Pause and enlarge shows.
     'gameProgress',
+    // Forwarded as `dlcName`, `dlcUnlocked` and `dlcTotal`, for the DLC tab of an imported SAN card.
+    'dlcSet',
   ]);
   const unread = [...returned.matchAll(/^\s{10}([A-Za-z][\w]*):/gm)]
     .map((m) => m[1])

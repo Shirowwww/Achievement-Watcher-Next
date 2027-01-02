@@ -265,6 +265,9 @@ function overlayArgsFor(message) {
   if (Number.isInteger(game.unlocked) && Number.isInteger(game.total) && game.total > 0 && game.unlocked >= 0 && game.unlocked <= game.total) {
     overlayArgs.push(`--gameUnlocked=${game.unlocked}`, `--gameTotal=${game.total}`);
   }
+  // The DLC the achievement is of, for the DLC tab of an imported SAN theme's own card.
+  const dlc = message.dlcSet || {};
+  if (dlc.name) overlayArgs.push(`--dlcName=${dlc.name}`, `--dlcUnlocked=${Number(dlc.unlocked) || 0}`, `--dlcTotal=${Number(dlc.total) || 0}`);
   // Not `--hidden`: the app already reads that as "start without a window".
   if (message.hidden === true) overlayArgs.push('--achievementHidden=1');
   // A PlayStation trophy's own grade, which the popup paints instead of a tier from a rate.

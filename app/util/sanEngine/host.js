@@ -188,6 +188,7 @@
         percent: rate,
         hidden: data.hidden === true,
         realPlatinum: data.realPlatinum === true,
+        game: { unlocked: data.gameUnlocked, total: data.gameTotal },
       };
       var result = engine.render({
         layouts: layouts,
@@ -220,6 +221,9 @@
           tier: tier,
           gameLogo: info.gameLogo,
           gameArt: info.gameArt,
+          gameName: info.gameName,
+          game: info.game,
+          dlc: { name: data.dlcName, unlocked: data.dlcUnlocked, total: data.dlcTotal },
           icon: (icon && icon.getAttribute('src')) || '',
         });
       }

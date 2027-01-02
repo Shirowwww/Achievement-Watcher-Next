@@ -11,6 +11,9 @@ const CANONICAL_WINDOW_ARGS = [
   'appid',
   'description',
   'displayName',
+  'dlcName',
+  'dlcTotal',
+  'dlcUnlocked',
   'gameDisplayAt',
   'gameDisplayName',
   'gameTotal',
@@ -47,7 +50,7 @@ function normalizeWindowArgs(value) {
 }
 
 // Shown as they are: read as a number, an achievement called "0451" would lose its zero.
-const TEXT_ARGS = ['displayName', 'description', 'gameDisplayName'].flatMap((name) => [name, name.toLowerCase()]);
+const TEXT_ARGS = ['displayName', 'description', 'gameDisplayName', 'dlcName'].flatMap((name) => [name, name.toLowerCase()]);
 
 const readWindowArgs = (argv) => normalizeWindowArgs(minimist(argv, { string: TEXT_ARGS }));
 

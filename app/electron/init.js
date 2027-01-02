@@ -6243,6 +6243,10 @@ function notificationPagePayload(data) {
     // The whole game's unlocked and total counts when the source knew them, for Pause and enlarge.
     gameUnlocked: data.gameProgress ? data.gameProgress.unlocked : null,
     gameTotal: data.gameProgress ? data.gameProgress.total : null,
+    // The DLC the achievement is of, for an imported SAN theme whose own card has a tab for it.
+    dlcName: data.dlcSet ? String(data.dlcSet.name || '') : '',
+    dlcUnlocked: data.dlcSet ? data.dlcSet.unlocked : null,
+    dlcTotal: data.dlcSet ? data.dlcSet.total : null,
     position: data.position,
     // Neutral by contract: the host's page zoom already renders the preset at the chosen size, and
     // a preset that scales itself on top of it would shrink or enlarge the artwork twice.
@@ -7316,6 +7320,7 @@ async function enqueueNotificationFromArgs(args) {
     // A playtime popup carries the game's counts only when Settings ask for its bar.
     progress: notificationType === 'playtime' ? normalizeNotificationProgress({ progressCurrent: args.gameUnlocked, progressMax: args.gameTotal }) : progress,
     gameProgress: require('./notificationExpand.js').gameProgressOf(args.gameUnlocked, args.gameTotal),
+    dlcSet: args.dlcName ? { name: args.dlcName, unlocked: args.dlcUnlocked, total: args.dlcTotal } : null,
     soundPath: chosenSound,
   });
 }

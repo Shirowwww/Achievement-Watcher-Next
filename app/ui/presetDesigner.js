@@ -41,6 +41,7 @@ function createPresetDesigner({
   // loads) rendered in an iframe, so it cannot drift from what an unlock actually looks like.
   const presetSchema = require(path.join(appPath, 'util/presetSchema.js'));
   const { pointsForPopup } = require(path.join(appPath, 'util/profileLevel.js'));
+  const { sampleGameProgress } = require(path.join(appPath, 'util/notificationExpandOptions.js'));
   const presetGenerator = require(path.join(appPath, 'util/customPreset.js'));
   const presetWords = require(path.join(appPath, 'util/presetWords.js'));
   const presetTemplates = require(path.join(appPath, 'util/presetTemplates.js'));
@@ -276,7 +277,9 @@ function createPresetDesigner({
   const sampleRank = () => `${window.trophyLabels().gold} II`;
   function previewPayload(state = previewState) {
     const payload = sampleOf(state);
-    return { ...payload, level: SAMPLE_LEVEL, rank: sampleRank(), xp: pointsForPopup(payload) };
+    const counts = sampleGameProgress(payload.notificationType) || {};
+    const dlcName = payload.notificationType === 'achievement' ? 'DLC' : '';
+    return { ...payload, level: SAMPLE_LEVEL, rank: sampleRank(), xp: pointsForPopup(payload), gameUnlocked: counts.unlocked, gameTotal: counts.total, dlcName };
   }
 
   function sampleOf(state) {
