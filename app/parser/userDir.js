@@ -180,6 +180,27 @@ function sceneSaveFallback(dir, appid) {
   return publicRoot ? { path: path.join(publicRoot, String(appid)), source: 'Rune' } : null;
 }
 
+const RUNE_ORIGINALS = ['steam_api64.rne', 'steam_api.rne'];
+
+// The save folder a RUNE release in `dir` will create for `appid`, or null without RUNE's own mark (its
+// folder in the ini header, or its copy of Valve's dll): sceneSaveFallback's last default is a guess.
+// An ini running the game under another appid writes elsewhere.
+function runeSaveFolder(dir, appid) {
+  if (!dir || !appid) return null;
+  const config = path.join(dir, 'steam_emu.ini');
+  let text;
+  try {
+    text = fs.readFileSync(config, 'utf8');
+  } catch {
+    return null;
+  }
+  const runsAs = text.match(/^\s*app_?id\s*=\s*(\d+)/im);
+  if (runsAs && canonicalSteamAppid(runsAs[1]) !== canonicalSteamAppid(appid)) return null;
+  if (!readSceneSaveNote(config, appid) && !RUNE_ORIGINALS.some((name) => fs.existsSync(path.join(dir, name)))) return null;
+  const save = sceneSaveFallback(dir, appid);
+  return save && save.source === 'Rune' ? save.path : null;
+}
+
 const ALI213_CONFIGS = ['ALI213.ini', 'valve.ini', 'SteamConfig.ini'];
 
 // The first folder at or above `dir` holding `relative`: the loader writes beside the game's own
@@ -1094,6 +1115,7 @@ function withCanonicalAppid(record) {
 // writes to, instead of the %APPDATA% root that only the Goldberg family uses.
 module.exports.findSceneSaveDir = findSceneSaveDir;
 module.exports.sceneSaveFallback = sceneSaveFallback;
+module.exports.runeSaveFolder = runeSaveFolder;
 module.exports.ali213SaveDir = ali213SaveDir;
 module.exports.steamFixSaveDir = steamFixSaveDir;
 module.exports.steamFixAppid = steamFixAppid;

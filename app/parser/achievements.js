@@ -1485,25 +1485,29 @@ function removeInertGoldbergSettings(steamSettings, appidLabel, loaderName) {
   }
 }
 
-/*
-  RUNE records only an achievement its achievements.ini already names (#246, #278): every schema
-  name goes in, locked, under the automatic-fix setting. Never CODEX or GBE (isRuneSaveDir).
-*/
 // The registry-backed sources a card reads: they have no folder for dataPaths, and a reset must still reach them.
 function registrySourcesOf(records) {
   return [...new Set(records.filter((record) => record && record.data && ['reg', 'lumaplay'].includes(record.data.type)).map((record) => record.source))].filter(Boolean);
 }
 
-async function seedRuneLists(appid, game, option) {
+/*
+  RUNE records only an achievement its achievements.ini already names (#246, #278): every schema
+  name goes in, locked, under the automatic-fix setting. Never CODEX or GBE (isRuneSaveDir). A game
+  never started yet gets its list now: its first session would be lost to the empty one RUNE creates.
+*/
+async function seedRuneLists(appid, game, option, loader = null) {
   if (!option.emulator || option.emulator.autoApplyNewGames === false) return;
   const steamAppid = String(appid.steamappid || appid.appid);
   const dirs = (game.dataPaths || []).map((entry) => entry && entry.path).filter((dir) => runeSeed.isRuneSaveDir(dir) && path.basename(dir) === steamAppid);
   const list = (game.achievement && Array.isArray(game.achievement.list) && game.achievement.list) || [];
   // The title-only Steam fallback has no API names to give.
   const titlesOnly = list.every((entry) => entry && entry.name === entry.displayName) && list.some((entry) => /\s/.test(String(entry.name)));
-  if (dirs.length === 0 || list.length === 0 || titlesOnly) return;
+  if (list.length === 0 || titlesOnly) return;
+  const ahead = loader && !loader.replacedBy && loader.markers.includes('steam_emu.ini') ? userDir.runeSaveFolder(loader.dir, steamAppid) : null;
+  if (dirs.length === 0 && !ahead) return;
   await runeSeed.seedMissing({
     dirs,
+    ahead,
     names: list.map((entry) => entry && entry.name).filter(Boolean),
     gameRunning: () => ipcCall('game-activity:running'),
     record: (dir, file, work) => recordRepair(appid.appid, 'automatic-rune-list', repairJournal.gbeRoots({ files: [file] }), work),
@@ -5290,7 +5294,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
       removeInertGoldbergSettings(appid.data.steamSettings, appid.appid, foreignCrackLoader.name);
     }
     try {
-      await seedRuneLists(appid, game, option);
+      await seedRuneLists(appid, game, option, foreignCrackLoader);
     } catch (err) {
       debug.log(`[${appid.appid}] RUNE list seed failed => ${err}`);
     }

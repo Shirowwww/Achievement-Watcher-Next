@@ -47,6 +47,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **RUNE games are ready before their first launch.** RUNE starts with an empty achievement list, and some games
+  then record nothing for the whole first session. AW Next only filled that list once the game had been started;
+  it now does it as soon as the game is in the library, under the same Automatically fix newly detected games
+  switch.
 - **Game artwork missing from a game's first notification.** When the picture was still downloading, the popup
   stayed without it. It now appears as soon as it arrives.
 - **The count of a progress notification stays readable.** With a name too long for the card, the end of the

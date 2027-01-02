@@ -286,6 +286,21 @@ test('a scene release with no save written yet points at the Public Documents fo
   }
 });
 
+test('a folder is prepared only for a release carrying a mark of RUNE', async () => {
+  const gameDir = tempGame('rune-mark');
+  try {
+    await withFakePublic(async (fakePublic) => {
+      fs.writeFileSync(path.join(gameDir, 'steam_emu.ini'), '[SETTINGS]\r\nappid = 999999901\r\n');
+      assert.equal(userDir.runeSaveFolder(gameDir, '999999901'), null, 'the default root alone is a guess');
+      fs.writeFileSync(path.join(gameDir, 'steam_api64.rne'), 'valve original');
+      assert.equal(userDir.runeSaveFolder(gameDir, '999999901'), path.join(fakePublic, 'Documents', 'Steam', 'RUNE', '999999901'));
+      assert.equal(userDir.runeSaveFolder(gameDir, '999999902'), null, 'the crack runs the game under another appid');
+    });
+  } finally {
+    fs.rmSync(gameDir, { recursive: true, force: true });
+  }
+});
+
 test('the save folder named in the steam_emu.ini header is used before the first save', async () => {
   const gameDir = tempGame('rune-header');
   try {

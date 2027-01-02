@@ -140,13 +140,14 @@ function schemaFits(dir, names) {
 /*
   The scan's own seed (#278): RUNE also lists only what it learnt through a stat, so a partial
   list loses every other unlock as surely as an empty one. Writes only while no game runs.
+  `ahead` is the folder RUNE will create on the first launch: the one that may be missing here.
   `gameRunning` answers true, false or null (unknown); `record` journals the write.
 */
-async function seedMissing({ dirs = [], names = [], gameRunning, record = (dir, file, work) => work(), log = () => {} } = {}) {
+async function seedMissing({ dirs = [], ahead = null, names = [], gameRunning, record = (dir, file, work) => work(), log = () => {} } = {}) {
   const seeded = [];
   let running;
-  for (const dir of new Set(dirs.filter(Boolean))) {
-    if (!isRuneSaveDir(dir) || !fs.existsSync(dir)) continue;
+  for (const dir of new Set([...dirs, ahead].filter(Boolean))) {
+    if (!isRuneSaveDir(dir) || (dir !== ahead && !fs.existsSync(dir))) continue;
     const planned = seedText(readListText(dir) || '', names);
     const missing = planned.added;
     if (missing.length === 0 && !planned.reindexed) continue;
@@ -205,7 +206,10 @@ function seed({ dir, names } = {}) {
     result = seedText(text, names);
     return { text: result.text, changed: result.added.length > 0 || result.reindexed };
   });
-  if (edited.changed) writeFileAtomicSync(file, edited.buffer);
+  if (edited.changed) {
+    fs.mkdirSync(dir, { recursive: true });
+    writeFileAtomicSync(file, edited.buffer);
+  }
   return { file, added: result.added, reindexed: result.reindexed };
 }
 

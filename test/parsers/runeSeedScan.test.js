@@ -14,6 +14,7 @@ const test = require('node:test');
 const Module = require('node:module');
 
 const runeSeed = require('../../app/parser/runeSeed.js');
+const crackLoaderDetect = require('../../app/util/crackLoaderDetect.js');
 const repairJournal = require('../../app/util/repairJournal.js');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-rune-scan-'));
@@ -117,6 +118,65 @@ test('an empty list is seeded too', async () => {
   const file = withList(dir, '[SteamAchievements]\r\nCount=0\r\n');
   await seedRuneLists(appidFor(), gameFor(dir), ON);
   assert.equal(sectionsOf(fs.readFileSync(file, 'utf8')).length, 55);
+});
+
+/*
+  An installed RUNE release that was never started: RUNE creates its folder on the first launch, with
+  an empty list, so a game that reads the list back first lost that whole session.
+*/
+function neverStarted({ root = 'RUNE', iniAppid = APPID, files = {}, header = true } = {}) {
+  folderCount += 1;
+  const pc = path.join(tmp, `pc${folderCount}`);
+  const gameDir = path.join(pc, 'Games', 'Fresh Game');
+  fs.mkdirSync(gameDir, { recursive: true });
+  const dir = path.join(pc, 'Documents', 'Steam', root, APPID);
+  const note = header ? `### Game data is stored at ${path.dirname(dir)}${path.sep}${iniAppid}\r\n` : '';
+  fs.writeFileSync(path.join(gameDir, 'steam_emu.ini'), `${note}[Settings]\r\nAppId=${iniAppid}\r\n`);
+  for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(gameDir, name), text);
+  return { dir, game: { ...gameFor(dir), gameDir } };
+}
+
+const scanInstalled = (game) => seedRuneLists(appidFor(), game, ON, game.gameDir ? crackLoaderDetect.detectWorkingCrackLoader(game.gameDir) : null);
+
+test('a RUNE game never started yet gets its full list before the first launch', async () => {
+  runningAnswer = false;
+  const { dir, game } = neverStarted();
+
+  await scanInstalled(game);
+
+  const text = fs.readFileSync(path.join(dir, 'achievements.ini'), 'utf8');
+  assert.deepEqual(sectionsOf(text), SCHEMA);
+  assert.match(text, /\r\nCount=55\r\n$/);
+  assert.deepEqual(runeSeed.unlocksIn(dir), [], 'every achievement is locked');
+});
+
+test('the list is prepared too when the card still reads an older save elsewhere', async () => {
+  runningAnswer = false;
+  const { dir, game } = neverStarted();
+  game.dataPaths = [{ source: 'Goldberg', path: path.join(tmp, 'GSE Saves', APPID) }];
+  await scanInstalled(game);
+  assert.equal(runeSeed.listedCount(dir), 55);
+});
+
+test('no folder is created for a crack that is not RUNE, runs under another appid, or while a game runs', async () => {
+  const cases = {
+    'a CODEX release': [neverStarted({ root: 'CODEX' }), false],
+    'an ini that names no folder': [neverStarted({ header: false }), false],
+    'a crack running under another appid': [neverStarted({ iniAppid: '740040' }), false],
+    'a game running': [neverStarted(), true],
+  };
+  for (const [what, [{ dir, game }, running]] of Object.entries(cases)) {
+    runningAnswer = running;
+    await scanInstalled(game);
+    assert.equal(fs.existsSync(dir), false, what);
+  }
+  runningAnswer = false;
+  const switched = neverStarted({ files: { 'tenoke.ini': '' } });
+  await scanInstalled(switched.game);
+  assert.equal(fs.existsSync(switched.dir), false, 'another crack serves the game, its steam_emu.ini is a leftover');
+  const uninstalled = neverStarted();
+  await scanInstalled({ ...uninstalled.game, gameDir: undefined });
+  assert.equal(fs.existsSync(uninstalled.dir), false, 'a card with no install folder');
 });
 
 test('nothing is written while a game runs, when AW cannot tell, or with the automatic fix off', async () => {
