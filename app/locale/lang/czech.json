@@ -934,6 +934,7 @@
             "addRect": "Obdélník",
             "addEllipse": "Kruh",
             "addLine": "Čára",
+            "addLight": "Pohyblivé světlo",
             "hint": "Kliknutím na část náhledu ji můžete přesunout, změnit její velikost nebo otočit.",
             "cardHint": "Tažením okrajů karty změníš její velikost. Všechna nastavení zde se týkají pouze karty.",
             "fixedHint": "Importované téma SAN si ponechává vlastní kartu. Klikni na některý z jejích prvků a otevři jeho nastavení, nebo ho přetažením přesuň. Nahoru můžeš také přidat text, obrázek či tvar.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Text",
               "image": "Obrázek",
+              "art": "Obrázek ze hry",
               "shape": "Tvar",
               "symbol": "Symbol"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Úroveň",
               "level": "Úroveň profilu",
               "rank": "Hodnost profilu",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Odemčené úspěchy",
+              "total": "Celkem úspěchů",
+              "dlc": "Název DLC"
             },
             "fillState": "Podle úrovně",
             "fillPlatinum": "Platina",

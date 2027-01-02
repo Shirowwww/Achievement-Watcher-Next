@@ -934,6 +934,7 @@
             "addRect": "Hình chữ nhật",
             "addEllipse": "Hình tròn",
             "addLine": "Đường thẳng",
+            "addLight": "Ánh sáng chuyển động",
             "hint": "Nhấp vào một phần của bản xem trước để di chuyển, đổi kích thước hoặc xoay nó.",
             "cardHint": "Kéo các cạnh của thẻ để đổi kích thước. Mọi thiết lập ở đây chỉ ảnh hưởng đến thẻ.",
             "fixedHint": "Chủ đề SAN đã nhập giữ nguyên thẻ riêng của nó. Hãy nhấp vào một phần tử của thẻ để mở thiết lập của nó, hoặc kéo để di chuyển. Bạn cũng có thể thêm văn bản, hình ảnh hay hình khối lên trên.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Chữ",
               "image": "Hình ảnh",
+              "art": "Hình ảnh trò chơi",
               "shape": "Hình dạng",
               "symbol": "Ký hiệu"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Cấp",
               "level": "Cấp hồ sơ",
               "rank": "Hạng hồ sơ",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Thành tựu đã mở khóa",
+              "total": "Tổng số thành tựu",
+              "dlc": "Tên DLC"
             },
             "fillState": "Theo cấp",
             "fillPlatinum": "Bạch kim",

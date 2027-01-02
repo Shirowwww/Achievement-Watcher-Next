@@ -81,6 +81,7 @@ async function designerWithNeon() {
     markDesignClean: none,
     showPresetSnapshot: async () => {},
     sanLook: { flush: none, render: none },
+    sanEngineFiles: { REBUILT_KEYS: [] },
     exitLayerMode: none,
     beginLayer: async () => true,
     openLayerBase: async () => true,

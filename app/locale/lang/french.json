@@ -934,6 +934,7 @@
             "addRect": "Rectangle",
             "addEllipse": "Cercle",
             "addLine": "Ligne",
+            "addLight": "Lumière qui tourne",
             "hint": "Clique sur une partie de l’aperçu pour la déplacer, la redimensionner ou la tourner.",
             "cardHint": "Tire les bords de la carte pour la redimensionner. Ces réglages ne touchent que la carte.",
             "fixedHint": "Un thème SAN importé garde sa propre carte. Clique sur un de ses éléments pour ouvrir ses réglages, ou fais-le glisser pour le déplacer. Tu peux aussi ajouter un texte, une image ou une forme par-dessus.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Texte",
               "image": "Image",
+              "art": "Image du jeu",
               "shape": "Forme",
               "symbol": "Symbole"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Palier",
               "level": "Niveau du profil",
               "rank": "Rang du profil",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Succès débloqués",
+              "total": "Succès au total",
+              "dlc": "Nom du DLC"
             },
             "fillState": "Suit le palier",
             "fillPlatinum": "Platine",

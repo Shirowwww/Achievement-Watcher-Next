@@ -19,7 +19,7 @@ const { normalizeOptions, normalizeCanvas, canvasFiles, canvasFonts } = require(
 
 // Raised whenever a change here, in engine.js, host.js, base.css or a layout must reach presets
 // that are already installed.
-const ENGINE_VERSION = 22;
+const ENGINE_VERSION = 23;
 
 const THEME_BLOCK_ID = 'aw-san-theme';
 const ENGINE_META = 'aw-san-engine';
@@ -417,10 +417,11 @@ function updateAwSettings(dir, { tierPictures, states = {}, mode = 'rare' } = {}
   }
 
   const lent = Object.values(states).filter(Boolean);
-  syncLineFonts(dir, customisationsOf(next), (name) => {
-    const from = lent.map((one) => path.join(one, 'assets', engine.FONT_FILE_PREFIX + name)).find((file) => fs.existsSync(file));
+  const lentFile = (prefix) => (name) => {
+    const from = lent.map((one) => path.join(one, 'assets', prefix + name)).find((file) => fs.existsSync(file));
     return from ? fs.readFileSync(from) : null;
-  });
+  };
+  syncChosenFiles(dir, customisationsOf(next), { readFont: lentFile(engine.FONT_FILE_PREFIX), readPicture: lentFile(engine.PICTURE_FILE_PREFIX) });
   writePresetFiles(dir, cleanEmbeddedTheme(dir, next), { name: path.basename(dir) });
   if (Object.keys(sounds).length || manifest.sanSounds) {
     fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, sanSounds: sounds }, null, 2), 'utf8');
@@ -462,22 +463,42 @@ function awSettingsOf(dir) {
 
 /*
   The settings of a theme the designer can change, as SAN offers them, and AW Next's own. A theme's
-  files only ever come from its own package; a line's font is named and copied in beside them.
+  files only ever come from its own package; a line's font and a picture chosen in the designer are
+  named and copied in beside them.
 */
 const LOOK_KEYS = [
   'preset', 'scale', 'awwidth', 'awheight', 'roundness', 'opacity', 'displaytime',
   'bgstyle', 'primarycolor', 'secondarycolor', 'tertiarycolor', 'gradientangle', 'brightness', 'blur',
-  'usecustomfontsizes', 'fontsize', 'unlockmsgfontsize', 'titlefontsize', 'descfontsize',
+  'bgimg', 'bgachicon', 'bgimgbrightness',
+  'usecustomfontsizes', 'fontsize', 'unlockmsgfontsize', 'titlefontsize', 'descfontsize', 'textvspace',
   'unlockmsgawfont', 'titleawfont', 'descawfont', 'unlockmsgawweight', 'titleawweight', 'descawweight',
   'usecustomfontcolors', 'fontcolor', 'unlockmsgfontcolor', 'titlefontcolor', 'descfontcolor',
-  'fontoutline', 'fontoutlinecolor', 'fontshadow', 'fontshadowcolor',
+  'fontoutline', 'fontoutlinecolor', 'fontoutlinescale',
+  'fontshadow', 'fontshadowcolor', 'fontshadowscale', 'fontshadowx', 'fontshadowy',
   'usecustomtext', 'customtextunlockmsg', 'customtexttitle', 'customtextdesc',
   'usegametitleunlockmsg', 'usegametitletitle', 'usegametitledesc',
-  'glow', 'glowcolor', 'glowsize', 'glowanim', 'glowspeed', 'glowrarity', 'glowcolorbronze', 'glowcolorsilver', 'glowcolorgold',
+  'glow', 'glowcolor', 'glowsize', 'glowx', 'glowy', 'glowanim', 'glowspeed', 'glowrarity', 'glowcolorbronze', 'glowcolorsilver', 'glowcolorgold',
   'useoutline', 'outline', 'outlinecolor', 'outlinewidth',
-  'iconroundness', 'iconscale', 'usegameicon', 'decorationscale', 'logoscale',
+  'iconroundness', 'iconscale', 'usegameicon', 'gameicontype', 'iconanim', 'iconanimcolor', 'iconshadowcolor',
+  'showiconborder', 'iconborderimg', 'iconborderrarity', 'iconborderscale', 'iconborderx', 'iconbordery',
+  'customicons', 'replacelogo', 'decorationpos', 'decorationscale', 'logoscale',
+  'percentbadge', 'percentbadgeimg', 'percentbadgepos', 'percentbadgex', 'percentbadgey',
+  'percentbadgecolor', 'percentbadgefontcolor', 'percentbadgefontsize',
   'awparts',
 ];
+// What a setting a theme leaves out is drawn as ('' leaves a line its theme's font): always offered
+// with a value, so a change can be undone.
+const AT_REST = {
+  awwidth: 100, awheight: 100, decorationscale: 100, logoscale: 100,
+  bgimg: '', bgimgbrightness: 100, textvspace: 0, fontoutlinescale: 1, fontshadowscale: 1.5, fontshadowx: 0, fontshadowy: 0,
+  glowx: 0, glowy: 0, gameicontype: 'icon', iconanim: false, iconanimcolor: '#ffb84e', iconshadowcolor: '#ffb84e99',
+  showiconborder: false, iconborderimg: '', iconborderscale: 100, iconborderx: 0, iconbordery: 0, customicons: {}, decorationpos: 0,
+  percentbadge: false, percentbadgepos: 'bottomcenter', percentbadgex: 0, percentbadgey: 0,
+  percentbadgecolor: '#203e7a', percentbadgefontcolor: '#ffffff', percentbadgefontsize: 100,
+  ...Object.fromEntries(LOOK_KEYS.filter((key) => /aw(?:font|weight)$/.test(key)).map((key) => [key, ''])),
+};
+// A change to one of these brings other files or another card: the live page is built again for it.
+const REBUILT_KEYS = ['preset', 'bgimg', 'iconborderimg', 'customicons'];
 const ORIGINAL_KEY = 'sanOriginal';
 
 function readTheme(dir) {
@@ -489,28 +510,33 @@ function readTheme(dir) {
 }
 
 /*
-  Brings in the fonts these looks name, `readFont(name)` answering a checked file's bytes or null,
-  and removes the copies neither they nor the theme as imported name any more: some fonts came with
-  a shared preset, and nothing else holds them.
+  Brings in the fonts and pictures these looks name, `readFont(name)` and `readPicture(name)`
+  answering a checked file's bytes or null, and removes the copies neither they nor the theme as
+  imported name any more: some came with a shared preset, and nothing else holds them.
 */
-function syncLineFonts(dir, looks, readFont) {
+function syncChosenFiles(dir, looks, { readFont, readPicture }) {
   const folder = path.join(dir, 'assets');
-  const wanted = sanTheme.lineFontFiles(looks);
-  for (const { name, file } of wanted) {
+  const chosen = (from) => [
+    ...sanTheme.lineFontFiles(from).map((one) => ({ ...one, readSource: readFont })),
+    ...sanTheme.pictureFiles(from).map((one) => ({ ...one, readSource: readPicture })),
+  ];
+  const wanted = chosen(looks);
+  for (const { name, file, readSource } of wanted) {
     const target = path.join(folder, file);
-    const bytes = fs.existsSync(target) ? null : readFont(name);
+    const bytes = fs.existsSync(target) ? null : readSource(name);
     if (!bytes) continue;
     fs.mkdirSync(folder, { recursive: true });
     fs.writeFileSync(target, bytes);
   }
   if (!fs.existsSync(folder)) return;
   const original = (readJson(path.join(dir, PRESET_PACKAGE_FILE)) || {})[ORIGINAL_KEY] || {};
-  const kept = new Set([...wanted, ...sanTheme.lineFontFiles(Object.values(original))].map((font) => font.file));
-  for (const file of fs.readdirSync(folder)) if (file.startsWith(engine.FONT_FILE_PREFIX) && !kept.has(file)) fs.rmSync(path.join(folder, file), { force: true });
+  const kept = new Set([...wanted, ...chosen(Object.values(original))].map((one) => one.file));
+  const ours = (file) => file.startsWith(engine.FONT_FILE_PREFIX) || file.startsWith(engine.PICTURE_FILE_PREFIX);
+  for (const file of fs.readdirSync(folder)) if (ours(file) && !kept.has(file)) fs.rmSync(path.join(folder, file), { force: true });
 }
 
-function saveTheme(dir, theme, { readFont = () => null } = {}) {
-  syncLineFonts(dir, customisationsOf(theme), readFont);
+function saveTheme(dir, theme, { readFont = () => null, readPicture = () => null } = {}) {
+  syncChosenFiles(dir, customisationsOf(theme), { readFont, readPicture });
   writePresetFiles(dir, cleanEmbeddedTheme(dir, theme), { name: path.basename(dir) });
 }
 
@@ -526,9 +552,10 @@ function lookOf(dir) {
   if (!theme) return null;
   const types = engine.TYPES.filter((type) => theme.types[type]);
   const values = {};
-  // What a theme may leave out, at rest ('' leaves a line its theme's font): always there, so a change can be undone.
-  const atRest = { awwidth: 100, awheight: 100, decorationscale: 100, logoscale: 100, ...Object.fromEntries(LOOK_KEYS.filter((key) => /aw(?:font|weight)$/.test(key)).map((key) => [key, ''])) };
-  for (const type of types) values[type] = { ...atRest, ...pickLookKeys(theme.types[type]) };
+  for (const type of types) {
+    const own = Object.entries(pickLookKeys(theme.types[type])).filter(([key, value]) => value !== '' || !(key in AT_REST));
+    values[type] = { ...AT_REST, ...Object.fromEntries(own) };
+  }
   const fields = {};
   for (const key of LOOK_KEYS) fields[key] = sanTheme.SAN_FIELDS[key] || sanTheme.AW_FIELDS[key];
   const cards = Object.keys(ownLayouts(theme) || {}).filter((id) => !fields.preset.values.includes(id));
@@ -586,15 +613,19 @@ function updateCanvas(dir, rawCanvas, { copyAsset = () => false } = {}) {
   Changes settings of one of the theme's states, each checked as an import checks it; anything
   else is ignored. The theme as imported is kept on the first change, for restoreLook.
 */
-function updateLook(dir, { type, changes = {}, readFont } = {}) {
+function updateLook(dir, { type, changes = {}, readFont, readPicture } = {}) {
   const theme = readTheme(dir);
   if (!theme) return { ok: false, error: 'not-san' };
   if (!engine.TYPES.includes(type) || !theme.types[type]) return { ok: false, error: 'no-such-look' };
-  const clean = sanTheme.cleanCustomisation(pickLookKeys(changes), { layouts: Object.keys(ownLayouts(theme) || {}) }).customisation;
+  // A file is named here as the preset keeps it; saving blanks a name its folder ends up without.
+  const resolveAsset = (kind, value) => (/^assets\/[^/\\]+$/.test(String(value)) && sanTheme.assetAccepts(kind, value) ? value : '');
+  const { customisation: clean, report } = sanTheme.cleanCustomisation(pickLookKeys(changes), { resolveAsset, layouts: Object.keys(ownLayouts(theme) || {}) });
+  // A name that is no file of the preset changes nothing.
+  for (const { key } of report.missing) delete clean[key];
   const manifestFile = path.join(dir, PRESET_PACKAGE_FILE);
   const manifest = readJson(manifestFile) || {};
   if (!manifest[ORIGINAL_KEY]) fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, [ORIGINAL_KEY]: theme.types }, null, 2), 'utf8');
-  saveTheme(dir, { ...theme, types: { ...theme.types, [type]: { ...theme.types[type], ...clean } } }, { readFont });
+  saveTheme(dir, { ...theme, types: { ...theme.types, [type]: { ...theme.types[type], ...clean } } }, { readFont, readPicture });
   return { ok: true };
 }
 
@@ -652,6 +683,7 @@ module.exports = {
   updateAwSettings,
   awSettingsOf,
   lookOf,
+  REBUILT_KEYS,
   updateLook,
   restoreLook,
   updateCanvas,

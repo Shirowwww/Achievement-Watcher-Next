@@ -934,6 +934,7 @@
             "addRect": "Rettangolo",
             "addEllipse": "Cerchio",
             "addLine": "Linea",
+            "addLight": "Luce in movimento",
             "hint": "Clicca su una parte dell’anteprima per spostarla, ridimensionarla o ruotarla.",
             "cardHint": "Trascina i bordi della scheda per ridimensionarla. Tutto ciò che trovi qui riguarda solo la scheda.",
             "fixedHint": "Un tema SAN importato mantiene la propria scheda. Fai clic su uno dei suoi elementi per aprirne le impostazioni, oppure trascinalo per spostarlo. Puoi anche aggiungere sopra un testo, un’immagine o una forma.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Testo",
               "image": "Immagine",
+              "art": "Immagine del gioco",
               "shape": "Forma",
               "symbol": "Simbolo"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Livello",
               "level": "Livello del profilo",
               "rank": "Rango del profilo",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Obiettivi sbloccati",
+              "total": "Obiettivi totali",
+              "dlc": "Nome del DLC"
             },
             "fillState": "Segue il livello",
             "fillPlatinum": "Platino",

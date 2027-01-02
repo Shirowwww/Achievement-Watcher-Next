@@ -1,8 +1,9 @@
 /*
-  The words a popup writes into the texts added to a preset, and what leaves with the ones it lacks.
-  The profile level, its rank and an unlock's points are missing when the level is off or the popup
-  earns nothing: a design drawn around them ("⚡ {xp} XP" on a pill) then loses the symbol, the pill
-  and the words beside them too. UMD: inlined in every preset page as well as run under node:test.
+  What a popup writes into the texts and the game pictures added to a preset, and what leaves with
+  the words it lacks. The profile level, its rank, an unlock's points, the game's count and the DLC
+  are not known for every popup: a design drawn around them ("⚡ {xp} XP" on a pill) then loses the
+  symbol, the pill and the words beside them too. UMD: inlined in every preset page as well as run
+  under node:test.
 */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -12,8 +13,9 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var TOKENS = /\{(game|title|detail|rarity|tier|level|rank|xp)\}/;
-  var LEVEL_WORD = /^(level|rank|xp)$/;
+  var TOKENS = /\{(game|title|detail|rarity|tier|unlocked|total|dlc|level|rank|xp)\}/;
+  // The words whose whole phrase leaves with them.
+  var LEVEL_WORD = /^(unlocked|total|dlc|level|rank|xp)$/;
   // What sets two phrases of a text apart; "!" and "?" stay with the phrase they end.
   var PHRASE_END = /(\s*[\n·•|]\s*|\s+[-–—]\s+|[,;]\s+|(?<=[!?])\s+)/;
   // An opening bracket or a plus belongs to the number after it: "{title} (+{xp} XP)".
@@ -46,7 +48,7 @@
     return lone.concat(open);
   }
 
-  // `text` without the phrases built on a level word this popup lacks; '' when nothing else is said.
+  // `text` without the phrases built on such a word this popup lacks; '' when nothing else is said.
   function withoutLevelWords(text, words) {
     var lacks = function (part) {
       return Boolean(part && part.word && LEVEL_WORD.test(part.word) && !words[part.word]);
@@ -119,7 +121,7 @@
 
   /*
     Which of `marks` (symbols, pictures, shapes, short labels) were drawn for one of `gone`, the
-    texts that said only a level word: a pill around it, or a mark beside it that no other added text
+    texts that said only such a word: a pill around it, or a mark beside it that no other added text
     is as close to. `texts` are what the card still says; `own` ones are its title, icon and so on.
   */
   function marksOf(gone, marks, texts, card) {
@@ -143,7 +145,7 @@
   var LETTER_WIDTH = 0.6;
   var LINE_HEIGHT = 1.25;
   var LABEL_LETTERS = 12;
-  var WORD_LETTERS = { level: 3, rank: 8, xp: 3 };
+  var WORD_LETTERS = { unlocked: 2, total: 2, dlc: 14, level: 3, rank: 8, xp: 3 };
   var CARD_TEXTS = '.icon, .title, .detail, .game, .rarity, .progress_label';
 
   function styleOf(node) {
@@ -212,10 +214,11 @@
 
   /*
     Writes the popup's words into the added texts (`layer`, the .aw-canvas of `card`) and marks with
-    data-empty the ones left with nothing to say, and what was drawn for a level word it lacks. The
-    stylesheet hides those, or draws them faint while the preset is being edited.
+    data-empty the ones left with nothing to say, and what was drawn for a word it lacks. The
+    stylesheet hides those, or draws them faint while the preset is being edited. `pictures` are the
+    game's own, as URLs by name.
   */
-  function fill(layer, card, words) {
+  function fill(layer, card, words, pictures) {
     if (!layer) return;
     var items = Array.prototype.filter.call(layer.children, function (node) { return node.hasAttribute('data-kind'); });
     var emptied = items.filter(function (node) {
@@ -230,6 +233,17 @@
       return !left;
     });
     if (emptied.length) hideMarks(layer, card, items, emptied);
+    showPictures(layer, card, pictures || {});
+  }
+
+  // A picture the game has none of leaves its place empty. The URL goes on the card, which the
+  // stylesheet reads it from, so an item drawn again keeps it.
+  function showPictures(layer, card, pictures) {
+    Array.prototype.forEach.call(layer.querySelectorAll('[data-pic]'), function (node) {
+      var name = node.getAttribute('data-pic');
+      card.style.setProperty('--pic-' + name, pictures[name] ? 'url("' + pictures[name] + '")' : 'none');
+      if (!pictures[name]) node.setAttribute('data-empty', '');
+    });
   }
 
   // Marks with data-empty what was drawn for the `emptied` texts alone.

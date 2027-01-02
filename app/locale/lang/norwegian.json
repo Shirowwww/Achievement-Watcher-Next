@@ -934,6 +934,7 @@
             "addRect": "Rektangel",
             "addEllipse": "Sirkel",
             "addLine": "Linje",
+            "addLight": "Lys i bevegelse",
             "hint": "Klikk på en del av forhåndsvisningen for å flytte, endre størrelse på eller rotere den.",
             "cardHint": "Dra i kantene på kortet for å endre størrelsen. Alt her påvirker bare kortet.",
             "fixedHint": "Et importert SAN-tema beholder sitt eget kort. Klikk på et av elementene for å åpne innstillingene, eller dra det for å flytte det. Du kan også legge til en tekst, et bilde eller en form oppå det.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Tekst",
               "image": "Bilde",
+              "art": "Spillbilde",
               "shape": "Form",
               "symbol": "Symbol"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Nivå",
               "level": "Profilnivå",
               "rank": "Profilrang",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Opplåste prestasjoner",
+              "total": "Prestasjoner totalt",
+              "dlc": "DLC-navn"
             },
             "fillState": "Følger nivået",
             "fillPlatinum": "Platina",

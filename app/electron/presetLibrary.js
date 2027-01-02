@@ -819,11 +819,21 @@ function readPresetFont(name) {
   return verdict.ok ? bytes : null;
 }
 
+// The same for a picture.
+function readPresetPicture(name) {
+  const source = path.join(userPresetImagesDir(), name);
+  if (!presetSchema.ASSET_RE.test(name) || !fs.existsSync(source)) return null;
+  const bytes = fs.readFileSync(source);
+  const verdict = presetSchema.checkLogo(name, bytes);
+  if (!verdict.ok) debug.log(`[san-preset] ${name} not copied: ${verdict.error}`);
+  return verdict.ok ? bytes : null;
+}
+
 ipcMain.handle('san-preset-look-save', async (event, { name, type, changes, restore } = {}) => {
   try {
     const folder = sanPresetFolder(name);
     if (!folder) return { ok: false, error: 'not-san' };
-    const out = restore === true ? sanEngine.restoreLook(folder) : sanEngine.updateLook(folder, { type, changes, readFont: readPresetFont });
+    const out = restore === true ? sanEngine.restoreLook(folder) : sanEngine.updateLook(folder, { type, changes, readFont: readPresetFont, readPicture: readPresetPicture });
     if (out.ok) invalidateNotificationPresetFolders();
     else debug.log(`[san-preset] ${path.basename(folder)} look: ${out.error}`);
     return out;

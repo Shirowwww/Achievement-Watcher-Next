@@ -934,6 +934,7 @@
             "addRect": "Rechthoek",
             "addEllipse": "Cirkel",
             "addLine": "Lijn",
+            "addLight": "Bewegend licht",
             "hint": "Klik op een onderdeel van het voorbeeld om het te verplaatsen, het formaat te wijzigen of het te draaien.",
             "cardHint": "Sleep aan de randen van de kaart om het formaat te wijzigen. Alles hier geldt alleen voor de kaart.",
             "fixedHint": "Een geïmporteerd SAN-thema behoudt zijn eigen kaart. Klik op een van de elementen om de instellingen ervan te openen, of sleep het om het te verplaatsen. Je kunt er ook een tekst, een afbeelding of een vorm bovenop toevoegen.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Tekst",
               "image": "Afbeelding",
+              "art": "Game-afbeelding",
               "shape": "Vorm",
               "symbol": "Symbool"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Niveau",
               "level": "Profielniveau",
               "rank": "Profielrang",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Ontgrendelde prestaties",
+              "total": "Totaal aantal prestaties",
+              "dlc": "Naam van de DLC"
             },
             "fillState": "Volgt het niveau",
             "fillPlatinum": "Platina",

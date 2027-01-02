@@ -49,6 +49,13 @@ test('a text with no level word, or with all of them, is left as it is', () => {
   assert.equal(withoutLevelWords(text, { ...NO_POINTS, xp: '15' }), text);
 });
 
+test('a count or a DLC the popup does not have leaves like a missing level', () => {
+  const counted = { ...OFF, unlocked: '12', total: '48', dlc: '' };
+  assert.equal(withoutLevelWords('{unlocked}/{total}', counted), '{unlocked}/{total}');
+  assert.equal(withoutLevelWords('{title} · {dlc}', counted), '{title}');
+  assert.equal(withoutLevelWords('{title} ({unlocked}/{total})', { ...OFF, unlocked: '', total: '', dlc: '' }), '{title}');
+});
+
 const CARD = { w: 570, h: 98 };
 const POINTS = { x: 515, y: 38, w: 36, h: 25, size: 20, line: 25 };
 const TITLE = { x: 142, y: 24, w: 90, h: 28, own: true };

@@ -68,6 +68,12 @@ const PRESET_ENGINE = [
   '    var art = fileUrl((data && (data.imagePath || data.headerPath)) || (data && data.gameIconPath) || "");',
   '    root.style.setProperty(\'--artwork\', art ? \'url("\' + art + \'")\' : \'none\');',
   '  }',
+  '  // The game\'s own pictures, for the items that draw one; the banner stands in for a cover it lacks.',
+  '  function picturesOf(data) {',
+  '    var own = data.pictures || {};',
+  '    var banner = data.imagePath || data.headerPath;',
+  '    return { logo: fileUrl(own.logo), cover: fileUrl(own.cover || banner), banner: fileUrl(banner), icon: fileUrl(data.gameIconPath) };',
+  '  }',
   '  function normalizeProgress(data) {',
   '    var src = (data && data.progress) || data || {};',
   '    var max = Number(src.max != null ? src.max : src.progressMax);',
@@ -149,7 +155,7 @@ const PRESET_ENGINE = [
   '    rarityEl.hidden = !rarity;',
   '    row.hidden = !game && !rarity;',
   '  }',
-  '  // The words of the added texts, and what goes with a missing level (util/presetWords.js).',
+  '  // The words of the added texts, the game\'s pictures, and what goes with a missing one (util/presetWords.js).',
   `  var presetWords = ${presetWords.source};`,
   '  /*',
   "    A card line the design rewrote says its own words, the popup's in place of its {tokens}. Its",
@@ -157,14 +163,16 @@ const PRESET_ENGINE = [
   '  */',
   "  var WORDED_LINES = { title: '.title', detail: '.detail', game: '.game', rarity: '.rarity' };",
   '  var lineWords = {};',
+  '  var gamePictures = {};',
   '  function lineTemplate(node) {',
   "    var raw = getComputedStyle(node).getPropertyValue('--aw-text').trim();",
   "    if (raw.length < 2 || raw.charAt(0) !== '\"') return null;",
   '    try { return decodeURIComponent(raw.slice(1, -1)); } catch (e) { return null; }',
   '  }',
-  '  function applyWords(words) {',
+  '  function applyWords(words, pictures) {',
   '    if (words) lineWords = words;',
-  "    presetWords.fill(root.querySelector('.aw-canvas'), root, lineWords);",
+  '    if (pictures) gamePictures = pictures;',
+  "    presetWords.fill(root.querySelector('.aw-canvas'), root, lineWords, gamePictures);",
   '    for (var key in WORDED_LINES) {',
   '      var node = document.querySelector(WORDED_LINES[key]);',
   '      if (!node) continue;',
@@ -439,8 +447,8 @@ const PRESET_ENGINE = [
   '    applyArtwork(data);',
   '    applyMeta(data);',
   '    applyProgress(data);',
-  "    var words = { game: String(data.gameName || '').trim(), title: displayName != null ? String(displayName) : lineWords.title || '', detail: description != null ? String(description) : lineWords.detail || '', rarity: rarityText(data), level: String(data.level || ''), rank: String(data.rank || ''), xp: String(data.xp || '') };",
-  '    applyWords(words);',
+  "    var words = { game: String(data.gameName || '').trim(), title: displayName != null ? String(displayName) : lineWords.title || '', detail: description != null ? String(description) : lineWords.detail || '', rarity: rarityText(data), unlocked: data.gameTotal ? String(data.gameUnlocked || 0) : '', total: String(data.gameTotal || ''), dlc: String(data.dlcName || ''), level: String(data.level || ''), rank: String(data.rank || ''), xp: String(data.xp || '') };",
+  '    applyWords(words, picturesOf(data));',
   '    prepareMotion();',
   "    var inMs = timing('--ach-in', 520);",
   "    var outMs = timing('--ach-out', 380);",
@@ -500,6 +508,7 @@ const PRESET_MARKUP = [
   the list; test/core/presetEngineUpgrade.test.js pins the current one so that is not forgotten.
 */
 const PAST_ENGINE_HASHES = new Set([
+  'f61335611279536ec8828c72de93c3c0490a94531d2db8918c4c6f67c8202f98', // 2027-01-02
   '64943391df0219ab5c337ba884db6575b0fc2f2fec4a696fb9c0da8e18b87b42', // 2027-01-01
   'd52325d612a98dec3b6fcee7d63cb7cca45c20c19122c26f5ab11e43e741b9eb', // 2027-01-01
   '1fbbb5fde1ae58dcd46a295f591172f260f16aa387b21355bb9f11eb7c73ca8f', // 2027-01-01
@@ -623,13 +632,15 @@ function shapePaint(item) {
   return item.fillMode === 'gradient' ? `linear-gradient(${item.angle}deg, ${item.fill}, ${item.fill2})` : item.fill;
 }
 
+const strokePaint = (look) => (look.strokeColor === 'accent' ? 'var(--accent)' : look.strokeColor);
+
 // What a text or a card line draws behind itself; every value went through the schema.
 function boxLook(look) {
   const rules = [];
   if (look.fillMode) rules.push(`background: ${shapePaint(look)};`);
   if (look.radius != null) rules.push(`border-radius: ${look.radius}px;`);
   if (look.pad != null) rules.push(`padding: ${look.pad}px;`);
-  if (look.stroke) rules.push(`border: ${look.stroke}px solid ${look.strokeColor === 'accent' ? 'var(--accent)' : look.strokeColor};`);
+  if (look.stroke) rules.push(`border: ${look.stroke}px solid ${strokePaint(look)};`);
   return rules;
 }
 
@@ -718,7 +729,34 @@ const CANVAS_LOOP_KEYFRAMES = {
   // 360deg as no turn at all.
   spin: 'from { transform: rotate(0deg); } to { transform: rotate(360deg); }',
 };
-const CANVAS_LOOP_TIMING = { pulse: '1600ms ease-in-out', float: '2400ms ease-in-out', swing: '2000ms ease-in-out', spin: '6000ms linear', shine: '2200ms ease-in-out' };
+const CANVAS_LOOP_TIMING = { pulse: [1600, 'ease-in-out'], float: [2400, 'ease-in-out'], swing: [2000, 'ease-in-out'], spin: [6000, 'linear'], shine: [2200, 'ease-in-out'], orbit: [3200, 'linear'] };
+const loopTiming = ({ loop, speed = 100 }) => `${Math.round((CANVAS_LOOP_TIMING[loop][0] * 100) / speed)}ms ${CANVAS_LOOP_TIMING[loop][1]}`;
+
+/*
+  A light that runs along the outline of a shape, at an even pace: a spot following the outline,
+  seen only through the ring the outline covers, over the outline itself dimmed. Without reduced
+  motion only, and where the browser can follow a shape (an older OBS keeps the plain outline).
+*/
+const CANVAS_ORBIT_WIDTH = 2;
+const CANVAS_ORBIT_SPOT = { share: 0.4, min: 24, max: 160 };
+function orbitCss(item, at) {
+  const width = item.stroke || CANVAS_ORBIT_WIDTH;
+  const half = width / 2;
+  const color = strokePaint(item);
+  const spot = Math.round(Math.min(CANVAS_ORBIT_SPOT.max, Math.max(CANVAS_ORBIT_SPOT.min, Math.hypot(item.w, item.h) * CANVAS_ORBIT_SPOT.share)));
+  const radius = Math.max(0, Math.min(item.radius, item.w / 2, item.h / 2) - half);
+  const path = item.shape === 'ellipse' ? `ellipse(calc(50% - ${half}px) calc(50% - ${half}px) at 50% 50%)` : `inset(${half}px round ${radius}px)`;
+  const ring = 'linear-gradient(#000 0 0)';
+  return [
+    item.stroke ? `.ach${at} { border-color: color-mix(in srgb, ${color} 30%, transparent); }` : '',
+    `.ach${at} > span { display: block; position: absolute; inset: ${-(item.stroke || 0)}px; box-sizing: border-box; padding: ${width}px; border-radius: inherit; ` +
+      `-webkit-mask: ${ring} content-box, ${ring}; -webkit-mask-composite: xor; mask: ${ring} content-box exclude, ${ring}; }`,
+    `.ach${at} > span > i { position: absolute; width: ${spot}px; height: ${spot}px; background: radial-gradient(closest-side, #ffffff, ${color} 35%, transparent); offset-path: ${path}; }`,
+    `.ach.active${at} > span > i { animation: aw-cv-orbit ${loopTiming(item)} infinite; }`,
+  ].filter(Boolean);
+}
+const CANVAS_ORBIT_KEYFRAMES = '@keyframes aw-cv-orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }';
+
 
 /*
   What one entrance asks of the stylesheet: the animations on its element, each with how it composes
@@ -745,6 +783,7 @@ function canvasMotionCss(variants, canvas) {
   const keyframes = new Set();
   const marks = [];
   const rules = [];
+  const orbits = [];
   const use = (names) => names.forEach((name) => keyframes.add(CANVAS_EFFECT_KEYFRAMES[name] || `@keyframes aw-cv-${name} { from { ${CANVAS_ENTER_FROM[name]} } }`));
   const animate = (at, animations, important = '') => {
     if (!animations.length) return;
@@ -774,16 +813,18 @@ function canvasMotionCss(variants, canvas) {
     const { animations, keyframes: names, marks: mark } = item.enter ? entranceCss(item) : { animations: [], keyframes: [] };
     use(names);
     if (mark) marks.push(`.ach${at} { ${mark} }`);
-    if (item.loop) {
+    if (item.loop === 'orbit') orbits.push(...orbitCss(item, at));
+    else if (item.loop) {
       const name = item.loop === 'shine' ? `aw-cv-shine-${id}` : `aw-cv-loop-${item.loop}`;
       const frames = item.loop === 'shine' ? `50% { filter: ${[...itemFilters(item), 'brightness(1.35)'].join(' ')}; }` : CANVAS_LOOP_KEYFRAMES[item.loop];
       keyframes.add(`@keyframes ${name} { ${frames} }`);
       const start = item.enter ? (item.delay || 0) + schema.canvasEnterMs(item.enter, item.dur) : 0;
-      animations.push([`${name} ${CANVAS_LOOP_TIMING[item.loop]} ${start}ms infinite`, 'replace']);
+      animations.push([`${name} ${loopTiming(item)} ${start}ms infinite`, 'replace']);
     }
     animate(`.ach.active${at}`, animations);
   });
   if (keyframes.has(CANVAS_EFFECT_KEYFRAMES.letter)) rules.push(CANVAS_LETTER_RULE);
+  if (orbits.length) rules.push(`@supports (offset-path: inset(1px round 1px)) {\n${[CANVAS_ORBIT_KEYFRAMES, ...orbits].join('\n')}\n}`);
   if (!rules.length && !marks.length) return [];
   return [`@media (prefers-reduced-motion: no-preference) {\n${[...keyframes, ...marks, ...rules].join('\n')}\n}`];
 }
@@ -842,9 +883,11 @@ function polygonSvg(item, id) {
   // The state and tier colours are CSS variables, which only a style (not a fill attribute) resolves.
   const fill = item.fillMode === 'none' ? 'none' : defs ? `url(#${gradientId})` : item.fill;
   const variable = item.fillMode === 'accent' ? 'var(--accent)' : CANVAS_TIER_PAINT[item.fillMode];
-  const paint = variable ? `style="fill: ${variable}"` : `fill="${fill}"`;
+  const accentLine = item.stroke && item.strokeColor === 'accent' ? 'stroke: var(--accent)' : '';
+  const style = [variable && `fill: ${variable}`, accentLine].filter(Boolean).join('; ');
+  const paint = [variable ? '' : `fill="${fill}"`, style && `style="${style}"`].filter(Boolean).join(' ');
   const dash = item.stroke && DASH_ATTRS[item.dash] ? DASH_ATTRS[item.dash](item.stroke) : '';
-  const stroke = item.stroke ? ` stroke="${item.strokeColor}" stroke-width="${item.stroke}" stroke-linejoin="round" vector-effect="non-scaling-stroke"${dash}` : '';
+  const stroke = item.stroke ? `${accentLine ? '' : ` stroke="${item.strokeColor}"`} stroke-width="${item.stroke}" stroke-linejoin="round" vector-effect="non-scaling-stroke"${dash}` : '';
   const [w, h] = item.round || dash ? [item.w, item.h] : [100, 100];
   return `<svg viewBox="0 0 ${fmt(w)} ${fmt(h)}" preserveAspectRatio="none">${defs}${polygonOutline(pointsIn(item, w, h), item.round)} ${paint}${stroke}/></svg>`;
 }
@@ -945,7 +988,7 @@ function progressBarCss(style, card) {
   if (style.track) track.push(`background: ${style.track} !important;`);
   if (style.h) track.push(`height: ${style.h}px !important;`);
   if (style.radius != null) track.push(`border-radius: ${style.radius}px !important;`);
-  if (style.stroke) track.push(`box-shadow: inset 0 0 0 ${style.stroke}px ${style.strokeColor === 'accent' ? 'var(--accent)' : style.strokeColor} !important;`);
+  if (style.stroke) track.push(`box-shadow: inset 0 0 0 ${style.stroke}px ${strokePaint(style)} !important;`);
   if (track.length) css.push(`${card} .progress_track { ${track.join(' ')} }`);
   if (style.fillMode) css.push(`${card} .progress_meter { background: ${shapePaint(style)} !important; }`);
   return css;
@@ -1027,9 +1070,11 @@ const canvasVariants = (canvas) => canvas.items.flatMap((item, index) => itemVar
 
 function canvasItemCss({ item, select }, { zIndex, fonts, assetUrl, editing }) {
   const css = [];
+  // One fitted around the card follows its size (presetSchema.js, surroundsCard).
+  const side = (axis, size) => (item.card ? `calc(100% + ${fmt(size - item.card[axis])}px)` : `${size}px`);
   const rules = [
-    `left: ${item.x}px; top: ${item.y}px; width: ${item.w}px;`,
-    item.kind === 'text' ? '' : `height: ${item.h}px;`,
+    `left: ${item.x}px; top: ${item.y}px; width: ${side(0, item.w)};`,
+    item.kind === 'text' ? '' : `height: ${side(1, item.h)};`,
     `rotate: ${item.r}deg; opacity: ${item.o}; z-index: ${zIndex};`,
     item.flipX || item.flipY ? `scale: ${item.flipX ? -1 : 1} ${item.flipY ? -1 : 1};` : '',
   ];
@@ -1049,6 +1094,13 @@ function canvasItemCss({ item, select }, { zIndex, fonts, assetUrl, editing }) {
       `${pictureShape(item)} background: ${url} no-repeat;`,
       `background-size: ${item.fit.w}px ${height}px; background-position: ${item.fit.x}px ${item.fit.y}px;`
     );
+  } else if (item.kind === 'art') {
+    // On a child, as for an icon: what cuts the picture would cut its shadow too.
+    rules.push(shapeFilter(item));
+    css.push(
+      `.ach > .${CANVAS_CLASS} > ${select} > span { display: block; width: 100%; height: 100%; ${pictureShape(item)} ` +
+        `background: var(--pic-${item.pic}, none) center / ${item.pic === 'logo' ? 'contain' : 'cover'} no-repeat; }`
+    );
   } else if (item.kind === 'icon') {
     // The shadow goes on the item and the mask on its child: a mask would cut the shadow off.
     const mask = `${canvasIconMask(item.icon)} center / contain no-repeat`;
@@ -1062,9 +1114,10 @@ function canvasItemCss({ item, select }, { zIndex, fonts, assetUrl, editing }) {
     const paint = item.shape === 'line' && item.dash ? dashedLine(item) : shapePaint(item);
     rules.push(
       `background: ${paint}; border-radius: ${item.shape === 'ellipse' ? '50%' : `${item.radius}px`};`,
-      item.stroke ? `border: ${item.stroke}px ${item.dash || 'solid'} ${item.strokeColor};` : '',
+      item.stroke ? `border: ${item.stroke}px ${item.dash || 'solid'} ${strokePaint(item)};` : '',
       shapeFilter(item)
     );
+    if (item.loop === 'orbit') css.push(`.ach > .${CANVAS_CLASS} > ${select} > span { display: none; }`);
   }
   css.unshift(`.ach > .${CANVAS_CLASS} > ${select} { ${rules.filter(Boolean).join(' ')} }`);
   return css;
@@ -1190,16 +1243,18 @@ function canvasMarkup(rawCanvas) {
   if (!canvas.items.length) return '';
   const inner = (item, id) => {
     if (item.kind === 'text') return textMarkup(item.text);
-    if (item.kind === 'icon') return '<span></span>';
+    if (item.kind === 'icon' || item.kind === 'art') return '<span></span>';
+    if (item.loop === 'orbit') return '<span><i></i></span>';
     if (item.cut) return CANVAS_POLYGONS.has(item.shape) ? `<svg viewBox="0 0 ${fmt(item.w)} ${fmt(item.h)}" preserveAspectRatio="none">${cutShape(item)}</svg>` : '';
     return item.kind === 'shape' && CANVAS_POLYGONS.has(item.shape) ? polygonSvg(item, id) : '';
   };
   // When the engine starts an animated picture over. The file name changes the markup when the
   // picture does, so the preview rebuilds the element instead of keeping the old picture's restart.
   const replay = (item) => (item.replay ? ` data-replay="${item.enter ? item.delay || 0 : 0}" data-file="${escapeHtml(item.file)}"` : '');
+  const pic = (item) => (item.kind === 'art' ? ` data-pic="${item.pic}"` : '');
   const cut = (item) => (item.cut ? ` data-cut="${escapeHtml(cutShape(item))}"` : '');
   const items = canvasVariants(canvas).map(
-    ({ item, index, id, v }) => `<div data-i="${index}"${v === null ? '' : ` data-v="${v}"`} data-kind="${item.kind}"${replay(item)}${cut(item)}>${inner(item, id)}</div>`
+    ({ item, index, id, v }) => `<div data-i="${index}"${v === null ? '' : ` data-v="${v}"`} data-kind="${item.kind}"${pic(item)}${replay(item)}${cut(item)}>${inner(item, id)}</div>`
   );
   // A card that can be cut paints in a layer of its own, which the engine can cut like the rest.
   const card = schema.canvasCuts(canvas) ? `<div class="${CARD_CLASS}"></div>` : '';
@@ -1375,7 +1430,8 @@ function canvasOverhang(rawCanvas, card, { editing = false } = {}) {
       }
     }
   }
-  canvasVariants(canvas).forEach(({ item, select, shown }) => {
+  canvasVariants(canvas).forEach(({ item: drawn, select, shown }) => {
+    const item = schema.canvasItemOn(drawn, card.width, card.height);
     // Switched off in every state it stands for, it is never drawn: only the designer shows it. A
     // see-through shape paints nothing of its own.
     if (!editing && (!shown.length || item.cut)) return;

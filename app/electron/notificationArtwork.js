@@ -44,8 +44,9 @@ async function fetchLocal(fetchIcon, url, appid) {
 
 const delay = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
 
-// The game's wide art (util/wideArtwork.js): the first source that ends as a file on disk, or ''.
-async function fetchWide(sources, fetchIcon) {
+// A picture looked for in several places (util/wideArtwork.js, util/gamePictures.js): the first source
+// that ends as a file on disk, or ''.
+async function fetchFirst(sources, fetchIcon) {
   for (const source of sources) {
     try {
       const found = typeof source === 'function' ? await source() : source;
@@ -59,12 +60,13 @@ async function fetchWide(sources, fetchIcon) {
 }
 
 /*
-  Fetches the three pictures together and answers after `fastWaitMs` at the latest. A picture that
-  has not come by then is left out; the achievement icon and the game's artwork also come back as
-  `lateIcon` and `lateImage` ({ promise, value }) so they can be put in later. `wide` lists the sources
-  of the wide art for a preset that wants it; `image`, the banner, then stands in for a game without.
+  Fetches the pictures together and answers after `fastWaitMs` at the latest. A picture that has not
+  come by then is left out; all but the game's icon also come back late ({ promise, value }), so they
+  can be put in once they land. `wide` lists the sources of the wide art for a preset that wants it;
+  `image`, the banner, then stands in for a game without. `own` lists those of the logo and the cover
+  by name, for a preset that draws them.
 */
-async function loadPictures({ icon, gameIcon, image, wide = null }, appid, { fetchIcon, fastWaitMs = FAST_WAIT_MS, lateWaitMs = LATE_WAIT_MS }) {
+async function loadPictures({ icon, gameIcon, image, wide = null, own = null }, appid, { fetchIcon, fastWaitMs = FAST_WAIT_MS, lateWaitMs = LATE_WAIT_MS }) {
   const done = {};
   const track = (key, url, job = fetchLocal(fetchIcon, url, appid)) => {
     job.then((file) => {
@@ -72,7 +74,9 @@ async function loadPictures({ icon, gameIcon, image, wide = null }, appid, { fet
     });
     return job;
   };
-  const jobs = { icon: track('icon', icon), gameIcon: track('gameIcon', gameIcon), image: track('image', image, wide ? fetchWide([...wide, { url: image, appid }], fetchIcon) : undefined) };
+  const jobs = { icon: track('icon', icon), gameIcon: track('gameIcon', gameIcon), image: track('image', image, wide ? fetchFirst([...wide, { url: image, appid }], fetchIcon) : undefined) };
+  const names = Object.keys(own || {});
+  for (const name of names) jobs[name] = track(name, '', fetchFirst(own[name], fetchIcon));
 
   let timer;
   await Promise.race([Promise.all(Object.values(jobs)), new Promise((resolve) => (timer = setTimeout(resolve, fastWaitMs)))]);
@@ -90,7 +94,15 @@ async function loadPictures({ icon, gameIcon, image, wide = null }, appid, { fet
     imagePath: done.image || '',
     lateIcon: late('icon', icon),
     lateImage: late('image', image || (wide && wide.length)),
+    pictures: byName(names, (name) => done[name]),
+    latePictures: byName(names, (name) => late(name, own[name].length)),
   };
+}
+
+// { name: value } for the names that have one, null when none does.
+function byName(names, valueOf) {
+  const held = names.map((name) => [name, valueOf(name)]).filter(([, value]) => value);
+  return held.length ? Object.fromEntries(held) : null;
 }
 
 // Answers come back in the order the popups were raised: a cached picture must not put the platinum
@@ -120,6 +132,8 @@ function withArrivedPictures(data) {
     Object.assign(arrived, { iconPath: icon, icon, achievementIconPath: icon, lateIcon: undefined });
   }
   if (data.lateImage && data.lateImage.value) Object.assign(arrived, { imagePath: data.lateImage.value, lateImage: undefined });
+  const landed = byName(Object.keys(data.latePictures || {}), (name) => data.latePictures[name].value);
+  if (landed) arrived.pictures = { ...data.pictures, ...landed };
   return arrived;
 }
 
@@ -219,6 +233,46 @@ function applyLateImage(win, lateImage) {
     .catch(() => 0);
 }
 
+/*
+  Runs inside the popup page too: the items drawing the picture `name` read it from the card, where
+  the page wrote that there was none (util/presetWords.js).
+*/
+function pictureScript(name, toUrl, attempts, stepMs) {
+  return new Promise((resolve) => {
+    let left = attempts;
+    const step = () => {
+      let count = 0;
+      for (const node of document.querySelectorAll(`[data-pic="${name}"]`)) {
+        const card = node.closest('.ach');
+        if (!card || !card.style.getPropertyValue(`--pic-${name}`)) continue;
+        card.style.setProperty(`--pic-${name}`, `url("${toUrl}")`);
+        node.removeAttribute('data-empty');
+        count++;
+      }
+      if (count || --left <= 0) return resolve(count);
+      setTimeout(step, stepMs);
+    };
+    step();
+  });
+}
+
+function pictureSource(name, toUrl) {
+  return `(${pictureScript.toString()})(${JSON.stringify(name)}, ${JSON.stringify(toUrl)}, ${SWAP_ATTEMPTS}, ${SWAP_STEP_MS})`;
+}
+
+// Puts the game's logo and cover in once they arrive; resolves to how many items took one.
+async function applyLatePictures(win, latePictures) {
+  const put = Object.entries(latePictures || {}).map(async ([name, late]) => {
+    try {
+      const file = await late.promise;
+      return !file || win.isDestroyed() ? 0 : await win.webContents.executeJavaScript(pictureSource(name, pathToFileURL(file).href), true);
+    } catch {
+      return 0;
+    }
+  });
+  return (await Promise.all(put)).reduce((sum, count) => sum + count, 0);
+}
+
 module.exports = {
   FAST_WAIT_MS,
   LATE_WAIT_MS,
@@ -229,6 +283,8 @@ module.exports = {
   withArrivedPictures,
   swapSource,
   artworkSource,
+  pictureSource,
   applyLateIcon,
   applyLateImage,
+  applyLatePictures,
 };

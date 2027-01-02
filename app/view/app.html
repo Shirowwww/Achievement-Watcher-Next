@@ -8,7 +8,7 @@
          util/customPreset.js (PREVIEW_SCRIPT_HASHES); a test fails if they drift. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'sha256-6hoK2v7NMQ9BztWRLpqwEtRRPqb93qf3AkDWdgjdGyg=' 'sha256-Je35Ely70/P1H6O6qWZNS9gTkodHCRiUd87eGa46sh0=' 'sha256-Ud/iGXIVYNlqym0Q6i/5jzCv8l0XrTO5nCxmzl17EKQ='; style-src 'self' 'unsafe-inline';  font-src 'self' data:; media-src 'self' https://*.steamstatic.com https://media-cdn.epicgames.com; img-src 'self' data: https://*; connect-src 'self' https://api.steampowered.com https://api.epicgames.dev https://launcher.store.epicgames.com https://launcher-public-service-prod06.ol.epicgames.com https://catalog-public-service-prod06.ol.epicgames.com ws://localhost:8082"
+      content="default-src 'none'; script-src 'self' 'sha256-6hoK2v7NMQ9BztWRLpqwEtRRPqb93qf3AkDWdgjdGyg=' 'sha256-Je35Ely70/P1H6O6qWZNS9gTkodHCRiUd87eGa46sh0=' 'sha256-lwt+tm72s96EI1keERm4vde/w4nooIwNH9sTilmxmR4='; style-src 'self' 'unsafe-inline';  font-src 'self' data:; media-src 'self' https://*.steamstatic.com https://media-cdn.epicgames.com; img-src 'self' data: https://*; connect-src 'self' https://api.steampowered.com https://api.epicgames.dev https://launcher.store.epicgames.com https://launcher-public-service-prod06.ol.epicgames.com https://catalog-public-service-prod06.ol.epicgames.com ws://localhost:8082"
     />
     <link rel="stylesheet" href="../resources/css/normalize.css" type="text/css" />
     <link rel="stylesheet" href="../resources/css/fontawesome.css" type="text/css" />
@@ -4099,10 +4099,12 @@
                             <button type="button" class="pd-cv-btn" data-cv-add="text"><i class="fas fa-font" aria-hidden="true"></i> <span data-lang="settings.notification.option.designer.canvas.addText"></span></button>
                             <button type="button" class="pd-cv-btn" data-cv-add="rarity"><i class="fas fa-gem" aria-hidden="true"></i> <span data-lang="settings.notification.option.designer.canvas.addRarity"></span></button>
                             <button type="button" class="pd-cv-btn" data-cv-add="image"><i class="far fa-image" aria-hidden="true"></i> <span data-lang="settings.notification.option.designer.canvas.addImage"></span></button>
+                            <button type="button" class="pd-cv-btn" data-cv-add="art"><i class="fas fa-gamepad" aria-hidden="true"></i> <span data-lang="settings.notification.option.designer.canvas.kind.art"></span></button>
                             <button type="button" class="pd-cv-btn" data-cv-add="rect"><i class="far fa-square" aria-hidden="true"></i> <span data-lang="settings.notification.option.designer.canvas.addRect"></span></button>
                             <button type="button" class="pd-cv-btn" data-cv-add="ellipse"><i class="far fa-circle" aria-hidden="true"></i> <span data-lang="settings.notification.option.designer.canvas.addEllipse"></span></button>
                             <button type="button" class="pd-cv-btn" data-cv-add="line"><i class="fas fa-minus" aria-hidden="true"></i> <span data-lang="settings.notification.option.designer.canvas.addLine"></span></button>
                             <button type="button" class="pd-cv-btn" data-cv-add="icon"><i class="fas fa-trophy" aria-hidden="true"></i> <span data-lang="settings.notification.option.designer.canvas.addSymbol"></span></button>
+                            <button type="button" class="pd-cv-btn" data-cv-add="light"><i class="fas fa-sun" aria-hidden="true"></i> <span data-lang="settings.notification.option.designer.canvas.addLight"></span></button>
                             <!-- Shown on a progress popup whose design leaves the bar out, to put it back. -->
                             <button type="button" class="pd-cv-btn" id="pd-cv-add-progress" hidden><i class="fas fa-tasks" aria-hidden="true"></i> <span data-lang="settings.notification.option.designer.canvas.part.progress"></span></button>
                           </div>
@@ -4137,6 +4139,11 @@
                           <span data-cv="kind.text" data-lang="settings.notification.option.designer.canvas.kind.text"></span>
                           <span data-cv="kind.image" data-lang="settings.notification.option.designer.canvas.kind.image"></span>
                           <span data-cv="kind.shape" data-lang="settings.notification.option.designer.canvas.kind.shape"></span>
+                          <span data-cv="kind.art" data-lang="settings.notification.option.designer.canvas.kind.art"></span>
+                          <span data-cv="pic.logo" data-lang="settings.notification.option.designer.field.logoImage"></span>
+                          <span data-cv="pic.cover" data-lang="contextMenu.groupCover"></span>
+                          <span data-cv="pic.banner" data-lang="settings.notification.option.designer.value.banner"></span>
+                          <span data-cv="pic.icon" data-lang="settings.notification.option.designer.canvas.part.icon"></span>
                           <span data-cv="newText" data-lang="settings.notification.option.designer.canvas.newText"></span>
                           <span data-cv="summaryNone" data-lang="settings.notification.option.designer.canvas.summaryNone"></span>
                           <span data-cv="summaryMoved" data-lang="settings.notification.option.designer.canvas.summaryMoved"></span>
@@ -4319,6 +4326,8 @@
                           <span data-cv="prop.cut" data-lang="settings.notification.option.designer.canvas.prop.cut"></span>
                           <span data-cv="cutHint" data-lang="settings.notification.option.designer.canvas.cutHint"></span>
                           <span data-cv="prop.loop" data-lang="settings.notification.option.designer.canvas.prop.loop"></span>
+                          <span data-cv="prop.speed" data-lang="settings.notification.option.designer.sanLook.field.glowspeed"></span>
+                          <span data-cv="prop.pic" data-lang="settings.notification.option.designer.canvas.kind.image"></span>
                           <span data-cv="prop.alignGroup" data-lang="settings.notification.option.designer.canvas.prop.alignGroup"></span>
                           <span data-cv="dash.solid" data-lang="settings.notification.option.designer.canvas.dash.solid"></span>
                           <span data-cv="dash.dashed" data-lang="settings.notification.option.designer.canvas.dash.dashed"></span>
@@ -4335,6 +4344,7 @@
                           <span data-cv="loop.swing" data-lang="settings.notification.option.designer.canvas.loop.swing"></span>
                           <span data-cv="loop.spin" data-lang="settings.notification.option.designer.canvas.loop.spin"></span>
                           <span data-cv="loop.shine" data-lang="settings.notification.option.designer.canvas.loop.shine"></span>
+                          <span data-cv="loop.orbit" data-lang="settings.notification.option.designer.canvas.addLight"></span>
                           <span data-cv="group.count" data-lang="settings.notification.option.designer.canvas.group.count"></span>
                           <span data-cv="group.hint" data-lang="settings.notification.option.designer.canvas.group.hint"></span>
                           <span data-cv="help.group" data-lang="settings.notification.option.designer.canvas.help.group"></span>
@@ -4347,6 +4357,9 @@
                           <span data-cv="token.detail" data-lang="settings.notification.option.designer.canvas.token.detail"></span>
                           <span data-cv="token.rarity" data-lang="settings.notification.option.designer.canvas.token.rarity"></span>
                           <span data-cv="token.tier" data-lang="settings.notification.option.designer.canvas.token.tier"></span>
+                          <span data-cv="token.unlocked" data-lang="settings.notification.option.designer.canvas.token.unlocked"></span>
+                          <span data-cv="token.total" data-lang="settings.notification.option.designer.canvas.token.total"></span>
+                          <span data-cv="token.dlc" data-lang="settings.notification.option.designer.canvas.token.dlc"></span>
                           <span data-cv="token.level" data-lang="settings.notification.option.designer.canvas.token.level"></span>
                           <span data-cv="token.rank" data-lang="settings.notification.option.designer.canvas.token.rank"></span>
                           <span data-cv="token.xp" data-lang="settings.notification.option.designer.canvas.token.xp"></span>
@@ -4486,6 +4499,7 @@
                           <span data-sl="group.glow" data-lang="settings.notification.option.designer.sanLook.group.glow"></span>
                           <span data-sl="group.outline" data-lang="settings.notification.option.designer.sanLook.group.outline"></span>
                           <span data-sl="group.icon" data-lang="settings.notification.option.designer.sanLook.group.icon"></span>
+                          <span data-sl="group.badge" data-lang="settings.notification.option.designer.field.showRarity"></span>
                           <span data-sl="part.unlockmsg" data-lang="settings.notification.option.designer.sanLook.field.customtextunlockmsg"></span>
                           <span data-sl="part.title" data-lang="settings.notification.option.designer.canvas.part.title"></span>
                           <span data-sl="part.desc" data-lang="settings.notification.option.designer.canvas.part.detail"></span>
@@ -4556,6 +4570,17 @@
                           <span data-sl="field.iconroundness" data-lang="settings.notification.option.designer.sanLook.field.iconroundness"></span>
                           <span data-sl="field.iconscale" data-lang="settings.notification.option.designer.sanLook.field.iconscale"></span>
                           <span data-sl="field.usegameicon" data-lang="settings.notification.option.designer.sanLook.field.usegameicon"></span>
+                          <span data-sl="picture" data-lang="settings.notification.option.designer.sanLook.value.bgstyle.bgimg"></span>
+                          <span data-sl="noPicture" data-lang="settings.notification.option.designer.value.noImage"></span>
+                          <span data-sl="import" data-lang="settings.notification.option.designer.importLabel"></span>
+                          <span data-sl="spacing" data-lang="settings.notification.option.designer.field.gap"></span>
+                          <span data-sl="thickness" data-lang="settings.notification.option.designer.canvas.prop.thickness"></span>
+                          <span data-sl="motion" data-lang="settings.notification.option.designer.canvas.section.motion"></span>
+                          <span data-sl="color" data-lang="settings.notification.option.designer.canvas.prop.color"></span>
+                          <span data-sl="position" data-lang="settings.notification.option.designer.canvas.prop.position"></span>
+                          <span data-sl="iconGlow" data-lang="settings.notification.option.designer.field.iconGlow"></span>
+                          <span data-sl="iconFrame" data-lang="settings.notification.option.designer.field.iconBorder"></span>
+                          <span data-sl="logo" data-lang="settings.notification.option.designer.field.logoImage"></span>
                           <span data-sl="value.on" data-lang="settings.notification.option.designer.sanLook.value.on"></span>
                           <span data-sl="value.off" data-lang="settings.notification.option.designer.sanLook.value.off"></span>
                           <span data-sl="value.default" data-lang="settings.notification.option.designer.sanLook.value.default"></span>
@@ -4580,6 +4605,14 @@
                           <span data-sl="value.outline.ridge" data-lang="settings.notification.option.designer.sanLook.value.outline.ridge"></span>
                           <span data-sl="value.outline.inset" data-lang="settings.notification.option.designer.sanLook.value.outline.inset"></span>
                           <span data-sl="value.outline.outset" data-lang="settings.notification.option.designer.sanLook.value.outline.outset"></span>
+                          <span data-sl="value.gameicontype.icon" data-lang="settings.notification.option.designer.canvas.part.icon"></span>
+                          <span data-sl="value.gameicontype.logo" data-lang="settings.notification.option.designer.field.logoImage"></span>
+                          <span data-sl="value.percentbadgepos.topleft" data-lang="settings.notification.option.designer.value.topLeft"></span>
+                          <span data-sl="value.percentbadgepos.topcenter" data-lang="settings.notification.option.designer.value.top"></span>
+                          <span data-sl="value.percentbadgepos.topright" data-lang="settings.notification.option.designer.value.topRight"></span>
+                          <span data-sl="value.percentbadgepos.bottomleft" data-lang="settings.notification.option.designer.value.bottomLeft"></span>
+                          <span data-sl="value.percentbadgepos.bottomcenter" data-lang="settings.notification.option.designer.value.bottom"></span>
+                          <span data-sl="value.percentbadgepos.bottomright" data-lang="settings.notification.option.designer.value.bottomRight"></span>
                         </span>
                         <!-- Nine groups, sixty-odd properties: filtered by label or a chip per group. -->
                         <div class="pd-controls-bar">

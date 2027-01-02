@@ -934,6 +934,7 @@
             "addRect": "Rektangel",
             "addEllipse": "Cirkel",
             "addLine": "Linje",
+            "addLight": "Ljus i rörelse",
             "hint": "Klicka på en del av förhandsvisningen för att flytta, ändra storlek på eller rotera den.",
             "cardHint": "Dra i kortets kanter för att ändra storleken. Allt här påverkar bara kortet.",
             "fixedHint": "Ett importerat SAN-tema behåller sitt eget kort. Klicka på ett av dess element för att öppna dess inställningar, eller dra det för att flytta det. Du kan också lägga till en text, en bild eller en form ovanpå det.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Text",
               "image": "Bild",
+              "art": "Spelbild",
               "shape": "Form",
               "symbol": "Symbol"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Nivå",
               "level": "Profilnivå",
               "rank": "Profilrang",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Upplåsta prestationer",
+              "total": "Prestationer totalt",
+              "dlc": "DLC-namn"
             },
             "fillState": "Följer nivån",
             "fillPlatinum": "Platina",

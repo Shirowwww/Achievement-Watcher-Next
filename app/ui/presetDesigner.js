@@ -260,6 +260,28 @@ function createPresetDesigner({
     drawnArtwork.set(doc, image);
     for (const element of doc.querySelectorAll('[style*="--artwork"]')) element.style.setProperty('--artwork', image ? `url("${image}")` : 'none');
   }
+  // One game's logo and cover, got the first time a design draws one and put in once they are here.
+  let previewPictures = null;
+  function samplePictures() {
+    if (previewPictures) return previewPictures;
+    if (!sanLive && !presetSchema.canvasPictures(readPresetOptions().canvas).length) return {};
+    previewPictures = {};
+    ipcRenderer
+      .invoke('preset-sample-pictures')
+      .then((files) => {
+        for (const [name, file] of Object.entries(files)) {
+          if (file) previewPictures[name] = { file, uri: fileAsDataUri(file, /\.png$/i.test(file) ? 'image/png' : 'image/jpeg') };
+        }
+        if (sanLive) void refreshSanLivePayloads();
+        else replayPreview();
+      })
+      .catch((err) => {
+        previewPictures = null;
+        debug.log(err);
+      });
+    return previewPictures;
+  }
+  const picturesBy = (key) => Object.fromEntries(Object.entries(samplePictures()).map(([name, picture]) => [name, picture[key]]));
   // An offscreen snapshot loads the preset from its own folder, where a file path works for every
   // preset; some shipped ones put file:/// in front of whatever they get, a data URI included.
   function snapshotPayload(payload) {
@@ -268,7 +290,7 @@ function createPresetDesigner({
       [previewArt, previewArtFile],
       [previewHero, previewHeroFile],
     ]);
-    const out = { ...payload };
+    const out = { ...payload, pictures: picturesBy('file') };
     for (const key of ['iconPath', 'imagePath', 'gameIconPath']) if (out[key] && files.get(out[key])) out[key] = files.get(out[key]);
     return out;
   }
@@ -279,7 +301,7 @@ function createPresetDesigner({
     const payload = sampleOf(state);
     const counts = sampleGameProgress(payload.notificationType) || {};
     const dlcName = payload.notificationType === 'achievement' ? 'DLC' : '';
-    return { ...payload, level: SAMPLE_LEVEL, rank: sampleRank(), xp: pointsForPopup(payload), gameUnlocked: counts.unlocked, gameTotal: counts.total, dlcName };
+    return { ...payload, level: SAMPLE_LEVEL, rank: sampleRank(), xp: pointsForPopup(payload), gameUnlocked: counts.unlocked, gameTotal: counts.total, dlcName, pictures: picturesBy('uri') };
   }
 
   function sampleOf(state) {
@@ -586,13 +608,13 @@ function createPresetDesigner({
   let sanRedrawTimer = null;
   function previewSanLook(type, changes) {
     if (!sanLive || !sanLive.theme.types[type]) return;
-    const clean = sanThemeSchema.cleanCustomisation(changes).customisation;
+    const clean = sanThemeSchema.cleanCustomisation(changes, { resolveAsset: (kind, value) => value }).customisation;
     const types = sanLive.theme.types;
     const perTier = sanEngineFiles.drawsPerTier(sanLive.theme);
     sanLive.theme = { ...sanLive.theme, types: { ...types, [type]: { ...types[type], ...clean } } };
     Object.assign(sanLive, sanEngineFiles.windowSize(sanLive.theme));
-    // Another base card needs its own markup and stylesheet: the page is rebuilt once it is saved.
-    if (Object.prototype.hasOwnProperty.call(changes, 'preset')) return;
+    // Another base card, or a picture not copied in yet: the page is rebuilt once it is saved.
+    if (sanEngineFiles.REBUILT_KEYS.some((key) => key in changes)) return;
     if (perTier !== sanEngineFiles.drawsPerTier(sanLive.theme)) renderSanLook();
     if (sanRedrawTimer) return;
     sanRedrawTimer = setTimeout(() => {
@@ -635,12 +657,17 @@ function createPresetDesigner({
       title: payload.displayName || '',
       detail: payload.description || '',
       rarity: rate != null && Number.isFinite(Number(rate)) ? `${Math.round(Number(rate) * 10) / 10}%` : '',
+      unlocked: payload.gameTotal ? String(payload.gameUnlocked || 0) : '',
+      total: String(payload.gameTotal || ''),
+      dlc: String(payload.dlcName || ''),
       level: String(payload.level || ''),
       rank: String(payload.rank || ''),
       xp: String(payload.xp || ''),
     };
+    const pictures = picturesBy('uri');
+    const urls = { logo: pictures.logo, cover: pictures.cover || previewArtwork(), banner: cardArtwork(), icon: previewArtwork() };
     const layer = doc.querySelector('.ach > .aw-canvas');
-    if (layer) presetWords.fill(layer, layer.parentElement, words);
+    if (layer) presetWords.fill(layer, layer.parentElement, words, urls);
   }
 
   // Every preset as a picture of its card, opened from the preset row of the Notifications tab and
@@ -882,6 +909,7 @@ function createPresetDesigner({
     // preset's own engine has neither.
     if (frame.contentWindow.awWords) frame.contentWindow.awWords();
     if (frame.contentWindow.awCutHoles) frame.contentWindow.awCutHoles();
+    samplePictures();
     if (previewView === 'compare') renderComparePreviews(values);
     layoutPreview(values);
   }
@@ -2966,6 +2994,11 @@ function createPresetDesigner({
     answered: each of the theme's looks and its values.
   */
   let sanLookData = null;
+  async function importSanPicture() {
+    const added = await loggedImport(importCanvasImage)();
+    if (added && added.refused) setPresetStatus(added.message, 'error');
+    return added && !added.refused ? added : null;
+  }
   const sanLook = require(path.join(appPath, 'ui/sanLookPanel.js')).createSanLookPanel({
     root: document.getElementById('pd-san-look'),
     label: (key) => $(`#pd-san-look-text [data-sl="${key}"]`).text() || key,
@@ -2976,6 +3009,8 @@ function createPresetDesigner({
     onTierPictures: setSanTierPictures,
     fonts: () => presetFonts.map((font) => font.name),
     importFont: () => loggedImport(importCanvasFont)(),
+    pictures: () => presetImages.filter((image) => image.size <= presetSchema.MAX_LOGO_BYTES).map((image) => image.name),
+    importPicture: importSanPicture,
     onHistory: (kind) => {
       if (sanItems && kind === 'record') noteSanStep('look');
       else if (sanItems && kind === 'change') sanRedo = [];
@@ -3030,7 +3065,7 @@ function createPresetDesigner({
     return look;
   }
 
-  // A restore or another base card needs the page rebuilt; anything else is already on screen.
+  // A restore, another base card or a picture needs the page rebuilt; anything else is already on screen.
   async function saveSanLook(change) {
     const name = sanSettings ? sanSettings.name : '';
     if (!name) return;
@@ -3044,7 +3079,7 @@ function createPresetDesigner({
     }
     presetGallery.forget(name);
     if (String($('#pd-load').val() || '') !== name) return;
-    const rebuilt = change.restore === true || Object.prototype.hasOwnProperty.call(change.changes || {}, 'preset');
+    const rebuilt = change.restore === true || sanEngineFiles.REBUILT_KEYS.some((key) => key in (change.changes || {}));
     if (change.restore) await refreshSanLook(name);
     else if (sanLookData && !sanLookData.edited) {
       sanLookData = { ...sanLookData, edited: true };

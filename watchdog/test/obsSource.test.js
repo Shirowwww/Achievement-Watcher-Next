@@ -198,6 +198,26 @@ test('a preset that asks for the wide art gets it by game id, and no other file'
   }
 });
 
+test('a preset that draws the logo of the game gets it by game id, and no other file', async (t) => {
+  const workspace = makeWorkspace();
+  presetLocator.invalidate();
+  obsSource._resetSettingsCache();
+  const server = await serve({ presetRoots: [workspace.presets], optionsFile: workspace.optionsFile });
+  t.after(() => server.close());
+
+  assert.match((await server.request('/obs/')).body.toString(), /"pictures":\[\]/, 'nothing is asked for a preset without one');
+  const page = path.join(workspace.sample, 'index.html');
+  fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace('</body>', '<div data-pic="logo"></div></body>'));
+  assert.match((await server.request('/obs/')).body.toString(), /"pictures":\["logo"\]/);
+
+  const logo = await server.request('/obs/_pic?pic=logo&id=999999991');
+  assert.equal(logo.status, 302);
+  assert.match(logo.headers.location, /\/999999991\/logo\.png$/);
+  for (const query of ['pic=logo&id=', 'pic=logo&id=..%2F..%2Fsecret', 'pic=secret&id=999999991', 'id=999999991', 'pic=__proto__&id=999999991']) {
+    assert.equal((await server.request(`/obs/_pic?${query}`)).status, 404, query);
+  }
+});
+
 test('artwork is remembered by real path, from either shape the feed carries', () => {
   obsSource._resetArtwork();
   obsSource.rememberArtwork({ icon: 'https://cdn.example/icon.png' });

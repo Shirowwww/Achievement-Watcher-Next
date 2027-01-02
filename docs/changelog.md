@@ -49,6 +49,14 @@ renamed in 3.9.0 and the history is kept under one file.
 - **The wide picture behind a notification.** In the preset editor, Colours & background > Picture shown swaps
   the store banner for the wide picture without the title, the one on the game's page. A game without one keeps
   its banner, and the OBS source follows.
+- **The game's logo, cover, banner or icon in your own design.** Preset editor > Add > Game picture places
+  one, and each game shows its own. Texts can also hold `{unlocked}`, `{total}` and `{dlc}`, for a counter such
+  as 12/48 or the name of the DLC.
+- **A light that runs around the card.** Preset editor > Add > Moving light, in the tier's colour or yours, at
+  the speed you want. It also follows any rectangle or ellipse.
+- **More of a SAN theme can be changed.** Edit a preset now also covers the background picture, the logo, the
+  small trophy of each tier, the icon's frame, the percentage badge, the text shadow and outline, the line
+  spacing and where the glow sits.
 - **A slow zoom on the background picture.** In the preset editor, Colours & background > Slow zoom on the
   picture makes the artwork grow gently while the notification is up, with the Advanced interface. Off by default.
 

@@ -934,6 +934,7 @@
             "addRect": "Rectángulo",
             "addEllipse": "Círculo",
             "addLine": "Línea",
+            "addLight": "Luz en movimiento",
             "hint": "Haz clic en una parte de la vista previa para moverla, cambiarle el tamaño o girarla.",
             "cardHint": "Arrastra los bordes de la tarjeta para cambiar su tamaño. Todo lo de aquí afecta solo a la tarjeta.",
             "fixedHint": "Un tema SAN importado conserva su propia tarjeta. Haz clic en uno de sus elementos para abrir sus ajustes, o arrástralo para moverlo. También puedes agregar encima un texto, una imagen o una forma.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Texto",
               "image": "Imagen",
+              "art": "Imagen del juego",
               "shape": "Forma",
               "symbol": "Símbolo"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Nivel",
               "level": "Nivel de perfil",
               "rank": "Rango de perfil",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Logros desbloqueados",
+              "total": "Total de logros",
+              "dlc": "Nombre del DLC"
             },
             "fillState": "Sigue el nivel",
             "fillPlatinum": "Platino",

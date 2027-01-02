@@ -934,6 +934,7 @@
             "addRect": "Téglalap",
             "addEllipse": "Kör",
             "addLine": "Vonal",
+            "addLight": "Mozgó fény",
             "hint": "Kattints az előnézet egy részére, hogy mozgasd, átméretezd vagy elforgasd.",
             "cardHint": "Húzd a kártya szélét az átméretezéshez. Az itt található beállítások csak a kártyára vonatkoznak.",
             "fixedHint": "Az importált SAN téma megtartja a saját kártyáját. Kattints valamelyik elemére a beállításai megnyitásához, vagy húzd el az áthelyezéséhez. Fölé szöveget, képet vagy alakzatot is hozzáadhatsz.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Szöveg",
               "image": "Kép",
+              "art": "Játékkép",
               "shape": "Alakzat",
               "symbol": "Szimbólum"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Szint",
               "level": "Profilszint",
               "rank": "Profilrang",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Feloldott eredmények",
+              "total": "Összes eredmény",
+              "dlc": "DLC neve"
             },
             "fillState": "Követi a szintet",
             "fillPlatinum": "Platina",

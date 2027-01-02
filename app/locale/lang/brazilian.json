@@ -934,6 +934,7 @@
             "addRect": "Retângulo",
             "addEllipse": "Círculo",
             "addLine": "Linha",
+            "addLight": "Luz em movimento",
             "hint": "Clique em uma parte da prévia para mover, redimensionar ou girar.",
             "cardHint": "Arraste as bordas do cartão para redimensioná-lo. Tudo aqui afeta apenas o cartão.",
             "fixedHint": "Um tema SAN importado mantém o próprio cartão. Clique em um dos elementos dele para abrir as configurações, ou arraste-o para movê-lo. Você também pode adicionar por cima um texto, uma imagem ou uma forma.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Texto",
               "image": "Imagem",
+              "art": "Imagem do jogo",
               "shape": "Forma",
               "symbol": "Símbolo"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Nível",
               "level": "Nível do perfil",
               "rank": "Ranque do perfil",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Conquistas desbloqueadas",
+              "total": "Total de conquistas",
+              "dlc": "Nome da DLC"
             },
             "fillState": "Segue o nível",
             "fillPlatinum": "Platina",

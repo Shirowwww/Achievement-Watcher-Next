@@ -11,11 +11,12 @@ const {
   CANVAS_DASHES,
   CANVAS_DURATION_MS,
   CANVAS_ICONS,
-  CANVAS_LOOPS,
+  CANVAS_LOOP_SPEED,
   CANVAS_MASK_SHAPES,
   CANVAS_MAX_DELAY_MS,
   CANVAS_MAX_ITEMS,
   CANVAS_MOTION_PARTS,
+  CANVAS_PICTURES,
   CANVAS_POLYGON_SHAPES,
   CANVAS_GLOW_MAX,
   CANVAS_PROGRESS_HEIGHT,
@@ -35,6 +36,8 @@ const {
   canvasEntrances,
   canvasIn,
   canvasItemIn,
+  canvasItemOn,
+  canvasLoops,
   canvasOrder,
   canvasSaysTier,
   normalizeCanvas,
@@ -82,13 +85,15 @@ const NUDGE_BIG = 10;
 const KEYLESS_INPUTS = new Set(['checkbox', 'color', 'file']);
 const PART_SCALE = [0.2, 4];
 const TEXT_SIZE = [6, 96];
-const LINE_ICONS = { text: 'fa-font', image: 'fa-image', shape: 'fa-shapes', icon: 'fa-trophy', part: 'fa-th-large' };
+const LINE_ICONS = { text: 'fa-font', image: 'fa-image', art: 'fa-gamepad', shape: 'fa-shapes', icon: 'fa-trophy', part: 'fa-th-large' };
 // The designer's own settings of a card part, offered beside it when it is picked on the card.
 const PART_KEYS = { icon: ['iconSize', 'iconShape', 'iconRadius', 'iconBorder', 'iconGlow'] };
 // The preview's state buttons already name each state; the platinum one is called 100%.
 const STATE_BUTTONS = { platinum: 'completion' };
 const MAX_SWATCHES = 16;
 const PASTE_STEP_PX = 10;
+// The shape each of the game's pictures has, width over height: the box a new one starts with.
+const PICTURE_RATIOS = { logo: 2.5, cover: 2 / 3, banner: 460 / 215, icon: 1 };
 // Where a new item may land: tried every few pixels, and kept this far from what is already there.
 const FREE_SPOT_STEP = 4;
 const FREE_SPOT_GAP = 4;
@@ -489,15 +494,22 @@ function createCanvasEditor(options) {
   }
 
   function itemHeight(g, item, index) {
-    if (item.kind !== 'text') return item.h;
+    if (item.kind !== 'text') return canvasItemOn(item, g.cardW, g.cardH).h;
     // A tier may draw the item its own way, as another element: the one on screen is this state's.
     const node = [...g.doc.querySelectorAll(`.aw-canvas > [data-i="${index}"]`)].find((one) => one.getClientRects().length);
     return node && node.offsetHeight ? node.offsetHeight : Math.round(item.size * 1.25);
   }
 
   function itemBox(g, item, index) {
+    const { w } = canvasItemOn(item, g.cardW, g.cardH);
     const h = itemHeight(g, item, index);
-    return { id: `i:${index}`, type: 'item', index, cx: item.x + item.w / 2, cy: item.y + h / 2, w: item.w, h, r: item.r };
+    return { id: `i:${index}`, type: 'item', index, cx: item.x + w / 2, cy: item.y + h / 2, w, h, r: item.r };
+  }
+
+  function sizeItem(g, item, w, h) {
+    item.w = round1(w);
+    if (item.kind !== 'text') item.h = round1(h);
+    if (item.card && g) item.card = [g.cardW, g.cardH];
   }
 
   // Bottom first, as the card stacks them. The text block, which holds the lines, comes before all,
@@ -732,6 +744,7 @@ function createCanvasEditor(options) {
     // The toolbar buttons already name each shape; three rows called "Shape" tell nothing apart.
     // An added symbol says what it is first: the card's own Icon is another layer.
     if (item.kind === 'icon') return `${kindName(item)} · ${label(`icon.${item.icon}`)}`;
+    if (item.kind === 'art') return `${kindName(item)} · ${label(`pic.${item.pic}`)}`;
     return item.kind === 'shape' ? shapeName(item.shape) : kindName(item);
   }
 
@@ -807,7 +820,7 @@ function createCanvasEditor(options) {
     const item = canvas.items[box.index];
     const h = itemHeight(g, item, box.index);
     return {
-      x: [-CANVAS_EDIT_ROOM.x, g.cardW + CANVAS_EDIT_ROOM.x - Math.min(item.w, g.cardW + CANVAS_EDIT_ROOM.x * 2)],
+      x: [-CANVAS_EDIT_ROOM.x, g.cardW + CANVAS_EDIT_ROOM.x - Math.min(canvasItemOn(item, g.cardW, g.cardH).w, g.cardW + CANVAS_EDIT_ROOM.x * 2)],
       y: [-CANVAS_EDIT_ROOM.y, g.cardH + CANVAS_EDIT_ROOM.y - Math.min(h, g.cardH + CANVAS_EDIT_ROOM.y * 2)],
     };
   }
@@ -877,7 +890,7 @@ function createCanvasEditor(options) {
       if (hx) w = box.w + hx * local.x;
       if (hy) h = box.h + hy * local.y;
       // A picture keeps its shape unless Shift says otherwise; a shape is free unless Shift says so.
-      if (corner && (item.kind === 'image') !== event.shiftKey) {
+      if (corner && ['image', 'art'].includes(item.kind) !== event.shiftKey) {
         const factor = Math.max(w / box.w, h / box.h);
         w = box.w * factor;
         h = box.h * factor;
@@ -886,8 +899,7 @@ function createCanvasEditor(options) {
       h = Math.max(isLine(item) ? 1 : 4, h);
     }
     const shift = rotVec(hx ? (hx * (w - box.w)) / 2 : 0, hy ? (hy * (h - box.h)) / 2 : 0, box.r);
-    item.w = round1(w);
-    if (item.kind !== 'text') item.h = round1(h);
+    sizeItem(g, item, w, h);
     item.x = round1(box.cx + shift.x - w / 2);
     item.y = round1(box.cy + shift.y - h / 2);
     if (item.kind === 'image') refitAfterResize(item, orig, corner, hx, hy);
@@ -1343,7 +1355,17 @@ function createCanvasEditor(options) {
     line: () => addItem({ kind: 'shape', shape: 'line', fill: '#ffffff', o: 0.85, ...freeSpot(120, 2) }),
     icon: () => addItem({ kind: 'icon', icon: 'trophy', fillMode: 'accent', ...freeSpot(40, 40) }),
     image: addImage,
+    art: () => addItem({ kind: 'art', pic: 'logo', ...freeSpot(100, 100 / PICTURE_RATIOS.logo) }),
+    // Around the card's own edge and behind what it holds, so a press still picks the texts.
+    light: () => addItem({ kind: 'shape', shape: 'rect', fillMode: 'none', stroke: 2, strokeColor: 'accent', loop: 'orbit', shadow: 10, shadowStyle: 'glow', shadowColor: 'accent', back: true, ...cardEdge() }),
   };
+
+  function cardEdge() {
+    const g = current && current.g;
+    if (!g) return { x: 0, y: 0, w: 400, h: 100, radius: 0 };
+    const radius = parseFloat(g.doc.defaultView.getComputedStyle(g.card).borderTopLeftRadius) || 0;
+    return { x: -g.edgeL, y: -g.edgeT, w: g.outerW, h: g.outerH, radius: Math.round(radius), card: [g.cardW, g.cardH] };
+  }
 
   async function addImage() {
     const picked = await options.importImage();
@@ -1939,23 +1961,39 @@ function createCanvasEditor(options) {
     }
     rows.push(...shapeSettingRows(item, item.shape), cornerRow(item), ...paintRows(item, { none: true }));
     const stroke = rebuildAcrossZero(numberControl(item.stroke, 0, 20, 1, (v) => (item.stroke = v)), () => item.stroke);
-    rows.push(propRow('prop.stroke', pair(stroke, colorControl(item.strokeColor, (hex) => (item.strokeColor = hex)))));
-    if (item.stroke) rows.push(propRow('prop.dash', dashControl(item)));
+    rows.push(propRow('prop.stroke', stroke));
+    if (item.stroke) {
+      rows.push(propRow('prop.strokeColor', colorChoice(item.strokeColor, [['accent', 'fill.state']], (value) => (item.strokeColor = value))), propRow('prop.dash', dashControl(item)));
+    }
     if (CANVAS_POLYGON_SHAPES.includes(item.shape)) rows.push(flipRow(item));
     rows.push(...shadowRows(item, true));
     return rows.filter(Boolean);
   }
 
-  // A picture can be cut to any shape but a line, with that shape's own settings.
+  // One of the game's own pictures. Another one has another shape: the box takes it, at the same height.
+  function artRows(item) {
+    const choices = CANVAS_PICTURES.map((pic) => [pic, label(`pic.${pic}`)]);
+    const pick = (pic) => {
+      item.pic = pic;
+      item.w = round1(item.h * PICTURE_RATIOS[pic]);
+    };
+    return [propRow('prop.pic', selectControl(choices, item.pic, pick, { rebuild: true })), ...pictureShapeRows(item), flipRow(item), ...shadowRows(item, true)];
+  }
+
   function imageRows(item) {
+    const rows = [...pictureShapeRows(item), flipRow(item)];
+    // An animated picture plays from where it is; this starts it over each time the popup shows.
+    if (ANIMATED_IMAGE_RE.test(item.file)) rows.push(propRow('prop.replay', switchControl(item.replay, (on) => setOrDrop(item, 'replay', on, false))));
+    return rows;
+  }
+
+  // A picture can be cut to any shape but a line, with that shape's own settings.
+  function pictureShapeRows(item) {
     const shape = item.shape || 'rect';
     const choices = CANVAS_MASK_SHAPES.map((name) => [name, shapeName(name)]);
     const rows = [propRow('prop.shape', selectControl(choices, shape, (v) => setShape(item, v === 'rect' ? undefined : v), { rebuild: true }))];
     rows.push(...shapeSettingRows(item, shape));
     if (shape !== 'ellipse') rows.push(propRow('prop.radius', numberControl(item.radius, 0, 50, 1, (v) => (item.radius = v))));
-    rows.push(flipRow(item));
-    // An animated picture plays from where it is; this starts it over each time the popup shows.
-    if (ANIMATED_IMAGE_RE.test(item.file)) rows.push(propRow('prop.replay', switchControl(item.replay, (on) => setOrDrop(item, 'replay', on, false))));
     return rows;
   }
 
@@ -2071,7 +2109,9 @@ function createCanvasEditor(options) {
       rows.push(propRow('prop.dims', axisControl(w, item.w, 4, 1200, (v) => scaleImage(item, v, base))));
     } else {
       const minH = isLine(item) ? 1 : 4;
-      rows.push(propRow('prop.dims', pair(axisControl(w, item.w, 4, 1200, (v) => (item.w = v)), axisControl(h, item.h, minH, 800, (v) => (item.h = v)))));
+      const drawn = () => (g ? canvasItemOn(item, g.cardW, g.cardH) : item);
+      const resize = (size) => sizeItem(g, item, size.w ?? drawn().w, size.h ?? drawn().h);
+      rows.push(propRow('prop.dims', pair(axisControl(w, drawn().w, 4, 1200, (v) => resize({ w: v })), axisControl(h, drawn().h, minH, 800, (v) => resize({ h: v })))));
     }
     return rows;
   }
@@ -2130,6 +2170,7 @@ function createCanvasEditor(options) {
     if (item.kind === 'shape') look.push(...shapeRows(item));
     if (item.kind === 'icon') look.push(...iconRows(item));
     if (item.kind === 'image') look.push(...imageRows(item));
+    if (item.kind === 'art') look.push(...artRows(item));
     // A see-through shape paints nothing and holds still: the cut is made once the card is in.
     if (!item.cut) look.push(propRow('prop.opacity', numberControl(Math.round(item.o * 100), 0, 100, 5, (v) => (item.o = v / 100))));
     const where = item.lock ? [] : [...sizeRows(item), propRow('prop.rotation', numberControl(item.r, -180, 180, 1, (v) => (item.r = v))), alignRow()];
@@ -2149,8 +2190,12 @@ function createCanvasEditor(options) {
       rows.push(propRow('prop.duration', length));
     }
     if (item) {
-      const loops = CANVAS_LOOPS.map((name) => [name, label(`loop.${name}`)]);
+      const loops = canvasLoops(item).map((name) => [name, label(`loop.${name}`)]);
       rows.push(propRow('prop.loop', selectControl(loops, item.loop || 'none', (v) => setOrDrop(item, 'loop', v, 'none'), { rebuild: true })));
+      if (item.loop) {
+        const [min, max, usual] = CANVAS_LOOP_SPEED;
+        rows.push(propRow('prop.speed', numberControl(item.speed ?? usual, min, max, 25, (v) => setOrDrop(item, 'speed', v, usual))));
+      }
     }
     // The card holds still while it is edited, so say where the movement can be seen.
     if (enter || (item && item.loop)) rows.push(el('p', 'pd-cv-note', label('motionHint')));

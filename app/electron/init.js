@@ -6154,8 +6154,22 @@ ipcMain.handle('preset-snapshot', async (event, { preset, payload, cached = fals
   if (profileLevel.level() === null) sample.level = sample.rank = sample.xp = null;
   const wideArtwork = require('../util/wideArtwork.js');
   if (wideArtwork.presetWantsWideArtwork(resolved.folder)) sample.imagePath = wideArtwork.sampleWideArtwork(userData) || sample.imagePath;
+  if (gamePictures().wantedPictures(resolved.folder, layer).length) sample.pictures = await presetSamplePictures();
   return presetInsets.snapshot(resolved.folder, layer, notificationPagePayload(sample), options);
 });
+
+// One game's logo and cover for the previews, the same for the whole session so a kept picture stays valid.
+const gamePictures = () => require('../util/gamePictures.js');
+let samplePicturesPromise = null;
+function presetSamplePictures() {
+  if (!samplePicturesPromise) {
+    samplePicturesPromise = gamePictures().samplePictures(userData, async (url, appid) => notificationArtwork.localFile(await fetchSteamIcon(url, appid)));
+    // A logo that could not be had (offline) is asked for again next time.
+    samplePicturesPromise.then((found) => found.logo || (samplePicturesPromise = null));
+  }
+  return samplePicturesPromise;
+}
+ipcMain.handle('preset-sample-pictures', () => presetSamplePictures());
 
 // The same payload for the designer's live pages, so a preview is worded and graded as the popup is.
 ipcMain.handle('preset-page-payload', async (event, payload = {}) => notificationPagePayload(payload && typeof payload === 'object' ? payload : {}));
@@ -6236,6 +6250,8 @@ function notificationPagePayload(data) {
     gameIconPath: data.gameIconPath || data.gameIcon || '',
     imagePath: data.imagePath || data.image || '',
     headerPath: data.imagePath || data.image || '',
+    // The game's logo and cover, loaded only for a preset that draws them (util/gamePictures.js).
+    pictures: data.pictures || null,
     progress: data.progress || null,
     progressCurrent: data.progress && data.progress.current,
     progressMax: data.progress && data.progress.max,
@@ -6451,6 +6467,7 @@ function createNotificationWindow(data = {}) {
     notificationArtwork.applyLateImage(notif, data.lateImage).then((count) => {
       if (count) debug.log('[overlay-notif] the game artwork arrived after the popup and was put in');
     });
+    notificationArtwork.applyLatePictures(notif, data.latePictures);
     // Windows grows a transparent window by a few pixels when it is created or shown past a screen
     // edge; reassert the exact box so the measured card stays on the edge.
     if (!lockedCustomBounds) notif.setBounds({ x, y, width: w, height: h }, false);
@@ -7151,13 +7168,26 @@ function wideArtworkFor(presetFolder, { appid, name, source }) {
   return wideArtwork.wideArtworkSources({ appid, name, platform: sourcePlatform(source) }, { searchImages: resolveImagesForGame });
 }
 
-// A test popup arrives with the banner in hand: a preset that wants the wide art gets it here, as a real one does.
+// Where the logo and the cover this preset draws are looked for, null when it draws neither.
+function ownPicturesFor(presetName, presetFolder, { appid, name, source }) {
+  const wanted = presetFolder ? gamePictures().wantedPictures(presetFolder, notificationPresetLayers.get(presetName) || null) : [];
+  if (!wanted.length) return null;
+  const game = { appid, name, platform: sourcePlatform(source) };
+  return Object.fromEntries(wanted.map((picture) => [picture, gamePictures().pictureSources(picture, game, { searchImages: resolveImagesForGame })]));
+}
+
+// A test popup arrives with the banner in hand: what else its preset draws is got here, as for a real one.
 async function withPresetArtwork(data) {
-  const { folder } = resolveNotificationPreset([String(data.preset || DEFAULT_PRESET), DEFAULT_PRESET]);
-  const wide = wideArtworkFor(folder, { appid: data.appid, name: data.gameName, source: data.source });
-  if (!wide || !wide.length) return data;
-  const { imagePath, lateImage } = await notificationArtwork.loadArtwork({ image: data.imagePath || data.image, wide }, data.appid, { fetchIcon: fetchSteamIcon });
-  return { ...data, imagePath: imagePath || (lateImage ? '' : data.imagePath || data.image || ''), image: '', lateImage };
+  const { name, folder } = resolveNotificationPreset([String(data.preset || DEFAULT_PRESET), DEFAULT_PRESET]);
+  const game = { appid: data.appid, name: data.gameName, source: data.source };
+  const wide = wideArtworkFor(folder, game);
+  const own = ownPicturesFor(name, folder, game);
+  if (!(wide && wide.length) && !own) return data;
+  const banner = data.imagePath || data.image || '';
+  const { imagePath, lateImage, pictures, latePictures } = await notificationArtwork.loadArtwork({ image: banner, wide, own }, data.appid, { fetchIcon: fetchSteamIcon });
+  // A test stands for no game in particular: one without a logo shows the previews' own.
+  const sample = own ? await presetSamplePictures() : null;
+  return { ...data, imagePath: imagePath || (lateImage ? '' : banner), image: '', lateImage, pictures: own && { ...sample, ...pictures }, latePictures };
 }
 
 async function enqueueNotificationFromArgs(args) {
@@ -7217,8 +7247,9 @@ async function enqueueNotificationFromArgs(args) {
 
   // The popup waits only briefly for its pictures. Only files on disk count (a failed download hands
   // back its URL), and an achievement icon still on its way replaces the stand-in once it lands.
-  const { iconPath, gameIconPath, imagePath, lateIcon, lateImage } = await notificationArtwork.loadArtwork(
-    { icon: args.icon, gameIcon: args.gameIcon, image: args.image, wide: wideArtworkFor(presetFolder, { appid: args.appid, name: args.gameDisplayName, source: args.source }) },
+  const pictured = { appid: args.appid, name: args.gameDisplayName, source: args.source };
+  const { iconPath, gameIconPath, imagePath, lateIcon, lateImage, pictures, latePictures } = await notificationArtwork.loadArtwork(
+    { icon: args.icon, gameIcon: args.gameIcon, image: args.image, wide: wideArtworkFor(presetFolder, pictured), own: ownPicturesFor(preset, presetFolder, pictured) },
     args.appid,
     { fetchIcon: fetchSteamIcon }
   );
@@ -7317,6 +7348,8 @@ async function enqueueNotificationFromArgs(args) {
     gameIconPath,
     imagePath,
     lateImage,
+    pictures,
+    latePictures,
     // A playtime popup carries the game's counts only when Settings ask for its bar.
     progress: notificationType === 'playtime' ? normalizeNotificationProgress({ progressCurrent: args.gameUnlocked, progressMax: args.gameTotal }) : progress,
     gameProgress: require('./notificationExpand.js').gameProgressOf(args.gameUnlocked, args.gameTotal),

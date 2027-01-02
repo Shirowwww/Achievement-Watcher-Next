@@ -129,12 +129,18 @@
       title: String(data.displayName || ''),
       detail: String(data.description || ''),
       rarity: rarityText(data.rarityPercent),
+      unlocked: data.gameTotal ? String(data.gameUnlocked || 0) : '',
+      total: String(data.gameTotal || ''),
+      dlc: String(data.dlcName || ''),
       level: String(data.level || ''),
       rank: String(data.rank || ''),
       xp: String(data.xp || ''),
     };
     card.insertBefore(layer, card.firstChild);
-    window.AWPresetWords.fill(layer, card, words);
+    var own = data.pictures || {};
+    var banner = data.imagePath || data.headerPath;
+    var pictures = { logo: fileUrl(own.logo), cover: fileUrl(own.cover || banner), banner: fileUrl(banner), icon: fileUrl(data.gameIconPath) };
+    window.AWPresetWords.fill(layer, card, words, pictures);
     card.classList.add('active');
   }
 
@@ -182,7 +188,7 @@
         desc: data.description,
         icon: fileUrl(data.iconPath || data.icon),
         gameIcon: fileUrl(data.gameIconPath),
-        gameLogo: fileUrl(data.gameIconPath),
+        gameLogo: fileUrl((data.pictures && data.pictures.logo) || data.gameIconPath),
         gameArt: fileUrl(data.imagePath || data.headerPath),
         gameName: data.gameName,
         percent: rate,

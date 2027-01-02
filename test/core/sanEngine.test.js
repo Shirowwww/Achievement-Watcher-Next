@@ -545,6 +545,36 @@ test('a line of a SAN theme takes a font and a weight of its own, copied in and 
   assert.equal(main().titleawfont, '');
 });
 
+test('a picture chosen for a SAN theme is copied in, and goes back to the imported one', (t) => {
+  const dir = scratch(t);
+  const other = scratch(t);
+  fs.mkdirSync(path.join(dir, 'assets'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'assets', 'bg.png'), 'theirs');
+  sanEngine.writePresetFiles(dir, sampleTheme({ main: { preset: 'ps5', bgstyle: 'bgimg', bgimg: 'assets/bg.png' } }), { name: 'Pictures' });
+  sanEngine.writePresetFiles(other, sampleTheme({ main: { preset: 'ps5' } }), { name: 'Other' });
+  const readPicture = (name) => (name === 'mine.png' ? Buffer.from('mine') : null);
+  const copy = path.join(dir, 'assets', 'aw-picture-mine.png');
+  const main = () => sanEngine.lookOf(dir).values.main;
+
+  sanEngine.updateLook(dir, { type: 'main', changes: { bgimg: 'assets/aw-picture-mine.png', iconborderimg: '../evil.png' }, readPicture });
+  assert.equal(main().bgimg, 'assets/aw-picture-mine.png');
+  assert.equal(main().iconborderimg, '', 'a path outside the preset changes nothing');
+  assert.equal(fs.readFileSync(copy, 'utf8'), 'mine');
+
+  sanEngine.updateAwSettings(other, { states: { gold: dir } });
+  assert.ok(fs.existsSync(path.join(other, 'assets', 'aw-picture-mine.png')), 'a tier drawn by this theme brings its picture');
+
+  const logo = { ps5: { logo: 'assets/aw-picture-mine.png' } };
+  sanEngine.updateLook(dir, { type: 'main', changes: { customicons: logo, bgimg: '' }, readPicture });
+  assert.equal(main().customicons.ps5.logo, 'assets/aw-picture-mine.png');
+  assert.ok(fs.existsSync(copy), 'the logo still uses it');
+
+  sanEngine.restoreLook(dir);
+  assert.equal(main().bgimg, 'assets/bg.png');
+  assert.ok(!fs.existsSync(copy));
+  assert.ok(fs.existsSync(path.join(dir, 'assets', 'bg.png')), "the theme's own picture is never removed");
+});
+
 test('a font a shared SAN preset came with is still there to go back to', (t) => {
   const dir = scratch(t);
   const copy = path.join(dir, 'assets', 'aw-font-Theirs.ttf');

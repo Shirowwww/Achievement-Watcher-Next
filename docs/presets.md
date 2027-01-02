@@ -129,7 +129,9 @@ left, the settings of what you select on the right.
 | | What it does |
 | --- | --- |
 | **Add** | A text, a picture, a rectangle, an ellipse, a line, or an icon (trophy, medal, crown, star and more). A GIF or animated WebP (up to 5 MB) plays on the card. |
-| **Popup words** | A text can hold `{game}`, `{title}`, `{detail}`, `{rarity}`, `{tier}`, `{level}`, `{rank}` and `{xp}`, replaced by the game's name, the achievement, its description, its unlock rate, its tier, your profile level, your profile rank or the points it brings. While **Profile level** is off in Settings > General, the last three are left out, with the words, the symbol or the pill around them. |
+| **Game picture** | The logo, the cover, the banner or the icon of the game that unlocked. Each game shows its own; one without a logo leaves the space empty. |
+| **Moving light** | A light that runs along the edge of the card, or of any rectangle or ellipse, at the speed you set. It takes the tier's colour or yours, and stays around the card when a long description makes it taller. |
+| **Popup words** | A text can hold `{game}`, `{title}`, `{detail}`, `{rarity}`, `{tier}`, `{unlocked}`, `{total}`, `{dlc}`, `{level}`, `{rank}` and `{xp}`, replaced by the game's name, the achievement, its description, its unlock rate, its tier, how many achievements you have and how many the game has, the DLC it belongs to, your profile level, your profile rank or the points it brings. While **Profile level** is off in Settings > General, the last three are left out, with the words, the symbol or the pill around them; the same goes for the DLC name on an achievement of the base game. |
 | **Fill and effects** | Colour, gradient, or the colour of the popup's tier (bronze, silver or gold). Shadow, glow, rounded corners, dashed lines, mirroring. A shape set to **see-through** cuts a hole in the card. |
 | **One state at a time** | **Edit: All** changes an element for every state; **Edit: Gold only** (or the state shown) changes it for that state alone. It stays picked from one element to the next, and follows the state you show, until you pick All. **Visible** works the same way, so a crown can show on gold unlocks only. |
 | **Movement** | How each element comes in (fade, rise, zoom, typing and more), after what delay, and whether it keeps moving (pulse, float, spin, shine). The **Timeline** at the bottom shows and adjusts when each one comes in. |
@@ -166,8 +168,9 @@ SAN. Two buttons in the **Notification presets** tab import them:
 
 The preset carries the theme's pictures, font and sounds, so SAN is not needed afterwards, and it can
 be exported as an `.awpreset`. **Edit a preset** shows the theme's own settings for the tier in the
-preview (card, background, text, glow, outline and icon; each line of text can take a font file and a
-weight of its own), with **Drawn by** to draw that tier with
+preview (card, background, text, glow, outline, icon and rarity badge; each line of text can take a
+font file and a weight of its own, and the background, the icon frame, the logo and the small trophy a
+picture of yours), with **Drawn by** to draw that tier with
 another imported SAN theme and **Trophy picture** to follow the tier or always show one colour.
 **Back to the imported theme** undoes your changes.
 

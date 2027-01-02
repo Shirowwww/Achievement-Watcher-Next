@@ -378,7 +378,7 @@ test('a text holds the popup words as empty spans, and nothing else becomes mark
     ),
     html
   );
-  assert.ok(generator.PRESET_ENGINE.includes("presetWords.fill(root.querySelector('.aw-canvas'), root, lineWords)"), 'the engine fills the spans');
+  assert.ok(generator.PRESET_ENGINE.includes("presetWords.fill(root.querySelector('.aw-canvas'), root, lineWords, gamePictures)"), 'the engine fills the spans');
 });
 
 test('the words for {tier} are kept only while a text says {tier}, checked and escaped', () => {
@@ -611,6 +611,45 @@ test('a looping animation follows the entrance, keeps the item filters and stays
   assert.match(css, /\[data-i="1"\] \{ animation: aw-cv-rise 480ms cubic-bezier\([^)]+\) 200ms both, aw-cv-loop-float \d+ms ease-in-out 680ms infinite; \}/);
   assert.match(css, /@keyframes aw-cv-shine-2 \{ 50% \{ filter: drop-shadow\(0 1px 4px rgba\(0, 0, 0, 0\.55\)\) brightness\(1\.35\); \} \}/);
   assert.doesNotMatch(generator.canvasCss(canvas, { editing: true }), /animation:|@keyframes/);
+});
+
+test('a picture of the game is named, never a file, and read from the card', () => {
+  const canvas = schema.normalizeCanvas({
+    items: [
+      { kind: 'art', pic: 'cover', x: 1, y: 2, w: 30, h: 45, radius: 6, file: 'x.png' },
+      { kind: 'art', pic: '../evil', shape: 'ellipse' },
+    ],
+  });
+  assert.deepEqual(canvas.items.map((item) => [item.kind, item.pic, item.file]), [['art', 'cover', undefined], ['art', 'logo', undefined]]);
+  assert.deepEqual(schema.canvasPictures(canvas).sort(), ['cover', 'logo']);
+  assert.ok(generator.canvasMarkup(canvas).includes('data-pic="cover"'));
+  assert.ok(generator.canvasCss(canvas).includes('var(--pic-cover, none)'));
+});
+
+const LIGHT = { kind: 'shape', shape: 'rect', x: -4, y: 0, w: 420, h: 88, radius: 12, fillMode: 'none', stroke: 2, strokeColor: 'accent', loop: 'orbit' };
+
+test('a light runs along a rectangle or an ellipse, at its own speed, and nothing else', () => {
+  const [light, star, cut, icon] = schema.normalizeCanvas({
+    items: [{ ...LIGHT, speed: 200 }, { ...LIGHT, shape: 'star' }, { ...LIGHT, cut: true }, { kind: 'icon', loop: 'orbit' }],
+  }).items;
+  assert.deepEqual([light.loop, light.speed], ['orbit', 200]);
+  assert.deepEqual([star.loop, cut.loop, icon.loop], [undefined, undefined, undefined]);
+  const css = generator.canvasCss({ items: [LIGHT] });
+  assert.match(css, /offset-path: inset\(1px round 11px\)/);
+  assert.match(css, /@supports \(offset-path/, 'a browser that cannot follow a shape keeps the plain outline');
+  assert.match(css, /aw-cv-orbit 3200ms/);
+  assert.match(generator.canvasCss({ items: [{ ...LIGHT, speed: 200 }] }), /aw-cv-orbit 1600ms/);
+  assert.doesNotMatch(generator.canvasCss({ items: [LIGHT] }, { editing: true }), /aw-cv-orbit/, 'it stands still while editing');
+});
+
+test('a shape fitted around the card grows with it, until it is made smaller than the card', () => {
+  const read = (item) => schema.normalizeCanvas({ items: [item] }).items[0];
+  const fitted = read({ ...LIGHT, card: [416, 88] });
+  assert.deepEqual(fitted.card, [416, 88]);
+  assert.deepEqual([schema.canvasItemOn(fitted, 416, 108).w, schema.canvasItemOn(fitted, 416, 108).h], [420, 108]);
+  assert.match(generator.canvasCss({ items: [fitted] }), /width: calc\(100% \+ 4px\); height: calc\(100% \+ 0px\)/);
+  for (const change of [{ w: 300 }, { r: 10 }, { shape: 'star' }, { card: ['1;}', 2] }, { card: [416] }]) assert.equal(read({ ...fitted, ...change }).card, undefined, JSON.stringify(change));
+  assert.match(generator.canvasCss({ items: [read(LIGHT)] }), /width: 420px; height: 88px/, 'any other shape keeps its size');
 });
 
 test('an animated picture can start over when it appears, a still one cannot', () => {

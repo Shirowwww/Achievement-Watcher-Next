@@ -934,6 +934,7 @@
             "addRect": "Suorakulmio",
             "addEllipse": "Ympyrä",
             "addLine": "Viiva",
+            "addLight": "Liikkuva valo",
             "hint": "Napsauta esikatselun osaa, jos haluat siirtää, skaalata tai kiertää sitä.",
             "cardHint": "Muuta kortin kokoa vetämällä sen reunoista. Kaikki tämän alueen asetukset koskevat vain korttia.",
             "fixedHint": "Tuotu SAN-teema säilyttää oman korttinsa. Napsauta jotakin sen elementeistä avataksesi sen asetukset tai vedä elementti toiseen paikkaan. Voit myös lisätä päälle tekstin, kuvan tai muodon.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Teksti",
               "image": "Kuva",
+              "art": "Pelin kuva",
               "shape": "Muoto",
               "symbol": "Symboli"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Taso",
               "level": "Profiilin taso",
               "rank": "Profiilin arvo",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Avatut saavutukset",
+              "total": "Saavutuksia yhteensä",
+              "dlc": "DLC:n nimi"
             },
             "fillState": "Seuraa tasoa",
             "fillPlatinum": "Platina",

@@ -934,6 +934,7 @@
             "addRect": "Rechteck",
             "addEllipse": "Kreis",
             "addLine": "Linie",
+            "addLight": "Laufendes Licht",
             "hint": "Klicke auf einen Teil der Vorschau, um ihn zu verschieben, zu skalieren oder zu drehen.",
             "cardHint": "Ziehe an den Rändern der Karte, um ihre Größe zu ändern. Alles hier betrifft nur die Karte.",
             "fixedHint": "Ein importiertes SAN-Theme behält seine eigene Karte. Klicke auf eines ihrer Elemente, um dessen Einstellungen zu öffnen, oder ziehe es, um es zu verschieben. Du kannst darüber auch einen Text, ein Bild oder eine Form hinzufügen.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Text",
               "image": "Bild",
+              "art": "Spielbild",
               "shape": "Form",
               "symbol": "Emblem"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Stufe",
               "level": "Profillevel",
               "rank": "Profilrang",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Freigeschaltete Erfolge",
+              "total": "Erfolge insgesamt",
+              "dlc": "DLC-Name"
             },
             "fillState": "Folgt der Stufe",
             "fillPlatinum": "Platin",

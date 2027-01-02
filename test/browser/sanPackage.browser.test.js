@@ -76,6 +76,7 @@ async function draw(context, dir, theme, unlock) {
     logo: getComputedStyle(document.documentElement).getPropertyValue('--gamelogo').trim(),
     evil: window.evil,
     colours: { title: getComputedStyle(document.getElementById('title')).color, desc: getComputedStyle(document.getElementById('desc')).color, bg: getComputedStyle(document.getElementById('bg')).backgroundColor },
+    bgPicture: getComputedStyle(document.getElementById('bg')).backgroundImage,
     weights: { title: getComputedStyle(document.getElementById('title')).fontWeight, desc: getComputedStyle(document.getElementById('desc')).fontWeight },
     fonts: { title: getComputedStyle(document.getElementById('title')).fontFamily, desc: getComputedStyle(document.getElementById('desc')).fontFamily },
     lineFont: [...document.fonts].filter((face) => /aw-line-title/.test(face.family)).map((face) => face.status),
@@ -145,6 +146,11 @@ test('colours changed in the designer win over those a brought card fixes in its
     const changed = await colours();
     assert.equal(changed.title, 'rgb(255, 0, 0)');
     assert.equal(changed.bg, 'rgb(0, 255, 0)');
+
+    const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+    sanEngine.updateLook(dir, { type: 'main', changes: { bgstyle: 'bgimg', bgimg: 'assets/aw-picture-mine.png' }, readPicture: () => pixel });
+    const pictured = await draw(context, dir, out.installed[0].theme, { rarityTier: 'bronze', rarityMode: 'trophy', unlockRate: 60 });
+    assert.match(pictured.drawn.bgPicture, /aw-picture-mine\.png/, 'so does a picture chosen for the background');
 
     sanEngine.restoreLook(dir);
     assert.deepEqual(await colours(), theirs);

@@ -30,6 +30,9 @@ const OPTIONS = {
       { kind: 'text', text: '{rarity}', x: 200, y: 40, w: 60, h: 20, stroke: 2 },
       { kind: 'text', text: 'Level {level} {rank} (+{xp})', x: 200, y: 70, w: 120, h: 20 },
       { kind: 'text', text: '{level}', x: 200, y: 100, w: 60, h: 20 },
+      { kind: 'text', text: '{unlocked}/{total} {dlc}', x: 200, y: 120, w: 60, h: 20 },
+      { kind: 'art', pic: 'logo', x: 0, y: 0, w: 40, h: 20 },
+      { kind: 'art', pic: 'cover', x: 0, y: 0, w: 40, h: 60 },
     ],
   },
 };
@@ -86,6 +89,23 @@ test('a line says its own words and a box is drawn behind a line or a text', { c
       return [...document.querySelectorAll('.aw-canvas > [data-kind="text"]')][3].hasAttribute('data-empty');
     }, PAYLOAD);
     assert.equal(uncounted, true);
+
+    // The game's own pictures and counts: the banner stands in for a cover, a missing logo leaves.
+    const ofGame = (own) =>
+      page.evaluate((data) => {
+        window.awPreviewApply(data);
+        const counts = [...document.querySelectorAll('.aw-canvas > [data-kind="text"]')][4];
+        const drawn = (name) => {
+          const node = document.querySelector(`[data-pic="${name}"]`);
+          return node.hasAttribute('data-empty') ? null : getComputedStyle(node.firstElementChild).backgroundImage.match(/name-[a-z]+/)[0];
+        };
+        return { counts: counts.hasAttribute('data-empty') ? null : counts.textContent, logo: drawn('logo'), cover: drawn('cover') };
+      }, { ...PAYLOAD, ...own });
+    const art = (name) => `https://pictures.example.invalid/name-${name}.png`;
+    const whole = { gameUnlocked: 12, gameTotal: 48, dlcName: 'Season pass', imagePath: art('banner'), pictures: { logo: art('logo'), cover: art('cover') } };
+    assert.deepEqual(await ofGame(whole), { counts: '12/48 Season pass', logo: 'name-logo', cover: 'name-cover' });
+    assert.deepEqual(await ofGame({ imagePath: art('banner') }), { counts: null, logo: null, cover: 'name-banner' });
+    assert.deepEqual(await ofGame({ gameUnlocked: 0, gameTotal: 48 }), { counts: '0/48', logo: null, cover: null }, 'none unlocked is still a count');
 
     // With the level off, its symbol, its pill and the words around it leave too; the star stays.
     const levelled = {

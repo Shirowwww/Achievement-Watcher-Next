@@ -35,10 +35,13 @@ const ROUTE = '/obs';
 const ART_ROUTE = '_art';
 const SOUND_ROUTE = '_sound';
 const WIDE_ART_ROUTE = '_wide';
+// The game's logo or cover, named by `pic`.
+const PICTURE_ROUTE = '_pic';
 const CONFIG_ROUTE = '_config';
 
 // Loaded with the first page served: most machines never open one.
 const wideArtwork = () => require(sharedAppModulePath('util/wideArtwork.js'));
+const gamePictures = () => require(sharedAppModulePath('util/gamePictures.js'));
 
 // The scratch folder the preset designer renders its live preview into. It is a preset folder like
 // any other on disk, and app/electron/init.js keeps it out of every list it offers; /obs/_config is
@@ -355,6 +358,11 @@ function bridgeScript(config) {
       progressCurrent: progress && progress.current,
       progressMax: progress && progress.max,
       progressPercent: progress && progress.percent,
+      gameUnlocked: message.gameTotal ? message.gameUnlocked : null,
+      gameTotal: message.gameTotal || null,
+      dlcName: message.dlcName || '',
+      dlcUnlocked: message.dlcName ? message.dlcUnlocked : null,
+      dlcTotal: message.dlcName ? message.dlcTotal : null,
       // The zoom above already renders the preset at the chosen size; a preset that scaled itself
       // on top of it would resize the artwork twice.
       scale: 1,
@@ -381,21 +389,33 @@ function bridgeScript(config) {
     } catch (err) {}
   }
 
-  // A preset that wants the game's wide art: the card waits for it a moment, and keeps the banner without it.
-  function withWideArt(payload, appid) {
-    if (!CFG.wideArtBase || !appid) return payload;
-    var image = new Image();
-    var settle = function (found) {
+  // What the preset draws of the game that the feed has not: its wide art, its logo, its cover. The
+  // card waits for them a moment, and does without the ones that have not come.
+  function withGameArt(payload, appid) {
+    var wanted = (CFG.pictures || []).slice();
+    if (CFG.wideArtBase) wanted.push('wide');
+    if (!wanted.length || !appid) return payload;
+    var left = wanted.length;
+    var show = function () {
       if (!payload.waiting) return;
       payload.waiting = false;
-      if (found) payload.imagePath = payload.headerPath = image.src;
       pump();
     };
     payload.waiting = true;
-    image.onload = function () { settle(true); };
-    image.onerror = function () { settle(false); };
-    setTimeout(settle, 1500, false);
-    image.src = CFG.wideArtBase + encodeURIComponent(appid);
+    payload.pictures = {};
+    wanted.forEach(function (name) {
+      var image = new Image();
+      image.onload = function () {
+        if (payload.waiting && name === 'wide') payload.imagePath = payload.headerPath = image.src;
+        else if (payload.waiting) payload.pictures[name] = image.src;
+        if (--left === 0) show();
+      };
+      image.onerror = function () {
+        if (--left === 0) show();
+      };
+      image.src = (name === 'wide' ? CFG.wideArtBase : CFG.pictureBase + name + '&id=') + encodeURIComponent(appid);
+    });
+    setTimeout(show, 1500);
     return payload;
   }
 
@@ -471,7 +491,7 @@ function bridgeScript(config) {
     if (!message || typeof message !== 'object') return;
     if (message.cmd) return; // an answer to a command, not an unlock
     if (!message.displayName && !message.achievement && !message.game) return;
-    queue.push(withWideArt(payloadOf(message), message.appID));
+    queue.push(withGameArt(payloadOf(message), message.appID));
     // A stream left running through a long unlock spree should show the recent ones rather than
     // spend minutes replaying a backlog nobody is watching any more.
     if (queue.length > 8) queue.splice(0, queue.length - 8);
@@ -613,6 +633,8 @@ function createHandler(options = {}) {
       preset: name,
       artBase: `${origin}${ROUTE}/${ART_ROUTE}?p=`,
       wideArtBase: wideArtwork().presetWantsWideArtwork(folder) ? `${origin}${ROUTE}/${WIDE_ART_ROUTE}?id=` : '',
+      pictures: gamePictures().wantedPictures(folder),
+      pictureBase: `${origin}${ROUTE}/${PICTURE_ROUTE}?pic=`,
       soundUrl: `${origin}${ROUTE}/${SOUND_ROUTE}`,
       volume: clampVolume(overlay.notificationVolume),
       scale: Number(overlay.notificationScale) > 0 ? Number(overlay.notificationScale) : 1,
@@ -656,8 +678,12 @@ function createHandler(options = {}) {
 
   // The game's wide art, from this machine when it is here, else from Steam. Only an id is taken from
   // the address, so no other file can be asked for.
-  function wideArtFor(res, requestUrl) {
-    const found = wideArtwork().readyWideArtwork(userDataDir(), requestUrl.searchParams.get('id'));
+  const wideArtFor = (res, requestUrl) => sendFound(res, wideArtwork().readyWideArtwork(userDataDir(), requestUrl.searchParams.get('id')));
+  // Its logo or its cover, the same way.
+  const pictureFor = (res, requestUrl) =>
+    sendFound(res, gamePictures().readyPicture(userDataDir(), requestUrl.searchParams.get('id'), requestUrl.searchParams.get('pic')));
+
+  function sendFound(res, found) {
     const file = found && found.file ? toLocalPath(found.file) : '';
     if (file && IMAGE_EXTENSIONS.has(path.extname(file).toLowerCase())) sendFile(res, file);
     else if (found && found.url) send(res, 302, 'text/plain; charset=utf-8', '', { location: found.url });
@@ -747,6 +773,10 @@ function createHandler(options = {}) {
     }
     if (segments.length === 1 && segments[0] === ART_ROUTE) {
       artFor(res, requestUrl);
+      return true;
+    }
+    if (segments.length === 1 && segments[0] === PICTURE_ROUTE) {
+      pictureFor(res, requestUrl);
       return true;
     }
     if (segments.length === 1 && segments[0] === WIDE_ART_ROUTE) {

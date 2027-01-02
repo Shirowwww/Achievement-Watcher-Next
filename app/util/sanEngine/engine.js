@@ -37,6 +37,8 @@
   // two-part card repeats its ids: both halves follow.
   // Fonts chosen in the designer sit beside the theme's own files under this prefix.
   const FONT_FILE_PREFIX = 'aw-font-';
+  // The same for a picture chosen in the designer.
+  const PICTURE_FILE_PREFIX = 'aw-picture-';
   // Cards name each weight of a typeface as a family of its own ("SST Light", "SST Medium"). The
   // bundled families that do not say theirs come last.
   const WEIGHT_WORDS = {
@@ -377,8 +379,8 @@
     const badgeY = num(c.percentbadgey, 0) * scale;
     set('badgeposx', 'calc(' + anchor[0] + ' + ' + badgeX + 'px) calc(' + (100 - parseInt(anchor[0], 10)) + '% - ' + badgeX + 'px)');
     set('badgeposy', 'calc(' + anchor[1] + ' + ' + badgeY + 'px) 0');
-    set('badgecolor', c.percentbadgecolor);
-    set('badgefontcolor', c.percentbadgefontcolor);
+    set('badgecolor', String(c.percentbadgecolor || ''));
+    set('badgefontcolor', String(c.percentbadgefontcolor || ''));
     set('badgesize', (num(c.percentbadgefontsize, 100) / 10) * scale + 'px');
     const badgeRound = num(c.percentbadgeroundness, 50);
     set('badgeroundness', badgeRound === 100 ? '50%' : num(c.percentbadgefontsize, 100) / 4 / (badgeRound / 10) + 'px');
@@ -508,14 +510,16 @@
       const key = line + 'fontcolor';
       if (props['--' + key] && colourOf(c, key) !== colourOf(own, key)) paint(line, 'color', props['--' + key]);
     }
-    if (!['bgstyle', 'primarycolor', 'secondarycolor', 'gradientangle'].some((key) => c[key] !== own[key])) return;
+    const chosenPicture = c.bgstyle === 'bgimg' && String(c.bgimg || '').indexOf('assets/' + PICTURE_FILE_PREFIX) === 0;
+    if (!chosenPicture && !['bgstyle', 'primarycolor', 'secondarycolor', 'gradientangle'].some((key) => c[key] !== own[key])) return;
     if (c.bgstyle === 'solid') {
       paint('bg', 'background-image', 'none');
       paint('bg', 'background-color', props['--primarycolor']);
     } else if (c.bgstyle === 'gradient') {
       paint('bg', 'background-image', 'linear-gradient(' + props['--gradientangle'] + ', ' + props['--primarycolor'] + ', ' + props['--secondarycolor'] + ')');
-    } else if (c.bgstyle === 'gameart') {
+    } else if (c.bgstyle === 'gameart' || c.bgstyle === 'bgimg') {
       paint('bg', 'background', props['--bgimg'] + ' center / cover no-repeat');
+      if (c.bgstyle === 'bgimg') paint('bg', 'filter', 'brightness(' + props['--bgimgbrightness'] + ')');
     }
   }
 
@@ -791,6 +795,7 @@
     PART_ELEMENTS: PART_ELEMENTS,
     DECORATION_HOSTS: DECORATION_HOSTS,
     FONT_FILE_PREFIX: FONT_FILE_PREFIX,
+    PICTURE_FILE_PREFIX: PICTURE_FILE_PREFIX,
     faceOf: faceOf,
     placeParts: placeParts,
     layoutOf: layoutOf,

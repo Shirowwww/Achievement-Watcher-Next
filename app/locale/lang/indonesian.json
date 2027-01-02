@@ -934,6 +934,7 @@
             "addRect": "Persegi panjang",
             "addEllipse": "Lingkaran",
             "addLine": "Garis",
+            "addLight": "Cahaya bergerak",
             "hint": "Klik bagian pratinjau untuk memindahkan, mengubah ukuran, atau memutarnya.",
             "cardHint": "Seret tepi kartu untuk mengubah ukurannya. Semua pengaturan di sini hanya memengaruhi kartu.",
             "fixedHint": "Tema SAN yang diimpor mempertahankan kartunya sendiri. Klik salah satu elemennya untuk membuka pengaturannya, atau seret untuk memindahkannya. Kamu juga bisa menambahkan teks, gambar, atau bentuk di atasnya.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Teks",
               "image": "Gambar",
+              "art": "Gambar game",
               "shape": "Bentuk",
               "symbol": "Simbol"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Tingkat",
               "level": "Level profil",
               "rank": "Peringkat profil",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Pencapaian terbuka",
+              "total": "Total pencapaian",
+              "dlc": "Nama DLC"
             },
             "fillState": "Mengikuti tingkat",
             "fillPlatinum": "Platinum",

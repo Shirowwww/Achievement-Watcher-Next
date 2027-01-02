@@ -934,6 +934,7 @@
             "addRect": "Rektangel",
             "addEllipse": "Cirkel",
             "addLine": "Linje",
+            "addLight": "Lys i bevægelse",
             "hint": "Klik på en del af forhåndsvisningen for at flytte, ændre størrelse på eller rotere den.",
             "cardHint": "Træk i kortets kanter for at ændre størrelsen. Alt her påvirker kun kortet.",
             "fixedHint": "Et importeret SAN-tema beholder sit eget kort. Klik på et af dets elementer for at åbne dets indstillinger, eller træk det for at flytte det. Du kan også tilføje en tekst, et billede eller en form oven på det.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Tekst",
               "image": "Billede",
+              "art": "Spilbillede",
               "shape": "Form",
               "symbol": "Symbol"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Niveau",
               "level": "Profilniveau",
               "rank": "Profilrang",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Oplåste bedrifter",
+              "total": "Bedrifter i alt",
+              "dlc": "DLC-navn"
             },
             "fillState": "Følger niveauet",
             "fillPlatinum": "Platin",

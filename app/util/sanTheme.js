@@ -7,8 +7,8 @@
 */
 
 const path = require('path');
-const { LAYOUT_IDS, PART_ELEMENTS, FONT_FILE_PREFIX, CARD_STRETCH } = require('./sanEngine/engine.js');
-const { FONT_NAME_RE } = require('./presetSchema.js');
+const { LAYOUT_IDS, PART_ELEMENTS, FONT_FILE_PREFIX, PICTURE_FILE_PREFIX, CARD_STRETCH } = require('./sanEngine/engine.js');
+const { ASSET_RE, FONT_NAME_RE } = require('./presetSchema.js');
 
 // The id a card brought by a theme package may have: it names a file and a CSS selector.
 const CUSTOM_CARD_RE = /^[a-z][a-z0-9]{0,31}$/;
@@ -214,6 +214,18 @@ function lineFontFiles(looks) {
   return [...new Set(names.filter((name) => typeof name === 'string' && FONT_NAME_RE.test(name)))].map((name) => ({ name, file: FONT_FILE_PREFIX + name }));
 }
 
+// A picture of the designer's folder as a look names it, and the ones these looks use.
+const pictureValue = (name) => `assets/${PICTURE_FILE_PREFIX}${name}`;
+function pictureFiles(looks) {
+  const names = new Set();
+  const visit = (value) => {
+    if (value && typeof value === 'object') Object.values(value).forEach(visit);
+    else if (typeof value === 'string' && value.startsWith(pictureValue(''))) names.add(value.slice(pictureValue('').length));
+  };
+  visit(looks);
+  return [...names].filter((name) => ASSET_RE.test(name)).map((name) => ({ name, file: PICTURE_FILE_PREFIX + name }));
+}
+
 const SAN_INTERNAL = new Set(['usertheme', 'synctheme', 'shortcut', 'ssenabled', 'elemsmatch', 'ovpos', 'ovmatch', 'ovx', 'ovy']);
 
 // What each kind of file may be, by extension. No script-capable format: SVG is checked separately.
@@ -407,6 +419,8 @@ module.exports = {
   AW_FIELDS,
   OWN_KEYS,
   lineFontFiles,
+  pictureFiles,
+  pictureValue,
   pickOwn,
   SAN_INTERNAL,
   SAN_MOVABLE,

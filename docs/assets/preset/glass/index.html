@@ -55,6 +55,12 @@ window.addEventListener('DOMContentLoaded', function () {
     var art = fileUrl((data && (data.imagePath || data.headerPath)) || (data && data.gameIconPath) || "");
     root.style.setProperty('--artwork', art ? 'url("' + art + '")' : 'none');
   }
+  // The game's own pictures, for the items that draw one; the banner stands in for a cover it lacks.
+  function picturesOf(data) {
+    var own = data.pictures || {};
+    var banner = data.imagePath || data.headerPath;
+    return { logo: fileUrl(own.logo), cover: fileUrl(own.cover || banner), banner: fileUrl(banner), icon: fileUrl(data.gameIconPath) };
+  }
   function normalizeProgress(data) {
     var src = (data && data.progress) || data || {};
     var max = Number(src.max != null ? src.max : src.progressMax);
@@ -136,12 +142,13 @@ window.addEventListener('DOMContentLoaded', function () {
     rarityEl.hidden = !rarity;
     row.hidden = !game && !rarity;
   }
-  // The words of the added texts, and what goes with a missing level (util/presetWords.js).
+  // The words of the added texts, the game's pictures, and what goes with a missing one (util/presetWords.js).
   var presetWords = (function () {
   'use strict';
 
-  var TOKENS = /\{(game|title|detail|rarity|tier|level|rank|xp)\}/;
-  var LEVEL_WORD = /^(level|rank|xp)$/;
+  var TOKENS = /\{(game|title|detail|rarity|tier|unlocked|total|dlc|level|rank|xp)\}/;
+  // The words whose whole phrase leaves with them.
+  var LEVEL_WORD = /^(unlocked|total|dlc|level|rank|xp)$/;
   // What sets two phrases of a text apart; "!" and "?" stay with the phrase they end.
   var PHRASE_END = /(\s*[\n·•|]\s*|\s+[-–—]\s+|[,;]\s+|(?<=[!?])\s+)/;
   // An opening bracket or a plus belongs to the number after it: "{title} (+{xp} XP)".
@@ -174,7 +181,7 @@ window.addEventListener('DOMContentLoaded', function () {
     return lone.concat(open);
   }
 
-  // `text` without the phrases built on a level word this popup lacks; '' when nothing else is said.
+  // `text` without the phrases built on such a word this popup lacks; '' when nothing else is said.
   function withoutLevelWords(text, words) {
     var lacks = function (part) {
       return Boolean(part && part.word && LEVEL_WORD.test(part.word) && !words[part.word]);
@@ -247,7 +254,7 @@ window.addEventListener('DOMContentLoaded', function () {
 
   /*
     Which of `marks` (symbols, pictures, shapes, short labels) were drawn for one of `gone`, the
-    texts that said only a level word: a pill around it, or a mark beside it that no other added text
+    texts that said only such a word: a pill around it, or a mark beside it that no other added text
     is as close to. `texts` are what the card still says; `own` ones are its title, icon and so on.
   */
   function marksOf(gone, marks, texts, card) {
@@ -271,7 +278,7 @@ window.addEventListener('DOMContentLoaded', function () {
   var LETTER_WIDTH = 0.6;
   var LINE_HEIGHT = 1.25;
   var LABEL_LETTERS = 12;
-  var WORD_LETTERS = { level: 3, rank: 8, xp: 3 };
+  var WORD_LETTERS = { unlocked: 2, total: 2, dlc: 14, level: 3, rank: 8, xp: 3 };
   var CARD_TEXTS = '.icon, .title, .detail, .game, .rarity, .progress_label';
 
   function styleOf(node) {
@@ -340,10 +347,11 @@ window.addEventListener('DOMContentLoaded', function () {
 
   /*
     Writes the popup's words into the added texts (`layer`, the .aw-canvas of `card`) and marks with
-    data-empty the ones left with nothing to say, and what was drawn for a level word it lacks. The
-    stylesheet hides those, or draws them faint while the preset is being edited.
+    data-empty the ones left with nothing to say, and what was drawn for a word it lacks. The
+    stylesheet hides those, or draws them faint while the preset is being edited. `pictures` are the
+    game's own, as URLs by name.
   */
-  function fill(layer, card, words) {
+  function fill(layer, card, words, pictures) {
     if (!layer) return;
     var items = Array.prototype.filter.call(layer.children, function (node) { return node.hasAttribute('data-kind'); });
     var emptied = items.filter(function (node) {
@@ -358,6 +366,17 @@ window.addEventListener('DOMContentLoaded', function () {
       return !left;
     });
     if (emptied.length) hideMarks(layer, card, items, emptied);
+    showPictures(layer, card, pictures || {});
+  }
+
+  // A picture the game has none of leaves its place empty. The URL goes on the card, which the
+  // stylesheet reads it from, so an item drawn again keeps it.
+  function showPictures(layer, card, pictures) {
+    Array.prototype.forEach.call(layer.querySelectorAll('[data-pic]'), function (node) {
+      var name = node.getAttribute('data-pic');
+      card.style.setProperty('--pic-' + name, pictures[name] ? 'url("' + pictures[name] + '")' : 'none');
+      if (!pictures[name]) node.setAttribute('data-empty', '');
+    });
   }
 
   // Marks with data-empty what was drawn for the `emptied` texts alone.
@@ -408,14 +427,16 @@ window.addEventListener('DOMContentLoaded', function () {
   */
   var WORDED_LINES = { title: '.title', detail: '.detail', game: '.game', rarity: '.rarity' };
   var lineWords = {};
+  var gamePictures = {};
   function lineTemplate(node) {
     var raw = getComputedStyle(node).getPropertyValue('--aw-text').trim();
     if (raw.length < 2 || raw.charAt(0) !== '"') return null;
     try { return decodeURIComponent(raw.slice(1, -1)); } catch (e) { return null; }
   }
-  function applyWords(words) {
+  function applyWords(words, pictures) {
     if (words) lineWords = words;
-    presetWords.fill(root.querySelector('.aw-canvas'), root, lineWords);
+    if (pictures) gamePictures = pictures;
+    presetWords.fill(root.querySelector('.aw-canvas'), root, lineWords, gamePictures);
     for (var key in WORDED_LINES) {
       var node = document.querySelector(WORDED_LINES[key]);
       if (!node) continue;
@@ -690,8 +711,8 @@ window.addEventListener('DOMContentLoaded', function () {
     applyArtwork(data);
     applyMeta(data);
     applyProgress(data);
-    var words = { game: String(data.gameName || '').trim(), title: displayName != null ? String(displayName) : lineWords.title || '', detail: description != null ? String(description) : lineWords.detail || '', rarity: rarityText(data), level: String(data.level || ''), rank: String(data.rank || ''), xp: String(data.xp || '') };
-    applyWords(words);
+    var words = { game: String(data.gameName || '').trim(), title: displayName != null ? String(displayName) : lineWords.title || '', detail: description != null ? String(description) : lineWords.detail || '', rarity: rarityText(data), unlocked: data.gameTotal ? String(data.gameUnlocked || 0) : '', total: String(data.gameTotal || ''), dlc: String(data.dlcName || ''), level: String(data.level || ''), rank: String(data.rank || ''), xp: String(data.xp || '') };
+    applyWords(words, picturesOf(data));
     prepareMotion();
     var inMs = timing('--ach-in', 520);
     var outMs = timing('--ach-out', 380);

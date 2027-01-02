@@ -8,7 +8,7 @@
 */
 
 const { layoutOf } = require('../util/sanEngine/engine.js');
-const { SAN_MOVABLE: MOVABLE, PART_SHIFT, partShift } = require('../util/sanTheme.js');
+const { SAN_MOVABLE: MOVABLE, PART_SHIFT, partShift, pictureValue } = require('../util/sanTheme.js');
 const { el } = require('./domEl.js');
 const { interpolate } = require('../locale/t.js');
 
@@ -19,24 +19,69 @@ const SHIFT_MAX = PART_SHIFT.max;
 const HISTORY_MAX = 80;
 
 const GROUPS = [
-  { id: 'card', icon: 'fa-th-large', keys: ['preset', 'scale', 'awwidth', 'awheight', 'roundness', 'opacity', 'displaytime'] },
-  { id: 'background', icon: 'fa-fill-drip', keys: ['bgstyle', 'primarycolor', 'secondarycolor', 'tertiarycolor', 'gradientangle', 'brightness', 'blur'] },
+  { id: 'card', icon: 'fa-th-large', keys: ['preset', 'cardlogo', 'carddecoration', 'scale', 'awwidth', 'awheight', 'roundness', 'opacity', 'displaytime'] },
+  { id: 'background', icon: 'fa-fill-drip', keys: ['bgstyle', 'bgimg', 'primarycolor', 'secondarycolor', 'tertiarycolor', 'gradientangle', 'brightness', 'bgimgbrightness', 'blur'] },
   {
     id: 'text',
     icon: 'fa-font',
     keys: [
-      'usecustomfontsizes', 'fontsize', 'unlockmsgfontsize', 'titlefontsize', 'descfontsize',
+      'usecustomfontsizes', 'fontsize', 'unlockmsgfontsize', 'titlefontsize', 'descfontsize', 'textvspace',
       'unlockmsgawfont', 'titleawfont', 'descawfont', 'unlockmsgawweight', 'titleawweight', 'descawweight',
       'usecustomfontcolors', 'fontcolor', 'unlockmsgfontcolor', 'titlefontcolor', 'descfontcolor',
-      'fontoutline', 'fontoutlinecolor', 'fontshadow', 'fontshadowcolor',
+      'fontoutline', 'fontoutlinecolor', 'fontoutlinescale',
+      'fontshadow', 'fontshadowcolor', 'fontshadowscale', 'fontshadowx', 'fontshadowy',
       'usecustomtext', 'customtextunlockmsg', 'usegametitleunlockmsg', 'customtexttitle', 'usegametitletitle',
       'customtextdesc', 'usegametitledesc',
     ],
   },
-  { id: 'glow', icon: 'fa-sun', keys: ['glow', 'glowcolor', 'glowsize', 'glowanim', 'glowspeed', 'glowrarity', 'glowcolorbronze', 'glowcolorsilver', 'glowcolorgold'] },
+  { id: 'glow', icon: 'fa-sun', keys: ['glow', 'glowcolor', 'glowsize', 'glowx', 'glowy', 'glowanim', 'glowspeed', 'glowrarity', 'glowcolorbronze', 'glowcolorsilver', 'glowcolorgold'] },
   { id: 'outline', icon: 'fa-border-style', keys: ['useoutline', 'outline', 'outlinecolor', 'outlinewidth'] },
-  { id: 'icon', icon: 'fa-image', keys: ['iconroundness', 'iconscale', 'usegameicon'] },
+  {
+    id: 'icon',
+    icon: 'fa-image',
+    keys: [
+      'iconroundness', 'iconscale', 'usegameicon', 'gameicontype', 'iconanim', 'iconanimcolor', 'iconshadowcolor',
+      'iconborderimg', 'iconborderscale', 'iconborderx', 'iconbordery',
+    ],
+  },
+  {
+    id: 'badge',
+    icon: 'fa-percent',
+    keys: ['percentbadge', 'percentbadgepos', 'percentbadgex', 'percentbadgey', 'percentbadgefontsize', 'percentbadgecolor', 'percentbadgefontcolor'],
+  },
 ];
+/*
+  Fields named with words the panel already has, one after the other: "Text shadow · Blur". The
+  letters are the axes, written the same in every language.
+*/
+const NAMES = {
+  bgimg: ['picture'],
+  bgimgbrightness: ['field.brightness'],
+  textvspace: ['spacing'],
+  fontoutlinescale: ['field.fontoutline', 'thickness'],
+  fontshadowscale: ['field.fontshadow', 'field.blur'],
+  fontshadowx: ['field.fontshadow', 'X'],
+  fontshadowy: ['field.fontshadow', 'Y'],
+  glowx: ['field.glow', 'X'],
+  glowy: ['field.glow', 'Y'],
+  gameicontype: ['picture'],
+  iconanim: ['group.icon', 'motion'],
+  iconanimcolor: ['motion', 'color'],
+  iconshadowcolor: ['iconGlow', 'color'],
+  iconborderimg: ['iconFrame'],
+  iconborderscale: ['iconFrame', 'field.scale'],
+  iconborderx: ['iconFrame', 'X'],
+  iconbordery: ['iconFrame', 'Y'],
+  cardlogo: ['logo'],
+  carddecoration: ['part.decoration'],
+  percentbadge: ['group.badge'],
+  percentbadgepos: ['position'],
+  percentbadgex: ['offset', 'X'],
+  percentbadgey: ['offset', 'Y'],
+  percentbadgefontsize: ['field.fontsize'],
+  percentbadgecolor: ['color'],
+  percentbadgefontcolor: ['field.fontcolor'],
+};
 // Open until folded, like the designer's first groups; the others start folded.
 const OPEN_AT_FIRST = ['card', 'background'];
 
@@ -81,14 +126,57 @@ const RANGES = {
   iconscale: [50, 200, 5, '%'],
   decorationscale: [50, 300, 5, '%'],
   logoscale: [50, 300, 5, '%'],
+  bgimgbrightness: [0, 200, 5, '%'],
+  textvspace: [-20, 20, 1, 'px'],
+  fontoutlinescale: [0, 6, 0.5, ''],
+  fontshadowscale: [0, 10, 0.5, ''],
+  fontshadowx: [-20, 20, 1, 'px'],
+  fontshadowy: [-20, 20, 1, 'px'],
+  glowx: [-100, 100, 1, ''],
+  glowy: [-100, 100, 1, ''],
+  iconborderscale: [50, 300, 5, '%'],
+  iconborderx: [-60, 60, 1, 'px'],
+  iconbordery: [-60, 60, 1, 'px'],
+  percentbadgex: [-60, 60, 1, 'px'],
+  percentbadgey: [-60, 60, 1, 'px'],
+  percentbadgefontsize: [50, 300, 5, '%'],
+};
+
+/*
+  A card's logo and decoration, one picture each or one per tier, kept in the look's `customicons`
+  under the card's id. `cards` are those whose stylesheet draws it; a card a theme brought counts
+  once the theme gave it that picture.
+*/
+const CARD_PICTURES = {
+  cardlogo: { slot: 'logo', cards: ['default', 'gfwl', 'ps4', 'ps5', 'windows', 'xbox360', 'xboxone', 'xqjan'] },
+  carddecoration: { slot: 'decoration', cards: ['default', 'epicgames', 'ps3', 'ps4', 'ps5', 'steamdeck'] },
+};
+const PICTURE_TIERS = ['bronze', 'silver', 'gold'];
+// Where a decoration goes when its theme had none: beside the title.
+const DECORATION_LINE = 2;
+// What else must be set for a picture to be drawn.
+const WITH_PICTURE = {
+  bgimg: () => ({ bgachicon: false }),
+  iconborderimg: (value) => ({ showiconborder: Boolean(value) }),
 };
 
 const on = (key) => (v) => Boolean(v[key]);
 const off = (key) => (v) => !v[key];
 const background = (...styles) => (v) => styles.includes(v.bgstyle || 'solid');
 const card = (...layouts) => (v) => layouts.includes(layoutOf(v.preset));
-const either = (...rules) => (v) => rules.some((rule) => rule(v));
-const both = (...rules) => (v) => rules.every((rule) => rule(v));
+const either = (...rules) => (v, drawn) => rules.some((rule) => rule(v, drawn));
+const both = (...rules) => (v, drawn) => rules.every((rule) => rule(v, drawn));
+// The icon's halo and rays are only drawn for the rarest unlocks.
+const rarest = (v, drawn) => ['rare', 'plat'].includes(drawn.type) || ['gold', 'platinum'].includes(drawn.state);
+const cardOf = (v, own) => (own.includes(v.preset) ? v.preset : layoutOf(v.preset));
+const cardPictures = (v, own) => (v.customicons && v.customicons[cardOf(v, own)]) || {};
+const drawsPicture = (key) => (v, drawn) => {
+  const { slot, cards } = CARD_PICTURES[key];
+  const held = cardPictures(v, drawn.own);
+  // SAN can draw the decoration in the logo's place: the logo's own picture then changes nothing.
+  if (slot === 'logo' && v.replacelogo && held.decoration) return false;
+  return cards.includes(cardOf(v, drawn.own)) || Boolean(held[slot]);
+};
 
 /*
   A field shows only while it changes something: what it depends on is on, and the card draws it.
@@ -118,6 +206,30 @@ const SHOWN_IF = {
   gradientangle: background('gradient'),
   brightness: background('gameart'),
   blur: background('gameart', 'bgimg'),
+  bgimg: background('bgimg'),
+  bgimgbrightness: background('bgimg'),
+  fontoutlinescale: on('fontoutline'),
+  fontshadowscale: on('fontshadow'),
+  fontshadowx: on('fontshadow'),
+  fontshadowy: on('fontshadow'),
+  glowx: on('glow'),
+  glowy: on('glow'),
+  gameicontype: on('usegameicon'),
+  iconanim: rarest,
+  iconanimcolor: both(rarest, on('iconanim')),
+  iconshadowcolor: both(rarest, on('iconanim')),
+  iconborderimg: off('iconborderrarity'),
+  iconborderscale: on('showiconborder'),
+  iconborderx: on('showiconborder'),
+  iconbordery: on('showiconborder'),
+  cardlogo: drawsPicture('cardlogo'),
+  carddecoration: drawsPicture('carddecoration'),
+  percentbadgepos: on('percentbadge'),
+  percentbadgex: on('percentbadge'),
+  percentbadgey: on('percentbadge'),
+  percentbadgefontsize: on('percentbadge'),
+  percentbadgecolor: both(on('percentbadge'), off('percentbadgeimg')),
+  percentbadgefontcolor: both(on('percentbadge'), off('percentbadgeimg')),
   glowcolor: both(on('glow'), off('glowrarity')),
   glowsize: on('glow'),
   glowanim: on('glow'),
@@ -146,12 +258,11 @@ const LAYOUT_NAMES = {
   gfwl: 'Games for Windows Live',
 };
 
-// The last entry of a font menu, which asks for a file instead of naming one.
-const IMPORT_FONT = '\n';
+// The last entry of a font or picture menu, which asks for a file instead of naming one.
+const IMPORT_FILE = '\n';
 
 const TIERS = ['auto', 'bronze', 'silver', 'gold'];
 const SAVE_DELAY_MS = 350;
-
 
 function option(value, text) {
   const node = el('option', '', text);
@@ -197,10 +308,12 @@ function colorParts(value) {
  * @param {(tier: string) => Promise<void>} options.onTierPictures
  * @param {() => string[]} [options.fonts]  the font files a line may be given
  * @param {() => Promise<{ name: string } | null>} [options.importFont]
+ * @param {() => string[]} [options.pictures]  the picture files a look may be given
+ * @param {() => Promise<{ name: string } | null>} [options.importPicture]
  * @param {(kind: 'record' | 'change' | 'step' | 'reset') => void} [options.onHistory]  a step recorded, a
  *   change that could not be one (it still ends any redo), a step undone or redone, the history cleared
  */
-function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDrawnBy, onTierPictures, fonts = () => [], importFont = async () => null, onHistory = () => {} }) {
+function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDrawnBy, onTierPictures, fonts = () => [], importFont = async () => null, pictures = () => [], importPicture = async () => null, onHistory = () => {} }) {
   let look = null;
   let view = null;
   let type = 'main';
@@ -265,18 +378,16 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
     else if (!hold) timer = setTimeout(flush, SAVE_DELAY_MS);
   }
 
-  function fieldLabel(key, extra) {
+  function fieldLabel(key, extra, more = []) {
     const span = el('span');
-    span.appendChild(el('span', '', label(`field.${Object.values(PLACE_SIZES).includes(key) ? 'scale' : key}`)));
+    const words = [...(NAMES[key] || [`field.${Object.values(PLACE_SIZES).includes(key) ? 'scale' : key}`]), ...more];
+    span.appendChild(el('span', '', words.map((word) => (word.length > 1 ? label(word) : word)).join(' · ')));
     if (extra) span.append(' ', extra);
     return span;
   }
 
-  function enumValues(key, spec, value) {
-    if (key === 'preset') return spec.values.filter((one) => one !== 'os');
-    // A picture of its own is only offered by the theme that already has one.
-    if (key === 'bgstyle') return spec.values.filter((one) => one !== 'bgimg' || value === 'bgimg');
-    return spec.values;
+  function enumValues(key, spec) {
+    return key === 'preset' ? spec.values.filter((one) => one !== 'os') : spec.values;
   }
 
   function enumText(key, one) {
@@ -290,22 +401,28 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
 
   function choiceControl(key, spec, value) {
     const select = el('select');
-    const values = spec.kind === 'bool' ? ['true', 'false'] : enumValues(key, spec, value);
+    const values = spec.kind === 'bool' ? ['true', 'false'] : enumValues(key, spec);
     for (const one of values) {
       select.appendChild(option(one, spec.kind === 'bool' ? label(one === 'true' ? 'value.on' : 'value.off') : enumText(key, one)));
     }
     select.value = spec.kind === 'bool' ? String(Boolean(value)) : String(value || values[0]);
-    select.addEventListener('change', () => change(key, spec.kind === 'bool' ? select.value === 'true' : select.value, { now: true }));
+    select.addEventListener('change', () => {
+      change(key, spec.kind === 'bool' ? select.value === 'true' : select.value, { now: true });
+      if (key !== 'preset') return;
+      // Another card has pictures of its own to offer.
+      render(look, view);
+      document.getElementById(select.id)?.focus();
+    });
     return select;
   }
 
   function fontControl(key, value) {
     const select = el('select');
     const names = value && !fonts().includes(value) ? [value, ...fonts()] : fonts();
-    select.append(option('', label('value.asCard')), ...names.map((name) => option(name, name)), option(IMPORT_FONT, `${label('importFont')}...`));
+    select.append(option('', label('value.asCard')), ...names.map((name) => option(name, name)), option(IMPORT_FILE, `${label('importFont')}...`));
     select.value = value || '';
     select.addEventListener('change', async () => {
-      if (select.value !== IMPORT_FONT) return change(key, select.value, { now: true });
+      if (select.value !== IMPORT_FILE) return change(key, select.value, { now: true });
       select.value = look.values[type][key] || '';
       const [theme, wanted] = [look, type];
       const added = await importFont();
@@ -315,6 +432,73 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
       render(look, view);
     });
     return select;
+  }
+
+  // A menu of the designer's pictures. `pick(value)` gets the file as the preset will hold it, '' for none.
+  function pictureControl(value, pick) {
+    const select = el('select');
+    const shared = pictureValue('');
+    const files = pictures().map((name) => shared + name);
+    if (value && !files.includes(value)) files.unshift(value);
+    const nameOf = (file) => (file.startsWith(shared) ? file.slice(shared.length) : file.replace(/^assets\//, ''));
+    select.append(option('', label('noPicture')), ...files.map((file) => option(file, nameOf(file))), option(IMPORT_FILE, `${label('import')}...`));
+    select.value = value || '';
+    select.addEventListener('change', async () => {
+      if (select.value !== IMPORT_FILE) return pick(select.value);
+      select.value = value || '';
+      const [theme, wanted] = [look, type];
+      const added = await importPicture();
+      if (!added || look !== theme || type !== wanted) return;
+      pick(shared + added.name);
+      render(look, view);
+    });
+    return select;
+  }
+
+  function pictureField(key, value, pick, { more = [], id = key } = {}) {
+    const field = el('label', 'pd-field');
+    field.dataset.sanKey = key;
+    field.appendChild(fieldLabel(key, '', more));
+    const input = pictureControl(value, pick);
+    input.id = `pd-sl-${id}`;
+    input.autocomplete = 'off';
+    field.appendChild(input);
+    return field;
+  }
+
+  function pickPicture(key, value) {
+    for (const [other, set] of Object.entries(WITH_PICTURE[key](value))) change(other, set);
+    change(key, value, { now: true });
+  }
+
+  function pickCardPicture(slot, value, tier) {
+    const values = look.values[type];
+    const held = cardPictures(values, ownCards());
+    const next = tier < 0 ? value : held[slot].map((one, index) => (index === tier ? value : one));
+    if (slot === 'decoration' && value && !values.decorationpos) change('decorationpos', DECORATION_LINE);
+    change('customicons', { ...values.customicons, [cardOf(values, ownCards())]: { ...held, [slot]: next } }, { now: true });
+  }
+
+  function cardPictureFields(key) {
+    const { slot } = CARD_PICTURES[key];
+    const current = cardPictures(look.values[type], ownCards())[slot];
+    if (!Array.isArray(current)) return [pictureField(key, current || '', (value) => pickCardPicture(slot, value, -1))];
+    return PICTURE_TIERS.map((tier, index) =>
+      pictureField(key, current[index] || '', (value) => pickCardPicture(slot, value, index), { more: [tier], id: `${key}-${tier}` }),
+    );
+  }
+
+  // The cards this theme brought in its own package, which SAN's list does not name.
+  const ownCards = () => ((look.fields.preset && look.fields.preset.values) || []).filter((one) => one !== 'os' && !Object.prototype.hasOwnProperty.call(LAYOUT_NAMES, one));
+
+  function fieldsOf(key) {
+    if (CARD_PICTURES[key]) return look.fields.customicons ? cardPictureFields(key) : [];
+    const values = look.values[type];
+    if (WITH_PICTURE[key] && look.fields[key]) {
+      const shown = key === 'iconborderimg' && !values.showiconborder ? '' : values[key];
+      return [pictureField(key, shown, (value) => pickPicture(key, value))];
+    }
+    return [look.fields[key] && control(key, look.fields[key], values[key])].filter(Boolean);
   }
 
   function rangeControl(key, spec, value, readout) {
@@ -374,9 +558,10 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
   // Hides what changes nothing, and a group left with nothing to show.
   function syncShown() {
     const values = look.values[type] || {};
+    const drawn = { type, state: view.state, own: ownCards() };
     for (const field of root.querySelectorAll('.pd-field[data-san-key]')) {
       const rule = SHOWN_IF[field.dataset.sanKey];
-      field.hidden = Boolean(rule) && !rule(values);
+      field.hidden = Boolean(rule) && !rule(values, drawn);
     }
     for (const section of root.querySelectorAll('.pd-group[data-group^="san-"]')) {
       section.hidden = !section.querySelector('.pd-field[data-san-key]:not([hidden])');
@@ -507,7 +692,6 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
       return;
     }
     type = look.types.includes(view.type) ? view.type : look.types[0];
-    const values = look.values[type];
     const choices = [...drawnByRow(), ...(view.perTier ? tierRow() : [])];
     const parts = [headRow()];
     if (choices.length) {
@@ -517,7 +701,7 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
     }
     if (!view.from) {
       for (const group of GROUPS) {
-        const fields = group.keys.map((key) => look.fields[key] && control(key, look.fields[key], values[key])).filter(Boolean);
+        const fields = group.keys.flatMap(fieldsOf);
         if (fields.length) parts.push(groupSection(group, fields));
       }
     }

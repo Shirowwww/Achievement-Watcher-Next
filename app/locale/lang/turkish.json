@@ -934,6 +934,7 @@
             "addRect": "Dikdörtgen",
             "addEllipse": "Daire",
             "addLine": "Çizgi",
+            "addLight": "Hareketli ışık",
             "hint": "Önizlemenin bir parçasına tıklayarak onu taşıyabilir, yeniden boyutlandırabilir veya döndürebilirsin.",
             "cardHint": "Kartın kenarlarını sürükleyerek yeniden boyutlandırabilirsin. Buradaki her şey yalnızca kartı etkiler.",
             "fixedHint": "İçe aktarılan bir SAN teması kendi kartını korur. Ayarlarını açmak için öğelerinden birine tıkla ya da taşımak için sürükle. Üstüne bir metin, resim ya da şekil de ekleyebilirsin.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Metin",
               "image": "Görsel",
+              "art": "Oyun resmi",
               "shape": "Şekil",
               "symbol": "Sembol"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Seviye",
               "level": "Profil seviyesi",
               "rank": "Profil rütbesi",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Açılan başarımlar",
+              "total": "Toplam başarım",
+              "dlc": "DLC adı"
             },
             "fillState": "Seviyeyi izler",
             "fillPlatinum": "Platin",

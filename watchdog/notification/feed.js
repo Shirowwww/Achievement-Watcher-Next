@@ -21,8 +21,8 @@ function shownProgress(message) {
 
 /*
   Additive only: every field the feed has always carried keeps its name and meaning, since
-  third-party clients are written against it. The kind of event, the game artwork and `silent`
-  (playtime is) let a client paint a card the way the app does.
+  third-party clients are written against it. The kind of event, the game artwork, its counts and DLC,
+  and `silent` (playtime is) let a client paint a card the way the app does.
 */
 function feedPayload(message) {
   const notification = {
@@ -42,6 +42,10 @@ function feedPayload(message) {
     silent: message.silent === true,
     time: message.time,
   };
+  const counts = message.gameProgress;
+  if (counts && counts.total > 0) Object.assign(notification, { gameUnlocked: counts.unlocked, gameTotal: counts.total });
+  const dlc = message.dlcSet;
+  if (dlc && dlc.name) Object.assign(notification, { dlcName: dlc.name, dlcUnlocked: dlc.unlocked, dlcTotal: dlc.total });
   const progress = shownProgress(message);
   if (progress) notification.progress = progress;
   return notification;

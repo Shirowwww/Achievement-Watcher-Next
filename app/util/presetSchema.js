@@ -436,7 +436,9 @@ function clampNumber(value, property) {
 const CANVAS_DECOR_PARTS = ['cardBefore', 'cardAfter', 'iconBefore', 'iconAfter'];
 // 'game' and 'rarity' are the two halves of the game line ('meta'), each picked on its own.
 const CANVAS_PARTS = ['icon', 'text', 'title', 'detail', 'meta', 'game', 'rarity', 'progress', 'mark', ...CANVAS_DECOR_PARTS];
-const CANVAS_ITEM_KINDS = ['text', 'image', 'shape', 'icon'];
+// 'art' is a picture of the popup's own game, fetched only for a preset that draws it.
+const CANVAS_ITEM_KINDS = ['text', 'image', 'art', 'shape', 'icon'];
+const CANVAS_PICTURES = ['logo', 'cover', 'banner', 'icon'];
 const CANVAS_SHAPES = ['rect', 'ellipse', 'line', 'triangle', 'diamond', 'star', 'arrow'];
 /*
   'accent' paints with the state colour, so a shape turns bronze, silver, gold or platinum with the
@@ -457,13 +459,17 @@ const CANVAS_SHAPE_SETTINGS = {
   triangle: { apex: [0, 100, 50] },
 };
 const CANVAS_DASHES = ['solid', 'dashed', 'dotted'];
-const CANVAS_LOOPS = ['none', 'pulse', 'float', 'swing', 'spin', 'shine'];
+const CANVAS_LOOPS = ['none', 'pulse', 'float', 'swing', 'spin', 'shine', 'orbit'];
+// How fast an item keeps moving, in percent of its loop's own pace.
+const CANVAS_LOOP_SPEED = [25, 400, 100];
+// A light runs along an outline, so 'orbit' needs one it can follow.
+const CANVAS_ORBIT_SHAPES = ['rect', 'ellipse'];
 // Only these can move: a still PNG has nothing to start over.
 const ANIMATED_IMAGE_RE = /\.(?:gif|webp)$/i;
 // The states a popup can be in. Each can draw an item or a part of the card its own way.
 const CANVAS_STATES = ['normal', 'bronze', 'silver', 'gold', 'platinum', 'progress'];
 // What every state shares: what an item is, its lock and its place in the stack.
-const CANVAS_SHARED_KEYS = ['kind', 'lock', 'back'];
+const CANVAS_SHARED_KEYS = ['kind', 'pic', 'lock', 'back'];
 const CANVAS_TIER_FIXED = [...CANVAS_SHARED_KEYS, 'tiers', 'states'];
 /*
   The icons an item can draw: one filled path each in a 24px box, even-odd, used as a mask so the
@@ -490,7 +496,7 @@ const CANVAS_ALIGNS = ['left', 'center', 'right'];
 const CANVAS_MAX_ITEMS = 24;
 const CANVAS_MAX_TEXT = 160;
 // Words of the popup an added text can hold, written {game}, {title}... and filled in when it shows.
-const CANVAS_TOKENS = ['game', 'title', 'detail', 'rarity', 'tier', 'level', 'rank', 'xp'];
+const CANVAS_TOKENS = ['game', 'title', 'detail', 'rarity', 'tier', 'unlocked', 'total', 'dlc', 'level', 'rank', 'xp'];
 /*
   How an element comes in once the card is up, after its own delay; 'none' arrives with the card.
   `type` writes a text out letter by letter and `count` runs its numbers up from zero (the progress
@@ -526,6 +532,11 @@ const canvasColor = (value, fallback) => (typeof value === 'string' && /^#[0-9a-
 function canvasEntrances({ kind, part } = {}) {
   const own = part ? CANVAS_PART_TEXT_ENTRANCES[part] || [] : kind === 'text' ? CANVAS_TEXT_ENTRANCES : [];
   return CANVAS_ENTRANCES.filter((enter) => !CANVAS_TEXT_ENTRANCES.includes(enter) || own.includes(enter));
+}
+
+// The ways an added item can keep moving.
+function canvasLoops({ kind, shape, cut } = {}) {
+  return CANVAS_LOOPS.filter((loop) => loop !== 'orbit' || (kind === 'shape' && !cut && CANVAS_ORBIT_SHAPES.includes(shape)));
 }
 
 // When an entrance starts, from the card's own start, and how long it lasts: each kept only when
@@ -622,6 +633,14 @@ function normalizeCanvasItem(source) {
       normalizeShapeSettings(item, source, source.shape);
     }
     if (source.replay === true && ANIMATED_IMAGE_RE.test(file)) item.replay = true;
+  } else if (item.kind === 'art') {
+    item.pic = CANVAS_PICTURES.includes(source.pic) ? source.pic : 'logo';
+    item.radius = canvasNumber(source.radius, 0, 50, 0);
+    if (CANVAS_MASK_SHAPES.includes(source.shape) && source.shape !== 'rect') {
+      item.shape = source.shape;
+      normalizeShapeSettings(item, source, source.shape);
+    }
+    normalizeCanvasHalo(item, source);
   } else if (item.kind === 'icon') {
     item.icon = Object.hasOwn(CANVAS_ICONS, source.icon) ? source.icon : 'trophy';
     normalizeCanvasPaint(item, source, 'accent');
@@ -631,7 +650,7 @@ function normalizeCanvasItem(source) {
     // Older layouts have none of these; their defaults draw the plain filled shape they always were.
     normalizeCanvasPaint(item, source, 'solid');
     item.stroke = canvasNumber(source.stroke, 0, 20, 0);
-    item.strokeColor = canvasColor(source.strokeColor, '#ffffff');
+    item.strokeColor = boxColor(source.strokeColor);
     if (CANVAS_DASHES.includes(source.dash) && source.dash !== 'solid') item.dash = source.dash;
     // A polygon's own corner rounding: `radius` may hold what a rectangle had before it was turned.
     const round = canvasNumber(source.round, 0, 100, 0, 0);
@@ -639,6 +658,7 @@ function normalizeCanvasItem(source) {
     normalizeShapeSettings(item, source, item.shape);
     // See-through: the shape is not drawn, it cuts through what lies under it. Its paint is kept.
     if (source.cut === true && item.shape !== 'line') item.cut = true;
+    if (surroundsCard(item, source.card)) item.card = source.card.map(Math.round);
   }
   if (item.kind !== 'text') {
     if (source.flipX === true) item.flipX = true;
@@ -651,11 +671,30 @@ function normalizeCanvasItem(source) {
     item.enter = source.enter;
     Object.assign(item, canvasTiming(source, source.enter));
   }
-  if (CANVAS_LOOPS.includes(source.loop) && source.loop !== 'none') item.loop = source.loop;
+  if (canvasLoops(item).includes(source.loop) && source.loop !== 'none') {
+    item.loop = source.loop;
+    const [min, max, usual] = CANVAS_LOOP_SPEED;
+    const speed = canvasNumber(source.speed, min, max, usual, 0);
+    if (speed !== usual) item.speed = speed;
+  }
   const tiers = normalizeItemTiers(item, source);
   if (tiers) item.tiers = tiers;
   return item;
 }
+
+/*
+  A plain shape drawn around the whole card keeps the card's inner size it was fitted to, `card`, and
+  grows with it: a long description makes the card taller. Once it goes round the card no more, it is
+  a shape like any other.
+*/
+function surroundsCard(item, card) {
+  if (!Array.isArray(card) || card.length !== 2 || !card.every((side) => side >= 1 && side <= 2000)) return false;
+  if (item.cut || item.r || !CANVAS_ORBIT_SHAPES.includes(item.shape)) return false;
+  return item.x <= 0 && item.y <= 0 && item.x + item.w >= card[0] && item.y + item.h >= card[1];
+}
+
+// The item at its size on a card of this inner size.
+const canvasItemOn = (item, width, height) => (item.card ? { ...item, w: item.w + width - item.card[0], h: item.h + height - item.card[1] } : item);
 
 // `base` with `own` over it; a null in `own` takes the value away, back to its default.
 function overlay(base, own, skip = []) {
@@ -813,6 +852,10 @@ function normalizeCanvasPaint(item, source, fallbackMode) {
   item.fillMode = CANVAS_FILLS.includes(source.fillMode) ? source.fillMode : fallbackMode;
   item.fill2 = canvasColor(source.fill2, '#4aa3ff');
   item.angle = canvasNumber(source.angle, 0, 360, 135, 0);
+  normalizeCanvasHalo(item, source);
+}
+
+function normalizeCanvasHalo(item, source) {
   item.shadow = canvasNumber(source.shadow, 0, CANVAS_SHADOW_MAX, 0, 0);
   // Its look is kept only while there is a shadow to draw, as for a text.
   if (item.shadow) normalizeCanvasShadow(item, source);
@@ -1045,6 +1088,9 @@ const canvasFiles = (canvas) => [
   ),
 ];
 
+// The game's pictures a free layout draws (CANVAS_PICTURES), once each.
+const canvasPictures = (canvas) => [...new Set(normalizeCanvas(canvas).items.filter((item) => item.kind === 'art').map((item) => item.pic))];
+
 // The font files the texts of a free layout name, its added texts and its restyled lines, once each.
 const canvasFonts = (canvas) => {
   const normalized = normalizeCanvas(canvas);
@@ -1133,6 +1179,8 @@ module.exports = {
   CANVAS_SHAPE_SETTINGS,
   CANVAS_DASHES,
   CANVAS_LOOPS,
+  CANVAS_LOOP_SPEED,
+  CANVAS_PICTURES,
   ANIMATED_IMAGE_RE,
   CANVAS_TIER_FILLS,
   CANVAS_STATES,
@@ -1158,10 +1206,13 @@ module.exports = {
   normalizeCanvas,
   normalizeCanvasItem,
   canvasItemIn,
+  canvasItemOn,
   canvasPartsIn,
   canvasIn,
   canvasCuts,
   canvasFiles,
+  canvasLoops,
+  canvasPictures,
   canvasFonts,
   sameValue,
   canvasSaysTier,

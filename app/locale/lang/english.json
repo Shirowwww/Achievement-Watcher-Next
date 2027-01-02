@@ -934,6 +934,7 @@
             "addRect": "Rectangle",
             "addEllipse": "Circle",
             "addLine": "Line",
+            "addLight": "Moving light",
             "hint": "Click a part of the preview to move, resize or rotate it.",
             "cardHint": "Drag the card's edges to resize it. Everything here shapes the card only.",
             "fixedHint": "An imported SAN theme keeps its own card. Click one of its elements to open its settings, or drag it to move it. You can also add a text, a picture or a shape on top.",
@@ -988,6 +989,7 @@
             "kind": {
               "text": "Text",
               "image": "Picture",
+              "art": "Game picture",
               "shape": "Shape",
               "symbol": "Symbol"
             },
@@ -1105,7 +1107,10 @@
               "tier": "Tier",
               "level": "Profile level",
               "rank": "Profile rank",
-              "xp": "XP"
+              "xp": "XP",
+              "unlocked": "Achievements unlocked",
+              "total": "Achievements in total",
+              "dlc": "DLC name"
             },
             "fillState": "Follows the tier",
             "fillPlatinum": "Platinum",

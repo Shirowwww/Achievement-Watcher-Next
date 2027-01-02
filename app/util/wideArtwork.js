@@ -32,7 +32,7 @@ function presetWantsWideArtwork(presetDir, optionsFile = 'aw-preset.json') {
 function gameOf(appid) {
   const entry = require('../parser/gameIndex.js').get(String(appid)) || {};
   const steamId = [entry.steamappid, appid].map((id) => String(id || '')).find(isSteamId) || '';
-  return { steamId, name: String(entry.name || '') };
+  return { steamId, name: String(entry.name || ''), portrait: String(entry.portraitUrl || ''), header: String(entry.headerUrl || '') };
 }
 
 function pickedBackground(appid) {
@@ -99,4 +99,4 @@ function sampleWideArtwork(userData) {
   return sample;
 }
 
-module.exports = { HERO_FILE, presetWantsWideArtwork, wideArtworkSources, readyWideArtwork, cachedHeroes, sampleWideArtwork };
+module.exports = { HERO_FILE, STEAM_CDN, PLAYSTATION_OF, gameOf, presetWantsWideArtwork, wideArtworkSources, readyWideArtwork, cachedHeroes, sampleWideArtwork };
