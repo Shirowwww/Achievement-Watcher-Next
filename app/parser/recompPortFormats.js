@@ -212,6 +212,7 @@ function fh2Mod(text, schema) {
 /*
   SanctuaryPort (Diablo III): user/trophies.txt, one line appended at each unlock: the trophy id, then
   its unix time since 0.4.0 (none before). A last line without its newline is still being written.
+  SulphurS16's ports write the same lines, some as "trophy <id> <time>" among "#" comments and "stat" counters.
 */
 function trophyIdLines(text, schema) {
   const body = String(text);
@@ -220,8 +221,8 @@ function trophyIdLines(text, schema) {
   const known = new Set(schema.achievements.map((entry) => String(entry.name)));
   const unlocks = new Map();
   for (const raw of lines) {
-    if (!raw.trim()) continue;
-    const match = /^\s*(\d{1,3})(?:\s+(\d{1,12}))?\s*$/.exec(raw);
+    if (!raw.trim() || /^\s*(?:#|stat\s)/.test(raw)) continue;
+    const match = /^\s*(?:trophy\s+)?(\d{1,3})(?:\s+(\d{1,12}))?\s*$/.exec(raw);
     if (!match) throw new Error('not a trophy number');
     const id = String(Number(match[1]));
     if (known.has(id) && !unlocks.has(id)) unlocks.set(id, { achieved: true, time: Number(match[2] || 0), progress: 0 });

@@ -9,7 +9,8 @@
   them in code). `console` is the console of the game ported, for the game page, and `detailsTitle`
   the game whose page a mod or fan game borrows. `nested` names folders of an install holding
   another port (Pikmin 2 in Open Nectar). `binary` hands the reader the file's bytes, not its text.
-  `beside` is a file or folder that must sit next to a program whose name others use too.
+  `beside` is a file or folder that must sit next to a program whose name others use too, and `list`
+  the port whose achievement list this one shares (the same game, recompiled by someone else).
   A Switch game also names its title id (`switchTitle`) and where its saves sit (`gameSaves`, with
   recomplauncher.json's own tokens), for TrophyNX's list (switchPorts.js). One without `format` has no
   achievements of its own; `keepsList({ root })` tells the builds that have them from those that do not.
@@ -134,6 +135,26 @@ function deadNationSaves({ root, host }) {
   const folder = !value ? path.join(root, 'save') : !absolute ? path.join(root, value) : typeof host.localPath === 'function' ? host.localPath(value) : value;
   return folder ? [path.join(folder, 'trophies.dat')] : [];
 }
+
+/*
+  SulphurS16's ports: <exe>\user with portable.txt beside the exe, else %APPDATA%\<folder>, or
+  ~/.local/share/<linux> on Linux. shortcut: <NAME>_HOME and the --own switch are not followed; read them if asked.
+*/
+function sulphurFolder({ root, host, hostPath }, folder, linux) {
+  if (root && exists(path.join(root, 'portable.txt'))) return path.join(root, 'user');
+  return hostPath(host, 'APPDATA', host.kind === 'linux' ? linux : folder);
+}
+const sulphurFile = (folder, linux, name) => (where) => [sulphurFolder(where, folder, linux)].filter(Boolean).map((user) => path.join(user, name));
+// Two of them keep the unlocks with the saves, which `setting` of their settings.txt can move: one file per release of the game.
+const sulphurSaves = (folder, linux, { setting, inside, titles }) => (where) => {
+  const user = sulphurFolder(where, folder, linux);
+  if (!user) return [];
+  const value = iniValue(path.join(user, 'settings.txt'), setting);
+  const moved = value && typeof where.host.localPath === 'function' ? where.host.localPath(value) : value;
+  const saves = moved && path.isAbsolute(moved) ? path.join(moved, inside) : path.join(user, 'saves');
+  return titles.map((title) => path.join(saves, `trophies-${title}.txt`));
+};
+
 function fh2Profiles({ root }) {
   if (!root) return [];
   const folder = path.join(root, 'fh2-mods', 'Achievements');
@@ -368,6 +389,70 @@ module.exports = [
     format: 'trophyDateLines',
     slots: true,
     saves: issnTrophies(['CUSA00575', 'CUSA00897', 'CUSA01064']),
+  },
+  {
+    // SulphurS16/ISS-Port @ 8d215af: crates/iss/src/trophies.rs, crates/config/src/paths.rs (#330).
+    id: 'issport',
+    console: 'PlayStation 4',
+    title: 'inFAMOUS Second Son (ISS-Port)',
+    exe: /^iss(?:\.exe)?$/i,
+    beside: /^iss-launcher(?:\.exe)?$/i,
+    repos: ['sulphurs16/iss-port'],
+    list: 'issn',
+    icons: { from: 'files', url: PSN_ICONS },
+    format: 'trophyIdLines',
+    saves: sulphurFile('ISS', 'iss', 'trophies.txt'),
+  },
+  {
+    // SulphurS16/IFL-Port @ 4aa27c1: crates/ifl/src/trophies.rs.
+    id: 'iflport',
+    console: 'PlayStation 4',
+    title: 'inFAMOUS First Light (IFL-Port)',
+    exe: /^ifl(?:\.exe)?$/i,
+    beside: /^ifl-launcher(?:\.exe)?$/i,
+    repos: ['sulphurs16/ifl-port'],
+    list: 'issnfl',
+    icons: { from: 'files', url: PSN_ICONS },
+    format: 'trophyIdLines',
+    saves: sulphurFile('IFL', 'ifl', 'trophies.txt'),
+  },
+  {
+    // SulphurS16/SOTC-Port @ adaa2e0: crates/runtime/src/hle/libs/savedata.rs (trophy_file), crates/config/src/paths.rs
+    // (save_dirs); list NPWR13427_00. One title id whichever release is played, the others from its first versions.
+    id: 'sotcport',
+    console: 'PlayStation 4',
+    title: 'Shadow of the Colossus (SOTC-Port)',
+    exe: /^sotc(?:\.exe)?$/i,
+    beside: /^sotc-launcher(?:\.exe)?$/i,
+    repos: ['sulphurs16/sotc-port'],
+    icons: { from: 'files', url: PSN_ICONS },
+    format: 'trophyIdLines',
+    slots: true,
+    saves: sulphurSaves('SOTC', 'sotc', { setting: 'save_dir', inside: 'saves', titles: ['CUSA08809', 'CUSA08034', 'CUSA06648', 'CUSA08804', 'CUSA08805'] }),
+  },
+  {
+    // SulphurS16/TLG-Port @ 0d27c1a: crates/runtime/src/hle/libs/savedata.rs (trophy_file, folder_for); list NPWR11189_00.
+    id: 'tlgport',
+    console: 'PlayStation 4',
+    title: 'The Last Guardian (TLG-Port)',
+    exe: /^tlg(?:\.exe)?$/i,
+    beside: /^tlg-launcher(?:\.exe)?$/i,
+    repos: ['sulphurs16/tlg-port'],
+    icons: { from: 'files', url: PSN_ICONS },
+    format: 'trophyIdLines',
+    slots: true,
+    saves: sulphurSaves('TLG', 'TLG', { setting: 'save_folder', inside: '', titles: ['CUSA03627', 'CUSA03745', 'CUSA05152', 'CUSA04936', 'CUSA04937'] }),
+  },
+  {
+    // SulphurS16/Regaliant @ 8a2e94b: achievements.txt in crates/dsconfig/src/paths.rs's user folder; list NPWR20277_00.
+    id: 'regaliant',
+    console: 'PlayStation 5',
+    title: "Demon's Souls (Regaliant)",
+    exe: /^regaliant(?:\.exe)?$/i,
+    repos: ['sulphurs16/regaliant'],
+    icons: { from: 'files', url: PSN_ICONS },
+    format: 'trophyIdLines',
+    saves: sulphurFile('Regaliant', 'Regaliant', 'achievements.txt'),
   },
   {
     // rcostanza/dead-nation-ps4-recomp @ 9283e6d: src/runtime_services.c (trophies.dat), src/launcher.c (paths.ini);

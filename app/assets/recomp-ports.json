@@ -7879,5 +7879,650 @@
     "description": "Stamina wheels in one save."
    }
   ]
+ },
+ "sotcport": {
+  "repository": "SulphurS16/SOTC-Port",
+  "license": "GPL-3.0",
+  "achievements": [
+   {
+    "name": "0",
+    "displayName": "The Horned Boy",
+    "description": "Acquired All Trophies",
+    "icon": "060704"
+   },
+   {
+    "name": "1",
+    "displayName": "Speed King",
+    "description": "Obtain All Time Attack Items Together as One Set",
+    "icon": "8bj151"
+   },
+   {
+    "name": "2",
+    "displayName": "Intrepid Mortal",
+    "description": "Max Out Wander's Health and Stamina Bars",
+    "icon": "ejed3e"
+   },
+   {
+    "name": "3",
+    "displayName": "Speed Demon",
+    "description": "Complete Hard Mode Under 5:41:28 s",
+    "icon": "4j05ee"
+   },
+   {
+    "name": "4",
+    "displayName": "Grounded Scaler",
+    "description": "Defeat Colossus 8 Before it can Turn Back Over",
+    "hidden": true,
+    "icon": "6ed075"
+   },
+   {
+    "name": "5",
+    "displayName": "Resist the Wrist",
+    "description": "Defeat Colossus 3 Without Breaking His Wristguard",
+    "hidden": true,
+    "icon": "bb87g4"
+   },
+   {
+    "name": "6",
+    "displayName": "Reach the Gate",
+    "description": "Cross the Bridge to the Entrance of the Forbidden Lands",
+    "hidden": true,
+    "icon": "g8j017"
+   },
+   {
+    "name": "7",
+    "displayName": "Last Man Standing",
+    "description": "Complete a Single Playthrough Without Dying Once",
+    "hidden": true,
+    "icon": "ddgj04"
+   },
+   {
+    "name": "8",
+    "displayName": "Bearer of the Curse",
+    "description": "Complete the Game on any Difficulty",
+    "icon": "j80b68"
+   },
+   {
+    "name": "9",
+    "displayName": "Dormin's Rage",
+    "description": "Use Dormin's Breath Attack",
+    "hidden": true,
+    "icon": "1e357d"
+   },
+   {
+    "name": "10",
+    "displayName": "Seeking Salvation",
+    "description": "Pray at All Shrines",
+    "icon": "3d5378"
+   },
+   {
+    "name": "11",
+    "displayName": "Trick Rider",
+    "description": "Perform All Stunts With Agro",
+    "icon": "767j01"
+   },
+   {
+    "name": "12",
+    "displayName": "Fruit of the Garden",
+    "description": "Taste the Poisoned Fruit",
+    "hidden": true,
+    "icon": "515e7j"
+   },
+   {
+    "name": "13",
+    "displayName": "Sword of Her Majesty",
+    "description": "Defeat any Colossus with Queen Sword",
+    "hidden": true,
+    "icon": "060734"
+   },
+   {
+    "name": "14",
+    "displayName": "Paint the Target",
+    "description": "Use the Sword to Focus on a Vital Point",
+    "hidden": true,
+    "icon": "8bj161"
+   },
+   {
+    "name": "15",
+    "displayName": "Fruit of the Land",
+    "description": "Eat a Piece of Fruit",
+    "icon": "ejed1e"
+   },
+   {
+    "name": "16",
+    "displayName": "Skilled Warrior",
+    "description": "Defeat a Colossus with a Downward Jump Stab",
+    "hidden": true,
+    "icon": "4j051e"
+   },
+   {
+    "name": "17",
+    "displayName": "The Past that Defines Thee",
+    "description": "Defeat any Colossi While in Reminiscence Mode",
+    "icon": "6ed055"
+   },
+   {
+    "name": "18",
+    "displayName": "Five-Lined Skink",
+    "description": "Collect a Silver Lizard Tail",
+    "icon": "bb8764"
+   },
+   {
+    "name": "19",
+    "displayName": "Animals of the Land",
+    "description": "Interact with a Dove, Hawk, Fish and Turtle",
+    "hidden": true,
+    "icon": "g8j037"
+   },
+   {
+    "name": "20",
+    "displayName": "Boon of the Nomad",
+    "description": "Find Barrel in Hidden Cave",
+    "hidden": true,
+    "icon": "ddgj14"
+   },
+   {
+    "name": "21",
+    "displayName": "Trick Arrow Skills",
+    "description": "Shoot a Lizard with a Special Arrow",
+    "hidden": true,
+    "icon": "j80b58"
+   },
+   {
+    "name": "22",
+    "displayName": "Valley of the Wanderer",
+    "description": "Defeat the 1st Colossus",
+    "icon": "1e350d"
+   },
+   {
+    "name": "23",
+    "displayName": "The Mammoth",
+    "description": "Defeat the 2nd Colossus",
+    "icon": "3d5308"
+   },
+   {
+    "name": "24",
+    "displayName": "Wake the Knight",
+    "description": "Defeat the 3rd Colossus",
+    "icon": "767j41"
+   },
+   {
+    "name": "25",
+    "displayName": "Land of the Gravestones",
+    "description": "Defeat the 4th Colossus",
+    "icon": "515e3j"
+   },
+   {
+    "name": "26",
+    "displayName": "Riding the Wind",
+    "description": "Defeat the 5th Colossus",
+    "icon": "0607d4"
+   },
+   {
+    "name": "27",
+    "displayName": "Tomb of the Giant",
+    "description": "Defeat the 6th Colossus",
+    "icon": "8bj101"
+   },
+   {
+    "name": "28",
+    "displayName": "Waves of Lightning",
+    "description": "Defeat the 7th Colossus",
+    "icon": "ejedge"
+   },
+   {
+    "name": "29",
+    "displayName": "Scaler of the Colosseum",
+    "description": "Defeat the 8th Colossus",
+    "icon": "4j05be"
+   },
+   {
+    "name": "30",
+    "displayName": "Lurker of the Cave",
+    "description": "Defeat the 9th Colossus",
+    "icon": "6ed035"
+   },
+   {
+    "name": "31",
+    "displayName": "Mystery in the Sand",
+    "description": "Defeat the 10th Colossus",
+    "icon": "bb8744"
+   },
+   {
+    "name": "32",
+    "displayName": "Guardian and the Pit",
+    "description": "Defeat the 11th Colossus",
+    "icon": "g8j057"
+   },
+   {
+    "name": "33",
+    "displayName": "Thunder of the Lake",
+    "description": "Defeat the 12th Colossus",
+    "icon": "ddgjb4"
+   },
+   {
+    "name": "34",
+    "displayName": "Signs amidst the Storm",
+    "description": "Defeat the 13th Colossus",
+    "icon": "j80be8"
+   },
+   {
+    "name": "35",
+    "displayName": "Shield of the Colossus",
+    "description": "Defeat the 14th Colossus",
+    "icon": "1e35jd"
+   },
+   {
+    "name": "36",
+    "displayName": "Valley of the Fallen",
+    "description": "Defeat the 15th Colossus",
+    "icon": "3d5368"
+   },
+   {
+    "name": "37",
+    "displayName": "Last of the Colossus",
+    "description": "Defeat the 16th Colossus",
+    "hidden": true,
+    "icon": "767j51"
+   }
+  ]
+ },
+ "tlgport": {
+  "repository": "SulphurS16/TLG-Port",
+  "license": "GPL-3.0",
+  "achievements": [
+   {
+    "name": "0",
+    "displayName": "The Last Guardian",
+    "description": "Collect all other trophies.",
+    "icon": "b3b6g1"
+   },
+   {
+    "name": "1",
+    "displayName": "Though We Are Far Apart",
+    "description": "Play the game all the way to the end.",
+    "icon": "g7831b"
+   },
+   {
+    "name": "2",
+    "displayName": "Lightning Emissary",
+    "description": "Reach the end of the game in 5 hours or less.",
+    "icon": "d8d11j"
+   },
+   {
+    "name": "3",
+    "displayName": "Fleet Emissary",
+    "description": "Reach the end of the game in 15 hours or less.",
+    "icon": "j18550"
+   },
+   {
+    "name": "4",
+    "displayName": "Spry Emissary",
+    "description": "Reach the end of the game in 30 hours or less.",
+    "icon": "11e007"
+   },
+   {
+    "name": "5",
+    "displayName": "Untouchable Emissary",
+    "description": "Reach the end of the game without a game over.",
+    "icon": "34d000"
+   },
+   {
+    "name": "6",
+    "displayName": "Lock, Stock, and Barrel",
+    "description": "Give Trico every single barrel.",
+    "icon": "7d6445"
+   },
+   {
+    "name": "7",
+    "displayName": "All Talked Out",
+    "description": "Hear every hint.",
+    "icon": "5b133b"
+   },
+   {
+    "name": "8",
+    "displayName": "Dressed for the Fest",
+    "description": "Collect all of the boy's costumes and equip them.",
+    "icon": "016ddb"
+   },
+   {
+    "name": "9",
+    "displayName": "That Hits the Spot",
+    "description": "Hit suits of armor with 20 or more barrels or pots.",
+    "icon": "84b66b"
+   },
+   {
+    "name": "10",
+    "displayName": "Losing Their Minds",
+    "description": "Defeat 10 or more suits of armor by removing their heads.",
+    "icon": "e8j114"
+   },
+   {
+    "name": "11",
+    "displayName": "Get Off My Back!",
+    "description": "Cling onto a suit of armor's back for 30 seconds or longer.",
+    "icon": "46j118"
+   },
+   {
+    "name": "12",
+    "displayName": "Thundering Wonder",
+    "description": "Defeat 20 or more suits of armor with Trico's lightning.",
+    "icon": "6ge55j"
+   },
+   {
+    "name": "13",
+    "displayName": "Last-Minute Reprieve",
+    "description": "Have Trico defeat 20 or more suits of armor while they are carrying the boy.",
+    "icon": "b3b661"
+   },
+   {
+    "name": "14",
+    "displayName": "Beast Friends Forever",
+    "description": "Paint Trico's entire body.",
+    "icon": "g7833b"
+   },
+   {
+    "name": "15",
+    "displayName": "Practice Makes Perfect",
+    "description": "Have Trico catch a thrown barrel in mid-air 20 times or more.",
+    "icon": "d8d1bj"
+   },
+   {
+    "name": "16",
+    "displayName": "The Call of Nature",
+    "description": "Catch Trico...in the act.",
+    "icon": "j185e0"
+   },
+   {
+    "name": "17",
+    "displayName": "Balancing Barrels",
+    "description": "Move 10 meters or more while carrying 2 or more stacked barrels.",
+    "icon": "11e0j7"
+   },
+   {
+    "name": "18",
+    "displayName": "Keep On Running",
+    "description": "Avoid Trico for 3 minutes or longer when he goes wild in an antenna room.",
+    "icon": "34d060"
+   },
+   {
+    "name": "19",
+    "displayName": "Broad-Backed",
+    "description": "Land on Trico's back after being propelled upwards from a cart.",
+    "icon": "7d6455"
+   },
+   {
+    "name": "20",
+    "displayName": "Cryptozoologist",
+    "description": "Touch all enemy beasts.",
+    "icon": "5b13gb"
+   },
+   {
+    "name": "21",
+    "displayName": "Intensive Care",
+    "description": "Remove all spears from Trico as quickly as possible.",
+    "icon": "016djb"
+   },
+   {
+    "name": "22",
+    "displayName": "Collar",
+    "description": "Make Trico put his head in every hole.",
+    "icon": "84b60b"
+   },
+   {
+    "name": "23",
+    "displayName": "Lifeline",
+    "description": "Saved from falling by Trico's tail 10 or more times.",
+    "icon": "e8j1g4"
+   }
+  ]
+ },
+ "regaliant": {
+  "repository": "SulphurS16/Regaliant",
+  "license": "GPL-3.0",
+  "achievements": [
+   {
+    "name": "0",
+    "displayName": "Slayer of Trophies",
+    "description": "All Trophies Obtained",
+    "icon": "eb34e45"
+   },
+   {
+    "name": "1",
+    "displayName": "Phalanx's Trophy",
+    "description": "Slayer of Demon \"Phalanx\"",
+    "icon": "4ge3037"
+   },
+   {
+    "name": "2",
+    "displayName": "Tower Knight's Trophy",
+    "description": "Slayer of Demon \"Tower Knight\"",
+    "icon": "6j76d80"
+   },
+   {
+    "name": "3",
+    "displayName": "Penetrator's Trophy",
+    "description": "Slayer of Demon \"Penetrator\"",
+    "icon": "b5g08j8"
+   },
+   {
+    "name": "4",
+    "displayName": "False King's Trophy",
+    "description": "Slayer of Demon \"False King\"",
+    "hidden": true,
+    "icon": "gd1ej61"
+   },
+   {
+    "name": "5",
+    "displayName": "Armor Spider's Trophy",
+    "description": "Slayer of Demon \"Armor Spider\"",
+    "icon": "d605g31"
+   },
+   {
+    "name": "6",
+    "displayName": "Flamelurker's Trophy",
+    "description": "Slayer of Demon \"Flamelurker\"",
+    "icon": "j36j0de"
+   },
+   {
+    "name": "7",
+    "displayName": "Dragon God's Trophy",
+    "description": "Slayer of Demon \"Dragon God\"",
+    "hidden": true,
+    "icon": "147d381"
+   },
+   {
+    "name": "8",
+    "displayName": "Fool's Idol's Trophy",
+    "description": "Slayer of Demon \"Fool's Idol\"",
+    "icon": "3b7e58j"
+   },
+   {
+    "name": "9",
+    "displayName": "Maneater's Trophy",
+    "description": "Slayer of Demon \"Maneater\"",
+    "icon": "710e786"
+   },
+   {
+    "name": "10",
+    "displayName": "Old Monk's Trophy",
+    "description": "Slayer of the Demon \"Old Monk\"",
+    "hidden": true,
+    "icon": "5d74584"
+   },
+   {
+    "name": "11",
+    "displayName": "Adjudicator's Trophy",
+    "description": "Slayer of the Demon \"Adjudicator\"",
+    "icon": "053g088"
+   },
+   {
+    "name": "12",
+    "displayName": "Old Hero's Trophy",
+    "description": "Slayer of the Demon \"Old Hero\"",
+    "icon": "835gj83"
+   },
+   {
+    "name": "13",
+    "displayName": "Storm King's Trophy",
+    "description": "Slayer of the Demon \"Storm King\"",
+    "hidden": true,
+    "icon": "eb34e75"
+   },
+   {
+    "name": "14",
+    "displayName": "Leechmonger's Trophy",
+    "description": "Slayer of the Demon \"Leechmonger\"",
+    "icon": "4ge3087"
+   },
+   {
+    "name": "15",
+    "displayName": "Dirty Colossus' Trophy",
+    "description": "Slayer of the Demon \"Dirty Colossus\"",
+    "icon": "6j76dj0"
+   },
+   {
+    "name": "16",
+    "displayName": "Maiden Astraea's Trophy",
+    "description": "Slayer of the Demon \"Maiden Astraea\"",
+    "hidden": true,
+    "icon": "b5g0858"
+   },
+   {
+    "name": "17",
+    "displayName": "Return to Form",
+    "description": "Help a player vanquish a boss",
+    "icon": "gd1ejd1"
+   },
+   {
+    "name": "18",
+    "displayName": "Unwelcome Guest",
+    "description": "Vanquish a player as an invader",
+    "icon": "d605g61"
+   },
+   {
+    "name": "19",
+    "displayName": "One Shall Fall",
+    "description": "Vanquish the Tower Knight without killing any archers",
+    "hidden": true,
+    "icon": "j36j03e"
+   },
+   {
+    "name": "20",
+    "displayName": "Brother-in-Arms",
+    "description": "Vanquish Penetrator with Biorr",
+    "hidden": true,
+    "icon": "147d341"
+   },
+   {
+    "name": "21",
+    "displayName": "Fists of Legend",
+    "description": "Vanquish Dragon God with the Hands of God",
+    "hidden": true,
+    "icon": "3b7e5bj"
+   },
+   {
+    "name": "22",
+    "displayName": "Time for Rolling",
+    "description": "Cross the walkway through the Idol's volleys of arrows",
+    "hidden": true,
+    "icon": "710e716"
+   },
+   {
+    "name": "23",
+    "displayName": "Not Fooled",
+    "description": "Vanquish the Fool's Idol without hitting any clones",
+    "hidden": true,
+    "icon": "5d745d4"
+   },
+   {
+    "name": "24",
+    "displayName": "One Shall Stand",
+    "description": "Vanquish Adjudicator without having him fall down",
+    "hidden": true,
+    "icon": "053g058"
+   },
+   {
+    "name": "25",
+    "displayName": "May you be unharmed",
+    "description": "Vanquish Maiden Astraea without killing Garl Vinland",
+    "hidden": true,
+    "icon": "835gj33"
+   },
+   {
+    "name": "26",
+    "displayName": "Seekest soul power",
+    "description": "Embrace the power of the Old One",
+    "hidden": true,
+    "icon": "eb34eb5"
+   },
+   {
+    "name": "27",
+    "displayName": "A Dash of Sage",
+    "description": "Rescue Sage Freke the Visionary",
+    "hidden": true,
+    "icon": "4ge30g7"
+   },
+   {
+    "name": "28",
+    "displayName": "Umbasa",
+    "description": "Rescue Saint Urbain",
+    "hidden": true,
+    "icon": "6j76d10"
+   },
+   {
+    "name": "29",
+    "displayName": "Worthy of the Sword",
+    "description": "Deliver Makoto to Satsuki",
+    "hidden": true,
+    "icon": "b5g0818"
+   },
+   {
+    "name": "30",
+    "displayName": "Road to Possibilities",
+    "description": "Give the Searing Demon Soul to Blacksmith Ed",
+    "hidden": true,
+    "icon": "gd1ej41"
+   },
+   {
+    "name": "31",
+    "displayName": "One of the few",
+    "description": "Obtain Istarelle",
+    "hidden": true,
+    "icon": "d605ge1"
+   },
+   {
+    "name": "32",
+    "displayName": "Witch in the Tower",
+    "description": "Rescue Yuria the Witch",
+    "hidden": true,
+    "icon": "j36j0ge"
+   },
+   {
+    "name": "33",
+    "displayName": "Legacy of the Kings",
+    "description": "Obtain the Northern Regalia",
+    "hidden": true,
+    "icon": "147d361"
+   },
+   {
+    "name": "34",
+    "displayName": "Sage's Trophy",
+    "description": "All Magic Spells Obtained",
+    "icon": "3b7e5gj"
+   },
+   {
+    "name": "35",
+    "displayName": "Saint's Trophy",
+    "description": "All Miracles Obtained",
+    "icon": "710e736"
+   },
+   {
+    "name": "36",
+    "displayName": "King of Rings",
+    "description": "All Rings Obtained",
+    "icon": "5d745j4"
+   }
+  ]
  }
 }

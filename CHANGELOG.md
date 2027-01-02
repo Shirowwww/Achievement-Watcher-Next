@@ -31,6 +31,9 @@ renamed in 3.9.0 and the history is kept under one file.
   Advanced interface.
 - **Splatterhouse: Terror Unleashed.** This PC port of the Xbox 360 game is read like the Enhanced Editions of
   NeverDead and Ninja Blade: its unlocks, with their dates, and a notification for each new one (#325).
+- **inFAMOUS, Shadow of the Colossus, The Last Guardian and Demon's Souls on PC.** SulphurS16's ports of Second Son,
+  First Light and these three games show their trophies, with names, pictures and dates, and a notification for
+  each new one. They are found by themselves; a portable copy needs its folder in Settings > Folders (#330).
 - **Puppeteer: Recompiled.** This PC port of the PS3 game shows its trophies and announces each new one. Any other
   PS3 port made for RecompLauncher that names its disc or its save folder in its own way is now read too (#328).
 - **The rarity on the 100% notification.** Finishing a game now shows a rate too, and `{rarity}` works there in a

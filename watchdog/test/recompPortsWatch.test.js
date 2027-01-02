@@ -246,6 +246,30 @@ test('the Super Mario Galaxy ports announce each new unlock with its own date', 
   assert.deepEqual(ctx.sent.map((sent) => [sent.achievementName, sent.appid]), [['gateway', 'pcports-supernova1'], ['gateway', 'pcports-nebula']]);
 });
 
+test("SulphurS16's ports announce a trophy added to their file, whichever way they write it", async () => {
+  scene();
+  const linux = process.platform === 'linux';
+  const iss = path.join(process.env.APPDATA, linux ? 'iss' : 'ISS', 'trophies.txt');
+  const sotc = path.join(process.env.APPDATA, linux ? 'sotc' : 'SOTC', 'saves', 'trophies-CUSA08809.txt');
+  const header = '# Trophies earned: number, and when (seconds since 1970).\n';
+  write(iss, `${header}trophy 2 1798891636\n`);
+  write(sotc, '22 1798800000\n');
+  const ctx = context();
+  const issGame = gameOf('issport');
+  const sotcGame = gameOf('sotcport');
+  seedBaseline(issGame);
+  seedBaseline(sotcGame);
+
+  write(iss, `${header}trophy 2 1798891636\ntrophy 14 1798892000\n`);
+  await handleChange(issGame, ctx, iss);
+  write(sotc, '22 1798800000\n23 1798801000\n');
+  await handleChange(sotcGame, ctx, sotc);
+  assert.deepEqual(ctx.sent.map((sent) => [sent.achievementDisplayName, sent.appid]), [
+    [schemas.issn.achievements[14].displayName, 'pcports-issport'],
+    ['The Mammoth', 'pcports-sotcport'],
+  ]);
+});
+
 test('the PC port source switched off starts nothing', async () => {
   scene();
   write(duskFile, dusk(['hero_of_twilight']));

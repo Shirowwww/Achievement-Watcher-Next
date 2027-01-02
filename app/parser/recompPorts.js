@@ -198,7 +198,8 @@ function knownEntries() {
 }
 
 function schemaOf(portId) {
-  const schema = SCHEMAS[portId];
+  const port = portById(portId);
+  const schema = SCHEMAS[(port && port.list) || portId];
   if (!schema || !Array.isArray(schema.achievements)) throw new Error(`PC Port: no achievement list for '${portId}'`);
   return schema;
 }

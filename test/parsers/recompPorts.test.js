@@ -751,6 +751,80 @@ test('An installed Nebula is found by its file alone, and another program called
   assert.deepEqual(ports.earnedIdsFor(entry.data), ['first_star']);
 });
 
+// #330: the two files a player sent, written by ISS-Port 0.1.4 and IFL-Port 0.1.3.
+test("SulphurS16's inFAMOUS ports are found by their file in the roaming folder, with the lists of issn_pc", async (t) => {
+  const { ports, roaming } = profile(t);
+  const header = '# Trophies earned: number, and when (seconds since 1970).\n';
+  const [iss, ifl] = process.platform === 'linux' ? ['iss', 'ifl'] : ['ISS', 'IFL'];
+  write(path.join(roaming, iss, 'trophies.txt'), `${header}trophy 2 1798891636\n`);
+  write(path.join(roaming, ifl, 'trophies.txt'), `${header}trophy 1 1798888321\n`);
+
+  const entries = ports.knownEntries();
+  const unlocksOf = (id) => ports.getAchievements(entries.find((entry) => entry.data.port === id).data).map((u) => [u.id, u.earned_time]);
+  assert.deepEqual(unlocksOf('issport'), [['2', 1798891636]]);
+  assert.deepEqual(unlocksOf('iflport'), [['1', 1798888321]]);
+
+  stubFetch(t, () => png(64, 64));
+  const names = async (id) => (await ports.getGameData({ port: id })).achievement.list.map((a) => a.displayName);
+  assert.deepEqual(await names('issport'), await names('issn'));
+  assert.deepEqual(await names('iflport'), await names('issnfl'));
+});
+
+test("SulphurS16's ports: portable.txt moves the file to user/, and a short program name needs its launcher", (t) => {
+  const { ports } = profile(t);
+  for (const [id, exe, launcher, file] of [
+    ['issport', 'iss.exe', 'iss-launcher.exe', 'trophies.txt'],
+    ['iflport', 'ifl.exe', 'ifl-launcher.exe', 'trophies.txt'],
+    ['sotcport', 'sotc.exe', 'sotc-launcher.exe', path.join('saves', 'trophies-CUSA08809.txt')],
+    ['tlgport', 'tlg.exe', 'tlg-launcher.exe', path.join('saves', 'trophies-CUSA03745.txt')],
+    ['regaliant', 'regaliant.exe', 'regaliant-launcher.exe', 'achievements.txt'],
+  ]) {
+    const install = makeTempDir(`aw-recomp-${id}-`);
+    write(path.join(install, exe), '');
+    if (id !== 'regaliant') assert.deepEqual(ports.scan(install), [], `${exe} alone could be another program`);
+    write(path.join(install, launcher), '');
+    write(path.join(install, 'portable.txt'), '');
+    const [entry] = ports.scan(install);
+    assert.equal(entry.data.port, id);
+    assert.deepEqual(ports.getAchievements(entry.data), []);
+    write(path.join(install, 'user', file), '3 1798800000\n');
+    assert.deepEqual(ports.earnedIdsFor(ports.scan(install)[0].data), ['3'], id);
+  }
+});
+
+test('Shadow of the Colossus and The Last Guardian follow the save folder picked in the port', (t) => {
+  const { ports } = profile(t);
+  const moved = makeTempDir('aw-recomp-moved-saves-');
+  const install = makeTempDir('aw-recomp-sulphur-');
+  for (const name of ['sotc.exe', 'sotc-launcher.exe', 'tlg.exe', 'tlg-launcher.exe', 'portable.txt']) write(path.join(install, name), '');
+  const settings = path.join(install, 'user', 'settings.txt');
+  const first = (id) => ports.saveFileFor(ports.portById(id), install);
+
+  write(settings, '# The folder for saves, empty is the port\'s own\nsave_dir =\nsave_folder = default\n');
+  assert.equal(first('sotcport'), path.join(install, 'user', 'saves', 'trophies-CUSA08809.txt'));
+  assert.equal(first('tlgport'), path.join(install, 'user', 'saves', 'trophies-CUSA03627.txt'));
+
+  write(settings, `save_dir = ${moved}\nsave_folder = ${moved}\n`);
+  assert.equal(first('sotcport'), path.join(moved, 'saves', 'trophies-CUSA08809.txt'));
+  assert.equal(first('tlgport'), path.join(moved, 'trophies-CUSA03627.txt'));
+});
+
+test("Demon's Souls (Regaliant) skips its counters, and a line of another kind makes the file unreadable", async (t) => {
+  const { ports } = profile(t);
+  const file = path.join(makeTempDir('aw-recomp-regaliant-'), 'achievements.txt');
+  write(file, '# Regaliant\nstat 4 12\ntrophy 1 1798800000\nstat 7 3\ntrophy 36 1798800100\n');
+  assert.deepEqual(ports.earnedIds('regaliant', file), ['1', '36']);
+  write(file, 'trophy one 1798800000\n');
+  assert.equal(ports.readUnlocks('regaliant', file), null);
+
+  stubFetch(t, () => png(64, 64));
+  for (const [id, total, last] of [['sotcport', 38, 'Last of the Colossus'], ['tlgport', 24, 'Lifeline'], ['regaliant', 37, 'King of Rings']]) {
+    const { list } = (await ports.getGameData({ port: id })).achievement;
+    assert.deepEqual([list.length, list[list.length - 1].displayName], [total, last]);
+    assert.ok(list.every((a, index) => a.name === String(index) && a.icon), `${id}: numbered like the set, each with its picture`);
+  }
+});
+
 test('a dates file locked for a moment keeps the dates it holds', (t) => {
   const { ports, roaming } = profile(t);
   const dataRoot = makeTempDir('aw-recomp-locked-');

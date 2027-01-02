@@ -136,6 +136,7 @@ test('a recompiled port takes the badge family of the console its game came from
   const family = Object.fromEntries(ports.map((port) => [port.id, identity.portConsoleFamily(port.console)]));
   assert.equal(family.sanctuary, 'playstation');
   assert.equal(family.issn, 'playstation');
+  assert.equal(family.regaliant, 'playstation');
   assert.equal(family.deadnation, 'playstation');
   assert.equal(family.fh2azimuth, 'xbox');
   for (const id of ['dusklight', 'ghostship', 'sms', 'smb1r', 'dkrr', 'smas', 'rr64', 'nectar']) assert.equal(family[id], 'nintendo', id);
